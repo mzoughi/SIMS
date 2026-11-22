@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precipitators and Air Purifiers</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, electrostatics, electrostatic precipitator, corona discharge, field charging, diffusion charging, migration velocity, Deutsch-Anderson, air purifier, ionizer, HEPA, electret, simulation">
+<meta name="description" content="How electrostatic precipitators clean flue gas (corona, particle charging, migration velocity, Deutsch-Anderson efficiency), how a particle is charged by ions, and how electronic, ionizer, HEPA and electret air purifiers clean a room.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>DEVICE</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$device</code>. Presets: <a href="?tab=0">precipitator</a> &middot; <a href="?tab=1">charging a particle</a> &middot; <a href="?tab=2&amp;device=twostage">two-stage purifier</a> &middot; <a href="?tab=2&amp;device=ionizer">ionizer</a> &middot; <a href="?tab=2&amp;device=electret">electret filter</a>. Companions: <a href="electrostatics-spraying.html">electrostatic spraying</a> &middot; <a href="electrostatics-inkjet-printer.html">ink-jet printers</a> &middot; <a href="electrostatics-laser-printer.html">laser printers and copiers</a>.</div><div id="epRoot" class="ep_root" role="region" aria-label="Electrostatic precipitators and air purifiers">
+<div class="ep_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="ep_a11ybtn" id="epBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="ep_a11ybtn" id="epBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="ep_a11ybtn" id="epBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="ep_a11ybtn" id="epBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="ep_a11ybtn ep_a11yon" id="epBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="ep_header"><p class="ep_h1">Precipitators and Air Purifiers</p><p class="ep_sub">corona &middot; particle charging &middot; migration velocity &middot; Deutsch&ndash;Anderson &middot; clean air</p></div>
+<div class="ep_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="ep_tab" id="epT0" aria-selected="true">1. Electrostatic precipitator</button>
+<button type="button" role="tab" class="ep_tab" id="epT1" aria-selected="false">2. Charging a particle</button>
+<button type="button" role="tab" class="ep_tab" id="epT2" aria-selected="false">3. Air purifiers</button>
+</div>
+<div class="ep_diag"><div class="ep_dlabel"><b id="epLab"></b><span id="epHint"></span></div>
+<canvas id="epCv" width="780" height="480" role="img" aria-label="The selected part of the simulation: a top view of a precipitator duct with particles drifting to the plates and a stack, a magnified particle being charged by ions, or a room with an air purifier and a graph of the particle concentration. The status line, the readout and the narration describe it." aria-describedby="epStatus"></canvas></div>
+<div class="ep_status" id="epStatus" role="status" aria-live="polite"></div>
+<div class="ep_bbar">
+<button type="button" class="ep_btn ep_kick" id="epPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="ep_btn" id="epRst">Restart</button>
+<label>speed <input type="range" id="epSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="epSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="epLbl" checked> labels</label>
+<button type="button" class="ep_btn" id="epDsc">Describe</button>
+</div>
+<div class="ep_panels"><div class="ep_panel"><div class="ep_ptitle" id="epCtlT">Controls</div><div class="ep_pbody" id="epCtl"></div></div>
+<div class="ep_panel"><div class="ep_ptitle" id="epCtl2T">More</div><div class="ep_pbody" id="epCtl2"></div></div></div>
+<div class="ep_read" id="epRead" aria-label="Readout"></div>
+<div class="ep_lab" id="epLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="ep_ptitle" id="epLabT">Data</div>
+<div class="ep_labbody">
+<div class="ep_brow"><button type="button" class="ep_btn ep_kick" id="epRec" aria-pressed="true">Record this measurement</button><button type="button" class="ep_btn" id="epUndo">Delete the last</button><button type="button" class="ep_btn" id="epClr">Clear all</button></div>
+<p class="ep_note" id="epLabNote"></p>
+<div class="ep_labgrid"><div class="ep_tbl" id="epTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="ep_gr" id="epGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="ep_fit" id="epFit" aria-live="polite"></div>
+<div class="ep_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="ep_btn" id="epSSlope">slope &plusmn; uncertainty</button><button type="button" class="ep_btn" id="epSInt">intercept &plusmn; uncertainty</button><button type="button" class="ep_btn" id="epSAvg">average &plusmn; std. deviation</button><button type="button" class="ep_btn" id="epSData">the data</button></div>
+<div class="ep_msg" id="epLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="ep_eqs" id="epEq"></div>
+<div id="epNar" class="ep_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="ep_descwrap">
+<button type="button" class="ep_descbtn" id="epDescBtn" aria-expanded="false" aria-controls="epDesc">&#9656; SIM DESCRIPTION</button>
+<div class="ep_desc" id="epDesc" role="region" aria-labelledby="epDescBtn" style="display:none">
+<p>Electrostatic precipitators clean the smoke of power stations, cement kilns and steel works, removing more than 99% of the dust by mass, and the same physics works in some home air purifiers.</p>
+<p><b>1. The precipitator.</b> The gas flows between grounded metal plates, typically 0.3 m apart and several metres long, with a row of thin wires between them at a high negative voltage (40&ndash;70 kV). Around each wire the field is strong enough to ionise the gas: a <b>corona</b>. Above the onset voltage, the corona current grows roughly as `I prop V(V - V_0)`. Negative ions drift towards the plates and charge the dust particles on the way. The field then drives each charged particle across the gas at its <b>migration velocity</b></p>
+<p style="text-align:center">`w = (q E C_c)/(3 pi eta d)`</p>
+<p>(Stokes drag, with the Cunningham slip correction `C_c` for small particles). Turbulence keeps mixing the particles across the duct, and the fraction collected follows the <b>Deutsch&ndash;Anderson</b> equation `eta = 1 - e^(-w L // (s u))`, where `L` is the plate length, `s` the wire-to-plate distance and `u` the gas speed. The dust builds a layer on the plates, and hammers <b>rap</b> the plates now and then so that the dust cake falls into hoppers. Large particles carry a lot of charge and are caught easily; very small ones (below about 0.1 &micro;m) charge by diffusion and drift fast enough because of the slip correction. Particles of 0.2&ndash;1 &micro;m are the hardest to catch, a classic result shown in the efficiency graph.</p>
+<p>The data table records the treatment time `L//u` and the measured efficiency. Plotting `-ln(1 - eta)` against `L//u` gives a straight line of slope `w//s`, so the slope (with its uncertainty) gives the migration velocity. Repeated measurements give an average and a standard deviation. The simulated particles are mixed by turbulent eddies and caught when they reach a plate, so the measured slope comes out close to, and usually a little above, the ideal `w//s`: the drift makes the dust slightly more concentrated near the plates than the perfect mixing that Deutsch assumed.</p>
+<p><b>2. Charging a particle.</b> A particle in the field bends the field lines towards itself (more so for a conductor), so the ions, which follow the field lines, land on it. As it charges, its own field repels the ions, until no field lines end on it: the <b>saturation charge</b> `q_s = p pi epsilon_0 E d^2`, with `p = 3 epsilon_r // (epsilon_r + 2)` (Pauthenier). The charge grows as `q(t) = q_s t//(t + tau)` with `tau = 4 epsilon_0 // (N e mu)`, where `N` is the ion density and `mu` the ion mobility. Small particles also pick up charge by <b>diffusion charging</b>, from random collisions with ions.</p>
+<p><b>3. Air purifiers.</b> A <b>two-stage electronic</b> air cleaner charges particles with a positive corona (which makes less ozone than a negative one) and collects them on closely spaced plates, alternately charged and grounded; the plates must be washed. An <b>ionizer</b> alone sprays ions into the room: the charged particles stick to walls and furniture, and it makes some ozone. A <b>HEPA</b> filter traps particles mechanically (99.97% at 0.3 &micro;m) with no electrostatics. An <b>electret</b> filter uses permanently charged fibres, as in N95 masks, to catch fine particles with an open, low-resistance mat. In a well-mixed room the concentration decays as `C = C_0 e^(-kt)`, with `k = "CADR" // V + k_(dep)`, where the clean-air delivery rate CADR is the single-pass efficiency times the air flow. Students can record the concentration against time and find `k` from the slope of `ln C` against `t`.</p>
+<p>Values are typical rather than for a particular machine; the room is assumed well mixed, and time in part 3 runs 60 times faster than real.</p>
+
+</div></div>
+</div><!-- #epRoot -->
+<style>
+#epRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#epRoot * { box-sizing:border-box; }
+#epRoot.ep_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#epRoot.ep_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#epRoot .ep_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#epRoot .ep_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#epRoot .ep_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#epRoot .ep_header { text-align:center; }
+#epRoot .ep_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#epRoot .ep_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#epRoot .ep_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#epRoot .ep_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#epRoot .ep_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#epRoot .ep_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#epRoot .ep_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#epRoot .ep_dlabel b { color:var(--c-accent); }
+#epRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#epRoot .ep_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#epRoot .ep_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#epRoot .ep_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#epRoot .ep_btn:hover { border-color:var(--c-accent); }
+#epRoot .ep_btn[aria-pressed="true"], #epRoot .ep_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#epRoot .ep_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#epRoot .ep_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#epRoot .ep_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#epRoot .ep_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#epRoot .ep_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#epRoot .ep_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#epRoot .ep_ctrl { display:flex; flex-direction:column; gap:3px; }
+#epRoot .ep_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#epRoot .ep_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#epRoot .ep_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#epRoot .ep_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#epRoot .ep_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#epRoot .ep_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#epRoot .ep_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#epRoot .ep_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#epRoot .ep_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#epRoot .ep_series div.ep_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#epRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#epRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#epRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#epRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#epRoot .ep_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#epRoot .ep_read > div { min-width:0; }
+#epRoot .ep_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#epRoot .ep_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#epRoot .ep_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#epRoot .ep_eqs b { color:var(--c-val); }
+#epRoot .ep_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#epRoot .ep_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#epRoot .ep_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#epRoot .ep_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#epRoot .ep_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#epRoot .ep_desc p { margin:0 0 9px; }
+#epRoot button:focus-visible, #epRoot input:focus-visible, #epRoot select:focus-visible, #epRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #epRoot .ep_panels { grid-template-columns:minmax(0,1fr); } #epRoot .ep_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #epRoot .ep_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #epRoot input[type=range] { height:8px; } #epRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #epRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #epRoot .ep_a11ybtn { min-height:40px; } #epRoot input[type=checkbox] { width:22px; height:22px; } #epRoot .ep_btn { min-height:42px; } }
+#epRoot.ep_fs1 { zoom:1.12; } #epRoot.ep_fs2 { zoom:1.25; }
+#epRoot .ep_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#epRoot .ep_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#epRoot .ep_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#epRoot .ep_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#epRoot .ep_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#epRoot .ep_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#epRoot .ep_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#epRoot .ep_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#epRoot .ep_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#epRoot .ep_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#epRoot .ep_fit b { color:var(--c-val); }
+#epRoot .ep_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#epRoot .ep_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #epRoot .ep_labgrid { grid-template-columns:minmax(0,1fr); } }
+</style>
+<script>
+var epSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB:    the part shown first: 0 (electrostatic precipitator), 1 (charging a particle), 2 (air purifiers)
+   DEVICE: the purifier shown first in part 3: 'twostage', 'ionizer', 'hepa' or 'electret'
+   In MOM, the variables $tab and $device, when set, replace these defaults.
+   Parts 1 and 3 each keep their own data table; the buttons of both send to the answer boxes below.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, DEVICE = 'twostage';
+var MOM = { tab:'', device:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('epRoot'), cv = el('epCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('epNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('ep_flabel') + '">' + a + '</div><div class="' + cls('ep_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('ep_ctrl') + '"><div class="' + cls('ep_ctrlhdr') + '"><label class="' + cls('ep_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('ep_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('ep_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('ep_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('ep_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('ep_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('ep_ctrl') + '"><label class="' + cls('ep_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('ep_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('epLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('epTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('epTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('epFit').innerHTML = t; el('epSSlope').disabled = el('epSInt').disabled = F.m === undefined; el('epSAvg').disabled = S.n < 2; el('epSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('epGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('epRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('epUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('epClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('epSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('epSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('epSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('epSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'epSSlope'], ['intercept', 'epSInt'], ['mean', 'epSAvg'], ['data', 'epSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'epSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); DEVICE = setting('device', DEVICE, MOM.device); if (['twostage', 'ionizer', 'hepa', 'electret'].indexOf(DEVICE) < 0) DEVICE = 'twostage';
+var LAB = null, EL = 1.602e-19, KT = 4.14e-21, ETA = 1.8e-5;
+/* ══════════ particle charging and migration (SI) ══════════
+   Field charging (Pauthenier): saturation charge q_s = p pi eps0 E d^2, p = 3 er/(er + 2), reached as t/(t + tau), tau = 4 eps0/(N e mu_ion).
+   Diffusion charging (White): n = (d kT/(2 K e^2)) ln(1 + pi K d c N e^2 t/(2 kT)), with K = 1/(4 pi eps0) and c = 240 m/s.
+   Migration velocity w = q E_p Cc/(3 pi eta d), with the Cunningham slip correction Cc. */
+function cunn(d){ var lam = 0.068e-6; return 1 + 2*lam/d*(1.257 + 0.4*Math.exp(-1.1*d/(2*lam))); }
+function charges(d, E, Nt, er){ var p = 3*er/(er + 2), tt = Nt*EL*2.0e-4/(4*EPS0), qf = p*Math.PI*EPS0*E*d*d*tt/(1 + tt), nd = d*KT/(2*KC*EL*EL)*Math.log(1 + Math.PI*KC*d*240*EL*EL*Nt/(2*KT)); return { qf:qf, qd:Math.max(0, nd)*EL, q:qf + Math.max(0, nd)*EL }; }
+function migr(d, q, Ep){ return q*Ep*cunn(d)/(3*Math.PI*ETA*d); }
+/* ══════════ tab 1: the industrial precipitator ══════════
+   Top view of one duct: grounded plates 0.30 m apart, a row of negative discharge wires down the middle. Corona starts at V0 = 25 kV; above it, the ion
+   density (and the corona current) grows as V (V - V0). The gas carries the particles; turbulence mixes them across the duct; each particle drifts to the
+   nearer plate at its migration velocity. Deutsch-Anderson: efficiency = 1 - exp(-w L/(s u)), s = 0.15 m from wire to plate. */
+var PR = { gen:0, V:50, u:1.2, L:8, d:1.0, mix:false, on:true, er:5, parts:[], acc:0, inN:0, outN:0, inM:0, outM:0, colN:0, layer:null, rap:0, rapT:-9, ev:{}, tview:0 };
+var S_HALF = 0.15, V0 = 25;
+function prField(){ return PR.on && PR.V > V0 ? PR.V*1000/S_HALF : 0; }
+function prNt(){ return PR.on && PR.V > V0 ? 1.2e13*PR.V*(PR.V - V0)/(50*25) : 0; }
+function prW(d){ var E = prField(); if (!E) return 0; var c = charges(d, E, prNt(), PR.er); return migr(d, c.q, E); }
+function prEta(d){ return 1 - Math.exp(-prW(d)*PR.L/(S_HALF*PR.u)); }
+function prCount0(){ PR.inN = PR.outN = PR.inM = PR.outM = PR.colN = 0; PR.gen = (PR.gen || 0) + 1; }   /* only particles that enter after a change are counted */
+function prReset(){ PR.parts = []; PR.acc = 0; prCount0(); PR.layer = new Float32Array(120); PR.ev = {}; }
+function prSize(){ if (!PR.mix) return PR.d*1e-6; return Math.exp(Math.log(2e-6) + Math.log(2.6)*gauss()); }   /* fly ash: count median 2 um, geometric sd 2.6 */
+var DX0 = 60, DXW = 560, DY0 = 82, DYH = 220;
+function prStep(dt){ var i, wcache = {};
+  PR.acc += dt*70; while (PR.acc >= 1){ PR.acc -= 1; var d = clamp(prSize(), 0.03e-6, 60e-6); PR.parts.push({ x:0, y:rnd(-S_HALF*0.96, S_HALF*0.96), vt:0, d:d, w:prW(d), gen:PR.gen }); PR.inN++; PR.inM += d*d*d; }
+  var tauL = 0.12, sig = 0.6;   /* turbulent eddies: an Ornstein-Uhlenbeck velocity across the duct, reflected at the plates */
+  PR.parts.forEach(function(p){ if (p.done) return; p.vt += -p.vt*dt/tauL + sig*Math.sqrt(2*dt/tauL)*gauss(); var wv = prField() ? p.w : 0; p.x += PR.u*dt; p.y += (p.vt + (p.y > 0 ? 1 : -1)*wv)*dt; var cnt = p.gen === PR.gen; if (Math.abs(p.y) > S_HALF){ p.y = (p.y > 0 ? 1 : -1)*(2*S_HALF - Math.abs(p.y)); p.vt = -p.vt; }
+    /* within 1 cm of a plate the turbulence fades and the particle is caught at the rate w/delta: the Deutsch boundary condition */ var caught = Math.abs(p.y) > S_HALF - 0.01 && Math.random() < wv*dt/0.01;
+    if (caught){ p.done = 1; if (cnt) PR.colN++; var bin = clamp(Math.floor(p.x/PR.L*120), 0, 119); PR.layer[bin] += Math.pow(p.d*1e6, 2)*0.02 + 0.05; p.side = p.y > 0 ? 1 : -1; }
+    else if (p.x >= PR.L){ p.done = 1; if (cnt){ PR.outN++; PR.outM += p.d*p.d*p.d; } } });
+  PR.parts = PR.parts.filter(function(p){ return !p.done; });
+  if (PR.rapT > -9){ PR.rap += dt; if (PR.rap > 1.2) PR.rapT = -9; } }
+function sizeCol(d, p){ var t = clamp((Math.log10(d*1e6) + 1.3)/2.6, 0, 1); return th.cb ? 'hsl(' + (210 - 180*t) + ',85%,' + (55 + 5*t) + '%)' : 'hsl(' + (200 - 170*t) + ',90%,60%)'; }
+function drawPR(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var i, sx = DXW/PR.L, sy = DYH/(2*S_HALF), cy = DY0 + DYH/2;
+  txt('Top view of one duct of an electrostatic precipitator', 12, 20, p.txt, 12, 'left', true);
+  /* the gas */ g.fillStyle = p.air; g.fillRect(DX0, DY0, DXW, DYH); for (i=0; i<8; i++){ var ax = DX0 + ((perf()/1000*PR.u*sx*0.6 + i*70) % DXW); arrow(ax, cy + (i % 2 ? 60 : -60), ax + 16, cy + (i % 2 ? 60 : -60), th.lm ? 'rgba(0,60,120,0.25)' : 'rgba(200,220,255,0.18)', 1.5, 5); }
+  /* plates, with the dust layer */ var shake = PR.rapT > -9 ? 2*Math.sin(PR.rap*80)*(1 - PR.rap/1.2) : 0; g.fillStyle = p.metal; g.fillRect(DX0, DY0 - 10 + shake, DXW, 10); g.fillRect(DX0, DY0 + DYH + shake, DXW, 10);
+  for (i=0; i<120; i++){ var th1 = clamp(PR.layer[i]*0.8, 0, 14); if (th1 < 0.3) continue; g.fillStyle = th.lm ? '#7a6a58' : '#9b8a75'; var x = DX0 + i*DXW/120; g.fillRect(x, DY0 + shake, DXW/120 + 0.5, th1/2); g.fillRect(x, DY0 + DYH - th1/2 + shake, DXW/120 + 0.5, th1/2); }
+  lbl('grounded collecting plate (0 V)', DX0 + DXW/2, DY0 - 16, p); lbl('grounded collecting plate (0 V)', DX0 + DXW/2, DY0 + DYH + 26, p);
+  /* the wires and their corona */ var nw = Math.round(PR.L/0.3), on = prField() > 0; for (i=0; i<nw; i++){ var wx = DX0 + (i + 0.5)*DXW/nw; if (on){ g.fillStyle = p.glow; g.globalAlpha = 0.25 + 0.15*Math.sin(perf()/60 + i); g.beginPath(); g.arc(wx, cy, 7, 0, TAU); g.fill(); g.globalAlpha = 1; } g.fillStyle = p.txt; g.beginPath(); g.arc(wx, cy, 2.2, 0, TAU); g.fill(); }
+  lbl('discharge wires −' + PR.V + ' kV' + (PR.on ? (on ? '' : ' (below corona onset: no ions)') : ' (power off)'), DX0 + 60, cy - 14, p, 'left');
+  if (on && U.lbl){ for (i=0; i<26; i++){ var ph = (perf()/700 + i*0.37) % 1, ix = DX0 + ((i*97) % DXW), up = i % 2 ? 1 : -1; sgnDot(ix, cy + up*ph*DYH/2, -1, 2, p); } }
+  /* particles */ PR.parts.forEach(function(q){ var x = DX0 + q.x*sx, y = cy - q.y*sy, r = clamp(1.2 + Math.log10(q.d*1e6 + 1)*2.2, 1.2, 5); g.fillStyle = sizeCol(q.d, p); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); });
+  /* inlet and the stack */ txt('flue gas in', 6, cy - 4, p.txt, 11, 'left', true); arrow(8, cy + 8, DX0 - 4, cy + 8, p.dim, 2);
+  var pen = PR.inM > 0 ? PR.outM/PR.inM : 1, sx0 = 680; g.fillStyle = th.lm ? '#9aa3ad' : '#59626c'; g.beginPath(); g.moveTo(sx0, 300); g.lineTo(sx0 + 14, 60); g.lineTo(sx0 + 46, 60); g.lineTo(sx0 + 60, 300); g.fill(); lbl('stack', sx0 + 30, 316, p);
+  g.strokeStyle = p.dim; g.lineWidth = 2; g.beginPath(); g.moveTo(DX0 + DXW, cy); g.lineTo(sx0 + 30, cy); g.lineTo(sx0 + 30, 250); g.stroke();
+  for (i=0; i<10; i++){ var pr2 = (perf()/2500 + i/10) % 1; g.fillStyle = 'rgba(' + (th.lm ? '90,80,70' : '150,140,130') + ',' + (clamp(pen, 0.02, 1)*0.75*(1 - pr2)).toFixed(3) + ')'; g.beginPath(); g.arc(sx0 + 30 + pr2*70, 55 - pr2*40, 8 + pr2*22, 0, TAU); g.fill(); }
+  txt(pen < 0.05 ? 'clean plume' : pen < 0.3 ? 'light haze' : 'dark smoke', sx0 + 30, 340, pen < 0.05 ? p.good : p.bad, 11, 'center', true);
+  /* rapping */ if (PR.rapT > -9){ for (i=0; i<30; i++){ var rx = DX0 + (i*53 % DXW), fall = PR.rap*120; g.fillStyle = th.lm ? 'rgba(120,100,80,0.6)' : 'rgba(170,150,120,0.6)'; g.fillRect(rx, DY0 + DYH + 12 + fall*((i % 3) + 1)/3, 3, 3); } lbl('rapping: the dust layer falls into the hoppers below', DX0 + DXW/2, DY0 + DYH + 44, p); }
+  /* the efficiency curve */ var gx = 70, gy = 360, gw = 300, gh = 100; plotBox(gx, gy, gw, gh, 'efficiency vs particle size: line = Deutsch, ring = measured', p);
+  function GXd(dum){ return gx + (Math.log10(dum) + 1.3)/(1.3 + 1.3)*gw; }
+  [0.1, 0.3, 1, 3, 10].forEach(function(v){ var x = GXd(v); g.strokeStyle = p.grid; g.beginPath(); g.moveTo(x, gy); g.lineTo(x, gy + gh); g.stroke(); txt(String(v), x, gy + gh + 12, p.dim, 9, 'center'); }); txt('µm', gx + gw + 4, gy + gh + 12, p.dim, 9);
+  [0, 50, 100].forEach(function(v){ txt(v + '%', gx - 4, gy + gh - v/100*gh + 3, p.dim, 9, 'right'); });
+  g.strokeStyle = p.hi; g.lineWidth = 2; g.beginPath(); for (i=0; i<=80; i++){ var dum = Math.pow(10, -1.3 + 2.6*i/80), e = prEta(dum*1e-6); if (i) g.lineTo(GXd(dum), gy + gh - e*gh); else g.moveTo(GXd(dum), gy + gh - e*gh); } g.stroke();
+  if (!PR.mix){ var em = PR.inN - PR.parts.length > 0 ? PR.colN/(PR.colN + PR.outN) : NaN; g.fillStyle = p.field; g.beginPath(); g.arc(GXd(PR.d), gy + gh - prEta(PR.d*1e-6)*gh, 4, 0, TAU); g.fill(); if (isFinite(em)){ g.strokeStyle = p.txt; g.lineWidth = 1.5; g.beginPath(); g.arc(GXd(PR.d), gy + gh - em*gh, 5, 0, TAU); g.stroke(); } }
+  /* the corona V-I curve */ var vx = 440, vy = 360, vw = 200, vh = 100; plotBox(vx, vy, vw, vh, 'corona current against voltage', p); g.strokeStyle = p.glow; g.lineWidth = 2; g.beginPath(); for (i=0; i<=70; i++){ var I = i > V0 ? i*(i - V0) : 0; if (i) g.lineTo(vx + i/70*vw, vy + vh - I/(70*45)*vh); else g.moveTo(vx, vy + vh); } g.stroke();
+  var Ic = PR.on && PR.V > V0 ? PR.V*(PR.V - V0) : 0; g.fillStyle = p.hi; g.beginPath(); g.arc(vx + PR.V/70*vw, vy + vh - Ic/(70*45)*vh, 4, 0, TAU); g.fill(); txt('onset ' + V0 + ' kV', vx + V0/70*vw, vy + vh + 12, p.dim, 9, 'center'); txt('V (kV) →', vx + vw, vy + vh + 12, p.dim, 9, 'right');
+  /* size legend */ [0.1, 1, 10].forEach(function(v, k){ g.fillStyle = sizeCol(v*1e-6, p); g.beginPath(); g.arc(670 + k*34, 440, clamp(1.2 + Math.log10(v + 1)*2.2, 1.2, 5), 0, TAU); g.fill(); txt(v + ' µm', 670 + k*34, 456, p.dim, 9, 'center'); }); }
+function prInfo(){ var E = prField(), d = PR.d*1e-6, c = E ? charges(d, E, prNt(), PR.er) : { q:0, qf:0, qd:0 }, w = E ? migr(d, c.q, E) : 0, done = PR.colN + PR.outN, em = done ? 100*PR.colN/done : NaN, mm = PR.inM > 0 && done ? 100*(1 - PR.outM/Math.max(1e-30, PR.inM*(done/Math.max(1, PR.inN)))) : NaN;
+  var cells = PR.mix ? [['voltage', PR.on ? '−' + PR.V + ' kV' : 'off'], ['gas speed', f(PR.u, 2) + ' m/s'], ['plate length', f(PR.L, 1) + ' m'], ['treatment time L/u', f(PR.L/PR.u, 1) + ' s'], ['particles counted', String(done)], ['efficiency by number', isFinite(em) ? f(em, 1) + '%' : '—'], ['efficiency by mass', isFinite(mm) ? f(clamp(mm, 0, 100), 2) + '%' : '—'], ['corona current', E ? f(PR.V*(PR.V - V0)/1250, 2) + ' × normal' : '0']]
+    : [['particle diameter', sig(PR.d, 3) + ' µm'], ['charge (field + diffusion)', sig(c.q/EL, 3) + ' e'], ['  of which by diffusion', E ? f(100*c.qd/Math.max(1e-40, c.q), 0) + '%' : '—'], ['migration velocity w', sig(w*100, 3) + ' cm/s'], ['treatment time L/u', f(PR.L/PR.u, 1) + ' s'], ['Deutsch efficiency', f(100*prEta(d), 2) + '%'], ['measured efficiency', isFinite(em) ? f(em, 1) + '% (' + done + ')' : '—'], ['Cunningham factor', f(cunn(d), 2)]];
+  var st = !PR.on ? 'Power off: the dust goes straight up the stack.' : !E ? 'Below the corona onset voltage there are no ions, so the particles are not charged and pass straight through.' : 'Ions from the corona round the wires charge the particles; the field drives them to the grounded plates, where they stick until the plates are rapped.';
+  var eq = 'Charge: <b>q_s = pπε₀Ed²</b> (field charging, big particles) plus diffusion charging (small ones). Drift: <b>w = qE C_c/(3πηd)</b>. Collection (Deutsch–Anderson): <b>η = 1 − exp(−wL/(s u))</b>. Particles of 0.2–1 µm are the hardest to catch: too big for diffusion charging, too small for much field charge.';
+  return [cells, st, eq]; }
+var LABP = { title:'Data: collection efficiency', note:'Single particle size only. Each measurement records the treatment time L/u and the measured efficiency of the particles counted since the last measurement (at least 300), then starts a new count. The graph plots −ln(1 − η) against L/u: by the Deutsch–Anderson equation it is a straight line of slope w/s, so w = slope × 0.15 m.',
+  xh:'L/u (s)', yh:'η (%)', fx:function(v){ return f(v, 2); }, fy:function(v){ return f(v, 1); }, Xh:'L/u (s)', Yh:'−ln(1−η)', X:function(r){ return r.x; }, Y:function(r){ return -Math.log(Math.max(1e-6, 1 - r.y/100)); }, Xn:'L/u', Xu:'s', Yn:'−ln(1−η)', Yu:'', su:'1/s', iu:'', an:'η', au:'%', avg:function(r){ return r.y; } };
+var M0 = { label:'ELECTROSTATIC PRECIPITATOR', runLabel:'Run', init:prReset, reset:prReset, step:prStep, draw:drawPR, info:prInfo, autoRun:true, lab:LABP, labKey:'esp',
+  hint:function(){ return 'power station flue gas · ' + (PR.mix ? 'fly-ash mixture' : sig(PR.d, 3) + ' µm particles'); },
+  enter:function(){ return 'An electrostatic precipitator: a power station’s flue gas passes between grounded plates with charged wires between them. Watch the particles drift to the plates, and compare particle sizes.'; },
+  describe:function(){ return 'Top view of a duct: gas flows left to right between two grounded plates, with a row of discharge wires down the middle glowing with corona. Particles, coloured by size, drift to the plates and build a dust layer. On the right, the stack with a plume whose darkness shows what escapes. Below, a graph of efficiency against particle size and the corona current against voltage.'; },
+  record:function(){ if (PR.mix) return 'Choose a single particle size for this measurement.'; var done = PR.colN + PR.outN; if (done < 300) return 'Let at least 300 particles through first (' + done + ' so far).'; var r = { x:+(PR.L/PR.u).toFixed(2), y:+(100*PR.colN/done).toFixed(1) }; prCount0(); return r; },
+  build:function(){ return ['The precipitator', row('prV', 'wire voltage', 0, 70, 1, PR.V, '−' + PR.V + ' kV') + chk('prOn', 'power on', PR.on) + row('prL', 'plate length L', 2, 12, 0.5, PR.L, f(PR.L, 1) + ' m') + row('prU', 'gas speed u', 0.5, 3, 0.05, PR.u, f(PR.u, 2) + ' m/s') + brow(btn('prRap', 'Rap the plates')),
+    'The particles', chk('prMix', 'fly-ash mixture (many sizes)', PR.mix) + row('prD', 'particle diameter (single size)', -1.3, 1.3, 0.02, Math.log10(PR.d), sig(PR.d, 3) + ' µm') + sel('prE', 'material', [['5', 'fly ash (εr = 5)'], ['2', 'oil droplets (εr = 2)'], ['80', 'conducting (εr large)']], PR.er)]; },
+  wire:function(){ slide('prV', PR, 'V', function(v){ return '−' + v + ' kV'; }, function(){ PR.parts.forEach(function(q){ q.w = prW(q.d); }); prCount0(); if (PR.V < V0 && !PR.ev.on){ PR.ev.on = 1; say('Below 25 kV there is no corona: no ions, no charging, no collection.'); } });
+    on('prOn', 'change', function(){ PR.on = this.checked; PR.parts.forEach(function(q){ q.w = prW(q.d); }); prCount0(); say(PR.on ? 'Power on.' : 'Power off: watch the plume.'); });
+    slide('prL', PR, 'L', function(v){ return f(v, 1) + ' m'; }, function(){ prReset(); }); slide('prU', PR, 'u', function(v){ return f(v, 2) + ' m/s'; }, prCount0);
+    on('prRap', 'click', function(){ PR.rapT = 0; PR.rap = 0; PR.layer.fill(0); say('Rapping: hammers knock the plates and the dust cake falls into hoppers. A little is blown back into the gas.'); });
+    on('prMix', 'change', function(){ PR.mix = this.checked; prReset(); }); on('prD', 'input', function(){ PR.d = +Math.pow(10, +this.value).toPrecision(3); el('prDv').textContent = sig(PR.d, 3) + ' µm'; PR.parts = []; prCount0(); }); on('prE', 'change', function(){ PR.er = +this.value; PR.parts.forEach(function(q){ q.w = prW(q.d); }); prCount0(); }); } };
+/* ══════════ tab 2: charging one particle ══════════
+   A sphere (relative permittivity er) in a uniform field E0 with ions drifting through it. The ion paths follow the field: uniform field + the induced dipole
+   (strength K a^3, K = (er - 1)/(er + 2)) + the particle's own charge. Ions land where the radial field at the surface points inward; the inflow stops
+   at the saturation charge q_s = p pi eps0 E0 d^2, p = 1 + 2K. Charging follows q = q_s t/(t + tau). */
+var CH = { E0:3, d:2, er:5, N:1, q:0, t:0, ions:[], hist:[], lines:[], lt:0 };
+function chP(){ var K = CH.er > 79 ? 1 : (CH.er - 1)/(CH.er + 2); return 1 + 2*K; }
+function chQs(){ return chP()*Math.PI*EPS0*CH.E0*1e5*Math.pow(CH.d*1e-6, 2); }
+function chTau(){ return 4*EPS0/(CH.N*1e14*EL*2e-4); }   /* N in units of 1e14 ions per m^3 */
+var PCX = 240, PCY = 250, PA = 60;
+function chD(x, y){ var K = CH.er > 79 ? 1 : (CH.er - 1)/(CH.er + 2), dx = (x - PCX)/PA, dy = (y - PCY)/PA, r2 = dx*dx + dy*dy, r = Math.sqrt(r2), ux = dx/r, uy = dy/r, r3 = r2*r, c = uy, Qn = CH.q/chQs()*chP()/1;
+  /* drift field of negative ions, in units of E0: downward uniform part, induced dipole, and repulsion by the particle's (negative) charge */
+  var dxv = K*(3*c*ux)/r3, dyv = 1 + K*(3*c*uy - 1)/r3; return [dxv + Qn*ux/r2, dyv + Qn*uy/r2]; }
+function chLines(){ var L = []; for (var k=0; k<23; k++){ var x = PCX - 2.6*PA + k*(5.2*PA/22), y = 40, pts = [[x, y]], hit = false; for (var s=0; s<400; s++){ var D = chD(x, y), m = Math.hypot(D[0], D[1]); x += D[0]/m*3; y += D[1]/m*3; pts.push([x, y]); if (Math.hypot(x - PCX, y - PCY) < PA){ hit = true; break; } if (y > 460) break; } L.push({ p:pts, hit:hit }); } CH.lines = L; }
+function chReset(){ CH.q = 0; CH.t = 0; CH.ions = []; CH.hist = []; chLines(); }
+function chStep(dt){ var tau = chTau(), qs = chQs(), ts = dt*tau*0.6; CH.t += ts; CH.q = qs*CH.t/(CH.t + tau); CH.hist.push([CH.t/tau, CH.q/qs]); if (CH.hist.length > 400) CH.hist.shift();
+  CH.lt += dt; if (CH.lt > 0.15){ CH.lt = 0; chLines(); } if (Math.random() < dt*40){ var li = CH.lines[Math.floor(Math.random()*CH.lines.length)]; if (li) CH.ions.push({ L:li, s:0 }); }
+  CH.ions.forEach(function(o){ o.s += dt*150/3; }); CH.ions = CH.ions.filter(function(o){ return o.s < o.L.p.length - 1; }); }
+function drawCH(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var i;
+  txt('One particle in the charging zone (magnified): ions follow the field lines', 12, 20, p.txt, 12, 'left', true);
+  CH.lines.forEach(function(L){ g.strokeStyle = L.hit ? (th.lm ? 'rgba(0,90,180,0.55)' : 'rgba(127,211,255,0.6)') : p.grid; g.lineWidth = L.hit ? 1.4 : 1; g.beginPath(); L.p.forEach(function(q, k){ if (k) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke(); });
+  CH.ions.forEach(function(o){ var q = o.L.p[Math.floor(o.s)]; if (q) sgnDot(q[0], q[1], -1, 2.6, p); });
+  var gr = g.createRadialGradient(PCX - 18, PCY - 18, 6, PCX, PCY, PA); gr.addColorStop(0, '#c9b49a'); gr.addColorStop(1, '#7a6650'); g.fillStyle = gr; g.beginPath(); g.arc(PCX, PCY, PA, 0, TAU); g.fill();
+  var n = Math.round(CH.q/chQs()*20); for (i=0; i<n; i++){ var a = -Math.PI/2 + (i - n/2 + 0.5)*0.32; sgnDot(PCX + (PA - 8)*Math.cos(a), PCY + (PA - 8)*Math.sin(a), -1, 3, p); }
+  arrow(470, 60, 470, 130, p.field, 2); lbl('ion drift (field E₀)', 478, 100, p, 'left'); lbl('particle, d = ' + CH.d + ' µm', PCX, PCY + PA + 18, p);
+  /* the charging curve */ var gx = 540, gy = 250, gw = 220, gh = 150; plotBox(gx, gy, gw, gh, 'charge q/q_s against time t/τ', p); txt('1', gx - 4, gy + 4, p.dim, 9, 'right'); txt('0', gx - 4, gy + gh, p.dim, 9, 'right'); txt('10', gx + gw, gy + gh + 12, p.dim, 9, 'center');
+  g.strokeStyle = p.dim; g.setLineDash([3, 3]); g.beginPath(); for (i=0; i<=100; i++){ var tt = i/10; if (i) g.lineTo(gx + tt/10*gw, gy + gh - tt/(1 + tt)*gh); else g.moveTo(gx, gy + gh); } g.stroke(); g.setLineDash([]);
+  g.strokeStyle = p.hi; g.lineWidth = 2; g.beginPath(); CH.hist.forEach(function(h, k){ var x = gx + Math.min(10, h[0])/10*gw, y = gy + gh - h[1]*gh; if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+  txt(CH.q/chQs() > 0.9 ? 'nearly saturated: the field lines now bend round the particle' : 'uncharged particles pull field lines in', PCX, 470, p.dim, 11, 'center'); }
+function chInfo(){ var qs = chQs(), d = CH.d*1e-6, cd = charges(d, CH.E0*1e5, CH.N*1e14*CH.t, CH.er), w = migr(d, CH.q, CH.E0*1e5);
+  var cells = [['field E₀', f(CH.E0, 1) + ' kV/cm'], ['particle diameter', CH.d + ' µm'], ['p = 3εr/(εr + 2)', f(chP(), 2)], ['saturation charge q_s', sig(qs/EL, 4) + ' e'], ['charge now', sig(CH.q/EL, 4) + ' e (' + f(100*CH.q/qs, 0) + '%)'], ['charging time τ', sig(chTau()*1000, 3) + ' ms'], ['diffusion charge so far', sig(cd.qd/EL, 3) + ' e'], ['migration velocity now', sig(w*100, 3) + ' cm/s']];
+  var st = CH.q/qs < 0.05 ? 'The uncharged particle bends the field lines towards itself, so ions stream onto its upper side. Press Run.' : CH.q/qs < 0.9 ? 'As charge builds up, it repels the incoming ions: fewer field lines end on the particle, and charging slows down.' : 'At the saturation charge no field lines end on the particle any more: field charging stops.';
+  var eq = 'Field charging: <b>q(t) = q_s · t/(t + τ)</b>, <b>q_s = pπε₀E₀d²</b>, <b>τ = 4ε₀/(N e μ)</b> (N: ion density, μ: ion mobility). A 2 µm particle in 3 kV/cm takes up a few hundred electrons in a few milliseconds. Small particles (below 0.3 µm) gain their charge mostly by diffusion: random collisions with ions.';
+  return [cells, st, eq]; }
+var M1 = { label:'CHARGING A PARTICLE', runLabel:'Run', init:chReset, reset:chReset, step:chStep, draw:drawCH, info:chInfo,
+  hint:function(){ return 'field charging (Pauthenier)'; },
+  enter:function(){ return 'One particle in the charging zone. Press Run: ions follow the field lines and land on the particle, until its own charge turns the field lines away.'; },
+  describe:function(){ return 'A brown sphere in the middle of the left half, with field lines coming from the top. Lines that end on the particle are highlighted; ions travel along them. Negative charges collect on its upper surface. On the right, a graph of charge against time rising towards saturation.'; },
+  build:function(){ return ['The charging zone', row('chE', 'electric field E₀', 1, 6, 0.1, CH.E0, f(CH.E0, 1) + ' kV/cm') + row('chN', 'ion density', 0.2, 5, 0.1, CH.N, f(CH.N, 1) + ' × 10¹⁴ /m³'), 'The particle', row('chD', 'diameter', 0.5, 10, 0.5, CH.d, CH.d + ' µm') + sel('chEr', 'material', [['2', 'oil (εr = 2)'], ['5', 'fly ash (εr = 5)'], ['80', 'conductor (εr → ∞)']], CH.er)]; },
+  wire:function(){ slide('chE', CH, 'E0', function(v){ return f(v, 1) + ' kV/cm'; }, chReset); slide('chN', CH, 'N', function(v){ return f(v, 1) + ' × 10¹⁴ /m³'; }, chReset); slide('chD', CH, 'd', function(v){ return v + ' µm'; }, chReset); on('chEr', 'change', function(){ CH.er = +this.value; chReset(); }); } };
+/* ══════════ tab 3: air purifiers in a room ══════════
+   Well-mixed room of volume Vr: dC/dt = -(CADR/Vr + k_dep) C, so C = C0 exp(-k t). CADR = single-pass efficiency x air flow.
+   Time runs 60 times faster than real (1 s = 1 min). Typical values; ozone figures are indicative. */
+var DEV = { twostage:{ name:'Two-stage electronic', eff:0.95, dirtyEff:0.55, o3:8, w:35, fan:true }, ionizer:{ name:'Ionizer only', eff:0, o3:30, w:5, fan:false }, hepa:{ name:'HEPA filter', eff:0.9997, o3:0, w:60, fan:true }, electret:{ name:'Electret filter', eff:0.93, o3:0, w:40, fan:true } };
+var RM = { dev:DEVICE, flow:200, vol:40, dirty:false, C:300, t:0, hist:[], runs:[], parts:[], kdep:0.2 };
+function rmCADR(){ var D = DEV[RM.dev]; if (RM.dev === 'ionizer') return 35; return (RM.dev === 'twostage' && RM.dirty ? D.dirtyEff : D.eff)*RM.flow; }   /* m^3/h; for the ionizer an effective value (particles end up on the walls) */
+function rmK(){ return rmCADR()/RM.vol + RM.kdep; }   /* per hour */
+function rmReset(){ if (RM.hist.length > 5) RM.runs.push({ dev:RM.dev, h:RM.hist.slice() }); if (RM.runs.length > 4) RM.runs.shift(); RM.C = 300; RM.t = 0; RM.hist = [[0, 300]]; RM.parts = []; for (var i=0; i<300; i++) RM.parts.push({ x:rnd(30, 470), y:rnd(60, 400), vx:rnd(-8, 8), vy:rnd(-8, 8), s:Math.random() }); }
+function rmStep(dt){ var tm = dt*60/3600, k = rmK(); RM.C *= Math.exp(-k*tm); RM.t += dt*60; if (RM.t/60 < 60 && (!RM.hist.length || RM.t - RM.hist[RM.hist.length - 1][0]*60 > 20)) RM.hist.push([RM.t/60, RM.C]);
+  var keep = Math.round(RM.C); while (RM.parts.length > keep){ var i = Math.floor(Math.random()*RM.parts.length); RM.parts.splice(i, 1); }
+  var D = DEV[RM.dev], px = 430, py = 360; RM.parts.forEach(function(q){ q.vx += gauss()*30*dt; q.vy += gauss()*30*dt; if (D.fan){ var dx = px - q.x, dy = py - q.y, r = Math.hypot(dx, dy) + 20; q.vx += dx/r*RM.flow/6*dt; q.vy += dy/r*RM.flow/6*dt; } q.vx *= 0.97; q.vy *= 0.97; q.x = clamp(q.x + q.vx*dt, 24, 476); q.y = clamp(q.y + q.vy*dt, 50, 410); });
+  if (RM.t/60 >= 60){ setRun(false); say('One hour. PM2.5 is now ' + f(RM.C, 1) + ' µg/m³. Restart to compare another device: the old curve stays on the graph.'); } }
+var RCOL = { twostage:'#3a8bff', ionizer:'#cc79a7', hepa:'#3ad08f', electret:'#e69f00' };
+function drawRM(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var D = DEV[RM.dev], i;
+  /* the room */ g.fillStyle = th.lm ? '#f3efe6' : '#1a1d24'; g.fillRect(20, 40, 460, 380); g.strokeStyle = p.dim; g.lineWidth = 3; g.strokeRect(20, 40, 460, 380); txt('A room (side view)', 24, 32, p.txt, 12, 'left', true);
+  g.fillStyle = th.lm ? '#c9b49a' : '#3a3024'; g.fillRect(60, 340, 140, 40); g.fillRect(70, 380, 10, 40); g.fillRect(180, 380, 10, 40); g.fillStyle = th.lm ? '#9bb' : '#345'; g.fillRect(260, 90, 90, 70);
+  if (RM.dev === 'ionizer'){ g.fillStyle = 'rgba(120,100,80,' + clamp((300 - RM.C)/300*0.35, 0, 0.35).toFixed(2) + ')'; g.fillRect(22, 42, 456, 6); g.fillRect(22, 42, 6, 376); g.fillRect(472, 42, 6, 376); lbl('particles settle on walls and furniture', 250, 60, p); }
+  /* the purifier */ g.fillStyle = th.lm ? '#e8ecf0' : '#3a4048'; g.fillRect(410, 300, 56, 112); g.strokeStyle = p.metal; g.lineWidth = 1; g.strokeRect(410, 300, 56, 112); for (i=0; i<6; i++){ g.beginPath(); g.moveTo(414, 312 + i*12); g.lineTo(462, 312 + i*12); g.stroke(); } lbl(D.name, 438, 292, p);
+  if (D.fan && U.run){ for (i=0; i<3; i++){ var ph = (perf()/600 + i/3) % 1; arrow(438, 300 - ph*60, 438, 280 - ph*60, p.good, 1.5, 5); } }
+  if (RM.dev === 'ionizer' || RM.dev === 'twostage'){ for (i=0; i<8; i++){ var ph2 = (perf()/900 + i/8) % 1; sgnDot(410 - ph2*120*(RM.dev === 'ionizer' ? 1.6 : 0.2), 320 + (i*13 % 80), RM.dev === 'ionizer' ? -1 : 1, 2.2, p); } }
+  RM.parts.forEach(function(q){ g.fillStyle = th.lm ? 'rgba(90,80,70,0.6)' : 'rgba(190,180,170,0.55)'; g.beginPath(); g.arc(q.x, q.y, 1.4 + q.s, 0, TAU); g.fill(); });
+  /* the decay graph */ var gx = 530, gy = 60, gw = 230, gh = 170; plotBox(gx, gy, gw, gh, 'PM2.5 (µg/m³) against time (min)', p);
+  txt('300', gx - 4, gy + 6, p.dim, 9, 'right'); txt('0', gx - 4, gy + gh, p.dim, 9, 'right'); [0, 20, 40, 60].forEach(function(m){ txt(String(m), gx + m/60*gw, gy + gh + 12, p.dim, 9, 'center'); });
+  g.strokeStyle = p.grid; g.beginPath(); g.moveTo(gx, gy + gh - 35/300*gh); g.lineTo(gx + gw, gy + gh - 35/300*gh); g.stroke(); txt('35 (daily guideline)', gx + gw - 2, gy + gh - 35/300*gh - 3, p.dim, 8, 'right');
+  RM.runs.concat([{ dev:RM.dev, h:RM.hist, cur:true }]).forEach(function(R){ g.strokeStyle = RCOL[R.dev]; g.lineWidth = R.cur ? 2.5 : 1.2; g.globalAlpha = R.cur ? 1 : 0.6; g.beginPath(); R.h.forEach(function(q, k){ var x = gx + q[0]/60*gw, y = gy + gh - q[1]/300*gh; if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); g.globalAlpha = 1; });
+  Object.keys(DEV).forEach(function(k, j){ g.fillStyle = RCOL[k]; g.fillRect(gx, gy + gh + 22 + j*14, 10, 8); txt(DEV[k].name, gx + 14, gy + gh + 30 + j*14, p.txt, 10); });
+  /* the inside of the device */ var ix = 530, iy = 330, iw = 230, ih = 130; plotBox(ix, iy, iw, ih, 'inside the ' + D.name.toLowerCase(), p); var t = perf()/1000;
+  if (RM.dev === 'twostage'){ for (i=0; i<3; i++){ g.fillStyle = p.txt; g.beginPath(); g.arc(ix + 30, iy + 25 + i*40, 2, 0, TAU); g.fill(); g.fillStyle = p.glow; g.globalAlpha = 0.3; g.beginPath(); g.arc(ix + 30, iy + 25 + i*40, 7, 0, TAU); g.fill(); g.globalAlpha = 1; } lbl('ionizer +7 kV', ix + 30, iy + ih - 4, p);
+    for (i=0; i<7; i++){ g.fillStyle = i % 2 ? p.metal : p.pos; g.fillRect(ix + 90, iy + 8 + i*17, 120, 3); } lbl('plates: charged / grounded', ix + 150, iy + ih - 4, p);
+    for (i=0; i<10; i++){ var u = (t*0.4 + i/10) % 1, x = ix + 10 + u*210, y = iy + 15 + (i*37 % 100); if (x > ix + 90) y += (x - ix - 90)*0.15*(i % 2 ? 1 : -1); g.fillStyle = sizeCol(1e-6, p); g.beginPath(); g.arc(x, Math.min(y, iy + ih - 12), 2.2, 0, TAU); g.fill(); if (x > ix + 32) sgnDot(x + 4, y - 4, 1, 1.6, p); } }
+  else if (RM.dev === 'ionizer'){ for (i=0; i<3; i++){ g.strokeStyle = p.metal; g.beginPath(); g.moveTo(ix + 20, iy + 30 + i*35); g.lineTo(ix + 50, iy + 30 + i*35); g.stroke(); } for (i=0; i<16; i++){ var u2 = (t*0.6 + i/16) % 1; sgnDot(ix + 52 + u2*160, iy + 20 + (i*29 % 90), -1, 2, p); } lbl('needles at −6 kV spray ions into the room', ix + iw/2, iy + ih - 4, p); }
+  else { for (i=0; i<26; i++){ var fx = ix + 90 + (i % 5)*12 + (Math.floor(i/5) % 2)*6, fy = iy + 12 + Math.floor(i/5)*20; g.strokeStyle = th.lm ? '#888' : '#bbb'; g.lineWidth = 1; g.beginPath(); g.arc(fx, fy, 3.5, 0, TAU); g.stroke(); if (RM.dev === 'electret'){ sgnDot(fx - 4, fy, 1, 1.5, p); sgnDot(fx + 4, fy, -1, 1.5, p); } }
+    for (i=0; i<10; i++){ var u3 = (t*0.4 + i/10) % 1, xx = ix + 10 + u3*200, yy = iy + 15 + (i*37 % 100); if (xx > ix + 95 && i % 4 !== 0) xx = ix + 95 + (i % 3)*10; g.fillStyle = sizeCol(0.3e-6, p); g.beginPath(); g.arc(xx, yy, 2, 0, TAU); g.fill(); }
+    lbl(RM.dev === 'electret' ? 'permanently charged fibres attract particles' : 'a dense mat of fine fibres traps particles', ix + iw/2, iy + ih - 4, p); } }
+function rmInfo(){ var D = DEV[RM.dev], k = rmK(), cadr = rmCADR();
+  var cells = [['PM2.5 now', f(RM.C, 1) + ' µg/m³'], ['time', f(RM.t/60, 1) + ' min'], ['clean-air delivery rate', f(cadr, 0) + ' m³/h'], ['air changes per hour', f(cadr/RM.vol, 1)], ['decay constant k', f(k, 2) + ' per hour'], ['half-life', f(60*Math.log(2)/k, 1) + ' min'], ['ozone added (typical)', D.o3 ? '≈' + D.o3 + ' ppb' : 'none'], ['power (typical)', D.w + ' W']];
+  var st = RM.dev === 'ionizer' ? 'An ionizer charges the particles, which then stick to walls, curtains and furniture: the air gets cleaner, the room gets dirtier, and some ozone is made.' : RM.dev === 'twostage' ? 'The fan pulls air through: a positive corona charges the particles, then charged plates collect them. Low pressure drop, washable plates' + (RM.dirty ? '; dirty plates collect far less.' : '.') : RM.dev === 'hepa' ? 'A HEPA filter catches 99.97% of 0.3 µm particles mechanically: no electrostatics, but a higher pressure drop and filter replacements.' : 'Electret fibres carry permanent charges that attract particles, so an open filter catches fine particles with little resistance to the air: the same trick as in N95 masks.';
+  var eq = 'In a well-mixed room: <b>C(t) = C₀ e<sup>−kt</sup></b>, <b>k = CADR/V + k_dep</b>, CADR = single-pass efficiency × air flow. Plot ln C against t: the slope is −k.';
+  return [cells, st, eq]; }
+var LABR = { title:'Data: PM2.5 against time', note:'Each measurement records the time (minutes) and the PM2.5 concentration, read with a monitor uncertainty of about 3%. The graph plots ln C against t: the slope is −k (per minute); ×60 gives k per hour, so CADR = (k − k_dep) V.',
+  xh:'t (min)', yh:'C (µg/m³)', fx:function(v){ return f(v, 1); }, fy:function(v){ return f(v, 1); }, Xh:'t (min)', Yh:'ln C', X:function(r){ return r.x; }, Y:function(r){ return Math.log(Math.max(1e-3, r.y)); }, Xn:'t', Xu:'min', Yn:'ln C', Yu:'', su:'per min', iu:'', an:'C', au:'µg/m³', avg:function(r){ return r.y; } };
+var M2 = { label:'AIR PURIFIERS', runLabel:'Start', init:rmReset, reset:rmReset, step:rmStep, draw:drawRM, info:rmInfo, lab:LABR, labKey:'room',
+  beforeRun:function(){ if (RM.t/60 >= 60) rmReset(); },
+  hint:function(){ return DEV[RM.dev].name.toLowerCase() + ' · ' + RM.vol + ' m³ room'; },
+  enter:function(){ return 'Air purifiers: a smoky room (300 µg/m³ of fine particles). Press Start and watch the concentration fall; then compare the devices.'; },
+  describe:function(){ return 'A room seen from the side with smoke particles, a table, a window and a purifier in the corner. At the top right, a graph of PM2.5 against time with one curve per run; below it, a close-up of the inside of the purifier.'; },
+  record:function(){ return { x:+(RM.t/60).toFixed(1), y:+(RM.C*(1 + 0.03*gauss())).toFixed(1) }; },
+  build:function(){ return ['The purifier', sel('rmD', 'device', Object.keys(DEV).map(function(k){ return [k, DEV[k].name]; }), RM.dev) + row('rmF', 'fan air flow', 50, 400, 10, RM.flow, RM.flow + ' m³/h') + chk('rmDi', 'dirty collector plates (two-stage only)', RM.dirty),
+    'The room', row('rmV', 'room volume', 20, 120, 5, RM.vol, RM.vol + ' m³') + brow(btn('rmP', 'Add a puff of smoke')) + note('Time runs 60 times faster than real: 1 second = 1 minute.')]; },
+  wire:function(){ on('rmD', 'change', function(){ RM.dev = this.value; rmReset(); say(DEV[RM.dev].name + '. Press Start.'); }); slide('rmF', RM, 'flow', function(v){ return v + ' m³/h'; }); on('rmDi', 'change', function(){ RM.dirty = this.checked; }); slide('rmV', RM, 'vol', function(v){ return v + ' m³'; });
+    on('rmP', 'click', function(){ RM.C = Math.min(600, RM.C + 150); for (var i=0; i<150; i++) RM.parts.push({ x:rnd(60, 200), y:rnd(300, 340), vx:rnd(-20, 20), vy:rnd(-30, 0), s:Math.random() }); say('A puff of smoke: +150 µg/m³.'); }); } };
+var MODS = [M0, M1, M2];
+function saveExtra(){ return null; }
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('epPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('epCtlT').textContent = b[0]; el('epCtl').innerHTML = b[1]; el('epCtl2T').textContent = b[2]; el('epCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('epLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('epLabT').textContent = LAB.title; el('epLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('epRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('epStatus').textContent = r[1]; el('epEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('epT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('epLab').textContent = M.label; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('epT' + i, 'click', function(){ tab(i); }); })(k0);
+on('epPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('epRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('epSpd', 'input', function(){ U.spd = +this.value; el('epSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('epLbl', 'change', function(){ U.lbl = this.checked; });
+on('epDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('ep_hc'), th.hc); ROOT.classList.toggle(cls('ep_lm'), th.lm); ROOT.classList.toggle(cls('ep_fs1'), th.fs === 1); ROOT.classList.toggle(cls('ep_fs2'), th.fs === 2);
+  [['hc', 'epBtnHC'], ['lm', 'epBtnLM'], ['cb', 'epBtnCB'], ['nr', 'epBtnNR'], ['fs', 'epBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('ep_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('epBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('epBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('epNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'epBtnHC'], ['lm', 'epBtnLM'], ['cb', 'epBtnCB'], ['nr', 'epBtnNR'], ['fs', 'epBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('epDescBtn', 'click', function(){ var d = el('epDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('epHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('epRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

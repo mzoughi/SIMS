@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensors</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, sensors, RTD, thermistor, thermocouple, Seebeck, strain gauge, Wheatstone bridge, load cell, capacitive touchscreen, photodiode, LDR, inverse square law, Hall effect, MEMS accelerometer, calibration, simulation">
+<meta name="description" content="How common sensors work and how they are calibrated: RTD, thermistor and thermocouple, strain gauges in a load cell, capacitive touchscreens, photodiodes and LDRs, Hall-effect sensors and MEMS accelerometers, with data tables.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>SENSOR</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$sensor</code>. Presets: <a href="?tab=0&amp;sensor=rtd">Pt100</a> &middot; <a href="?tab=0&amp;sensor=ntc">thermistor</a> &middot; <a href="?tab=0&amp;sensor=tc">thermocouple</a> &middot; <a href="?tab=1">load cell</a> &middot; <a href="?tab=2">touchscreen</a> &middot; <a href="?tab=3">light</a> &middot; <a href="?tab=4">Hall effect</a> &middot; <a href="?tab=5">accelerometer</a>. Companions: <a href="electrostatics-piezoelectricity.html">piezoelectricity</a> &middot; <a href="emeasurement-multimeter.html">the multimeter</a>.</div><div id="snRoot" class="sn_root" role="region" aria-label="How sensors work">
+<div class="sn_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="sn_a11ybtn" id="snBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="sn_a11ybtn" id="snBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="sn_a11ybtn" id="snBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="sn_a11ybtn" id="snBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="sn_a11ybtn sn_a11yon" id="snBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="sn_header"><p class="sn_h1">Sensors</p><p class="sn_sub">temperature &middot; strain &middot; touch &middot; light &middot; magnetic field &middot; acceleration</p></div>
+<div class="sn_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="sn_tab" id="snT0" aria-selected="true">1. Temperature</button>
+<button type="button" role="tab" class="sn_tab" id="snT1" aria-selected="false">2. Strain gauge</button>
+<button type="button" role="tab" class="sn_tab" id="snT2" aria-selected="false">3. Touchscreen</button>
+<button type="button" role="tab" class="sn_tab" id="snT3" aria-selected="false">4. Light</button>
+<button type="button" role="tab" class="sn_tab" id="snT4" aria-selected="false">5. Hall effect</button>
+<button type="button" role="tab" class="sn_tab" id="snT5" aria-selected="false">6. Accelerometer</button>
+</div>
+<div class="sn_diag"><div class="sn_dlabel"><b id="snLab"></b><span id="snHint"></span></div>
+<canvas id="snCv" width="780" height="480" role="img" aria-label="The selected part of the simulation: a water bath with a temperature sensor, a load cell with strain gauges and a bridge, a capacitive touchscreen grid, a lamp and a light sensor on a rail, a Hall plate with a magnet or a bicycle wheel, or a MEMS accelerometer in a tilted phone. The status line, the readout and the narration describe it." aria-describedby="snStatus"></canvas></div>
+<div class="sn_status" id="snStatus" role="status" aria-live="polite"></div>
+<div class="sn_bbar">
+<button type="button" class="sn_btn sn_kick" id="snPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="sn_btn" id="snRst">Restart</button>
+<label>speed <input type="range" id="snSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="snSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="snLbl" checked> labels</label>
+<button type="button" class="sn_btn" id="snDsc">Describe</button>
+</div>
+<div class="sn_panels"><div class="sn_panel"><div class="sn_ptitle" id="snCtlT">Controls</div><div class="sn_pbody" id="snCtl"></div></div>
+<div class="sn_panel"><div class="sn_ptitle" id="snCtl2T">More</div><div class="sn_pbody" id="snCtl2"></div></div></div>
+<div class="sn_read" id="snRead" aria-label="Readout"></div>
+<div class="sn_lab" id="snLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="sn_ptitle" id="snLabT">Data</div>
+<div class="sn_labbody">
+<div class="sn_brow"><button type="button" class="sn_btn sn_kick" id="snRec" aria-pressed="true">Record this measurement</button><button type="button" class="sn_btn" id="snUndo">Delete the last</button><button type="button" class="sn_btn" id="snClr">Clear all</button></div>
+<p class="sn_note" id="snLabNote"></p>
+<div class="sn_labgrid"><div class="sn_tbl" id="snTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="sn_gr" id="snGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="sn_fit" id="snFit" aria-live="polite"></div>
+<div class="sn_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="sn_btn" id="snSSlope">slope &plusmn; uncertainty</button><button type="button" class="sn_btn" id="snSInt">intercept &plusmn; uncertainty</button><button type="button" class="sn_btn" id="snSAvg">average &plusmn; std. deviation</button><button type="button" class="sn_btn" id="snSData">the data</button></div>
+<div class="sn_msg" id="snLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="sn_eqs" id="snEq"></div>
+<div id="snNar" class="sn_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="sn_descwrap">
+<button type="button" class="sn_descbtn" id="snDescBtn" aria-expanded="false" aria-controls="snDesc">&#9656; SIM DESCRIPTION</button>
+<div class="sn_desc" id="snDesc" role="region" aria-labelledby="snDescBtn" style="display:none">
+<p>A <b>sensor</b> turns a physical quantity (temperature, force, touch, light, magnetic field, acceleration) into an electrical signal, usually a change of resistance, capacitance, voltage or current. Every sensor is described by a few characteristics: its <b>range</b>, its <b>sensitivity</b> (output change per unit input), its <b>linearity</b>, its <b>resolution</b>, its <b>response time</b>, and how it is <b>calibrated</b> against known standards. Each part of this simulation shows one family of sensors, with the physics behind it and, in several parts, a calibration experiment.</p>
+<p><b>1. Temperature.</b> A platinum <b>RTD</b> (Pt100) changes resistance almost linearly, `R = R_0(1 + alpha T)` with `alpha = 0.00385 "/°C"`: precise and stable. An <b>NTC thermistor</b> is a semiconductor whose resistance falls steeply, `R = R_0 e^(beta(1//T - 1//T_0))`: sensitive and cheap but non-linear; a graph of `ln R` against `1//T` gives `beta`. A <b>thermocouple</b> joins two metals: the temperature difference between its hot and cold junctions gives a small voltage (the Seebeck effect, about 41 &micro;V/&deg;C for type K). Each sensor also takes time to reach the temperature of the bath (its time constant), so readings must be allowed to settle.</p>
+<p><b>2. Strain gauges and load cells.</b> A foil strain gauge is a zig-zag metal track glued to a surface: when the surface stretches by the strain `epsilon`, the track gets longer and thinner and its resistance rises by `Delta R // R = GF * epsilon` (gauge factor about 2). In a load cell the gauges sit on a bending beam, where `epsilon = 6 F L // (Y b h^2)`. The changes are tiny (millionths), so the gauges are connected in a <b>Wheatstone bridge</b>, whose output for a full bridge is `V_"out" = V_"ex" GF epsilon`. Using four gauges also cancels the effect of temperature. Students calibrate with known masses, fit the line, and find a mystery mass.</p>
+<p><b>3. Capacitive touchscreens.</b> Under the glass is a grid of transparent electrodes. Each crossing of a drive row and a sense column forms a small capacitor (about 2 pF). A finger, a conductor connected to the body, draws away part of the field and lowers the mutual capacitance of the nearby crossings by a fraction of a picofarad. The controller scans the grid and finds the touch from the weighted centre of the changes, more precisely than the electrode spacing. A glove keeps the finger too far away; a water drop gives a small false signal that a threshold rejects.</p>
+<p><b>4. Light sensors.</b> In a <b>photodiode</b>, each absorbed photon frees an electron&ndash;hole pair, so the current is proportional to the light power, `I = Re * E * A`: fast and linear. A <b>light-dependent resistor</b> (LDR) has a resistance that falls as the light increases: slow, non-linear and cheap. For a small lamp the irradiance falls as `E = P // (4 pi d^2)`; a graph of photocurrent against `1//d^2` is a straight line, and ambient light shows up as the intercept.</p>
+<p><b>5. Hall-effect sensors.</b> A current flows through a thin semiconductor plate. A magnetic field pushes the moving charges sideways until the electric field of the separated charges balances the magnetic force, `qE = qvB`, giving the Hall voltage `V_H = I B // (n q t)`. Hall sensors detect magnets: phone covers, compasses, wheel-speed sensors for ABS and bicycle speedometers, which count one pulse per wheel turn.</p>
+<p><b>6. MEMS accelerometers.</b> A silicon proof mass of about a microgram hangs on springs between fixed comb fingers. An acceleration shifts it by `x = m a // k`, a few nanometres; one set of gaps narrows and the other widens, and the circuit measures the difference of the two capacitances, `C_1 - C_2 approx 2 C_0 x // g_0`, a few femtofarads. Tilting the phone changes the component of gravity along the axis, `a = g sin theta`. On a phone or tablet the simulation can read the device's own accelerometer.</p>
+<p>The data tables give the slope and intercept with their uncertainties and the average with its standard deviation, can send them to the answer boxes, and are kept when the page is submitted or reloaded. Values are typical rather than for particular devices.</p>
+
+</div></div>
+</div><!-- #snRoot -->
+<style>
+#snRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#snRoot * { box-sizing:border-box; }
+#snRoot.sn_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#snRoot.sn_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#snRoot .sn_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#snRoot .sn_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#snRoot .sn_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#snRoot .sn_header { text-align:center; }
+#snRoot .sn_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#snRoot .sn_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#snRoot .sn_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#snRoot .sn_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#snRoot .sn_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#snRoot .sn_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#snRoot .sn_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#snRoot .sn_dlabel b { color:var(--c-accent); }
+#snRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#snRoot .sn_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#snRoot .sn_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#snRoot .sn_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#snRoot .sn_btn:hover { border-color:var(--c-accent); }
+#snRoot .sn_btn[aria-pressed="true"], #snRoot .sn_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#snRoot .sn_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#snRoot .sn_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#snRoot .sn_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#snRoot .sn_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#snRoot .sn_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#snRoot .sn_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#snRoot .sn_ctrl { display:flex; flex-direction:column; gap:3px; }
+#snRoot .sn_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#snRoot .sn_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#snRoot .sn_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#snRoot .sn_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#snRoot .sn_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#snRoot .sn_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#snRoot .sn_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#snRoot .sn_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#snRoot .sn_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#snRoot .sn_series div.sn_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#snRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#snRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#snRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#snRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#snRoot .sn_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#snRoot .sn_read > div { min-width:0; }
+#snRoot .sn_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#snRoot .sn_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#snRoot .sn_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#snRoot .sn_eqs b { color:var(--c-val); }
+#snRoot .sn_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#snRoot .sn_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#snRoot .sn_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#snRoot .sn_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#snRoot .sn_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#snRoot .sn_desc p { margin:0 0 9px; }
+#snRoot button:focus-visible, #snRoot input:focus-visible, #snRoot select:focus-visible, #snRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #snRoot .sn_panels { grid-template-columns:minmax(0,1fr); } #snRoot .sn_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #snRoot .sn_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #snRoot input[type=range] { height:8px; } #snRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #snRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #snRoot .sn_a11ybtn { min-height:40px; } #snRoot input[type=checkbox] { width:22px; height:22px; } #snRoot .sn_btn { min-height:42px; } }
+#snRoot.sn_fs1 { zoom:1.12; } #snRoot.sn_fs2 { zoom:1.25; }
+#snRoot .sn_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#snRoot .sn_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#snRoot .sn_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#snRoot .sn_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#snRoot .sn_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#snRoot .sn_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#snRoot .sn_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#snRoot .sn_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#snRoot .sn_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#snRoot .sn_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#snRoot .sn_fit b { color:var(--c-val); }
+#snRoot .sn_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#snRoot .sn_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #snRoot .sn_labgrid { grid-template-columns:minmax(0,1fr); } }
+</style>
+<script>
+var snSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB:    the part shown first: 0 (temperature), 1 (strain gauge and load cell), 2 (capacitive touchscreen), 3 (light sensors), 4 (Hall effect), 5 (MEMS accelerometer)
+   SENSOR: the temperature sensor in part 1: 'rtd', 'ntc' or 'tc'
+   In MOM, the variables $tab and $sensor, when set, replace these defaults.
+   Parts 1, 2 and 4 keep their own data tables (one per temperature sensor); all send to the answer boxes below.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, TEMPSENSOR = 'rtd';
+var MOM = { tab:'', sensor:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('snRoot'), cv = el('snCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('snNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('sn_flabel') + '">' + a + '</div><div class="' + cls('sn_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('sn_ctrl') + '"><div class="' + cls('sn_ctrlhdr') + '"><label class="' + cls('sn_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('sn_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('sn_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('sn_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('sn_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('sn_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('sn_ctrl') + '"><label class="' + cls('sn_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('sn_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('snLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('snTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('snTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('snFit').innerHTML = t; el('snSSlope').disabled = el('snSInt').disabled = F.m === undefined; el('snSAvg').disabled = S.n < 2; el('snSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('snGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('snRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('snUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('snClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('snSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('snSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('snSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('snSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'snSSlope'], ['intercept', 'snSInt'], ['mean', 'snSAvg'], ['data', 'snSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'snSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); TEMPSENSOR = setting('sensor', TEMPSENSOR, MOM.sensor); if (['rtd', 'ntc', 'tc'].indexOf(TEMPSENSOR) < 0) TEMPSENSOR = 'rtd';
+/* ══════════ tab 1: temperature sensors ══════════
+   Pt100 RTD: R = 100 (1 + 0.00385 T) ohm. NTC thermistor: R = 10 k exp(3950 (1/T - 1/298.15)), T in kelvin. Type K thermocouple: about 41 uV/C relative to the
+   cold junction at 0 C (a simple polynomial fit). The probe follows the bath with a time constant (bead thermistor fastest). */
+var TS = { s:TEMPSENSOR, bath:20, probe:20, t:0, hist:[] };
+var TSD = { rtd:{ name:'Pt100 resistance thermometer (RTD)', tau:4 }, ntc:{ name:'NTC thermistor (10 kΩ)', tau:1.5 }, tc:{ name:'Type K thermocouple', tau:0.8 } };
+function rtdR(T){ return 100*(1 + 0.00385*T); } function ntcR(T){ return 10000*Math.exp(3950*(1/(T + 273.15) - 1/298.15)); } function tcV(T){ return 39.45e-3*T + 2.4e-5*T*T - 4e-8*T*T*T; }   /* mV */
+function tsOut(T){ if (TS.s === 'rtd') return rtdR(T); if (TS.s === 'ntc') return ntcR(T); return tcV(T); }
+function tsDiv(R){ return 3.3*R/(R + (TS.s === 'rtd' ? 1000 : 10000)); }
+function tsStep(dt){ TS.t += dt; TS.probe += (TS.bath - TS.probe)*(1 - Math.exp(-dt/TSD[TS.s].tau)); TS.hist.push([TS.t, TS.bath, TS.probe]); while (TS.hist.length && TS.hist[0][0] < TS.t - 20) TS.hist.shift(); }
+function drawTS(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var i, T = TS.probe, out = tsOut(T);
+  txt(TSD[TS.s].name, 12, 20, p.txt, 12, 'left', true);
+  /* bath */ var bx = 40, by = 160, bw = 200, bh = 200, hot = clamp((TS.bath + 20)/140, 0, 1); g.fillStyle = 'rgba(' + Math.round(60 + 190*hot) + ',' + Math.round(120 - 40*hot) + ',' + Math.round(230 - 190*hot) + ',0.45)'; g.fillRect(bx, by, bw, bh); g.strokeStyle = p.metal; g.lineWidth = 3; g.beginPath(); g.moveTo(bx, by - 20); g.lineTo(bx, by + bh); g.lineTo(bx + bw, by + bh); g.lineTo(bx + bw, by - 20); g.stroke();
+  if (TS.bath > 95) for (i=0; i<8; i++){ var u = (perf()/700 + i/8) % 1; g.strokeStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.arc(bx + 20 + i*22, by + bh - u*bh, 3 + u*3, 0, TAU); g.stroke(); }
+  if (TS.bath < 0){ g.fillStyle = 'rgba(220,240,255,0.5)'; for (i=0; i<6; i++) g.fillRect(bx + 15 + i*30, by + 10 + (i % 2)*30, 20, 14); }
+  lbl('bath ' + f(TS.bath, 0) + ' °C', bx + bw/2, by + bh + 18, p);
+  /* probe */ g.strokeStyle = p.metal; g.lineWidth = 6; g.beginPath(); g.moveTo(bx + bw/2, 60); g.lineTo(bx + bw/2, by + 120); g.stroke(); g.fillStyle = TS.s === 'ntc' ? '#3a2a20' : (TS.s === 'tc' ? '#c08040' : '#e8e8e8'); g.beginPath(); g.arc(bx + bw/2, by + 124, 7, 0, TAU); g.fill(); lbl('sensor tip ' + f(T, 1) + ' °C', bx + bw/2 + 14, by + 128, p, 'left');
+  /* circuit */ var cx = 300, cy = 70; g.fillStyle = p.panel; g.fillRect(cx, cy, 200, 140); g.strokeStyle = p.grid; g.strokeRect(cx, cy, 200, 140); txt('the circuit', cx + 6, cy + 14, p.dim, 10, 'left', true);
+  g.strokeStyle = p.txt; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx + bw/2, 60); g.lineTo(cx + 20, 60); g.lineTo(cx + 20, cy + 40); g.stroke();
+  if (TS.s === 'tc'){ txt('hot junction in the bath,', cx + 20, cy + 50, p.txt, 11); txt('cold junction at 0 °C (or compensated)', cx + 20, cy + 66, p.txt, 11); txt('Seebeck voltage:', cx + 20, cy + 96, p.dim, 11); txt(f(out, 3) + ' mV', cx + 20, cy + 122, p.hi, 18, 'left', true); }
+  else { txt('3.3 V → ' + (TS.s === 'rtd' ? '1 kΩ' : '10 kΩ') + ' → sensor → 0 V', cx + 14, cy + 44, p.txt, 11); txt('sensor resistance: ' + (out >= 1000 ? f(out/1000, 3) + ' kΩ' : f(out, 2) + ' Ω'), cx + 14, cy + 70, p.txt, 11); txt('voltage across the sensor:', cx + 14, cy + 96, p.dim, 11); txt(f(tsDiv(out), 3) + ' V', cx + 14, cy + 122, p.hi, 18, 'left', true); }
+  /* calibration curve */ var gx = 560, gy = 60, gw = 200, gh = 150; plotBox(gx, gy, gw, gh, TS.s === 'tc' ? 'voltage (mV) against T (°C)' : 'resistance against T (°C)', p); var ymax = TS.s === 'rtd' ? 160 : TS.s === 'ntc' ? 100000 : 5.2, ymin = TS.s === 'rtd' ? 80 : 0;
+  g.strokeStyle = p.hi; g.lineWidth = 2; g.beginPath(); for (i=0; i<=60; i++){ var Tt = -20 + i*140/60, v = tsOut(Tt), y = TS.s === 'ntc' ? gy + gh - (Math.log10(v) - 2)/3*gh : gy + gh - (v - ymin)/(ymax - ymin)*gh; if (i) g.lineTo(gx + i/60*gw, clamp(y, gy, gy + gh)); else g.moveTo(gx, clamp(y, gy, gy + gh)); } g.stroke();
+  var yc = TS.s === 'ntc' ? gy + gh - (Math.log10(out) - 2)/3*gh : gy + gh - (out - ymin)/(ymax - ymin)*gh; g.fillStyle = p.field; g.beginPath(); g.arc(gx + (T + 20)/140*gw, clamp(yc, gy, gy + gh), 4, 0, TAU); g.fill();
+  txt('−20', gx, gy + gh + 12, p.dim, 9, 'center'); txt('120', gx + gw, gy + gh + 12, p.dim, 9, 'center'); txt(TS.s === 'ntc' ? '100 kΩ (log)' : TS.s === 'rtd' ? '160 Ω' : '5 mV', gx + 2, gy + 10, p.dim, 9); txt(TS.s === 'ntc' ? '100 Ω' : TS.s === 'rtd' ? '80 Ω' : '0', gx + 2, gy + gh - 3, p.dim, 9);
+  /* response */ var rx = 300, ry = 280, rw = 460, rh = 150; plotBox(rx, ry, rw, rh, 'bath (dashed) and sensor reading against time, last 20 s', p); function RY(v){ return ry + rh - (v + 20)/140*rh; }
+  g.strokeStyle = p.dim; g.setLineDash([4, 3]); g.lineWidth = 1.5; g.beginPath(); TS.hist.forEach(function(h, k){ var x = rx + (h[0] - TS.t + 20)/20*rw; if (k) g.lineTo(x, RY(h[1])); else g.moveTo(x, RY(h[1])); }); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = p.field; g.lineWidth = 2; g.beginPath(); TS.hist.forEach(function(h, k){ var x = rx + (h[0] - TS.t + 20)/20*rw; if (k) g.lineTo(x, RY(h[2])); else g.moveTo(x, RY(h[2])); }); g.stroke(); }
+function tsInfo(){ var T = TS.probe, out = tsOut(T), dT = 0.5, sens = (tsOut(T + dT) - tsOut(T - dT))/(2*dT);
+  var cells = [['sensor', TSD[TS.s].name.split(' (')[0]], ['bath temperature', f(TS.bath, 1) + ' °C'], ['sensor temperature', f(T, 2) + ' °C'], [TS.s === 'tc' ? 'output' : 'resistance', TS.s === 'tc' ? f(out, 3) + ' mV' : (out >= 1000 ? f(out/1000, 3) + ' kΩ' : f(out, 2) + ' Ω')], ['sensitivity', TS.s === 'tc' ? f(sens*1000, 1) + ' µV/°C' : sig(sens, 3) + ' Ω/°C'], ['response time τ', TSD[TS.s].tau + ' s'], ['useful range', TS.s === 'rtd' ? '−200 to 850 °C' : TS.s === 'ntc' ? '−50 to 150 °C' : '−200 to 1250 °C'], ['linearity', TS.s === 'rtd' ? 'very good' : TS.s === 'ntc' ? 'poor (exponential)' : 'good']];
+  var st = Math.abs(TS.bath - TS.probe) > 0.5 ? 'The sensor is still catching up with the bath: wait for it to settle before you record (response time).' : (TS.s === 'rtd' ? 'The resistance of platinum rises almost linearly with temperature: precise and stable, used as a reference.' : TS.s === 'ntc' ? 'The thermistor’s resistance falls steeply as it warms: very sensitive, cheap, but non-linear. Found in phones, batteries, thermostats.' : 'Two different metals joined at a hot and a cold junction give a small voltage (the Seebeck effect): rugged, wide range, used in ovens and engines.');
+  var eq = TS.s === 'rtd' ? '<b>R = R₀(1 + αT)</b>, R₀ = 100 Ω, α = 0.00385 /°C. Record R against T: the slope is R₀α.' : TS.s === 'ntc' ? '<b>R = R₀ e<sup>β(1/T − 1/T₀)</sup></b> (T in kelvin), R₀ = 10 kΩ at 25 °C, β = 3950 K. The graph of ln R against 1/T has slope β.' : 'Seebeck voltage <b>V ≈ S·(T_hot − T_cold)</b>, S ≈ 41 µV/°C for type K. The slope of V against T gives S.';
+  return [cells, st, eq]; }
+var LABT = { rtd:{ title:'Data: Pt100 resistance against temperature', note:'Each measurement records the bath temperature and the sensor reading (with a little measurement noise). Wait for the reading to settle. The slope is R₀α in Ω/°C.', xh:'T (°C)', yh:'R (Ω)', fx:function(v){ return f(v, 1); }, fy:function(v){ return f(v, 2); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'T', Xu:'°C', Yn:'R', Yu:'Ω', su:'Ω/°C', iu:'Ω', an:'R', au:'Ω', avg:function(r){ return r.y; } },
+  ntc:{ title:'Data: thermistor resistance against temperature', note:'Each measurement records the bath temperature and the resistance. The graph plots ln R against 1/T (T in kelvin): the slope is β, in kelvin.', xh:'T (°C)', yh:'R (Ω)', fx:function(v){ return f(v, 1); }, fy:function(v){ return sig(v, 5); }, Xh:'1/T (1/K)', Yh:'ln R', X:function(r){ return 1/(r.x + 273.15); }, Y:function(r){ return Math.log(r.y); }, Xn:'1/T', Xu:'1/K', Yn:'ln R', Yu:'', su:'K', iu:'', an:'R', au:'Ω', avg:function(r){ return r.y; } },
+  tc:{ title:'Data: thermocouple voltage against temperature', note:'Each measurement records the bath temperature and the thermocouple voltage. The slope is the Seebeck coefficient, in mV/°C (×1000 for µV/°C).', xh:'T (°C)', yh:'V (mV)', fx:function(v){ return f(v, 1); }, fy:function(v){ return f(v, 3); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'T', Xu:'°C', Yn:'V', Yu:'mV', su:'mV/°C', iu:'mV', an:'V', au:'mV', avg:function(r){ return r.y; } } };
+var M0 = { label:'TEMPERATURE', runLabel:'Run', init:function(){}, reset:function(){ TS.hist = []; TS.probe = TS.bath; }, step:tsStep, draw:drawTS, info:tsInfo, autoRun:true, lab:LABT[TS.s], labKey:'t_' + TS.s,
+  hint:function(){ return 'resistive and thermoelectric sensors'; }, enter:function(){ return 'Temperature sensors. Change the bath temperature and watch the sensor follow, then record a calibration.'; },
+  describe:function(){ return 'A water bath with a sensor probe, the measuring circuit with its reading, a calibration curve with the present point, and a graph of the bath and sensor temperatures against time.'; },
+  record:function(){ var out = tsOut(TS.probe); return { x:TS.bath, y:+(TS.s === 'tc' ? out + 0.002*gauss() : out*(1 + 0.0005*gauss())).toPrecision(6) }; },
+  build:function(){ return ['The sensor', sel('tsS', 'sensor', Object.keys(TSD).map(function(k){ return [k, TSD[k].name]; }), TS.s) + note('Each sensor keeps its own data table.'), 'The bath', row('tsB', 'bath temperature', -20, 120, 1, TS.bath, TS.bath + ' °C') + brow(btn('tsIce', 'Ice water (0 °C)') + btn('tsBoil', 'Boiling (100 °C)'))]; },
+  wire:function(){ on('tsS', 'change', function(){ TS.s = this.value; M0.lab = LABT[TS.s]; M0.labKey = 't_' + TS.s; TS.probe = 20; build(); }); slide('tsB', TS, 'bath', function(v){ return v + ' °C'; });
+    on('tsIce', 'click', function(){ TS.bath = 0; el('tsB').value = 0; el('tsBv').textContent = '0 °C'; }); on('tsBoil', 'click', function(){ TS.bath = 100; el('tsB').value = 100; el('tsBv').textContent = '100 °C'; }); } };
+/* ══════════ tab 2: strain gauges and the load cell ══════════
+   An aluminium beam (length to the gauges 80 mm, width 12 mm, thickness 4 mm, Y = 69 GPa) bends under a mass. Surface strain e = 6 F L/(Y b h^2).
+   Gauge factor 2: dR/R = 2 e. Bridge output: quarter bridge V/4 GF e, half V/2 GF e, full V GF e. Excitation 5 V. */
+var LC = { m:0, unk:false, cfg:'full', Tdrift:0, unkM:0 };
+function lcStrain(){ var F = (LC.m + (LC.unk ? LC.unkM : 0))*1e-3*9.81; return 6*F*0.08/(69e9*0.012*0.004*0.004); }
+function lcV(){ var e = lcStrain(), k = { quarter:0.25, half:0.5, full:1 }[LC.cfg], drift = LC.cfg === 'quarter' ? 5*0.25*2*(LC.Tdrift*12e-6) : 0; return 5*k*2*e + drift; }   /* volts; an uncompensated gauge on aluminium drifts 12 microstrain per C */
+function drawLC(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var e = lcStrain(), V = lcV(), i, defl = clamp(e*1e5, 0, 60);
+  txt('A load cell: strain gauges on a bending beam', 12, 20, p.txt, 12, 'left', true);
+  g.fillStyle = p.dark; g.fillRect(30, 120, 50, 180); lbl('fixed', 55, 114, p);
+  g.fillStyle = p.metal; g.beginPath(); g.moveTo(80, 190); g.quadraticCurveTo(250, 190, 420, 190 + defl); g.lineTo(420, 214 + defl); g.quadraticCurveTo(250, 214, 80, 214); g.closePath(); g.fill();
+  g.fillStyle = th.lm ? '#7a8a9a' : '#cdd5df'; g.fillRect(390, 150 + defl, 80, 8); g.fillRect(426, 158 + defl, 8, 32);
+  var total = LC.m + (LC.unk ? LC.unkM : 0); if (LC.m > 0){ var hgt = 10 + LC.m/20; g.fillStyle = '#b08d57'; g.fillRect(400, 150 + defl - hgt, 60, hgt); lbl(LC.m + ' g', 430, 146 + defl - hgt, p); } if (LC.unk){ g.fillStyle = '#7a5cc4'; g.fillRect(410, 150 + defl - (LC.m > 0 ? 10 + LC.m/20 : 0) - 26, 40, 26); lbl('?', 430, 150 + defl - (LC.m > 0 ? 10 + LC.m/20 : 0) - 8, p); }
+  var gauges = [[150, 184, 'T1', true], [190, 184, 'T2', LC.cfg === 'full'], [150, 214, 'C1', LC.cfg !== 'quarter'], [190, 214, 'C2', LC.cfg === 'full']]; gauges.forEach(function(q){ if (!q[3]) return; g.fillStyle = '#e8c070'; g.fillRect(q[0], q[1] + (q[1] > 200 ? 0 : -4), 26, 6); g.strokeStyle = '#7a4a10'; g.lineWidth = 1; g.beginPath(); for (var k=0; k<6; k++){ g.moveTo(q[0] + 3 + k*4, q[1] + (q[1] > 200 ? 1 : -3)); g.lineTo(q[0] + 3 + k*4, q[1] + (q[1] > 200 ? 5 : 1)); } g.stroke(); });
+  lbl('gauges on top: stretched (R up)', 170, 168, p); if (LC.cfg !== 'quarter') lbl('gauges underneath: squeezed (R down)', 170, 240, p);
+  /* the bridge */ var bx = 560, by = 70, s = 60; g.strokeStyle = p.txt; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx - s, by + s); g.lineTo(bx, by + 2*s); g.lineTo(bx + s, by + s); g.closePath(); g.stroke();
+  var lab = [['T1', 'R'], [LC.cfg === 'full' ? 'C2' : 'R', 'R'], [LC.cfg !== 'quarter' ? 'C1' : 'R', 'R'], [LC.cfg === 'full' ? 'T2' : 'R', 'R']], pos = [[bx - s/2 - 18, by + s/2], [bx + s/2 + 18, by + s/2], [bx - s/2 - 18, by + 1.5*s], [bx + s/2 + 18, by + 1.5*s]];
+  lab.forEach(function(q, k){ txt(q[0], pos[k][0], pos[k][1], q[0] === 'R' ? p.dim : '#e8c070', 11, 'center', true); }); txt('5 V', bx, by - 6, p.pos, 11, 'center', true); txt('0 V', bx, by + 2*s + 14, p.ground, 11, 'center', true);
+  txt('V_out = ' + f(V*1000, 3) + ' mV', bx, by + 2*s + 34, p.hi, 13, 'center', true); txt('Wheatstone bridge (' + LC.cfg + ')', bx, by + 2*s + 50, p.dim, 10, 'center'); g.fillStyle = p.hi; g.beginPath(); g.arc(bx - s, by + s, 3, 0, TAU); g.arc(bx + s, by + s, 3, 0, TAU); g.fill(); txt('V_out', bx, by + s + 4, p.dim, 10, 'center');
+  /* the display */ g.fillStyle = '#1a2a1a'; g.fillRect(500, 280, 220, 70); g.strokeStyle = p.metal; g.strokeRect(500, 280, 220, 70); var cal = 5*2*6*9.81e-3*0.08/(69e9*0.012*0.004*0.004); txt(f(V/cal, 1) + ' g', 610, 328, '#7dff7a', 30, 'center', true); txt('scale display (calibrated full bridge at 20 °C)', 610, 366, p.dim, 9, 'center');
+  txt('strain at the gauges: ' + f(e*1e6, 1) + ' µε (millionths)', 80, 290, p.txt, 11); txt('beam bending drawn about 1000× larger', 80, 306, p.dim, 10); }
+function lcInfo(){ var e = lcStrain(), V = lcV();
+  var cells = [['mass on the platform', (LC.m + (LC.unk ? ' g + unknown' : ' g'))], ['strain at the gauges', f(e*1e6, 1) + ' µε'], ['gauge resistance change', f(2*e*350*1000, 2) + ' mΩ (of 350 Ω)'], ['bridge', LC.cfg], ['bridge output', f(V*1000, 3) + ' mV'], ['after ×100 amplifier', f(V*100, 3) + ' V'], ['temperature change', (LC.Tdrift > 0 ? '+' : '') + LC.Tdrift + ' °C'], ['gauge factor', '2.0']];
+  var st = LC.cfg === 'quarter' && LC.Tdrift !== 0 ? 'With one gauge, a temperature change alone changes its resistance and the output: a full or half bridge cancels this, because all gauges warm together.' : 'Bending stretches the top of the beam and squeezes the bottom. The foil gauges change resistance by a tiny fraction, and the Wheatstone bridge turns that into a voltage.';
+  var eq = 'Strain <b>ε = 6FL/(Y b h²)</b>; gauge: <b>ΔR/R = GF·ε</b> (GF ≈ 2); full bridge: <b>V_out = V_ex·GF·ε</b> (half bridge: half of that; quarter: a quarter). Calibrate with known masses, then weigh the unknown.';
+  return [cells, st, eq]; }
+var LABL = { title:'Data: bridge output against mass', note:'Each measurement records the known mass and the bridge output (with a little electronic noise). Fit a line, then put on the unknown mass and use the line to find it.', xh:'m (g)', yh:'V (mV)', fx:function(v){ return f(v, 0); }, fy:function(v){ return f(v, 4); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'m', Xu:'g', Yn:'V_out', Yu:'mV', su:'mV/g', iu:'mV', an:'V_out', au:'mV', avg:function(r){ return r.y; } };
+var M1 = { label:'STRAIN GAUGE AND LOAD CELL', runLabel:'Run', init:function(){ LC.unkM = 150 + Math.round(Math.random()*600); }, reset:function(){}, step:function(){}, draw:drawLC, info:lcInfo, lab:LABL, labKey:'load',
+  hint:function(){ return 'the kitchen scale'; }, enter:function(){ return 'A load cell, the heart of a kitchen or bathroom scale. Add masses, record the bridge output, then weigh the mystery mass.'; },
+  describe:function(){ return 'An aluminium beam fixed on the left bends under masses on a platform at its right end; foil strain gauges are glued on its top and bottom. On the right, the Wheatstone bridge with its output voltage, and the scale display.'; },
+  record:function(){ if (LC.unk) return 'Switch the mystery mass off to record a calibration point; with it on, just read the output.'; return { x:LC.m, y:+(lcV()*1000 + 0.002*gauss()).toFixed(4) }; },
+  build:function(){ return ['The masses', row('lcM', 'known mass', 0, 1000, 50, LC.m, LC.m + ' g') + chk('lcU', 'add the mystery mass', LC.unk) + note('Record with the mystery mass off; then switch it on and read the output.'), 'The bridge', sel('lcC', 'gauges used', [['quarter', 'one gauge (quarter bridge)'], ['half', 'two gauges (half bridge)'], ['full', 'four gauges (full bridge)']], LC.cfg) + row('lcT', 'temperature change', -20, 20, 1, LC.Tdrift, LC.Tdrift + ' °C')]; },
+  wire:function(){ slide('lcM', LC, 'm', function(v){ return v + ' g'; }); on('lcU', 'change', function(){ LC.unk = this.checked; }); on('lcC', 'change', function(){ LC.cfg = this.value; }); slide('lcT', LC, 'Tdrift', function(v){ return v + ' °C'; }); } };
+/* ══════════ tab 3: the capacitive touchscreen ══════════
+   A grid of drive (rows) and sense (columns) electrodes under the glass. At each crossing, the mutual capacitance (about 2 pF) drops when a finger is near,
+   because the finger draws away part of the field. The controller finds the touch from the centroid of the changes. */
+var TC = { fx:-1, fy:-1, down:false, size:8, glove:false, water:false, rows:10, cols:7 };
+var SCR = { x:70, y:50, w:230, h:380 };
+function tcDelta(i, j){ var cx = SCR.x + (j + 0.5)*SCR.w/TC.cols, cy = SCR.y + (i + 0.5)*SCR.h/TC.rows, d2 = 0, dc = 0; if (TC.down){ d2 = Math.pow(cx - TC.fx, 2) + Math.pow(cy - TC.fy, 2); dc += (TC.glove ? 0.12 : 0.6)*Math.exp(-d2/(2*Math.pow(TC.size*3.2, 2))); } if (TC.water){ var wx = SCR.x + SCR.w*0.7, wy = SCR.y + SCR.h*0.25; dc += 0.25*Math.exp(-(Math.pow(cx - wx, 2) + Math.pow(cy - wy, 2))/(2*600)); } return dc; }   /* pF */
+function tcDetect(){ var sx = 0, sy = 0, sw = 0, mx = 0, TH = 0.2; for (var i=0; i<TC.rows; i++) for (var j=0; j<TC.cols; j++){ var d = tcDelta(i, j); mx = Math.max(mx, d); if (d > TH*0.5){ sx += d*(SCR.x + (j + 0.5)*SCR.w/TC.cols); sy += d*(SCR.y + (i + 0.5)*SCR.h/TC.rows); sw += d; } } return mx > TH && sw > 0 ? [sx/sw, sy/sw, mx] : [NaN, NaN, mx]; }
+function drawTC(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var i, j;
+  txt('A capacitive touchscreen: tap or drag on the phone', 12, 20, p.txt, 12, 'left', true);
+  g.fillStyle = '#111'; g.beginPath(); if (g.roundRect) g.roundRect(SCR.x - 14, SCR.y - 24, SCR.w + 28, SCR.h + 48, 22); else g.rect(SCR.x - 14, SCR.y - 24, SCR.w + 28, SCR.h + 48); g.fill(); g.fillStyle = th.lm ? '#dfe8f2' : '#0d1a2a'; g.fillRect(SCR.x, SCR.y, SCR.w, SCR.h);
+  for (i=0; i<TC.rows; i++) for (j=0; j<TC.cols; j++){ var d = tcDelta(i, j); if (d > 0.01){ g.fillStyle = 'rgba(232,160,32,' + clamp(d/0.6, 0, 0.85).toFixed(2) + ')'; g.fillRect(SCR.x + j*SCR.w/TC.cols, SCR.y + i*SCR.h/TC.rows, SCR.w/TC.cols, SCR.h/TC.rows); } }
+  g.strokeStyle = 'rgba(58,139,255,0.5)'; g.lineWidth = 2; for (i=0; i<TC.rows; i++){ var y = SCR.y + (i + 0.5)*SCR.h/TC.rows; g.beginPath(); g.moveTo(SCR.x, y); g.lineTo(SCR.x + SCR.w, y); g.stroke(); } g.strokeStyle = 'rgba(122,201,67,0.5)'; for (j=0; j<TC.cols; j++){ var x = SCR.x + (j + 0.5)*SCR.w/TC.cols; g.beginPath(); g.moveTo(x, SCR.y); g.lineTo(x, SCR.y + SCR.h); g.stroke(); }
+  if (TC.water){ g.fillStyle = 'rgba(150,200,255,0.6)'; g.beginPath(); g.arc(SCR.x + SCR.w*0.7, SCR.y + SCR.h*0.25, 10, 0, TAU); g.fill(); }
+  if (TC.down){ g.fillStyle = TC.glove ? 'rgba(80,80,90,0.55)' : 'rgba(230,180,150,0.5)'; g.beginPath(); g.arc(TC.fx, TC.fy, TC.size*2.2, 0, TAU); g.fill(); }
+  var det = tcDetect(); if (isFinite(det[0])){ g.strokeStyle = p.bad; g.lineWidth = 2; g.beginPath(); g.moveTo(det[0] - 12, det[1]); g.lineTo(det[0] + 12, det[1]); g.moveTo(det[0], det[1] - 12); g.lineTo(det[0], det[1] + 12); g.stroke(); g.beginPath(); g.arc(det[0], det[1], 8, 0, TAU); g.stroke(); }
+  lbl('drive rows (blue), sense columns (green)', SCR.x + SCR.w/2, SCR.y + SCR.h + 38, p);
+  /* cross-section */ var cx = 360, cy = 70, cw = 400; txt('Cross-section at one crossing', cx, cy - 8, p.txt, 11, 'left', true); g.fillStyle = 'rgba(180,220,255,0.18)'; g.fillRect(cx, cy + 60, cw, 22); lbl('glass', cx + cw - 30, cy + 76, p);
+  g.fillStyle = '#3a8bff'; g.fillRect(cx + 120, cy + 90, 60, 8); g.fillStyle = '#7ac943'; g.fillRect(cx + 220, cy + 90, 60, 8); txt('drive', cx + 150, cy + 112, p.dim, 10, 'center'); txt('sense', cx + 250, cy + 112, p.dim, 10, 'center');
+  var near = TC.down && det[2] > 0.2, nl = 9, stolen = near ? (TC.glove ? 2 : 5) : 0; for (i=0; i<nl; i++){ var hgt = 10 + i*9, toF = i >= nl - stolen; g.strokeStyle = toF ? p.hi : p.field; g.lineWidth = 1.3; g.beginPath(); g.moveTo(cx + 135 + i*3, cy + 90); if (toF) g.quadraticCurveTo(cx + 170 + i*4, cy + 20, cx + 200, cy + 30); else g.quadraticCurveTo(cx + 200, cy + 90 - hgt, cx + 265 - i*3, cy + 90); g.stroke(); }
+  if (near){ g.fillStyle = TC.glove ? 'rgba(80,80,90,0.8)' : 'rgba(230,180,150,0.85)'; g.beginPath(); g.ellipse(cx + 200, cy + 25, 50, 22, 0, 0, TAU); g.fill(); lbl(TC.glove ? 'gloved finger' : 'finger (a conductor, connected to you)', cx + 200, cy, p); }
+  txt(near ? 'the finger takes part of the field: less field reaches the sense electrode' : 'with no finger, the field links drive and sense: mutual capacitance about 2 pF', cx + 200, cy + 140, p.dim, 10, 'center');
+  /* node readout */ var gx = 380, gy = 230, gw = 380, gh = 180; plotBox(gx, gy, gw, gh, 'capacitance drop along the row nearest the touch', p); var ri = TC.down ? clamp(Math.floor((TC.fy - SCR.y)/(SCR.h/TC.rows)), 0, TC.rows - 1) : 0;
+  for (j=0; j<TC.cols; j++){ var dd = tcDelta(ri, j), bw = gw/TC.cols*0.7; g.fillStyle = dd > 0.2 ? p.hi : p.field; g.fillRect(gx + (j + 0.15)*gw/TC.cols, gy + gh - dd/0.7*gh, bw, dd/0.7*gh); txt('C' + (j + 1), gx + (j + 0.5)*gw/TC.cols, gy + gh + 12, p.dim, 9, 'center'); }
+  g.strokeStyle = p.bad; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(gx, gy + gh - 0.2/0.7*gh); g.lineTo(gx + gw, gy + gh - 0.2/0.7*gh); g.stroke(); g.setLineDash([]); txt('touch threshold 0.2 pF', gx + gw - 4, gy + gh - 0.2/0.7*gh - 4, p.bad, 9, 'right'); }
+function tcInfo(){ var det = tcDetect(), err = isFinite(det[0]) && TC.down ? Math.hypot(det[0] - TC.fx, det[1] - TC.fy) : NaN;
+  var cells = [['finger', TC.down ? (TC.glove ? 'gloved' : 'bare') : 'none'], ['largest drop', f(det[2], 3) + ' pF'], ['touch detected', isFinite(det[0]) ? 'yes' : 'no'], ['detected at', isFinite(det[0]) ? '(' + f(det[0] - SCR.x, 0) + ', ' + f(det[1] - SCR.y, 0) + ') px' : '—'], ['error', isFinite(err) ? f(err, 1) + ' px' : '—'], ['electrode pitch', f(SCR.w/TC.cols, 0) + ' px (≈ 5 mm)'], ['crossings scanned', String(TC.rows*TC.cols)], ['water drop', TC.water ? 'on the screen' : 'none']];
+  var st = !TC.down ? 'Tap or drag a finger on the phone screen.' : TC.glove && !isFinite(det[0]) ? 'The glove keeps the finger too far from the glass: the capacitance hardly changes, and the touch is missed.' : 'The controller measures every crossing many times a second. The finger lowers the mutual capacitance of the nearby crossings, and the centre of the change gives a position finer than the electrode spacing.';
+  if (TC.water && !TC.down) st = 'A water drop changes the capacitance a little too: good controllers reject it with the threshold.';
+  var eq = 'Mutual capacitance between a drive and a sense electrode, <b>C ≈ εA/d</b>, falls by about 0.5 pF under a finger. Position = weighted centre of the changes: <b>x = Σ ΔCᵢ xᵢ / Σ ΔCᵢ</b>.';
+  return [cells, st, eq]; }
+function tcPtr(e){ var r = cv.getBoundingClientRect(), x = (e.clientX - r.left)*W/r.width, y = (e.clientY - r.top)*H/r.height; return [x, y]; }
+var M2 = { label:'CAPACITIVE TOUCHSCREEN', runLabel:'Run', touch:true, init:function(){
+    cv.addEventListener('pointerdown', function(e){ if (U.tab !== 2) return; var q = tcPtr(e); if (q[0] > SCR.x && q[0] < SCR.x + SCR.w && q[1] > SCR.y && q[1] < SCR.y + SCR.h){ TC.down = true; TC.fx = q[0]; TC.fy = q[1]; try { cv.setPointerCapture(e.pointerId); } catch(er){} e.preventDefault(); } });
+    cv.addEventListener('pointermove', function(e){ if (U.tab !== 2 || !TC.down) return; var q = tcPtr(e); TC.fx = clamp(q[0], SCR.x, SCR.x + SCR.w); TC.fy = clamp(q[1], SCR.y, SCR.y + SCR.h); e.preventDefault(); });
+    ['pointerup', 'pointercancel'].forEach(function(n){ cv.addEventListener(n, function(){ if (U.tab === 2 && !TC.hold) TC.down = false; }); }); },
+  reset:function(){ TC.down = false; }, step:function(){}, draw:drawTC, info:tcInfo,
+  hint:function(){ return 'mutual capacitance grid'; }, enter:function(){ return 'A capacitive touchscreen. Tap or drag on the phone screen, or use the buttons to place a finger. Try a glove, and a water drop.'; },
+  describe:function(){ return 'A phone with a grid of blue drive rows and green sense columns; coloured cells show where the capacitance dropped and a red cross shows the detected touch. On the right, a cross-section of one crossing with field lines and a bar chart of the capacitance drops along one row.'; },
+  build:function(){ return ['The finger', brow(btn('tcC', 'Place a finger in the centre') + btn('tcL', 'Lift it')) + row('tcS', 'finger size', 5, 14, 0.5, TC.size, f(TC.size, 1) + ' mm') + chk('tcG', 'wearing a glove', TC.glove), 'The screen', chk('tcW', 'water drop on the screen', TC.water) + note('Keyboard users: use the buttons; the canvas also accepts mouse, pen and touch.')]; },
+  wire:function(){ on('tcC', 'click', function(){ TC.down = true; TC.hold = true; TC.fx = SCR.x + SCR.w*0.45; TC.fy = SCR.y + SCR.h*0.55; }); on('tcL', 'click', function(){ TC.down = false; TC.hold = false; }); slide('tcS', TC, 'size', function(v){ return f(v, 1) + ' mm'; }); on('tcG', 'change', function(){ TC.glove = this.checked; }); on('tcW', 'change', function(){ TC.water = this.checked; }); } };
+/* ══════════ tab 4: light sensors ══════════
+   A small lamp radiating P = 1 W of light evenly gives the irradiance E = P/(4 pi d^2). Photodiode (area 7 mm^2, responsivity 0.5 A/W): I = 0.5 E A.
+   Light-dependent resistor: R = 10 k (E/1 W m^-2)^-0.7. Optional ambient light: 0.3 W/m^2. */
+var LS = { d:30, s:'pd', amb:false };
+function lsE(){ return 1/(4*Math.PI*Math.pow(LS.d/100, 2)) + (LS.amb ? 0.3 : 0); }
+function lsI(){ return 0.5*lsE()*7e-6*1e6; }   /* uA */ function lsR(){ return 10000*Math.pow(lsE(), -0.7); }
+function drawLS(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var i, sc = 6, lx = 60, sx = lx + LS.d*sc, y0 = 170;
+  txt('Light sensors and the inverse-square law', 12, 20, p.txt, 12, 'left', true); if (LS.amb){ g.fillStyle = 'rgba(255,240,180,0.07)'; g.fillRect(0, 30, W, 260); lbl('ambient light on', 700, 46, p); }
+  g.fillStyle = p.metal; g.fillRect(30, y0 + 60, 680, 6); for (i=0; i<=100; i += 10){ txt(String(i), lx + i*sc, y0 + 82, p.dim, 9, 'center'); } txt('cm', lx + 100*sc + 16, y0 + 82, p.dim, 9);
+  var gr = g.createRadialGradient(lx, y0, 2, lx, y0, 30); gr.addColorStop(0, '#fffbe0'); gr.addColorStop(1, 'rgba(255,230,120,0)'); g.fillStyle = gr; g.beginPath(); g.arc(lx, y0, 30, 0, TAU); g.fill(); g.fillStyle = '#ffe680'; g.beginPath(); g.arc(lx, y0, 9, 0, TAU); g.fill(); lbl('lamp, 1 W of light', lx, y0 - 40, p);
+  g.strokeStyle = 'rgba(255,230,120,0.35)'; g.lineWidth = 1; for (i=-6; i<=6; i++){ var a = i*0.07; g.beginPath(); g.moveTo(lx, y0); g.lineTo(lx + 700*Math.cos(a), y0 + 700*Math.sin(a)); g.stroke(); }
+  [1, 2].forEach(function(k){ var x = lx + LS.d*sc*k/2*1, hh = 0.07*6*(x - lx); if (k === 2) return; }); var hs = LS.d*sc*Math.tan(0.07*2); g.strokeStyle = p.hi; g.setLineDash([3, 3]); g.strokeRect(sx - 1, y0 - hs, 2, 2*hs); g.setLineDash([]);
+  g.fillStyle = LS.s === 'pd' ? '#333a44' : '#a0522d'; g.fillRect(sx, y0 - 16, 16, 32); g.fillStyle = LS.s === 'pd' ? '#4a6a8a' : '#e0b070'; g.fillRect(sx, y0 - 10, 4, 20); lbl(LS.s === 'pd' ? 'photodiode' : 'LDR', sx + 8, y0 + 36, p);
+  /* graph */ var gx = 90, gy = 300, gw = 300, gh = 140; plotBox(gx, gy, gw, gh, LS.s === 'pd' ? 'photocurrent (µA) against distance (cm)' : 'LDR resistance (kΩ) against distance (cm)', p); var d0 = LS.d, ymax = LS.s === 'pd' ? lsIat(10) : 60;
+  function lsIat(d){ var E = 1/(4*Math.PI*Math.pow(d/100, 2)) + (LS.amb ? 0.3 : 0); return LS.s === 'pd' ? 0.5*E*7 : 10*Math.pow(E, -0.7); }
+  ymax = LS.s === 'pd' ? lsIat(10) : lsIat(100)*1.1; g.strokeStyle = p.hi; g.lineWidth = 2; g.beginPath(); for (i=0; i<=90; i++){ var dd = 10 + i, v = lsIat(dd); if (i) g.lineTo(gx + i/90*gw, gy + gh - v/ymax*gh); else g.moveTo(gx, gy + gh - v/ymax*gh); } g.stroke(); g.fillStyle = p.field; g.beginPath(); g.arc(gx + (d0 - 10)/90*gw, gy + gh - lsIat(d0)/ymax*gh, 4, 0, TAU); g.fill();
+  txt('10', gx, gy + gh + 12, p.dim, 9, 'center'); txt('100', gx + gw, gy + gh + 12, p.dim, 9, 'center'); txt(sig(ymax, 2), gx - 3, gy + 8, p.dim, 9, 'right');
+  /* meter */ g.fillStyle = p.dark; g.fillRect(460, 310, 260, 90); g.strokeStyle = p.metal; g.strokeRect(460, 310, 260, 90); txt(LS.s === 'pd' ? 'photocurrent' : 'resistance', 590, 330, p.dim, 10, 'center'); txt(LS.s === 'pd' ? sig(lsI(), 4) + ' µA' : sig(lsR()/1000, 4) + ' kΩ', 590, 370, p.hi, 24, 'center', true); txt('irradiance ' + sig(lsE(), 3) + ' W/m²', 590, 392, p.dim, 10, 'center');
+  txt('Double the distance: the same light spreads over four times the area.', 460, 430, p.dim, 10); }
+function lsInfo(){ var E = lsE();
+  var cells = [['sensor', LS.s === 'pd' ? 'photodiode' : 'light-dependent resistor'], ['distance', LS.d + ' cm'], ['irradiance E', sig(E, 3) + ' W/m²'], [LS.s === 'pd' ? 'photocurrent' : 'resistance', LS.s === 'pd' ? sig(lsI(), 4) + ' µA' : sig(lsR()/1000, 4) + ' kΩ'], ['ambient light', LS.amb ? '0.3 W/m²' : 'none (dark room)'], ['1/d²', sig(1/Math.pow(LS.d/100, 2), 3) + ' m⁻²'], ['response time', LS.s === 'pd' ? 'nanoseconds' : 'about 10–100 ms'], ['linearity', LS.s === 'pd' ? 'linear' : 'non-linear']];
+  var st = LS.s === 'pd' ? 'Each absorbed photon frees an electron–hole pair in the junction: the current is proportional to the light power. Fast and linear: used in cameras, optical links, smoke detectors.' : 'Light frees charge carriers in the semiconductor, so its resistance falls as the light grows: slow and non-linear, but cheap. Used in night lights and street lamps.';
+  var eq = 'Irradiance <b>E = P/(4πd²)</b>; photodiode <b>I = ℜ E A</b> (ℜ = 0.5 A/W, A = 7 mm²). A plot of I against 1/d² is a straight line; ambient light adds an intercept.';
+  return [cells, st, eq]; }
+var LABS = { title:'Data: photocurrent against distance', note:'Photodiode only. Each measurement records the distance and the photocurrent (about 0.5% noise). The graph plots I against 1/d²: the slope is ℜAP/(4π) in µA·m²; ambient light shows up as the intercept.', xh:'d (cm)', yh:'I (µA)', fx:function(v){ return f(v, 0); }, fy:function(v){ return sig(v, 4); }, Xh:'1/d² (1/m²)', Yh:'I (µA)', X:function(r){ return 1/Math.pow(r.x/100, 2); }, Y:function(r){ return r.y; }, Xn:'1/d²', Xu:'1/m²', Yn:'I', Yu:'µA', su:'µA·m²', iu:'µA', an:'I', au:'µA', avg:function(r){ return r.y; } };
+var M3 = { label:'LIGHT SENSORS', runLabel:'Run', init:function(){}, reset:function(){}, step:function(){}, draw:drawLS, info:lsInfo, lab:LABS, labKey:'light',
+  hint:function(){ return 'photodiode and LDR'; }, enter:function(){ return 'Light sensors. Move the sensor along the rail and see how the reading falls with distance.'; },
+  describe:function(){ return 'A lamp at the left of a rail marked in centimetres, with light rays spreading out, and a sensor at ' + LS.d + ' cm. Below, a graph of the reading against distance and a meter.'; },
+  record:function(){ if (LS.s !== 'pd') return 'Switch to the photodiode for this measurement.'; return { x:LS.d, y:+(lsI()*(1 + 0.005*gauss())).toPrecision(4) }; },
+  build:function(){ return ['The sensor', sel('lsS', 'sensor', [['pd', 'Photodiode'], ['ldr', 'Light-dependent resistor (LDR)']], LS.s) + row('lsD', 'distance from the lamp', 10, 100, 1, LS.d, LS.d + ' cm'), 'The room', chk('lsA', 'ambient light (room lights on)', LS.amb)]; },
+  wire:function(){ on('lsS', 'change', function(){ LS.s = this.value; }); slide('lsD', LS, 'd', function(v){ return v + ' cm'; }); on('lsA', 'change', function(){ LS.amb = this.checked; }); } };
+/* ══════════ tab 5: the Hall-effect sensor ══════════
+   A magnet (cylinder, radius 5 mm, length 10 mm, Br = 1.2 T) faces a Hall plate (indium antimonide-like: n = 1e22 /m^3, thickness 0.2 mm, current 5 mA):
+   V_H = I B/(n e t). On-axis field B = (Br/2)[(z + L)/sqrt((z + L)^2 + R^2) - z/sqrt(z^2 + R^2)]. Bicycle speedometer: one pulse per wheel turn. */
+var HL = { z:10, I:5, flip:false, wheel:false, kmh:20, ang:0, pulses:0, lastP:0, period:0 };
+function hlB(z){ var R = 5, L = 10, zz = Math.max(z, 0.5); return 0.6*((zz + L)/Math.sqrt(Math.pow(zz + L, 2) + R*R) - zz/Math.sqrt(zz*zz + R*R))*(HL.flip ? -1 : 1); }
+function hlV(B){ return HL.I*1e-3*B/(1e22*EL_*2e-4); }   /* volts */
+var EL_ = 1.602e-19;
+function hlStep(dt){ if (!HL.wheel) return; var w = HL.kmh/3.6/(0.7*Math.PI)*TAU, prev = HL.ang; HL.ang += w*dt*0.25; if (Math.floor(HL.ang/TAU) > Math.floor(prev/TAU)){ HL.pulses++; } }
+function drawHL(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var i, z = HL.wheel ? 40 - 38*Math.max(0, Math.cos(HL.ang)) : HL.z, B = hlB(z), V = hlV(B);
+  txt('The Hall-effect sensor', 12, 20, p.txt, 12, 'left', true);
+  /* plate close-up */ var px = 60, py = 70, pw = 300, ph = 160; g.fillStyle = th.lm ? '#c9d4e2' : '#2a3442'; g.fillRect(px, py, pw, ph); g.strokeStyle = p.metal; g.strokeRect(px, py, pw, ph); txt('Hall plate (seen from the magnet)', px, py - 8, p.txt, 11, 'left', true);
+  arrow(px - 40, py + ph/2, px - 4, py + ph/2, p.hi, 2); lbl('I = ' + HL.I + ' mA', px - 22, py + ph/2 - 10, p);
+  var sh = clamp(B/0.3, -1, 1); for (i=0; i<14; i++){ var u = (perf()/1600 + i/14) % 1, x = px + pw - u*pw, yy = py + ph/2 + (i % 5 - 2)*20 + sh*u*(ph/2 - 20)*(i % 2 ? 0.8 : 1); sgnDot(x, clamp(yy, py + 8, py + ph - 8), -1, 3, p); }
+  var nb = Math.round(Math.abs(sh)*8); for (i=0; i<nb; i++){ sgnDot(px + 20 + i*34, sh > 0 ? py + ph - 8 : py + 8, -1, 3.5, p); sgnDot(px + 20 + i*34, sh > 0 ? py + 8 : py + ph - 8, 1, 3.5, p); }
+  if (Math.abs(B) > 0.005){ for (i=0; i<12; i++){ var bx2 = px + 25 + (i % 6)*50, by2 = py + 40 + Math.floor(i/6)*80; if (B > 0){ g.strokeStyle = p.field; g.lineWidth = 1.5; g.beginPath(); g.arc(bx2, by2, 6, 0, TAU); g.stroke(); g.fillStyle = p.field; g.beginPath(); g.arc(bx2, by2, 1.5, 0, TAU); g.fill(); } else { g.strokeStyle = p.field; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx2 - 4, by2 - 4); g.lineTo(bx2 + 4, by2 + 4); g.moveTo(bx2 + 4, by2 - 4); g.lineTo(bx2 - 4, by2 + 4); g.stroke(); } } }
+  txt('B ' + (B >= 0 ? 'out of the page (⊙)' : 'into the page (⊗)') + ': electrons are pushed sideways, charging the edges', px, py + ph + 18, p.dim, 10); txt('Hall voltage across the plate: ' + f(V*1000, 2) + ' mV', px, py + ph + 36, p.hi, 13, 'left', true);
+  /* magnet and distance */ var mx = 420, my = 120; if (!HL.wheel){ g.fillStyle = '#333a44'; g.fillRect(mx, my - 10, 30, 70); g.fillStyle = HL.flip ? '#3a8bff' : '#ff3b3b'; g.fillRect(mx + 30 + HL.z*4, my - 10, 30, 70); g.fillStyle = HL.flip ? '#ff3b3b' : '#3a8bff'; g.fillRect(mx + 60 + HL.z*4, my - 10, 30, 70); txt(HL.flip ? 'S' : 'N', mx + 45 + HL.z*4, my + 30, '#fff', 14, 'center', true); txt(HL.flip ? 'N' : 'S', mx + 75 + HL.z*4, my + 30, '#fff', 14, 'center', true); lbl('sensor', mx + 15, my - 16, p); lbl('magnet, ' + HL.z + ' mm away', mx + 60 + HL.z*4, my - 16, p); }
+  else { var wx = 600, wy = 150, wr = 80; g.strokeStyle = p.txt; g.lineWidth = 4; g.beginPath(); g.arc(wx, wy, wr, 0, TAU); g.stroke(); g.lineWidth = 1; for (i=0; i<12; i++){ var a = HL.ang + i*TAU/12; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + wr*Math.cos(a), wy + wr*Math.sin(a)); g.stroke(); } g.fillStyle = '#ff3b3b'; g.fillRect(wx + (wr - 18)*Math.cos(HL.ang) - 5, wy + (wr - 18)*Math.sin(HL.ang) - 5, 10, 10); g.fillStyle = '#333a44'; g.fillRect(wx + wr + 6, wy - 8, 14, 16); lbl('sensor on the fork', wx + wr + 13, wy - 14, p); lbl('magnet on a spoke', wx, wy + wr + 18, p); }
+  /* B vs distance graph */ var gx = 420, gy = 280, gw = 340, gh = 150; plotBox(gx, gy, gw, gh, HL.wheel ? 'Hall voltage: one pulse per turn' : 'field at the sensor against distance (mm)', p);
+  if (!HL.wheel){ g.strokeStyle = p.hi; g.lineWidth = 2; g.beginPath(); for (i=0; i<=60; i++){ var zz = 1 + i*39/60, b = Math.abs(hlB(zz)); if (i) g.lineTo(gx + i/60*gw, gy + gh - b/0.5*gh); else g.moveTo(gx, gy + gh - b/0.5*gh); } g.stroke(); g.fillStyle = p.field; g.beginPath(); g.arc(gx + (HL.z - 1)/39*gw, gy + gh - Math.abs(B)/0.5*gh, 4, 0, TAU); g.fill(); txt('1', gx, gy + gh + 12, p.dim, 9, 'center'); txt('40 mm', gx + gw, gy + gh + 12, p.dim, 9, 'center'); txt('0.5 T', gx - 3, gy + 8, p.dim, 9, 'right'); }
+  else { g.strokeStyle = p.hi; g.lineWidth = 2; g.beginPath(); for (i=0; i<=200; i++){ var a2 = HL.ang - (200 - i)*0.05, zz2 = 40 - 38*Math.max(0, Math.cos(a2)), v2 = hlV(hlB(zz2)); if (i) g.lineTo(gx + i/200*gw, gy + gh - v2/hlV(hlB(2))*gh*0.9); else g.moveTo(gx, gy + gh - v2/hlV(hlB(2))*gh*0.9); } g.stroke(); } }
+function hlInfo(){ var z = HL.wheel ? 40 - 38*Math.max(0, Math.cos(HL.ang)) : HL.z, B = hlB(z), V = hlV(B);
+  var cells = HL.wheel ? [['wheel', '0.70 m diameter'], ['bike speed', HL.kmh + ' km/h'], ['wheel turns per second', f(HL.kmh/3.6/(0.7*Math.PI), 2)], ['pulses counted', String(HL.pulses)], ['speed = circumference × pulse rate', HL.kmh + ' km/h'], ['peak Hall voltage', f(hlV(hlB(2))*1000, 1) + ' mV'], ['animation', '4× slower'], ['field at the sensor', f(B*1000, 0) + ' mT']]
+    : [['distance', HL.z + ' mm'], ['field B', f(B*1000, 1) + ' mT'], ['current I', HL.I + ' mA'], ['carrier density n', '10²² /m³'], ['plate thickness t', '0.2 mm'], ['Hall voltage', f(V*1000, 3) + ' mV'], ['polarity', HL.flip ? 'south pole facing' : 'north pole facing'], ['sensitivity', f(hlV(1)*1000/1000, 3) + ' mV/mT']];
+  var st = HL.wheel ? 'Each time the magnet passes, the Hall voltage pulses: the computer counts pulses and multiplies by the wheel’s circumference. Cars use the same idea for wheel speed (ABS) and engine timing.' : 'The magnetic force on the moving charges pushes them to one edge until the electric field of the separated charge balances it: the Hall voltage. Phones use Hall sensors as a compass and to detect a closed cover.';
+  var eq = 'Balance of forces: <b>qE = qvB</b> ⇒ <b>V_H = I B/(n q t)</b>. The voltage is largest for materials with few carriers (semiconductors). The field of a small magnet falls off quickly with distance (roughly as 1/z³ far away).';
+  return [cells, st, eq]; }
+var M4 = { label:'HALL-EFFECT SENSOR', runLabel:'Run', init:function(){}, reset:function(){ HL.pulses = 0; HL.ang = 0; }, step:hlStep, draw:drawHL, info:hlInfo, autoRun:true,
+  hint:function(){ return HL.wheel ? 'bicycle speedometer' : 'magnet and Hall plate'; }, enter:function(){ return 'The Hall-effect sensor. Bring the magnet closer, flip it, or switch to the bicycle speedometer.'; },
+  describe:function(){ return 'A Hall plate with a current of electrons flowing through it; the magnetic field pushes them to one edge, and the charges on the edges give the Hall voltage. On the right, a magnet at an adjustable distance (or a bicycle wheel with a magnet on a spoke), and a graph of the field against distance (or the voltage pulses).'; },
+  build:function(){ return ['The magnet', row('hlZ', 'distance to the sensor', 1, 40, 1, HL.z, HL.z + ' mm') + chk('hlF', 'flip the magnet', HL.flip) + row('hlI', 'current through the plate', 1, 10, 0.5, HL.I, HL.I + ' mA'), 'Application', chk('hlW', 'bicycle speedometer', HL.wheel) + row('hlK', 'bike speed', 5, 45, 1, HL.kmh, HL.kmh + ' km/h')]; },
+  wire:function(){ slide('hlZ', HL, 'z', function(v){ return v + ' mm'; }); on('hlF', 'change', function(){ HL.flip = this.checked; }); slide('hlI', HL, 'I', function(v){ return v + ' mA'; }); on('hlW', 'change', function(){ HL.wheel = this.checked; HL.pulses = 0; }); slide('hlK', HL, 'kmh', function(v){ return v + ' km/h'; }); } };
+/* ══════════ tab 6: the MEMS accelerometer ══════════
+   A silicon proof mass (m = 1 ug) on springs (k = 1 N/m... scaled) between fixed comb fingers. An acceleration a shifts it by x = m a/k; the gap on one side
+   shrinks and the other grows, so the two capacitances differ: dC ~ 2 C0 x/g0. Gravity: tilt the phone by theta and a = g sin(theta) along its axis. */
+var AC = { tilt:0, shake:0, use:false, real:null, x:0, v:0 };
+var ACM = 1e-9, ACK = 0.5, C0 = 100e-15, G0 = 2e-6;
+function acA(){ var a = 9.81*Math.sin(AC.tilt*DEG); if (AC.use && AC.real !== null) a = AC.real; if (AC.shake > 0) a += 15*Math.sin(perf()/30); return a; }
+function acStep(dt){ if (AC.shake > 0) AC.shake -= dt; var a = acA(), xe = ACM*a/ACK; AC.x += (xe - AC.x)*Math.min(1, dt*30); }
+function drawAC(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var i, a = acA(), x = AC.x, sx = clamp(x/20e-9*25, -32, 32), dC = 2*C0*x/G0;
+  txt('A MEMS accelerometer (as in every phone)', 12, 20, p.txt, 12, 'left', true);
+  /* phone */ g.save(); g.translate(140, 240); g.rotate(-(AC.use && AC.real !== null ? Math.asin(clamp(AC.real/9.81, -1, 1)) : AC.tilt*DEG)); g.fillStyle = '#111'; g.fillRect(-50, -95, 100, 190); g.fillStyle = th.lm ? '#dfe8f2' : '#0d1a2a'; g.fillRect(-42, -80, 84, 160); g.fillStyle = p.hi; g.fillRect(-8, -8, 16, 16); g.restore(); lbl('phone (tilt it)', 140, 360, p); arrow(140, 380, 140, 430, p.dim, 2); lbl('g', 152, 416, p, 'left');
+  /* the chip */ var cx = 480, cy = 210; g.fillStyle = th.lm ? '#d8dde3' : '#1e252e'; g.fillRect(cx - 200, cy - 130, 400, 260); g.strokeStyle = p.grid; g.strokeRect(cx - 200, cy - 130, 400, 260); txt('the sensing element (the motion of the mass is drawn about 1000× larger)', cx - 196, cy - 138, p.dim, 10);
+  g.fillStyle = p.metal; g.fillRect(cx - 190, cy - 20, 20, 40); g.fillRect(cx + 170, cy - 20, 20, 40); g.strokeStyle = p.metal; g.lineWidth = 2; [-1, 1].forEach(function(s){ g.beginPath(); for (var k=0; k<=10; k++){ var xx = s < 0 ? cx - 170 + k*((90 + sx)/10) : cx + 170 - k*((90 - sx)/10); g.lineTo(xx, cy + (k % 2 ? -8 : 8)); } g.stroke(); });
+  g.fillStyle = '#8a9bb0'; g.fillRect(cx - 80 + sx, cy - 40, 160, 80); lbl('proof mass', cx + sx, cy + 4, p);
+  for (i=0; i<5; i++){ var fx = cx - 64 + i*32 + sx; g.fillStyle = '#8a9bb0'; g.fillRect(fx, cy - 100, 6, 60); g.fillRect(fx, cy + 40, 6, 60); g.fillStyle = '#d4af37'; g.fillRect(cx - 74 + i*32, cy - 115, 6, 60); g.fillRect(cx - 52 + i*32, cy - 115, 6, 60); g.fillRect(cx - 74 + i*32, cy + 55, 6, 60); g.fillRect(cx - 52 + i*32, cy + 55, 6, 60); }
+  lbl('fixed fingers (C₁ on one side, C₂ on the other)', cx, cy + 150, p); lbl('springs', cx - 140, cy - 18, p);
+  /* readout */ var bx = 300, by = 400; txt('acceleration along the axis: ' + f(a/9.81, 3) + ' g', bx, by, p.txt, 12, 'left', true); txt('proof-mass shift: ' + sig(x*1e9, 3) + ' nm      C₁ − C₂ = ' + sig(dC*1e15, 3) + ' fF', bx, by + 20, p.hi, 12, 'left', true); txt('(1 fF = 10⁻¹⁵ F: the chip measures changes of a few attofarads)', bx, by + 40, p.dim, 10); }
+function acInfo(){ var a = acA(), dC = 2*C0*AC.x/G0;
+  var cells = [['tilt', AC.use && AC.real !== null ? 'from your device' : AC.tilt + '°'], ['acceleration along the axis', f(a, 2) + ' m/s²'], ['in g', f(a/9.81, 3) + ' g'], ['proof-mass shift', sig(AC.x*1e9, 3) + ' nm'], ['gap at rest', '2 µm'], ['capacitance difference', sig(dC*1e15, 3) + ' fF'], ['proof mass', '1 µg'], ['resonance', f(Math.sqrt(ACK/ACM)/TAU/1000, 1) + ' kHz']];
+  var st = 'Tilting the phone changes the component of gravity along the sensing axis. The proof mass lags behind the chip like a passenger in a braking car, the comb gaps change, and the circuit measures the capacitance difference.';
+  var eq = 'Proof-mass shift <b>x = m a/k</b>; with gaps g₀, <b>C₁ − C₂ ≈ 2C₀ x/g₀</b>. Tilt: <b>a = g sinθ</b>. Used for screen rotation, step counting, airbag triggers and drones.';
+  return [cells, st, eq]; }
+function acMotion(e){ var ag = e.accelerationIncludingGravity; if (ag && ag.x !== null) AC.real = -ag.x; }
+var M5 = { label:'MEMS ACCELEROMETER', runLabel:'Run', init:function(){}, reset:function(){ AC.x = 0; }, step:acStep, draw:drawAC, info:acInfo, autoRun:true,
+  hint:function(){ return 'capacitive comb sensor'; }, enter:function(){ return 'A MEMS accelerometer. Tilt the phone with the slider, give it a shake, or use your own device’s sensor if it has one.'; },
+  describe:function(){ return 'A phone at a tilt on the left; on the right, a magnified silicon proof mass on springs with comb fingers between fixed gold fingers. Text below gives the acceleration, the shift of the mass and the capacitance difference.'; },
+  build:function(){ return ['The phone', row('acT', 'tilt', -90, 90, 1, AC.tilt, AC.tilt + '°') + brow(btn('acS', 'Shake it')), 'Your device', brow(btn('acU', AC.use ? 'Stop using my device' : 'Use my device’s sensor')) + note('On a phone or tablet, this reads the real accelerometer (your browser may ask for permission). On a computer, use the slider.')]; },
+  wire:function(){ slide('acT', AC, 'tilt', function(v){ return v + '°'; }); on('acS', 'click', function(){ AC.shake = 1; });
+    on('acU', 'click', function(){ if (AC.use){ AC.use = false; window.removeEventListener('devicemotion', acMotion); build(); return; } var go = function(){ AC.use = true; window.addEventListener('devicemotion', acMotion); build(); say('Using your device’s accelerometer. Tilt it left and right.'); };
+      try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().then(function(r){ if (r === 'granted') go(); else say('Permission was not given; use the slider.'); }).catch(function(){ say('No motion sensor available; use the slider.'); }); else if (window.DeviceMotionEvent) go(); else say('No motion sensor available; use the slider.'); } catch(e){ say('No motion sensor available; use the slider.'); } }); } };
+var MODS = [M0, M1, M2, M3, M4, M5];
+function saveExtra(){ return { unk:LC.unkM }; }
+function loadExtra(x){ if (x && x.unk) setTimeout(function(){ LC.unkM = x.unk; }, 0); }
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('snPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('snCtlT').textContent = b[0]; el('snCtl').innerHTML = b[1]; el('snCtl2T').textContent = b[2]; el('snCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('snLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('snLabT').textContent = LAB.title; el('snLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('snRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('snStatus').textContent = r[1]; el('snEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('snT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('snLab').textContent = M.label; cv.style.touchAction = M.touch ? 'none' : ''; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('snT' + i, 'click', function(){ tab(i); }); })(k0);
+on('snPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('snRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('snSpd', 'input', function(){ U.spd = +this.value; el('snSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('snLbl', 'change', function(){ U.lbl = this.checked; });
+on('snDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('sn_hc'), th.hc); ROOT.classList.toggle(cls('sn_lm'), th.lm); ROOT.classList.toggle(cls('sn_fs1'), th.fs === 1); ROOT.classList.toggle(cls('sn_fs2'), th.fs === 2);
+  [['hc', 'snBtnHC'], ['lm', 'snBtnLM'], ['cb', 'snBtnCB'], ['nr', 'snBtnNR'], ['fs', 'snBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('sn_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('snBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('snBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('snNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'snBtnHC'], ['lm', 'snBtnLM'], ['cb', 'snBtnCB'], ['nr', 'snBtnNR'], ['fs', 'snBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('snDescBtn', 'click', function(){ var d = el('snDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('snHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('snRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

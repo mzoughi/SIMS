@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Sound: How Microphones Work</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, sound, microphone, dynamic, ribbon, condenser, electret, MEMS, piezoelectric, carbon, induction, capacitance, sensitivity, polar pattern, frequency response">
+<meta name="description" content="How microphones turn sound into an electrical signal: dynamic, ribbon, condenser, electret, piezoelectric and carbon microphones.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div id="mcRoot" class="mc_root" role="region" aria-label="How microphones work: dynamic, ribbon, condenser, electret, piezoelectric and carbon microphones, and a comparison">
+<div class="mc_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="mc_a11ybtn" id="mcBtnHC" onclick="mcSim.theme('hc')" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="mc_a11ybtn" id="mcBtnLM" onclick="mcSim.theme('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="mc_a11ybtn" id="mcBtnCB" onclick="mcSim.theme('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="mc_a11ybtn mc_a11yon" id="mcBtnNR" onclick="mcSim.theme('nr')" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="mc_header"><p class="mc_h1">How Microphones Work</p><p class="mc_sub">sound pressure &rarr; a moving diaphragm &rarr; an electrical signal &middot; induction &middot; capacitance &middot; piezoelectricity &middot; resistance</p></div>
+<div class="mc_tabs" role="tablist" aria-label="Microphone types">
+<button type="button" role="tab" class="mc_tab" id="mcT0" aria-selected="true" onclick="mcSim.tab(0)">1. Dynamic</button>
+<button type="button" role="tab" class="mc_tab" id="mcT1" aria-selected="false" onclick="mcSim.tab(1)">2. Ribbon</button>
+<button type="button" role="tab" class="mc_tab" id="mcT2" aria-selected="false" onclick="mcSim.tab(2)">3. Condenser</button>
+<button type="button" role="tab" class="mc_tab" id="mcT3" aria-selected="false" onclick="mcSim.tab(3)">4. Electret &amp; MEMS</button>
+<button type="button" role="tab" class="mc_tab" id="mcT4" aria-selected="false" onclick="mcSim.tab(4)">5. Piezoelectric</button>
+<button type="button" role="tab" class="mc_tab" id="mcT5" aria-selected="false" onclick="mcSim.tab(5)">6. Carbon</button>
+<button type="button" role="tab" class="mc_tab" id="mcT6" aria-selected="false" onclick="mcSim.tab(6)">7. Compare</button>
+</div>
+<div class="mc_diag"><div class="mc_dlabel"><b id="mcLab">DYNAMIC (MOVING-COIL) MICROPHONE</b><span id="mcHint"></span></div>
+<canvas id="mcCv" width="780" height="520" tabindex="0" role="img" aria-label="Top: sound waves arriving at a cross-section of the selected microphone, with its electrical circuit on the right. Bottom: an oscilloscope showing the sound pressure and the output voltage, a polar plot of the directional pattern, and the frequency response." aria-describedby="mcStatus"></canvas></div>
+<div class="mc_status" id="mcStatus"></div>
+<div class="mc_bbar">
+<button type="button" class="mc_btn mc_btnon" id="mcPlay">&#10073;&#10073; Pause</button>
+<label>slow motion <input type="range" id="mcSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="mcSpdV">1.0&times;</span></label>
+<button type="button" class="mc_btn" id="mcHearIn">&#9835; Hear the sound</button>
+<button type="button" class="mc_btn mc_kick" id="mcHearOut">&#9835; Hear it through this mic</button>
+<button type="button" class="mc_btn" id="mcStop">&#9632; Stop</button>
+<label><input type="checkbox" id="mcChg" checked> charges &amp; current</label>
+<label><input type="checkbox" id="mcLbl" checked> labels</label>
+<button type="button" class="mc_btn" id="mcDsc">Describe</button>
+</div>
+<div class="mc_panels"><div class="mc_panel"><div class="mc_ptitle">The sound</div><div class="mc_pbody" id="mcCtlS"></div></div>
+<div class="mc_panel"><div class="mc_ptitle" id="mcPT2">The microphone</div><div class="mc_pbody" id="mcCtlM"></div></div></div>
+<div class="mc_read" id="mcRead" aria-label="Readout"></div>
+<div class="mc_eqs" id="mcEq"></div>
+<div id="mcNar" class="mc_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="mc_descwrap">
+<button type="button" class="mc_descbtn" id="mcDescBtn" aria-expanded="false" aria-controls="mcDesc" onclick="mcSim.toggleDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="mc_desc" id="mcDesc" role="region" aria-labelledby="mcDescBtn" style="display:none">
+<p><b>Sound and the diaphragm.</b> A sound wave is a travelling variation of air pressure. Its loudness is given by the sound pressure level `L = 20 log(p//p_0)` dB, with `p_0 = 20 mu`Pa: conversation (60 dB) is about 0.02 Pa, 94 dB is 1 Pa, still tiny next to atmospheric pressure (101 325 Pa). Every microphone has a thin <b>diaphragm</b> that is pushed back and forth by the pressure difference across it, by a few nanometres to a few micrometres. The microphone turns this motion into a voltage. Its <b>sensitivity</b> is the output voltage per pascal (mV/Pa); its <b>frequency response</b> says how the sensitivity changes with pitch; its <b>polar pattern</b> says how it changes with the direction of the sound.</p>
+<p><b>1. Dynamic (moving coil).</b> A coil of wire glued to the diaphragm moves in the radial field of a permanent magnet. By Faraday&rsquo;s law (motional emf), a wire of length `ell` moving with speed `v` across a field `B` has an emf `epsilon = B ell v`; for `N` turns of radius `r`, `ell = 2 pi r N`. No power supply is needed. Rugged, cheap, used on stage.</p>
+<p><b>2. Ribbon.</b> A very light corrugated aluminium ribbon hangs between the poles of a magnet; it is itself the conductor, `epsilon = B L v`. It is open at both sides, so it is driven by the <b>difference</b> between the pressures in front and behind (a pressure-gradient microphone): sound from the side reaches both faces at once and gives nothing, so the pattern is a figure of eight. The output is tiny and is raised with a step-up transformer.</p>
+<p><b>3. Condenser (capacitor).</b> The diaphragm is one plate of a capacitor, `C = epsilon_0 A//d`, a few tens of micrometres from a fixed backplate. A large resistor keeps the charge `Q = C V_0` nearly constant, so when the gap changes by `x` the voltage changes by `Delta V = V_0 x//d`. It needs a polarizing voltage (often 48 V &ldquo;phantom power&rdquo;) and a preamplifier. The diaphragm is extremely light, so it follows high frequencies well: studio microphones.</p>
+<p><b>4. Electret and MEMS.</b> An electret is a plastic film with charge frozen into it, the electrostatic equivalent of a permanent magnet; it replaces the polarizing supply of a condenser microphone. A tiny transistor (JFET) inside the capsule converts its very high impedance. Phones, laptops and hearing aids use electret or MEMS microphones: silicon capacitor microphones about 1 mm across.</p>
+<p><b>5. Piezoelectric.</b> Some crystals (quartz, Rochelle salt, PZT ceramics) produce a voltage when they are squeezed. The diaphragm presses on the crystal; the voltage is `V = g sigma t`, with `g` the piezoelectric voltage constant, `sigma` the stress and `t` the thickness. Used in guitar pickups, contact microphones and hydrophones.</p>
+<p><b>6. Carbon.</b> The oldest telephone microphone: the diaphragm squeezes a cup of carbon granules; pressed together they conduct better, so the resistance and the current from a battery vary with the sound. It controls a battery current, so it gives a strong signal without an amplifier, but with a narrow frequency range and some distortion: the &ldquo;telephone voice&rdquo;.</p>
+<p>The patterns are `g(theta) = a + (1 - a) cos theta` (omni `a = 1`, cardioid `a = 1//2`, figure of eight `a = 0`). The sensitivities are computed at 1 kHz from the formulas above with typical, approximate dimensions; the frequency-response curves are idealized typical shapes, not data for a particular model. The motion is exaggerated about a million times and the animation is slowed down.</p>
+</div></div>
+</div><!-- #mcRoot -->
+<style>
+#mcRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#mcRoot * { box-sizing:border-box; }
+#mcRoot.mc_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; }
+#mcRoot.mc_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; }
+#mcRoot .mc_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#mcRoot .mc_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#mcRoot .mc_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#mcRoot .mc_header { text-align:center; }
+#mcRoot .mc_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#mcRoot .mc_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#mcRoot .mc_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#mcRoot .mc_tab { flex:1 1 100px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.7rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#mcRoot .mc_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#mcRoot .mc_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#mcRoot .mc_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#mcRoot .mc_dlabel b { color:var(--c-accent); }
+#mcRoot canvas { display:block; width:100%; height:auto; }
+#mcRoot .mc_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#mcRoot .mc_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#mcRoot .mc_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#mcRoot .mc_btn:hover { border-color:var(--c-accent); }
+#mcRoot .mc_btn[aria-pressed="true"], #mcRoot .mc_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#mcRoot .mc_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#mcRoot .mc_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#mcRoot .mc_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#mcRoot .mc_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#mcRoot .mc_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#mcRoot .mc_ctrl { display:flex; flex-direction:column; gap:3px; }
+#mcRoot .mc_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#mcRoot .mc_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#mcRoot .mc_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#mcRoot .mc_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#mcRoot .mc_brow button { padding:5px 8px; font-size:.7rem; }
+#mcRoot .mc_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#mcRoot .mc_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#mcRoot input[type=range] { width:100%; accent-color:var(--c-accent); cursor:pointer; }
+#mcRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#mcRoot .mc_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#mcRoot .mc_read > div { min-width:0; }
+#mcRoot .mc_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#mcRoot .mc_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#mcRoot .mc_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#mcRoot .mc_eqs b { color:var(--c-val); }
+#mcRoot .mc_status { padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; min-height:3.3em; }
+#mcRoot .mc_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#mcRoot .mc_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#mcRoot .mc_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#mcRoot .mc_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#mcRoot .mc_desc p { margin:0 0 9px; }
+#mcRoot button:focus-visible, #mcRoot input:focus-visible, #mcRoot select:focus-visible, #mcRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #mcRoot .mc_panels { grid-template-columns:minmax(0,1fr); } #mcRoot .mc_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #mcRoot .mc_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #mcRoot .mc_a11ybtn, #mcRoot .mc_btn { min-height:42px; } #mcRoot input[type=checkbox] { width:22px; height:22px; } #mcRoot input[type=range] { height:28px; } }
+</style>
+<!-- ════════ SIMULATION ════════
+Pressure p_rms = 20 uPa 10^(L/20). Sensitivity at 1 kHz from the physics: dynamic S = B (2 pi r N) v1, v1 = A/(m w) (mass-controlled);
+ribbon S = n B L v1, v1 = A D/(c m) (pressure gradient, frequency independent); condenser S = V0 x1/d, x1 = A/k, k = m (2 pi f0)^2;
+electret S = Veq x1/d; piezo S = g (lever) t; carbon S = Vb RL R0 (x1/xc)/(R0 + RL)^2. Frequency response: idealized typical shapes
+(products of 1st/2nd-order high- and low-pass terms and a log-Gaussian presence peak), normalized to 1 at 1 kHz. Pattern a + (1 - a) cos theta.
+Motion in the drawing exaggerated; animation slowed. No dollar signs or backticks in the code.
+-->
+<script>
+var mcSim = (function(){
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('mcRoot'), cv = el('mcCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, C_AIR = 343, EPS0 = 8.854e-12;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function f(v, k){ return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (Math.abs(v) < 1e-12) return '0'; var a = Math.abs(v); if (a >= 1e4 || a < 1e-3) return v.toExponential((n || 3) - 1).replace('e', '\u00d710^'); return (+v.toPrecision(n || 3)).toString(); }
+function fHz(x){ return x >= 1000 ? f(x/1000, x < 10000 ? 2 : 1) + ' kHz' : f(x, 0) + ' Hz'; }
+function mV(v){ return v >= 1 ? f(v, 2) + ' V' : v >= 1e-3 ? f(v*1e3, v < 1e-2 ? 2 : 1) + ' mV' : f(v*1e6, 1) + ' \u00b5V'; }
+function lenT(x){ return x >= 1e-6 ? f(x*1e6, 2) + ' \u00b5m' : x >= 1e-9 ? f(x*1e9, 2) + ' nm' : f(x*1e12, 1) + ' pm'; }
+/* ══════════ frequency-response building blocks ══════════ */
+function HP1(fq, fc){ var r = fq/fc; return r/Math.sqrt(1 + r*r); }
+function LP1(fq, fc){ var r = fq/fc; return 1/Math.sqrt(1 + r*r); }
+function HP2(fq, fc, Q){ var r = fq/fc; return r*r/Math.sqrt(Math.pow(1 - r*r, 2) + Math.pow(r/Q, 2)); }
+function LP2(fq, fc, Q){ var r = fq/fc; return 1/Math.sqrt(Math.pow(1 - r*r, 2) + Math.pow(r/Q, 2)); }
+function PK(fq, fp, dB, w){ var o = Math.log(fq/fp)/Math.LN2/w; return Math.pow(10, dB/20*Math.exp(-o*o)); }
+/* ══════════ state ══════════ */
+var U = { tab:0, run:true, spd:1, chg:true, lbl:true, ev:{}, psi:0 };
+var th = { hc:false, lm:false, cb:false, nr:true };
+var S = { L:85, fq:440, wave:'tone', th:0 };
+var M = { dyn:{ N:100, B:1.0 }, rib:{ B:0.6, Lr:0.05, n:15 }, con:{ V0:48, d:25e-6, f0:25000, pat:0.5 }, ele:{ Veq:150, d:30e-6 }, pie:{ mat:0, t:0.5e-3, lev:300 }, car:{ Vb:3, R0:100 } };
+var PIEZO = [['PZT ceramic', 0.025], ['Quartz', 0.058], ['Rochelle salt', 0.15]];
+var WAVES = { tone:[[1, 1]], voice:[[1, 1], [2, 0.8], [3, 0.6], [4, 0.7], [5, 0.5], [6, 0.3], [7, 0.25], [8, 0.2]], chord:[[1, 1], [1.5, 0.8], [2, 0.5]] };
+var KEYS = ['dyn', 'rib', 'con', 'ele', 'pie', 'car'];
+var NAMES = ['DYNAMIC (MOVING-COIL) MICROPHONE', 'RIBBON MICROPHONE', 'CONDENSER (CAPACITOR) MICROPHONE', 'ELECTRET AND MEMS MICROPHONES', 'PIEZOELECTRIC (CRYSTAL) MICROPHONE', 'CARBON MICROPHONE', 'COMPARING THE SIX TYPES'];
+var SHORT = ['Dynamic', 'Ribbon', 'Condenser', 'Electret', 'Piezo', 'Carbon'];
+/* ══════════ physics of each type ══════════ */
+var DYN_A = Math.PI*0.0125*0.0125, DYN_M = 2e-4, DYN_R = 0.008;
+var RIB_W = 0.003, RIB_T = 2e-6, RIB_D = 0.01, AL = 2700;
+var CON_A = Math.PI*0.01*0.01, CON_M = 2.2e-6;
+var ELE_X1 = 2e-9;
+var CAR_X1 = 5e-8, CAR_XC = 2e-6, CAR_RL = 100;
+function BLdyn(){ return M.dyn.B*TAU*DYN_R*M.dyn.N; }
+function v1dyn(){ return DYN_A/(DYN_M*TAU*1000); }
+function v1rib(){ var m = AL*RIB_T*RIB_W*M.rib.Lr, A = RIB_W*M.rib.Lr; return A*RIB_D/(C_AIR*m); }
+function kCon(){ return CON_M*Math.pow(TAU*M.con.f0, 2); }
+function x1con(){ return CON_A/kCon(); }
+function S0(k){ var t;
+  if (k === 'dyn') return BLdyn()*v1dyn();
+  if (k === 'rib') return M.rib.n*M.rib.B*M.rib.Lr*v1rib();
+  if (k === 'con') return M.con.V0*x1con()/M.con.d;
+  if (k === 'ele') return M.ele.Veq*ELE_X1/M.ele.d;
+  if (k === 'pie') return PIEZO[M.pie.mat][1]*M.pie.lev*M.pie.t;
+  t = M.car; return t.Vb*CAR_RL*t.R0*(CAR_X1/CAR_XC)/Math.pow(t.R0 + CAR_RL, 2); }
+function raw(k, fq){
+  if (k === 'dyn') return HP2(fq, 70, 0.7)*LP2(fq, 16000, 0.8)*PK(fq, 5000, 4, 0.8);
+  if (k === 'rib') return HP2(fq, 30, 0.7)*LP1(fq, 14000);
+  if (k === 'con') return HP1(fq, 20)*LP2(fq, M.con.f0, 1.2);
+  if (k === 'ele') return HP1(fq, 40)*LP2(fq, 16000, 1.4);
+  if (k === 'pie') return HP1(fq, 120)*LP2(fq, 3500, 2.5);
+  return HP2(fq, 300, 1)*LP2(fq, 3200, 1.6); }
+function shape(k, fq){ return raw(k, fq)/raw(k, 1000); }
+function patA(k){ return k === 'dyn' ? 0.5 : k === 'rib' ? 0 : k === 'con' ? M.con.pat : 1; }
+function patG(k, deg){ var a = patA(k); return a + (1 - a)*Math.cos(deg*Math.PI/180); }
+function pRms(){ return 20e-6*Math.pow(10, S.L/20); }
+function comps(){ return WAVES[S.wave].map(function(q){ return [q[0], q[1]]; }); }
+function key(){ return KEYS[Math.min(U.tab, 5)]; }
+/* output for the present sound: rms voltage and the gain of each harmonic */
+function out(k){ k = k || key(); var C = comps(), sIn = 0, sOut = 0, gains = []; C.forEach(function(q){ var sh = shape(k, S.fq*q[0]); gains.push(sh); sIn += q[1]*q[1]; sOut += Math.pow(q[1]*sh, 2); });
+  var gp = patG(k, S.th), rel = Math.sqrt(sOut/sIn); return { V:S0(k)*Math.abs(gp)*pRms()*rel, Sf:S0(k)*shape(k, S.fq), gp:gp, gains:gains, rel:rel }; }
+/* inverse: what moved, for the voltage at the fundamental */
+function inner(k){ var o = out(k), V = S0(k)*shape(k, S.fq)*Math.abs(o.gp)*pRms(), w = TAU*S.fq, r = {};
+  if (k === 'dyn'){ r.v = V/BLdyn(); r.x = r.v/w; }
+  if (k === 'rib'){ r.Vraw = V/M.rib.n; r.v = r.Vraw/(M.rib.B*M.rib.Lr); r.x = r.v/w; r.dp = pRms()*w*RIB_D/C_AIR*Math.abs(o.gp); }
+  if (k === 'con'){ r.x = V*M.con.d/M.con.V0; r.C0 = EPS0*CON_A/M.con.d; r.dC = r.C0*r.x/M.con.d; }
+  if (k === 'ele'){ r.x = V*M.ele.d/M.ele.Veq; }
+  if (k === 'pie'){ r.sig = V/(PIEZO[M.pie.mat][1]*M.pie.t); r.sq = r.sig*M.pie.t/6e10; r.x = 2e-8*pRms()*shape(k, S.fq); }
+  if (k === 'car'){ var c = M.car; r.dR = V*Math.pow(c.R0 + CAR_RL, 2)/(c.Vb*CAR_RL); r.x = r.dR/c.R0*CAR_XC; r.I = c.Vb/(c.R0 + CAR_RL); r.dI = r.dR*c.Vb/Math.pow(c.R0 + CAR_RL, 2); }
+  return r; }
+/* ══════════ colours ══════════ */
+function pal(){ var cb = th.cb, hc = th.hc, lm = th.lm;
+  return { bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#ffffff' : '#0f1520'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.18)'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'),
+    press:cb ? '#56b4e9' : '#4fa8ff', outc:cb ? '#e69f00' : '#3ad08f', metal:lm ? '#9aa3ae' : '#7d8794', dia:hc ? '#fff' : (lm ? '#333' : '#e8edf2'), magN:cb ? '#d55e00' : '#e2453c', magS:cb ? '#0072b2' : '#3a6fd8',
+    pos:cb ? '#d55e00' : '#ff3b3b', neg:cb ? '#0072b2' : '#3a8bff', cur:cb ? '#cc79a7' : '#ffd23f', wire:lm ? '#4a5563' : '#c9d0d8', hi:'#ffd23f', field:cb ? 'rgba(230,159,0,0.8)' : 'rgba(255,214,90,0.8)' }; }
+function lbl(t, x, y, col, size, al){ if (!U.lbl) return; txt(t, x, y, col, size, al); }
+function txt(t, x, y, col, size, al){ g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); g.textBaseline = 'alphabetic'; }
+function chg(x, y, s, p, r){ if (!U.chg) return; r = r || 4.5; g.fillStyle = s > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (s > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function arrow(x1, y1, x2, y2, col, w){ var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 2) return; dx /= L; dy /= L; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 2; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - dx*6, y2 - dy*6); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - dx*8 - dy*4, y2 - dy*8 + dx*4); g.lineTo(x2 - dx*8 + dy*4, y2 - dy*8 - dx*4); g.closePath(); g.fill(); }
+function wire(pts, col, w){ g.strokeStyle = col; g.lineWidth = w || 2; g.beginPath(); pts.forEach(function(q, i){ if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke(); }
+function rrect(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+/* ══════════ signals ══════════ */
+function sIn(psi){ var C = comps(), s = 0, n = 0; C.forEach(function(q){ s += q[1]*Math.sin(q[0]*psi); n += q[1]; }); return s/n; }
+function sOut(psi, k){ var o = out(k), C = comps(), s = 0, n = 0; C.forEach(function(q, i){ s += q[1]*o.gains[i]*Math.sin(q[0]*psi); n += q[1]; }); return s/n*o.gp; }
+function lvl(){ return clamp((S.L - 30)/90, 0.1, 1); }
+/* ══════════ scene ══════════ */
+var MX = 300, MY = 165, RCL = 150;
+function drawWaves(p){ var a = S.th*Math.PI/180, kx = Math.cos(a), ky = Math.sin(a), lam = 56, i;
+  g.save(); g.beginPath(); g.arc(MX, MY, RCL, 0, TAU); g.clip();
+  for (var u=-RCL; u<=RCL; u += 3){ var ph = U.psi - TAU*u/lam, s = sIn(ph), al = 0.05 + 0.3*lvl()*(s + 1)/2;
+    var cx = MX + kx*u, cy = MY + ky*u, half = Math.sqrt(Math.max(0, RCL*RCL - u*u)); g.strokeStyle = 'rgba(79,168,255,' + al.toFixed(3) + ')'; if (th.cb) g.strokeStyle = 'rgba(86,180,233,' + al.toFixed(3) + ')'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(cx - ky*half, cy + kx*half); g.lineTo(cx + ky*half, cy - kx*half); g.stroke(); }
+  g.restore();
+  var sx = MX - kx*(RCL + 22), sy = MY - ky*(RCL + 22); g.save(); g.translate(sx, sy); g.rotate(a); g.fillStyle = '#556070'; g.fillRect(-16, -12, 12, 24); g.beginPath(); g.moveTo(-4, -12); g.lineTo(10, -22); g.lineTo(10, 22); g.lineTo(-4, 12); g.closePath(); g.fillStyle = '#8a94a3'; g.fill(); g.restore();
+  lbl('sound ' + (S.th === 0 ? 'from the front' : S.th >= 180 ? 'from behind' : 'at ' + S.th + '\u00b0'), sx, sy + (ky > 0.5 ? -32 : 32), p.dim, 10);
+  lbl('compressions (dark) and rarefactions (light)', MX, MY + RCL + 12, p.dim, 10); }
+function body(p, x0, x1, back){ g.fillStyle = th.lm ? 'rgba(220,226,234,0.95)' : 'rgba(30,36,46,0.95)'; g.strokeStyle = p.metal; g.lineWidth = 2;
+  rrect(x0, MY - 95, x1 - x0, 190, 14); g.fill(); g.stroke(); if (back === false){ g.fillStyle = p.bg; g.fillRect(x1 - 6, MY - 70, 12, 140); }
+  g.strokeStyle = p.metal; g.lineWidth = 1; for (var y = MY - 88; y <= MY + 88; y += 7){ g.beginPath(); g.moveTo(x0 - 10, y); g.lineTo(x0 - 4, y); g.stroke(); } lbl('grille', x0 - 8, MY - 104, p.dim, 9); }
+function diaphragm(p, x, dx, h){ g.strokeStyle = p.dia; g.lineWidth = 3; g.beginPath(); g.moveTo(x, MY - h); g.quadraticCurveTo(x + 2*dx, MY, x, MY + h); g.stroke(); }
+function drawMic(p){ var k = key(), sp = sIn(U.psi), so = sOut(U.psi), dx = 9*lvl()*sp*(k === 'rib' ? patG('rib', S.th) : 1), i, cur = so;
+  if (k === 'dyn'){ body(p, MX - 75, MX + 95);
+    g.fillStyle = p.magN; g.fillRect(MX + 40, MY - 22, 30, 44); g.fillStyle = p.magS; g.fillRect(MX + 70, MY - 80, 18, 160);
+    g.fillStyle = p.metal; g.fillRect(MX - 10, MY - 22, 50, 44); g.fillRect(MX - 22, MY - 80, 92, 40); g.fillRect(MX - 22, MY + 40, 92, 40);
+    lbl('N', MX + 55, MY, '#fff', 12); lbl('S', MX + 79, MY - 60, '#fff', 11); lbl('magnet', MX + 79, MY + 92, p.dim, 10);
+    for (i=-1; i<=1; i += 2) for (var j=0; j<3; j++){ var yy = MY + i*22, x = MX - 4 + j*16; arrow(x, yy, x, yy + i*16, p.field, 1.5); }
+    lbl('B', MX + 36, MY - 31, p.hi, 11);
+    diaphragm(p, MX - 55, dx, 82);
+    var cx = MX - 46 + dx; g.fillStyle = '#b5651d'; [-1, 1].forEach(function(s){ g.fillRect(cx, MY + s*31 - 5, 40, 10); }); wire([[MX - 55 + dx*1.5, MY - 31], [cx, MY - 31]], '#b5651d', 2); wire([[MX - 55 + dx*1.5, MY + 31], [cx, MY + 31]], '#b5651d', 2);
+    if (U.chg){ var sgn = cur > 0.05 ? 1 : cur < -0.05 ? -1 : 0; [-1, 1].forEach(function(s){ for (var q=0; q<3; q++){ var xq = cx + 7 + q*13, yq = MY + s*31; g.strokeStyle = p.cur; g.lineWidth = 1.5; g.beginPath(); g.arc(xq, yq, 4, 0, TAU); g.stroke(); if (sgn*s > 0){ g.fillStyle = p.cur; g.beginPath(); g.arc(xq, yq, 1.6, 0, TAU); g.fill(); } else if (sgn){ g.beginPath(); g.moveTo(xq - 3, yq - 3); g.lineTo(xq + 3, yq + 3); g.moveTo(xq + 3, yq - 3); g.lineTo(xq - 3, yq + 3); g.stroke(); } } }); }
+    lbl('diaphragm', MX - 55, MY - 104 + 12, p.txt, 10); lbl('coil', cx + 20, MY - 46, '#e0a060', 10); lbl('v', MX - 70, MY + 70, p.hi, 11); arrow(MX - 66, MY + 58, MX - 66 + 12*Math.sign(sp || 1)*clamp(Math.abs(sp)*2, 0.3, 1), MY + 58, p.hi, 2);
+    wire([[cx + 40, MY - 31], [MX + 110, MY - 31], [MX + 110, MY - 40], [560, MY - 40]], p.wire); wire([[cx + 40, MY + 31], [MX + 110, MY + 31], [MX + 110, MY + 40], [560, MY + 40]], p.wire); }
+  if (k === 'rib'){ g.fillStyle = th.lm ? 'rgba(220,226,234,0.95)' : 'rgba(30,36,46,0.95)'; g.fillRect(MX - 40, MY - 100, 80, 14); g.fillRect(MX - 40, MY + 86, 80, 14);
+    g.fillStyle = p.magN; g.globalAlpha = 0.28; g.fillRect(MX - 34, MY - 86, 68, 172); g.globalAlpha = 1; lbl('magnet poles in front of and behind the ribbon', MX, MY + 140, p.dim, 10);
+    for (i=0; i<5; i++) for (var j2=0; j2<6; j2++){ var xx = MX - 26 + i*13, yy2 = MY - 70 + j2*28; g.strokeStyle = p.field; g.lineWidth = 1.2; g.beginPath(); g.arc(xx, yy2, 4, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(xx - 2.5, yy2 - 2.5); g.lineTo(xx + 2.5, yy2 + 2.5); g.moveTo(xx + 2.5, yy2 - 2.5); g.lineTo(xx - 2.5, yy2 + 2.5); g.stroke(); }
+    lbl('B into the page', MX + 60, MY - 80, p.hi, 10);
+    g.strokeStyle = '#d8dde4'; g.lineWidth = 3; g.beginPath(); for (i=0; i<=40; i++){ var y = MY - 86 + i*172/40, bow = dx*Math.sin(Math.PI*i/40), z = (i % 2 ? 3 : -3); if (i) g.lineTo(MX + bow*1.4 + z, y); else g.moveTo(MX + z, y); } g.stroke();
+    if (U.chg && Math.abs(cur) > 0.05){ var up = cur > 0; for (i=0; i<4; i++){ var y0 = MY - 60 + i*38; arrow(MX + dx*1.4 + 9, up ? y0 + 14 : y0, MX + dx*1.4 + 9, up ? y0 : y0 + 14, p.cur, 2); } }
+    lbl('aluminium ribbon (2 \u00b5m)', MX - 70, MY + 112, p.txt, 10); lbl('open front', MX - 70, MY - 30, p.dim, 10); lbl('open back', MX + 72, MY + 30, p.dim, 10);
+    wire([[MX, MY - 86], [MX, MY - 120], [560, MY - 120], [560, MY - 40]], p.wire); wire([[MX, MY + 86], [MX, MY + 128], [560, MY + 128], [560, MY + 40]], p.wire); }
+  if (k === 'con' || k === 'ele'){ body(p, MX - 75, MX + 70); var xd = MX - 45, xb = MX - 12;
+    diaphragm(p, xd, dx, 80); g.fillStyle = p.metal; g.fillRect(xb, MY - 80, 16, 160); g.fillStyle = th.lm ? '#eef2f6' : '#1e242e'; for (i=0; i<9; i++) g.fillRect(xb + 4, MY - 72 + i*18, 8, 7);
+    if (k === 'ele'){ g.fillStyle = 'rgba(230,180,60,0.85)'; g.fillRect(xb - 5, MY - 80, 5, 160); lbl('electret film (frozen charge)', xb + 50, MY - 104, '#e0b040', 10); for (i=0; i<8; i++) chg(xb - 2.5, MY - 70 + i*20, -1, p, 3.5); }
+    var gap = xb - xd - dx; lbl('d', (xd + xb)/2, MY + 70, p.hi, 10); arrow(xd + dx + 2, MY + 82, xb - 2, MY + 82, p.hi, 1); arrow(xb - 2, MY + 82, xd + dx + 2, MY + 82, p.hi, 1);
+    var nq = 7; for (i=0; i<nq; i++){ var yq = MY - 64 + i*21, bow = 2*dx*(1 - Math.pow((yq - MY)/80, 2))*0.5; chg(xd + bow + 6, yq, 1, p, 4); if (k === 'con') chg(xb - 5, yq, -1, p, 4); }
+    lbl('diaphragm (+)', xd - 20, MY + 106, p.txt, 10); if (k === 'con') lbl('backplate (\u2212)', xb + 30, MY - 104, p.txt, 10);
+    if (U.chg && k === "con"){ var dv = so; if (Math.abs(dv) > 0.05) txt((dv > 0 ? 'gap smaller \u2192 V drops' : 'gap larger \u2192 V rises'), MX + 40, MY + 140, p.cur, 10); }
+    wire([[xd, MY - 80], [xd, MY - 120], [560, MY - 120], [560, MY - 40]], p.wire); wire([[xb + 8, MY + 80], [xb + 8, MY + 128], [560, MY + 128], [560, MY + 40]], p.wire);
+    if (k === 'ele'){ txt('MEMS: the same idea etched in silicon, ~1 mm', MX, MY + 140, p.dim, 9); } }
+  if (k === 'pie'){ body(p, MX - 75, MX + 80); diaphragm(p, MX - 55, dx, 82); var sq = 5*lvl()*sp, cx2 = MX + 5, ch = 110 - sq*2;
+    g.fillStyle = p.metal; g.fillRect(MX - 55 + dx, MY - 4, cx2 - (MX - 55 + dx), 8); lbl('drive pin', MX - 25, MY - 14, p.dim, 10);
+    g.fillStyle = 'rgba(160,210,230,0.85)'; g.fillRect(cx2, MY - ch/2, 40, ch); g.fillStyle = '#c9a24a'; g.fillRect(cx2 - 3, MY - ch/2, 3, ch); g.fillRect(cx2 + 40, MY - ch/2, 3, ch);
+    g.fillStyle = p.metal; g.fillRect(cx2 + 43, MY - 60, 25, 120); lbl('crystal', cx2 + 20, MY - ch/2 - 10, p.txt, 10); lbl('electrodes', cx2 + 20, MY + ch/2 + 12, '#e0b040', 10);
+    if (U.chg && Math.abs(sp) > 0.08){ var s1 = sp > 0 ? 1 : -1, n = Math.round(4*Math.abs(sp)) + 1; for (i=0; i<n; i++){ chg(cx2 + 6, MY - 40 + i*20, s1, p, 4); chg(cx2 + 34, MY - 40 + i*20, -s1, p, 4); } }
+    lbl(sp > 0.1 ? 'squeezed' : sp < -0.1 ? 'released' : '', cx2 + 20, MY + 88, p.cur, 10);
+    wire([[cx2 - 1, MY - ch/2], [cx2 - 1, MY - 120], [560, MY - 120], [560, MY - 40]], p.wire); wire([[cx2 + 41, MY + ch/2], [cx2 + 41, MY + 128], [560, MY + 128], [560, MY + 40]], p.wire); }
+  if (k === 'car'){ body(p, MX - 75, MX + 80); diaphragm(p, MX - 55, dx, 82); var comp = clamp(lvl()*sp*0.5, -0.45, 0.45), x0c = MX - 25 + dx;
+    g.fillStyle = p.metal; g.fillRect(MX - 55 + dx, MY - 6, 30, 12); g.fillRect(x0c, MY - 45, 6, 90); g.strokeStyle = p.metal; g.lineWidth = 3; g.strokeRect(MX - 22, MY - 50, 72, 100);
+    var w = MX + 46 - (x0c + 6), nx = 6, ny = 7; for (i=0; i<nx; i++) for (var j3=0; j3<ny; j3++){ var gx = x0c + 10 + i*(w - 8)/nx, gy = MY - 40 + j3*13; g.fillStyle = '#2b2b2b'; g.strokeStyle = '#666'; g.lineWidth = 1; g.beginPath(); g.arc(gx, gy, 5.2 + comp*1.6, 0, TAU); g.fill(); g.stroke(); }
+    lbl('carbon granules', MX + 14, MY - 62, p.txt, 10); lbl(comp > 0.05 ? 'pressed: resistance drops' : comp < -0.05 ? 'loosened: resistance rises' : '', MX + 14, MY + 66, p.cur, 10);
+    wire([[x0c + 3, MY - 45], [x0c + 3, MY - 120], [560, MY - 120], [560, MY - 40]], p.wire); wire([[MX + 50, MY], [MX + 70, MY], [MX + 70, MY + 128], [560, MY + 128], [560, MY + 40]], p.wire); }
+  lbl('motion exaggerated about a million times', MX, 14, p.dim, 10); }
+/* circuits on the right */
+function drawCircuit(p){ var k = key(), x0 = 560, so = sOut(U.psi), o = out(), y = MY, i;
+  g.fillStyle = p.panel; g.strokeStyle = p.grid; g.lineWidth = 1; g.fillRect(x0, 22, 210, 286); g.strokeRect(x0, 22, 210, 286);
+  txt(['coil leads', 'ribbon leads', 'capsule + bias', 'capsule + JFET', 'crystal electrodes', 'battery circuit'][U.tab], x0 + 105, 34, p.dim, 10);
+  function amp(xa, ya, lab){ g.fillStyle = p.panel; g.strokeStyle = p.wire; g.lineWidth = 2; g.beginPath(); g.moveTo(xa, ya - 18); g.lineTo(xa + 30, ya); g.lineTo(xa, ya + 18); g.closePath(); g.fill(); g.stroke(); txt(lab, xa + 12, ya + 28, p.dim, 9); }
+  function batt(xb, yb, lab){ g.strokeStyle = p.wire; g.lineWidth = 2; g.beginPath(); g.moveTo(xb - 10, yb - 6); g.lineTo(xb + 10, yb - 6); g.stroke(); g.lineWidth = 4; g.beginPath(); g.moveTo(xb - 5, yb + 2); g.lineTo(xb + 5, yb + 2); g.stroke(); txt(lab, xb + 30, yb - 2, p.dim, 9); }
+  function res(xr, yr, h, lab){ g.strokeStyle = p.wire; g.lineWidth = 2; g.beginPath(); g.moveTo(xr, yr); for (var q=0; q<6; q++) g.lineTo(xr + (q % 2 ? -6 : 6), yr + (q + 0.5)*h/6); g.lineTo(xr, yr + h); g.stroke(); txt(lab, xr + 24, yr + h/2, p.dim, 9); }
+  var outX = x0 + 150;
+  if (k === 'dyn'){ wire([[x0, y - 40], [x0 + 90, y - 40], [x0 + 90, y - 12]], p.wire); wire([[x0, y + 40], [x0 + 90, y + 40], [x0 + 90, y + 12]], p.wire); amp(x0 + 90, y, 'preamp'); txt('\u03b5 = BLv', x0 + 60, y + 80, p.hi, 12); txt('no battery needed', x0 + 70, y + 100, p.dim, 9); }
+  if (k === 'rib'){ wire([[x0, y - 40], [x0 + 40, y - 40], [x0 + 40, y - 25]], p.wire); wire([[x0, y + 40], [x0 + 40, y + 40], [x0 + 40, y + 25]], p.wire);
+    for (i=0; i<2; i++){ g.strokeStyle = '#b5651d'; g.lineWidth = 2; for (var q=0; q<(i ? 9 : 3); q++){ g.beginPath(); g.arc(x0 + 46 + i*34, y - 22 + q*(44/(i ? 9 : 3)) + 22/(i ? 9 : 3), 22/(i ? 9 : 3), -Math.PI/2, Math.PI/2, i === 1); g.stroke(); } }
+    g.strokeStyle = p.wire; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + 62, y - 26); g.lineTo(x0 + 62, y + 26); g.moveTo(x0 + 66, y - 26); g.lineTo(x0 + 66, y + 26); g.stroke();
+    txt('1 : ' + M.rib.n + ' step-up', x0 + 64, y - 38, p.dim, 9); wire([[x0 + 80, y - 22], [x0 + 110, y - 22], [x0 + 110, y - 12]], p.wire); wire([[x0 + 80, y + 22], [x0 + 110, y + 22], [x0 + 110, y + 12]], p.wire); amp(x0 + 110, y, 'preamp'); txt('\u03b5 = BLv', x0 + 60, y + 80, p.hi, 12); }
+  if (k === 'con'){ wire([[x0, y - 40], [x0 + 70, y - 40]], p.wire); res(x0 + 70, y - 40, 40, 'R (1 G\u03a9)'); wire([[x0 + 70, y], [x0 + 70, y + 20]], p.wire); batt(x0 + 70, y + 26, 'V\u2080 = ' + M.con.V0 + ' V'); wire([[x0 + 70, y + 28], [x0 + 70, y + 40], [x0, y + 40]], p.wire);
+    wire([[x0 + 30, y - 40], [x0 + 30, y - 70], [x0 + 110, y - 70]], p.wire); amp(x0 + 110, y - 70, 'preamp'); txt('Q = CV \u2248 constant', x0 + 90, y + 80, p.hi, 11); txt('\u0394V = V\u2080x/d', x0 + 90, y + 98, p.hi, 11); }
+  if (k === 'ele'){ wire([[x0, y - 40], [x0 + 70, y - 40], [x0 + 70, y - 18]], p.wire); g.strokeStyle = p.wire; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + 80, y - 18); g.lineTo(x0 + 80, y + 18); g.stroke(); g.lineWidth = 2; wire([[x0 + 70, y - 18], [x0 + 80, y - 18]], p.wire); wire([[x0 + 80, y - 10], [x0 + 110, y - 10], [x0 + 110, y - 50]], p.wire); wire([[x0 + 80, y + 10], [x0 + 110, y + 10], [x0 + 110, y + 40]], p.wire);
+    txt('JFET', x0 + 92, y + 30, p.dim, 9); res(x0 + 110, y - 100, 50, 'R'); batt(x0 + 110, y - 106, '1.5\u20135 V'); wire([[x0, y + 40], [x0 + 110, y + 40]], p.wire); wire([[x0 + 110, y - 50], [x0 + 150, y - 50]], p.wire); txt('out', x0 + 165, y - 50, p.dim, 9); txt('electret = built-in charge', x0 + 100, y + 80, p.hi, 10); txt('no polarizing supply', x0 + 100, y + 98, p.dim, 9); }
+  if (k === 'pie'){ wire([[x0, y - 40], [x0 + 90, y - 40], [x0 + 90, y - 12]], p.wire); wire([[x0, y + 40], [x0 + 90, y + 40], [x0 + 90, y + 12]], p.wire); amp(x0 + 90, y, 'high-impedance amp'); txt('V = g\u03c3t', x0 + 60, y + 80, p.hi, 12); txt('no battery needed', x0 + 70, y + 100, p.dim, 9); }
+  if (k === 'car'){ wire([[x0, y - 40], [x0 + 60, y - 40]], p.wire); batt(x0 + 60, y - 34, M.car.Vb + ' V'); wire([[x0 + 60, y - 32], [x0 + 60, y - 10]], p.wire); res(x0 + 60, y - 10, 40, 'R_L 100 \u03a9'); wire([[x0 + 60, y + 30], [x0 + 60, y + 40], [x0, y + 40]], p.wire);
+    wire([[x0 + 60, y - 10], [x0 + 130, y - 10]], p.wire); wire([[x0 + 60, y + 30], [x0 + 130, y + 30]], p.wire); txt('signal', x0 + 150, y + 10, p.dim, 9);
+    if (U.chg){ var I0 = M.car.Vb/(M.car.R0 + CAR_RL), wI = 2 + 4*(1 + 0.8*so*lvl()); arrow(x0 + 20, y - 52, x0 + 50, y - 52, p.cur, wI); txt('I = ' + f(I0*1000*(1 + 0.04*so*lvl()), 1) + ' mA', x0 + 36, y - 68, p.cur, 10); }
+    txt('I = V/(R + R_L)', x0 + 90, y + 80, p.hi, 11); txt('the battery does the work', x0 + 95, y + 98, p.dim, 9); }
+  var Vp = o.V*Math.SQRT2*so/(Math.abs(o.gp)*o.rel || 1); txt('output now: ' + (Vp < 0 ? '\u2212' : '+') + mV(Math.abs(Vp)), x0 + 105, 290, p.outc, 11); }
+/* ══════════ bottom panels ══════════ */
+var BY = 330;
+function drawScope(p){ var x0 = 10, w = 460, h = 182, y0 = BY, i, k = key();
+  g.fillStyle = p.panel; g.fillRect(x0, y0, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, h);
+  var L = x0 + 40, R = x0 + w - 10, T = y0 + 22, B = y0 + h - 22, M2 = (T + B)/2, per = 3, Tms = per/S.fq*1000;
+  for (i=0; i<=6; i++){ var xx = L + i*(R - L)/6; g.beginPath(); g.moveTo(xx, T); g.lineTo(xx, B); g.stroke(); g.fillStyle = p.dim; g.font = '9px Arial'; g.textAlign = 'center'; g.fillText(f(Tms*i/6, Tms < 3 ? 2 : 1) + ' ms', xx, B + 12); }
+  var M1 = T + (B - T)*0.25, M3 = T + (B - T)*0.75, hh = (B - T)*0.22; g.strokeStyle = p.grid; [M1, M3].forEach(function(m){ g.beginPath(); g.moveTo(L, m); g.lineTo(R, m); g.stroke(); });
+  function trace(fn, col, mid){ g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); for (var q=0; q<=400; q++){ var ph = U.psi - TAU*per*(1 - q/400), y = mid - fn(ph)*hh; if (q) g.lineTo(L + q*(R - L)/400, y); else g.moveTo(L, y); } g.stroke(); }
+  var oo = out(), gn = Math.abs(oo.gp)*oo.rel; trace(sIn, p.press, M1); trace(function(ph){ var v = sOut(ph); return gn > 0.02 ? v/Math.max(gn, 1e-6)*Math.min(1, gn*1.2) : v; }, p.outc, M3);
+  g.font = '9px Arial'; g.textAlign = 'right'; g.fillStyle = p.press; g.fillText('p', L - 6, M1 + 3); g.fillStyle = p.outc; g.fillText('V', L - 6, M3 + 3);
+  var o = out(); g.font = 'bold 10px Arial'; g.textAlign = 'left'; g.fillStyle = p.press; g.fillText('sound pressure: ' + sig(pRms()*1.414, 3) + ' Pa peak', L, y0 + 13); g.fillStyle = p.outc; g.textAlign = 'right'; g.fillText('output: ' + mV(o.V*1.414) + ' peak', R, y0 + 13); }
+function drawPolar(p){ var cx = 545, cy = BY + 96, r = 62, k = key(), a = patA(k), i;
+  g.fillStyle = p.panel; g.fillRect(478, BY, 136, h2()); g.strokeStyle = p.grid; g.strokeRect(478, BY, 136, h2());
+  txt('directional pattern', cx, BY + 12, p.dim, 10); g.strokeStyle = p.grid; [0.5, 1].forEach(function(q){ g.beginPath(); g.arc(cx, cy, r*q, 0, TAU); g.stroke(); });
+  g.beginPath(); g.moveTo(cx - r, cy); g.lineTo(cx + r, cy); g.moveTo(cx, cy - r); g.lineTo(cx, cy + r); g.stroke();
+  function curve(neg){ g.beginPath(); var st = false; for (i=0; i<=360; i += 3){ var gg = a + (1 - a)*Math.cos(i*Math.PI/180); if (neg ? gg >= 0 : gg < 0){ st = false; continue; } var rr = Math.abs(gg)*r, ang = Math.PI + i*Math.PI/180; var x = cx + rr*Math.cos(ang), y = cy + rr*Math.sin(ang); if (st) g.lineTo(x, y); else { g.moveTo(x, y); st = true; } } g.stroke(); }
+  g.lineWidth = 2; g.strokeStyle = p.outc; curve(false); g.setLineDash([4, 3]); curve(true); g.setLineDash([]);
+  var an = Math.PI + S.th*Math.PI/180; arrow(cx + Math.cos(an)*(r + 14), cy + Math.sin(an)*(r + 14), cx + Math.cos(an)*6, cy + Math.sin(an)*6, p.press, 2);
+  txt('front', cx - r - 2, cy - 8, p.dim, 9, 'left'); txt(['cardioid', 'figure of eight', patName(a), 'omnidirectional', 'omnidirectional', 'omnidirectional'][Math.min(U.tab, 5)], cx, BY + h2() - 10, p.txt, 10);
+  if (a === 0) txt('dashed: reversed polarity', cx, BY + h2() - 24, p.dim, 8); }
+function h2(){ return 182; }
+function patName(a){ return a === 1 ? 'omnidirectional' : a === 0.5 ? 'cardioid' : a === 0 ? 'figure of eight' : 'supercardioid'; }
+function drawFR(p, keys){ var x0 = 620, w = 152, y0 = BY, L = x0 + 28, R = x0 + w - 6, T = y0 + 20, B = y0 + 182 - 26, i;
+  g.fillStyle = p.panel; g.fillRect(x0, y0, w, 182); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, 182);
+  txt('frequency response', x0 + w/2, y0 + 10, p.dim, 10);
+  function X(fq){ return L + (Math.log(fq/20)/Math.log(1000))*(R - L); } function Y(dB){ return T + (12 - dB)/42*(B - T); }
+  g.font = '8px Arial'; g.fillStyle = p.dim; g.textAlign = 'center'; [20, 100, 1000, 10000].forEach(function(q){ g.strokeStyle = p.grid; g.beginPath(); g.moveTo(X(q), T); g.lineTo(X(q), B); g.stroke(); g.fillText(q >= 1000 ? q/1000 + 'k' : String(q), X(q), B + 10); });
+  g.textAlign = 'right'; [10, 0, -10, -20, -30].forEach(function(q){ g.beginPath(); g.moveTo(L, Y(q)); g.lineTo(R, Y(q)); g.stroke(); g.fillText(q + '', L - 3, Y(q) + 3); }); g.textAlign = 'center'; g.fillText('Hz', (L + R)/2, B + 20);
+  var cols = th.cb ? ['#0072b2', '#e69f00', '#009e73', '#cc79a7', '#d55e00', '#56b4e9'] : ['#ff6b6b', '#ffd23f', '#3ad08f', '#7fb2ff', '#c58cff', '#ff9a3d'];
+  g.save(); g.beginPath(); g.rect(L, T, R - L, B - T); g.clip();
+  keys.forEach(function(k2){ var ci = KEYS.indexOf(k2); g.strokeStyle = keys.length > 1 ? cols[ci] : p.outc; g.lineWidth = 2; g.beginPath(); for (i=0; i<=120; i++){ var fq = 20*Math.pow(1000, i/120), dB = 20*Math.log(Math.max(shape(k2, fq), 1e-4))/Math.LN10; if (i) g.lineTo(X(fq), Y(dB)); else g.moveTo(X(fq), Y(dB)); } g.stroke(); });
+  g.restore();
+  if (keys.length === 1){ var k1 = keys[0], d0 = 20*Math.log(shape(k1, S.fq))/Math.LN10; g.fillStyle = p.hi; g.beginPath(); g.arc(X(clamp(S.fq, 20, 20000)), Y(clamp(d0, -30, 12)), 4, 0, TAU); g.fill(); txt(f(d0, 1) + ' dB at ' + fHz(S.fq), x0 + w/2, y0 + 182 - 4, p.hi, 9); }
+  return cols; }
+/* compare tab */
+function drawCompare(p){ var cols = th.cb ? ['#0072b2', '#e69f00', '#009e73', '#cc79a7', '#d55e00', '#56b4e9'] : ['#ff6b6b', '#ffd23f', '#3ad08f', '#7fb2ff', '#c58cff', '#ff9a3d'], i;
+  var x0 = 20, y0 = 30, w = 740, h = 270; g.fillStyle = p.panel; g.fillRect(x0, y0, w, h); g.strokeStyle = p.grid; g.strokeRect(x0, y0, w, h);
+  txt('sensitivity at 1 kHz (output per pascal), logarithmic scale', x0 + w/2, y0 + 14, p.txt, 11);
+  var L = x0 + 110, R = x0 + w - 150; function X(v){ return L + (Math.log(v/1e-4)/Math.LN10)/3*(R - L); }
+  g.font = '9px Arial'; g.fillStyle = p.dim; g.textAlign = 'center'; [0.1, 1, 10, 100].forEach(function(v){ g.strokeStyle = p.grid; g.beginPath(); g.moveTo(X(v/1000), y0 + 30); g.lineTo(X(v/1000), y0 + h - 22); g.stroke(); g.fillText(v + ' mV/Pa', X(v/1000), y0 + h - 8); });
+  KEYS.forEach(function(k, j){ var s = S0(k), y = y0 + 40 + j*36, o = out(k); g.fillStyle = cols[j]; g.fillRect(L, y, Math.max(2, X(s) - L), 22); txt(SHORT[j], L - 8, y + 11, p.txt, 11, 'right'); txt(f(s*1000, s*1000 < 1 ? 2 : 1) + ' mV/Pa', X(s) + 6, y + 11, cols[j], 10, 'left');
+    txt('now: ' + mV(o.V) + ' rms', R + 10, y + 11, p.dim, 10, 'left'); });
+  drawFR(p, KEYS); var x2 = 478; g.fillStyle = p.panel; g.fillRect(10, BY, 604, 182); g.strokeStyle = p.grid; g.strokeRect(10, BY, 604, 182);
+  var rows = [['', 'principle', 'needs power?', 'typical use'], ['Dynamic', 'coil moves in a magnet: \u03b5 = BLv', 'no', 'stage vocals, drums'], ['Ribbon', 'ribbon moves in a magnet: \u03b5 = BLv', 'no', 'studio, vintage broadcast'], ['Condenser', 'gap changes capacitance: \u0394V = V\u2080x/d', 'yes, 48 V', 'studio vocals, measurement'], ['Electret/MEMS', 'capacitor with built-in charge', 'small battery', 'phones, laptops, hearing aids'], ['Piezo', 'squeezed crystal makes a voltage', 'no', 'guitar pickups, contact mics'], ['Carbon', 'squeezed granules change R', 'yes, battery', 'old telephones']];
+  rows.forEach(function(r, j){ var y = BY + 18 + j*24; g.font = (j ? '' : 'bold ') + '10px Arial'; g.textAlign = 'left'; [20, 120, 360, 460].forEach(function(xc, c){ g.fillStyle = j && c === 0 ? cols[j - 1] : (j ? p.txt : p.dim); g.fillText(r[c], xc, y); }); }); }
+/* ══════════ draw ══════════ */
+function draw(){ var p = pal(); g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
+  if (U.tab === 6){ drawCompare(p); el('mcHint').textContent = 'all six microphones, same sound'; return; }
+  drawWaves(p); drawMic(p); drawCircuit(p); drawScope(p); drawPolar(p); drawFR(p, [key()]);
+  el('mcHint').textContent = 'animation slowed: ' + fHz(S.fq) + ' shown at about 1 cycle per second'; }
+/* ══════════ readout ══════════ */
+function card(a, b){ return '<div><div class="' + cls('mc_flabel') + '">' + a + '</div><div class="' + cls('mc_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function info(){ var t = U.tab, cells = [], st = '', eq = '';
+  if (t === 6){ KEYS.forEach(function(k, j){ cells.push([SHORT[j], f(S0(k)*1000, 1) + ' mV/Pa']); }); cells.push(['sound level', S.L + ' dB']); cells.push(['pressure', sig(pRms(), 3) + ' Pa']);
+    st = 'Same sound, six microphones. Use Hear it through this mic in each tab to compare how they colour the sound.';
+    eq = 'Sensitivity S = output voltage / sound pressure. Output = S \u00d7 p \u00d7 (frequency response) \u00d7 (pattern). A low-output microphone is not worse: it just needs more amplification, which adds noise.';
+    el('mcRead').innerHTML = cells.map(function(c){ return card(c[0], c[1]); }).join(''); el('mcStatus').textContent = st; el('mcEq').innerHTML = eq; return st; }
+  var k = key(), o = out(k), r = inner(k), w = TAU*S.fq;
+  cells = [['sound level', S.L + ' dB SPL'], ['pressure (rms)', sig(pRms(), 3) + ' Pa'], ['sensitivity at ' + fHz(S.fq), f(o.Sf*1000, 2) + ' mV/Pa'], ['output (rms)', mV(o.V)]];
+  if (k === 'dyn'){ cells.push(['BL = B(2\u03c0r)N', f(BLdyn(), 2) + ' T\u00b7m'], ['coil speed v', sig(r.v*1000, 3) + ' mm/s'], ['diaphragm motion', lenT(r.x)], ['pattern factor', f(o.gp, 2)]);
+    eq = '\u03b5 = BLv = B(2\u03c0rN)v = ' + f(M.dyn.B, 2) + ' T \u00d7 (2\u03c0 \u00d7 0.8 cm \u00d7 ' + M.dyn.N + ') \u00d7 ' + sig(r.v*1000, 3) + ' mm/s = <b>' + mV(o.V) + '</b>. Twice the field or twice the turns: twice the output.';
+    st = 'The sound pushes the diaphragm; the coil fixed to it cuts across the magnetic field, and the moving charges in the wire feel a force along the wire: an induced emf (Faraday\u2019s law).'; }
+  if (k === 'rib'){ cells.push(['\u0394p front\u2013back', sig(r.dp, 3) + ' Pa'], ['ribbon speed', sig(r.v*1000, 3) + ' mm/s'], ['raw emf', mV(r.Vraw)], ['after 1:' + M.rib.n, mV(o.V)]);
+    eq = 'Pressure-gradient drive: \u0394p \u2248 p\u03c9D/c, force grows with frequency, but the ribbon is so light that v = F/(m\u03c9) does not: a flat response. \u03b5 = BLv = ' + f(M.rib.B, 2) + ' T \u00d7 ' + f(M.rib.Lr*100, 0) + ' cm \u00d7 v = <b>' + mV(r.Vraw) + '</b>, stepped up ' + M.rib.n + ' times.';
+    st = Math.abs(o.gp) < 0.1 ? 'Sound from the side reaches both faces of the ribbon at the same moment: no pressure difference, no motion, no output.' : 'The ribbon is pushed by the difference between the pressure in front and behind. ' + (o.gp < 0 ? 'Sound from behind pushes it the other way: the output is inverted.' : ''); }
+  if (k === 'con'){ cells.push(['capacitance C\u2080', f(r.C0*1e12, 1) + ' pF'], ['gap change x', lenT(r.x)], ['\u0394C', sig(r.dC*1e15, 3) + ' fF'], ['diaphragm resonance', fHz(M.con.f0)]);
+    eq = 'C = \u03b5\u2080A/d = <b>' + f(r.C0*1e12, 1) + ' pF</b>. With the charge held constant, V = Q/C = Qd/(\u03b5\u2080A) changes in step with d: \u0394V = V\u2080x/d = ' + M.con.V0 + ' V \u00d7 ' + lenT(r.x) + ' / ' + f(M.con.d*1e6, 0) + ' \u00b5m = <b>' + mV(o.V) + '</b>.';
+    st = 'The diaphragm and the backplate form a capacitor. The huge resistor lets the charge change only slowly, so a faster change of the gap appears as a change of voltage.'; }
+  if (k === 'ele'){ cells.push(['equivalent bias', M.ele.Veq + ' V'], ['gap', f(M.ele.d*1e6, 0) + ' \u00b5m'], ['gap change x', lenT(r.x)], ['pattern', 'omni']);
+    eq = 'Same capacitor physics: \u0394V = V_eq x/d = ' + M.ele.Veq + ' V \u00d7 ' + lenT(r.x) + ' / ' + f(M.ele.d*1e6, 0) + ' \u00b5m = <b>' + mV(o.V) + '</b>. The frozen charge of the electret replaces the 48 V supply; the JFET only lowers the impedance.';
+    st = 'A capacitor microphone with a built-in charge. Your phone has two to four of these (or their silicon MEMS cousins), each smaller than a grain of rice.'; }
+  if (k === 'pie'){ cells.push(['crystal', PIEZO[M.pie.mat][0]], ['g constant', PIEZO[M.pie.mat][1] + ' V\u00b7m/N'], ['stress on crystal', sig(r.sig, 3) + ' Pa'], ['thickness', f(M.pie.t*1000, 2) + ' mm']);
+    eq = 'V = g\u03c3t = ' + PIEZO[M.pie.mat][1] + ' \u00d7 ' + sig(r.sig, 3) + ' Pa \u00d7 ' + f(M.pie.t*1000, 2) + ' mm = <b>' + mV(o.V) + '</b>. The lever concentrates the force of the diaphragm onto the small crystal (\u00d7' + M.pie.lev + ').';
+    st = 'Squeezing the crystal shifts its positive and negative ions slightly apart, so opposite charges appear on its two faces: the piezoelectric effect.'; }
+  if (k === 'car'){ cells.push(['button resistance R\u2080', M.car.R0 + ' \u03a9'], ['\u0394R', sig(r.dR*1000, 3) + ' m\u03a9'], ['battery current', f(r.I*1000, 1) + ' mA'], ['current change', sig(r.dI*1e6, 3) + ' \u00b5A']);
+    eq = 'I = V_b/(R + R_L): a smaller R gives a larger current. \u0394V across R_L = V_b R_L \u0394R/(R\u2080 + R_L)\u00b2 = <b>' + mV(o.V) + '</b>. The battery supplies the power: the carbon microphone works as an amplifier.';
+    st = 'Pressing the granules together improves their contacts and lowers the resistance; the battery current rises and falls with the sound. Narrow frequency range: the classic telephone sound.' + (r.x/CAR_XC > 0.2 ? ' At this level the granules respond non-linearly: audible distortion.' : ''); }
+  el('mcRead').innerHTML = cells.map(function(c){ return card(c[0], c[1]); }).join(''); el('mcStatus').textContent = st; el('mcEq').innerHTML = eq; return st; }
+function say(m){ if (th.nr) el('mcNar').textContent = m; }
+/* ══════════ controls ══════════ */
+function row(id, label, min, max, step, val, txt2){ return '<div class="' + cls('mc_ctrl') + '"><div class="' + cls('mc_ctrlhdr') + '"><label class="' + cls('mc_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('mc_sval') + '" id="' + id + 'v">' + txt2 + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+var lt = null; function later(){ clearTimeout(lt); lt = setTimeout(function(){ say(info()); }, 600); }
+function fx(v){ return Math.round(1000*Math.log(v/50)/Math.log(160)); } function xf(x){ return 50*Math.pow(160, x/1000); }
+var LV = [[40, 'whisper'], [60, 'conversation'], [85, 'loud voice, close'], [100, 'shouting'], [115, 'rock concert'], [130, 'jet engine nearby']];
+function buildS(){ el('mcCtlS').innerHTML = row('mcL', 'loudness (sound level)', 30, 130, 1, S.L, S.L + ' dB SPL') + '<div class="' + cls('mc_brow') + '" id="mcLvl">' + LV.map(function(q){ return '<button type="button" class="' + cls('mc_btn') + '" data-l="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>'
+  + row('mcF', 'pitch (frequency)', 0, 1000, 1, fx(S.fq), fHz(S.fq))
+  + '<div class="' + cls('mc_ctrl') + '"><label class="' + cls('mc_ctrlname') + '" for="mcW">kind of sound</label><select class="' + cls('mc_sel') + '" id="mcW"><option value="tone">pure tone</option><option value="voice">voice-like (the vowel &ldquo;ah&rdquo;)</option><option value="chord">two notes (a chord)</option></select></div>'
+  + row('mcTh', 'direction of the sound', 0, 180, 5, S.th, S.th + '\u00b0');
+  el('mcW').value = S.wave;
+  on('mcL', 'input', function(){ S.L = +this.value; el('mcLv').textContent = S.L + ' dB SPL'; later(); });
+  [].forEach.call(el('mcLvl').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ S.L = +b.getAttribute('data-l'); el('mcL').value = S.L; el('mcLv').textContent = S.L + ' dB SPL'; say(b.textContent + ': ' + S.L + ' dB, a pressure of only ' + sig(pRms(), 3) + ' Pa. ' + info()); }); });
+  on('mcF', 'input', function(){ S.fq = xf(+this.value); el('mcFv').textContent = fHz(S.fq); retune(); later(); });
+  on('mcW', 'change', function(){ S.wave = this.value; retune(); say({ tone:'A pure tone: one frequency.', voice:'A voice-like sound: a fundamental plus many harmonics. The microphone treats each harmonic according to its frequency response.', chord:'Two notes together.' }[S.wave] + ' ' + info()); });
+  on('mcTh', 'input', function(){ S.th = +this.value; el('mcThv').textContent = S.th + '\u00b0'; later(); }); }
+function buildM(){ var t = U.tab, h = '', tt = ['The coil and magnet', 'The ribbon', 'The capacitor capsule', 'The electret capsule', 'The crystal', 'The carbon button', 'All six'][t];
+  el('mcPT2').textContent = tt;
+  if (t === 0) h = row('mcN', 'number of turns N', 20, 300, 5, M.dyn.N, String(M.dyn.N)) + row('mcB', 'magnetic field B', 0.3, 1.5, 0.05, M.dyn.B, f(M.dyn.B, 2) + ' T') + '<p class="' + cls('mc_note') + '">Coil radius 8 mm, diaphragm 2.5 cm across, moving mass 0.2 g. Cardioid: most sensitive in front, deaf behind, so it rejects the loudspeakers on stage.</p>';
+  if (t === 1) h = row('mcRB', 'magnetic field B', 0.2, 1.2, 0.05, M.rib.B, f(M.rib.B, 2) + ' T') + row('mcRL', 'ribbon length', 2, 8, 0.5, M.rib.Lr*100, f(M.rib.Lr*100, 1) + ' cm') + row('mcRN', 'transformer step-up ratio', 5, 40, 1, M.rib.n, '1 : ' + M.rib.n) + '<p class="' + cls('mc_note') + '">Aluminium ribbon 2 \u00b5m thick and 3 mm wide: it weighs less than a milligram. Try the direction slider: at 90\u00b0 it hears nothing.</p>';
+  if (t === 2) h = row('mcV0', 'polarizing voltage V\u2080', 10, 60, 1, M.con.V0, M.con.V0 + ' V') + row('mcD', 'gap d', 10, 40, 1, M.con.d*1e6, f(M.con.d*1e6, 0) + ' \u00b5m') + row('mcF0', 'diaphragm tension (sets its resonance)', 8, 40, 0.5, M.con.f0/1000, fHz(M.con.f0))
+    + '<div class="' + cls('mc_ctrl') + '"><label class="' + cls('mc_ctrlname') + '" for="mcPat">pattern</label><select class="' + cls('mc_sel') + '" id="mcPat"><option value="1">omnidirectional</option><option value="0.5">cardioid</option><option value="0.37">supercardioid</option><option value="0">figure of eight</option></select></div><p class="' + cls('mc_note') + '">A tighter diaphragm moves less (lower output) but resonates higher (wider response).</p>';
+  if (t === 3) h = row('mcVe', 'electret equivalent voltage', 50, 300, 5, M.ele.Veq, M.ele.Veq + ' V') + row('mcDe', 'gap d', 15, 60, 1, M.ele.d*1e6, f(M.ele.d*1e6, 0) + ' \u00b5m') + '<p class="' + cls('mc_note') + '">MEMS microphones etch the diaphragm and backplate in silicon, with a chip amplifier in the same package; the physics is the same capacitor.</p>';
+  if (t === 4) h = '<div class="' + cls('mc_ctrl') + '"><label class="' + cls('mc_ctrlname') + '" for="mcMat">crystal</label><select class="' + cls('mc_sel') + '" id="mcMat">' + PIEZO.map(function(q, i){ return '<option value="' + i + '">' + q[0] + ' (g = ' + q[1] + ')</option>'; }).join('') + '</select></div>' + row('mcT', 'crystal thickness t', 0.2, 2, 0.05, M.pie.t*1000, f(M.pie.t*1000, 2) + ' mm') + row('mcLe', 'lever (force concentration)', 50, 1000, 10, M.pie.lev, '\u00d7' + M.pie.lev) + '<p class="' + cls('mc_note') + '">The stiff crystal makes a strong resonance near 3.5 kHz: crystal microphones sound bright and peaky.</p>';
+  if (t === 5) h = row('mcVb', 'battery voltage', 1.5, 6, 0.5, M.car.Vb, f(M.car.Vb, 1) + ' V') + row('mcR0', 'resting resistance of the button', 50, 200, 5, M.car.R0, M.car.R0 + ' \u03a9') + '<p class="' + cls('mc_note') + '">Telephone systems only need about 300 to 3400 Hz to understand speech, which is all a carbon microphone gives.</p>';
+  if (t === 6) h = '<p class="' + cls('mc_note') + '">Change the sound on the left and compare the outputs. The coloured curves show how each type responds to pitch (0 dB = same as at 1 kHz).</p>';
+  el('mcCtlM').innerHTML = h; if (el('mcPat')) el('mcPat').value = String(M.con.pat); if (el('mcMat')) el('mcMat').value = String(M.pie.mat);
+  function hook(id, obj, kk, sc, fmt){ on(id, 'input', function(){ obj[kk] = +this.value*sc; el(id + 'v').textContent = fmt(obj[kk]); retune(); later(); }); }
+  hook('mcN', M.dyn, 'N', 1, String); hook('mcB', M.dyn, 'B', 1, function(v){ return f(v, 2) + ' T'; });
+  hook('mcRB', M.rib, 'B', 1, function(v){ return f(v, 2) + ' T'; }); hook('mcRL', M.rib, 'Lr', 0.01, function(v){ return f(v*100, 1) + ' cm'; }); hook('mcRN', M.rib, 'n', 1, function(v){ return '1 : ' + v; });
+  hook('mcV0', M.con, 'V0', 1, function(v){ return v + ' V'; }); hook('mcD', M.con, 'd', 1e-6, function(v){ return f(v*1e6, 0) + ' \u00b5m'; }); hook('mcF0', M.con, 'f0', 1000, fHz);
+  hook('mcVe', M.ele, 'Veq', 1, function(v){ return v + ' V'; }); hook('mcDe', M.ele, 'd', 1e-6, function(v){ return f(v*1e6, 0) + ' \u00b5m'; });
+  hook('mcT', M.pie, 't', 1e-3, function(v){ return f(v*1000, 2) + ' mm'; }); hook('mcLe', M.pie, 'lev', 1, function(v){ return '\u00d7' + v; });
+  hook('mcVb', M.car, 'Vb', 1, function(v){ return f(v, 1) + ' V'; }); hook('mcR0', M.car, 'R0', 1, function(v){ return v + ' \u03a9'; });
+  on('mcPat', 'change', function(){ M.con.pat = +this.value; retune(); say('Pattern: ' + this.options[this.selectedIndex].text + '. Real condensers get these patterns by combining two diaphragms, or by letting sound reach the back of the diaphragm through a delay path.'); });
+  on('mcMat', 'change', function(){ M.pie.mat = +this.value; retune(); later(); }); }
+/* ══════════ sound ══════════ */
+var AC = null, VO = [];
+function ac(){ try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); } catch (e) { AC = null; } return AC; }
+function stopSnd(){ VO.forEach(function(v){ try { v.g.gain.setTargetAtTime(0, AC.currentTime, 0.03); v.o.stop(AC.currentTime + 0.2); } catch (e) {} }); VO = []; MODE = null; }
+var MODE = null;
+function play(mode){ stopSnd(); if (!ac()){ say('Sound is not available in this browser.'); return; } MODE = mode; var C = comps(), o = out(), mx = 0, amps = C.map(function(q, i){ var a = q[1]*(mode === 'out' ? o.gains[i] : 1); mx = Math.max(mx, a); return a; });
+  C.forEach(function(q, i){ var fq = S.fq*q[0]; if (fq > 18000) return; var os = AC.createOscillator(), gn = AC.createGain(); os.frequency.value = fq; gn.gain.value = 0; gn.gain.setTargetAtTime(0.14*amps[i]/(mx || 1)/Math.sqrt(C.length), AC.currentTime, 0.03); os.connect(gn); gn.connect(AC.destination); os.start(); VO.push({ o:os, g:gn, i:i }); });
+  say(mode === 'out' ? 'Playing the sound as this microphone reproduces it: each harmonic is scaled by the frequency response. Compare with Hear the sound. (Loudness levelled; start with a low volume.)' : 'Playing the sound that reaches the microphone. Start with a low volume.'); }
+function retune(){ if (!VO.length) return; var C = comps(); if (VO.length !== C.filter(function(q){ return S.fq*q[0] <= 18000; }).length){ play(MODE); return; } var o = out(), mx = 0, amps = C.map(function(q, i){ var a = q[1]*(MODE === 'out' ? o.gains[i] : 1); mx = Math.max(mx, a); return a; });
+  VO.forEach(function(v){ v.o.frequency.setTargetAtTime(S.fq*C[v.i][0], AC.currentTime, 0.02); v.g.gain.setTargetAtTime(0.14*amps[v.i]/(mx || 1)/Math.sqrt(C.length), AC.currentTime, 0.03); }); }
+on('mcHearIn', 'click', function(){ play('in'); }); on('mcHearOut', 'click', function(){ if (U.tab === 6){ say('Choose a microphone tab to hear it.'); return; } play('out'); }); on('mcStop', 'click', function(){ stopSnd(); say('Sound stopped.'); });
+/* ══════════ general controls ══════════ */
+function setPlay(v){ U.run = v; el('mcPlay').innerHTML = v ? '\u2759\u2759 Pause' : '\u25B6 Play'; el('mcPlay').classList.toggle(cls('mc_btnon'), v); }
+on('mcPlay', 'click', function(){ setPlay(!U.run); });
+on('mcSpd', 'input', function(){ U.spd = +this.value; el('mcSpdV').textContent = U.spd.toFixed(1) + '\u00d7'; });
+on('mcChg', 'change', function(){ U.chg = this.checked; }); on('mcLbl', 'change', function(){ U.lbl = this.checked; });
+on('mcDsc', 'click', function(){ var t = U.tab, s = ['A dynamic microphone in cross-section: a dome diaphragm at the front, a copper coil attached behind it sitting in the narrow gap of a magnet. ', 'A ribbon microphone: a thin corrugated aluminium ribbon hangs between magnet poles, open to the air in front and behind. ', 'A condenser microphone: a thin diaphragm a few tens of micrometres in front of a perforated metal backplate, with plus charges on the diaphragm and minus charges on the backplate. ', 'An electret microphone: like the condenser, but the backplate carries a yellow film with frozen negative charge, and a small transistor in the circuit. ', 'A piezoelectric microphone: a pin from the diaphragm presses on a crystal block between two gold electrodes; charges of opposite sign appear on its faces when squeezed. ', 'A carbon microphone: the diaphragm presses a piston into a cup of black carbon granules, connected in series with a battery and a resistor. ', 'A comparison: bars of the six sensitivities, their frequency-response curves, and a table of how each works. '][t];
+  say(s + 'Bands of shading show the sound waves arriving ' + (S.th === 0 ? 'from the front. ' : 'at ' + S.th + ' degrees. ') + info()); });
+cv.addEventListener('keydown', function(e){ if (e.key === 'p' || e.key === 'P'){ setPlay(!U.run); e.preventDefault(); } });
+var INTRO = ['Dynamic microphone: a coil attached to the diaphragm moves in a magnetic field. Change the field or the number of turns and watch the output. Then move the sound behind the microphone.',
+  'Ribbon microphone: the ribbon itself is the conductor in the magnetic field. It is open front and back: try sound from the side.',
+  'Condenser microphone: the diaphragm is one plate of a capacitor. Change the gap, the polarizing voltage and the tension of the diaphragm.',
+  'Electret microphone: a capacitor microphone with permanent built-in charge, as in phones and laptops.',
+  'Piezoelectric microphone: the diaphragm squeezes a crystal, which produces a voltage. Try different crystals.',
+  'Carbon microphone: the diaphragm squeezes carbon granules and changes the current from a battery. Hear the telephone sound.',
+  'Comparison of all six microphones for the same sound.'];
+function tab(i){ U.tab = i; for (var k=0; k<7; k++) el('mcT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); el('mcLab').textContent = NAMES[i]; if (MODE === 'out') retune(); buildM(); info(); say(INTRO[i]); }
+function theme(k){ th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false;
+  ROOT.classList.toggle(cls('mc_hc'), th.hc); ROOT.classList.toggle(cls('mc_lm'), th.lm);
+  [['hc', 'mcBtnHC'], ['lm', 'mcBtnLM'], ['cb', 'mcBtnCB'], ['nr', 'mcBtnNR']].forEach(function(q){ var b = el(q[1]); b.classList.toggle(cls('mc_a11yon'), th[q[0]]); b.setAttribute('aria-pressed', th[q[0]] ? 'true' : 'false'); });
+  el('mcBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('mcNar').style.display = th.nr ? '' : 'none';
+  if (k === 'cb' && th.cb) say('Colour-blind safe colours: sound pressure sky blue, output orange, positive charges vermillion, negative charges blue, current pink.'); }
+function toggleDesc(){ var b = el('mcDescBtn'), d = el('mcDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+  if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } }
+var last = 0, tick = 0;
+function loop(ts){ var rdt = last ? Math.min(0.05, (ts - last)/1000) : 0; last = ts; if (U.run) U.psi += rdt*TAU*0.9*U.spd; draw(); if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+buildS(); setPlay(true); tab(0); requestAnimationFrame(loop);
+return { tab:tab, theme:theme, toggleDesc:toggleDesc, _S:S, _M:M, _S0:S0, _out:out, _inner:inner, _shape:shape, _U:U };
+})();
+</script>
+
+</body>
+</html>

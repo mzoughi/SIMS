@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electrostatic Spraying</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, electrostatics, electrostatic spray painting, transfer efficiency, wrap-around, Faraday cage, powder coating, crop spraying, space charge, Rayleigh limit, simulation">
+<meta name="description" content="Electrostatic spray painting (field lines, wrap-around, transfer efficiency, Faraday cage), electrostatic crop spraying with a charged spray cloud, and how drops are charged and how much charge they can hold.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>PART</code>, <code>PAINT</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$part</code>, <code>$paint</code>. Presets: <a href="?tab=0&amp;part=pipe">painting a pipe</a> &middot; <a href="?tab=0&amp;part=box&amp;paint=blue">a box with a recess</a> &middot; <a href="?tab=0&amp;part=frame&amp;paint=green">a bicycle frame</a> &middot; <a href="?tab=1">crop spraying</a> &middot; <a href="?tab=2">charging the drops</a>. Companions: <a href="electrostatics-inkjet-printer.html">ink-jet printers</a> &middot; <a href="electrostatics-precipitator-air-purifier.html">precipitators and air purifiers</a> &middot; <a href="electrostatics-laser-printer.html">laser printers and copiers</a>.</div><div id="esRoot" class="es_root" role="region" aria-label="Electrostatic spray painting and crop spraying">
+<div class="es_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="es_a11ybtn" id="esBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="es_a11ybtn" id="esBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="es_a11ybtn" id="esBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="es_a11ybtn" id="esBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="es_a11ybtn es_a11yon" id="esBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="es_header"><p class="es_h1">Electrostatic Spraying</p><p class="es_sub">spray painting &middot; wrap-around &middot; crop spraying &middot; the Rayleigh limit</p></div>
+<div class="es_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="es_tab" id="esT0" aria-selected="true">1. Spray painting</button>
+<button type="button" role="tab" class="es_tab" id="esT1" aria-selected="false">2. Crop spraying</button>
+<button type="button" role="tab" class="es_tab" id="esT2" aria-selected="false">3. Charging the drops</button>
+</div>
+<div class="es_diag"><div class="es_dlabel"><b id="esLab"></b><span id="esHint"></span></div>
+<canvas id="esCv" width="780" height="480" role="img" aria-label="The selected part of the simulation: a spray gun painting a grounded part with field lines, a crop sprayer above three plants, or diagrams of drop charging and the charge limits of a drop. The status line, the readout and the narration describe it." aria-describedby="esStatus"></canvas></div>
+<div class="es_status" id="esStatus" role="status" aria-live="polite"></div>
+<div class="es_bbar">
+<button type="button" class="es_btn es_kick" id="esPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="es_btn" id="esRst">Restart</button>
+<label>speed <input type="range" id="esSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="esSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="esLbl" checked> labels</label>
+<button type="button" class="es_btn" id="esDsc">Describe</button>
+</div>
+<div class="es_panels"><div class="es_panel"><div class="es_ptitle" id="esCtlT">Controls</div><div class="es_pbody" id="esCtl"></div></div>
+<div class="es_panel"><div class="es_ptitle" id="esCtl2T">More</div><div class="es_pbody" id="esCtl2"></div></div></div>
+<div class="es_read" id="esRead" aria-label="Readout"></div>
+<div class="es_lab" id="esLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="es_ptitle" id="esLabT">Data</div>
+<div class="es_labbody">
+<div class="es_brow"><button type="button" class="es_btn es_kick" id="esRec" aria-pressed="true">Record this measurement</button><button type="button" class="es_btn" id="esUndo">Delete the last</button><button type="button" class="es_btn" id="esClr">Clear all</button></div>
+<p class="es_note" id="esLabNote"></p>
+<div class="es_labgrid"><div class="es_tbl" id="esTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="es_gr" id="esGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="es_fit" id="esFit" aria-live="polite"></div>
+<div class="es_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="es_btn" id="esSSlope">slope &plusmn; uncertainty</button><button type="button" class="es_btn" id="esSInt">intercept &plusmn; uncertainty</button><button type="button" class="es_btn" id="esSAvg">average &plusmn; std. deviation</button><button type="button" class="es_btn" id="esSData">the data</button></div>
+<div class="es_msg" id="esLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="es_eqs" id="esEq"></div>
+<div id="esNar" class="es_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="es_descwrap">
+<button type="button" class="es_descbtn" id="esDescBtn" aria-expanded="false" aria-controls="esDesc">&#9656; SIM DESCRIPTION</button>
+<div class="es_desc" id="esDesc" role="region" aria-labelledby="esDescBtn" style="display:none">
+<p>Electrostatic spraying puts charge on drops (or powder) so that electric forces help carry them to the target. It is used to paint cars, bicycles and appliances, to powder-coat metal, and to spray crops.</p>
+<p><b>1. Spray painting.</b> The spray gun has a needle electrode at a high negative voltage (typically 60&ndash;100 kV). It ionises the air, and the ions charge the paint drops as they leave the gun (corona charging). The part to be painted is grounded, so field lines run from the needle to the part. A charged drop of charge `q` and mass `m` feels the electric force `vec F = q vec E` and the drag of the air, `vec F_d = 3 pi mu d (vec u - vec v)`. The drop drifts relative to the air at about `v_E = (q//m) E tau`, where `tau = rho d^2 // (18 mu)` is its relaxation time. Because field lines end all round a grounded part, drops that would miss are pulled round to its back: the <b>wrap-around</b> effect. The <b>transfer efficiency</b> (paint on the part divided by paint sprayed) rises from about 25&ndash;45% for an ordinary air gun to 60&ndash;90% with charging, which saves paint and cuts solvent emissions. Inside a recess the field is weak (a <b>Faraday cage</b>), so recesses are hard to coat electrostatically. The field is computed on a grid (Laplace's equation, plus the field of the charged spray cloud itself).</p>
+<p><b>Why the spray is not symmetric.</b> The booth floor and back wall are grounded metal, and the space above the gun is open. Some field lines from the needle therefore end on the floor, and the drops that follow them are pulled downwards: the lower side of a part gets more paint than the upper side. Gravity plays almost no part: a 30 &micro;m drop settles at only about 3 cm/s, while its electric drift is about 1&ndash;2 m/s. Untick <i>booth floor and back wall grounded</i> and the field, and the spray, become symmetric. Untick <i>part grounded</i> and the part stands on an insulator: every drop that lands adds negative charge, the part's potential falls towards the gun's, and it soon repels the paint. This is why parts are always grounded, usually through the hooks of the conveyor.</p>
+<p>The data table records the gun voltage and the transfer efficiency of each run. Repeated runs at one voltage give an average with its standard deviation; runs at several voltages give a graph and its slope with uncertainty, which can be sent to the answer boxes.</p>
+<p><b>2. Crop spraying.</b> An induction ring at a positive voltage around each nozzle charges the drops negatively as they break off the liquid sheet (the liquid is grounded). Plants are good enough conductors to be grounded through the soil. The charged spray cloud creates its own field (Gauss's law, `nabla * vec E = rho // epsilon_0`; the simulation solves Poisson's equation with the cloud's space charge every frame), and that field drives the drops onto the nearest grounded surfaces, including the <b>undersides of leaves</b> where insects and fungi live. Small drops cover more leaf area per litre but drift easily in the wind: charge helps them most, because a drop's charge-to-mass ratio grows as its size shrinks. Charged sprays often double the deposit on plants and reduce drift.</p>
+<p><b>3. Charging the drops.</b> Drops are charged by corona (ions from a needle), by induction (`q = C V` at break-off) or, for powders, by rubbing (triboelectric charging in a PTFE tube). A drop cannot hold unlimited charge. Its surface field `E = q // (4 pi epsilon_0 r^2)` can break down the surrounding air (about 3 MV/m for large drops, more for tiny ones, Peek's law), and above the <b>Rayleigh limit</b> `q_R = 8 pi sqrt(epsilon_0 gamma r^3)` the electric repulsion beats surface tension and the drop bursts into tiny charged droplets (Coulomb fission), the same process used in electrospray mass spectrometry.</p>
+<p>The spray is shown 20 times slower (crop spraying about 8 times slower); the plants, the booth and the parts are two-dimensional cross-sections.</p>
+
+</div></div>
+</div><!-- #esRoot -->
+<style>
+#esRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#esRoot * { box-sizing:border-box; }
+#esRoot.es_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#esRoot.es_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#esRoot .es_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#esRoot .es_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#esRoot .es_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#esRoot .es_header { text-align:center; }
+#esRoot .es_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#esRoot .es_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#esRoot .es_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#esRoot .es_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#esRoot .es_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#esRoot .es_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#esRoot .es_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#esRoot .es_dlabel b { color:var(--c-accent); }
+#esRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#esRoot .es_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#esRoot .es_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#esRoot .es_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#esRoot .es_btn:hover { border-color:var(--c-accent); }
+#esRoot .es_btn[aria-pressed="true"], #esRoot .es_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#esRoot .es_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#esRoot .es_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#esRoot .es_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#esRoot .es_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#esRoot .es_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#esRoot .es_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#esRoot .es_ctrl { display:flex; flex-direction:column; gap:3px; }
+#esRoot .es_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#esRoot .es_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#esRoot .es_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#esRoot .es_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#esRoot .es_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#esRoot .es_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#esRoot .es_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#esRoot .es_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#esRoot .es_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#esRoot .es_series div.es_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#esRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#esRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#esRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#esRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#esRoot .es_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#esRoot .es_read > div { min-width:0; }
+#esRoot .es_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#esRoot .es_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#esRoot .es_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#esRoot .es_eqs b { color:var(--c-val); }
+#esRoot .es_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#esRoot .es_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#esRoot .es_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#esRoot .es_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#esRoot .es_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#esRoot .es_desc p { margin:0 0 9px; }
+#esRoot button:focus-visible, #esRoot input:focus-visible, #esRoot select:focus-visible, #esRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #esRoot .es_panels { grid-template-columns:minmax(0,1fr); } #esRoot .es_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #esRoot .es_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #esRoot input[type=range] { height:8px; } #esRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #esRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #esRoot .es_a11ybtn { min-height:40px; } #esRoot input[type=checkbox] { width:22px; height:22px; } #esRoot .es_btn { min-height:42px; } }
+#esRoot.es_fs1 { zoom:1.12; } #esRoot.es_fs2 { zoom:1.25; }
+#esRoot .es_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#esRoot .es_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#esRoot .es_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#esRoot .es_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#esRoot .es_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#esRoot .es_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#esRoot .es_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#esRoot .es_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#esRoot .es_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#esRoot .es_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#esRoot .es_fit b { color:var(--c-val); }
+#esRoot .es_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#esRoot .es_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #esRoot .es_labgrid { grid-template-columns:minmax(0,1fr); } }
+</style>
+<script>
+var esSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB:   the part shown first: 0 (spray painting), 1 (crop spraying), 2 (charging the drops)
+   PART:  the part painted in part 1: 'pipe', 'panel', 'box' (with a recess) or 'frame' (two thin tubes)
+   PAINT: 'red', 'blue', 'yellow', 'green', 'orange' or 'purple'
+   In MOM, the variables $tab, $part and $paint, when set, replace these defaults.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, PART = 'pipe', PAINT = 'red';
+var MOM = { tab:'', part:'', paint:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('esRoot'), cv = el('esCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('esNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('es_flabel') + '">' + a + '</div><div class="' + cls('es_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('es_ctrl') + '"><div class="' + cls('es_ctrlhdr') + '"><label class="' + cls('es_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('es_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('es_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('es_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('es_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('es_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('es_ctrl') + '"><label class="' + cls('es_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('es_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('esLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('esTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('esTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('esFit').innerHTML = t; el('esSSlope').disabled = el('esSInt').disabled = F.m === undefined; el('esSAvg').disabled = S.n < 2; el('esSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('esGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('esRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('esUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('esClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('esSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('esSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('esSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('esSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'esSSlope'], ['intercept', 'esSInt'], ['mean', 'esSAvg'], ['data', 'esSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'esSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); PART = setting('part', PART, MOM.part); PAINT = setting('paint', PAINT, MOM.paint);
+var PAINTS = { red:['#d4202a', 'Red'], blue:['#1f5fd6', 'Blue'], yellow:['#f2c200', 'Yellow'], green:['#13a04a', 'Green'], orange:['#ff7a1a', 'Orange'], purple:['#8a3fd1', 'Purple'] };
+if (!PAINTS[PAINT]) PAINT = 'red'; if (['pipe', 'panel', 'box', 'frame'].indexOf(PART) < 0) PART = 'pipe';
+/* ══════════ a finite-difference field solver ══════════
+   Cells of size h (metres) hold the potential phi. Fixed cells (electrodes, grounded objects, grounded walls) keep their value; the others satisfy
+   Laplace's or Poisson's equation, del^2 phi = -rho/eps0, solved by over-relaxation. Edges marked 'open' have zero normal field. */
+function Grid(nx, ny, cellPx, x0, y0, mpp){ var n = nx*ny; return { nx:nx, ny:ny, c:cellPx, x0:x0, y0:y0, h:cellPx*mpp, mpp:mpp, phi:new Float32Array(n), val:new Float32Array(n), fix:new Uint8Array(n), kind:new Uint8Array(n), rho:new Float32Array(n), ex:new Float32Array(n), ey:new Float32Array(n), open:{ l:false, r:false, t:false, b:false } }; }
+function gSolve(G, iters, w){ var nx = G.nx, ny = G.ny, P = G.phi, F = G.fix, V = G.val, R = G.rho, k = G.h*G.h/EPS0, i, j, id, it;
+  for (id=0; id<nx*ny; id++) if (F[id]) P[id] = V[id];
+  for (it=0; it<iters; it++){ for (j=0; j<ny; j++) for (i=0; i<nx; i++){ id = j*nx + i; if (F[id]) continue;
+      var l = i > 0 ? P[id - 1] : (G.open.l ? P[id + 1] : 0), r = i < nx - 1 ? P[id + 1] : (G.open.r ? P[id - 1] : 0), t = j > 0 ? P[id - nx] : (G.open.t ? P[id + nx] : 0), b = j < ny - 1 ? P[id + nx] : (G.open.b ? P[id - nx] : 0);
+      P[id] += w*((l + r + t + b + R[id]*k)/4 - P[id]); } }
+  for (j=0; j<ny; j++) for (i=0; i<nx; i++){ id = j*nx + i; var pl = i > 0 ? P[id - 1] : (G.open.l ? P[id] : 0), pr = i < nx - 1 ? P[id + 1] : (G.open.r ? P[id] : 0), pt = j > 0 ? P[id - nx] : (G.open.t ? P[id] : 0), pb = j < ny - 1 ? P[id + nx] : (G.open.b ? P[id] : 0);
+    G.ex[id] = -(pr - pl)/(2*G.h); G.ey[id] = -(pb - pt)/(2*G.h); } }
+function gCell(G, x, y){ var i = Math.floor((x - G.x0)/G.c), j = Math.floor((y - G.y0)/G.c); if (i < 0 || j < 0 || i >= G.nx || j >= G.ny) return -1; return j*G.nx + i; }
+function gE(G, x, y){ var fx = (x - G.x0)/G.c - 0.5, fy = (y - G.y0)/G.c - 0.5, i = Math.floor(fx), j = Math.floor(fy), a = fx - i, b = fy - j; i = clamp(i, 0, G.nx - 2); j = clamp(j, 0, G.ny - 2); a = clamp(a, 0, 1); b = clamp(b, 0, 1);
+  var n = G.nx, k = j*n + i; return [(1 - a)*(1 - b)*G.ex[k] + a*(1 - b)*G.ex[k + 1] + (1 - a)*b*G.ex[k + n] + a*b*G.ex[k + n + 1], (1 - a)*(1 - b)*G.ey[k] + a*(1 - b)*G.ey[k + 1] + (1 - a)*b*G.ey[k + n] + a*b*G.ey[k + n + 1]]; }
+function gPaint(G, test, kind, v){ for (var j=0; j<G.ny; j++) for (var i=0; i<G.nx; i++){ var x = G.x0 + (i + 0.5)*G.c, y = G.y0 + (j + 0.5)*G.c; if (test(x, y)){ var id = j*G.nx + i; G.fix[id] = 1; G.val[id] = v; G.kind[id] = kind; } } }
+function fieldLines(G, starts, sign, maxSteps, Efn){ var lines = []; starts.forEach(function(s){ var x = s[0], y = s[1], L = [[x, y]]; for (var k=0; k<(maxSteps || 500); k++){ var E = Efn ? Efn(x, y) : gE(G, x, y), m = Math.hypot(E[0], E[1]); if (m < 1e-9) break; x += sign*E[0]/m*3; y += sign*E[1]/m*3; L.push([x, y]); var id = gCell(G, x, y); if (id < 0 || (G.fix[id] && k > 3)) break; } lines.push(L); }); return lines; }
+/* drag with implicit integration: v -> (v + dt (a + u/tau)) / (1 + dt/tau), stable for any step */
+function dragStep(d, ax, ay, ux, uy, tau, dt){ d.vx = (d.vx + dt*(ax + ux/tau))/(1 + dt/tau); d.vy = (d.vy + dt*(ay + uy/tau))/(1 + dt/tau); }
+var MU = 1.8e-5;
+/* ══════════ tab 1: spray painting ══════════
+   1 px = 1 mm. The gun's needle electrode is at -V; the part is grounded; the booth floor and back wall are grounded; the top and the left are open.
+   Drops (corona-charged, q/m = 4 mC/kg x (V/60 kV) x (30 um/d)) are carried by the air jet from the gun and pulled along the field lines. */
+var SP = { V:60, dd:30, on:true, space:true, floor:true, gnd:true, Vp:0, Vp0:0, Gp:null, lt:0, part:PART, paint:PAINT, air:5, field:true, pot:false, G:null, lines:[], drops:[], acc:0, emitted:0, hit:0, lost:0, front:0, back:0, recess:0, dep:null, t:0 };
+var TIP = [102, 190], CX = 400, CY = 190;
+function partTest(part){ if (part === 'pipe') return function(x, y){ return Math.hypot(x - CX, y - CY) < 50; };
+  if (part === 'panel') return function(x, y){ return x > CX - 6 && x < CX + 6 && y > 80 && y < 300; };
+  if (part === 'box') return function(x, y){ var inX = x > CX - 60 && x < CX + 80, inY = y > 100 && y < 280; return inX && inY && !(x < CX + 64 && y > 150 && y < 230); };
+  return function(x, y){ return Math.hypot(x - CX + 10, y - 140) < 15 || Math.hypot(x - CX - 30, y - 245) < 15; }; }
+/* the air: potential flow round the part (velocity = grad Phi, with no flow into the part or the floor), times the envelope of the gun's jet */
+function flowSolve(G){ var nx = G.nx, ny = G.ny, n = nx*ny, P = new Float32Array(n), solid = function(id){ return G.kind[id] === 2 || (G.kind[id] === 3 && Math.floor(id/nx) >= ny - 2); }, i, j, id, it;
+  for (j=0; j<ny; j++) for (i=0; i<nx; i++) P[j*nx + i] = i;
+  for (it=0; it<900; it++){ for (j=0; j<ny; j++) for (i=1; i<nx - 1; i++){ id = j*nx + i; if (solid(id)) continue; var c = P[id], l = solid(id - 1) ? c : P[id - 1], r = solid(id + 1) ? c : P[id + 1], t = j > 0 && !solid(id - nx) ? P[id - nx] : c, b = j < ny - 1 && !solid(id + nx) ? P[id + nx] : c; P[id] += 1.9*((l + r + t + b)/4 - c); } }
+  G.fx = new Float32Array(n); G.fy = new Float32Array(n); for (j=0; j<ny; j++) for (i=1; i<nx - 1; i++){ id = j*nx + i; if (solid(id)) continue; var cc = P[id], pl = solid(id - 1) ? cc : P[id - 1], pr = solid(id + 1) ? cc : P[id + 1], pt = j > 0 && !solid(id - nx) ? P[id - nx] : cc, pb = j < ny - 1 && !solid(id + nx) ? P[id + nx] : cc; G.fx[id] = (pr - pl)/2; G.fy[id] = (pb - pt)/2; } }
+function flowAt(G, x, y){ var id = gCell(G, x, y); if (id < 0 || !G.fx) return [1, 0]; return [G.fx[id], G.fy[id]]; }
+function spWalls(G){ G.open.l = true; G.open.t = true; if (SP.floor){ gPaint(G, function(x, y){ return y > G.y0 + G.ny*G.c - 7; }, 3, 0); gPaint(G, function(x, y){ return x > 773; }, 3, 0); } else { G.open.b = true; G.open.r = true; } }
+function spBuildField(){ var G = Grid(130, 72, 6, 0, 30, 0.001); SP.G = G; spWalls(G);
+  gPaint(G, partTest(SP.part), 2, 0); gPaint(G, function(x, y){ return Math.hypot(x - TIP[0], y - TIP[1]) < 5; }, 1, -1);
+  gSolve(G, 900, 1.92); flowSolve(G);
+  /* an insulated part: total potential = V (phi with the part at 0) + Vp V (phi of the part alone at 1); it starts at the potential its place would have without it, then charges up */
+  SP.Gp = null; if (!SP.gnd){ var Gp = Grid(130, 72, 6, 0, 30, 0.001); spWalls(Gp); gPaint(Gp, function(x, y){ return Math.hypot(x - TIP[0], y - TIP[1]) < 5; }, 1, 0); gPaint(Gp, partTest(SP.part), 2, 1); gSolve(Gp, 900, 1.92); SP.Gp = Gp;
+    var G0 = Grid(130, 72, 6, 0, 30, 0.001); spWalls(G0); gPaint(G0, function(x, y){ return Math.hypot(x - TIP[0], y - TIP[1]) < 5; }, 1, -1); gSolve(G0, 900, 1.92); var t = partTest(SP.part), sum = 0, n = 0; for (var c=0; c<G0.nx*G0.ny; c++){ var px = G0.x0 + (c % G0.nx + 0.5)*G0.c, py = G0.y0 + (Math.floor(c/G0.nx) + 0.5)*G0.c; if (t(px, py)){ sum += G0.phi[c]; n++; } } SP.Vp0 = n ? sum/n : 0; } else SP.Vp0 = 0;
+  SP.Vp = SP.Vp0; var G2 = Grid(130, 72, 6, 0, 30, 0.001); G2.open.l = true; G2.open.t = true; G2.open.b = G.open.b; G2.open.r = G.open.r; G2.fix.set(G.fix); G2.kind.set(G.kind); SP.G2 = G2; var bb = [1e9, -1e9, 1e9, -1e9]; for (var id=0; id<G.nx*G.ny; id++) if (G.kind[id] === 2){ var xx = G.x0 + (id % G.nx + 0.5)*G.c, yy = G.y0 + (Math.floor(id/G.nx) + 0.5)*G.c; bb = [Math.min(bb[0], xx), Math.max(bb[1], xx), Math.min(bb[2], yy), Math.max(bb[3], yy)]; } SP.bb = bb; SP.dep = new Float32Array(G.nx*G.ny);
+  var st = []; for (var k=0; k<20; k++){ var a = -Math.PI*0.95 + k*(1.9*Math.PI)/19; st.push([TIP[0] + 7*Math.cos(a), TIP[1] + 7*Math.sin(a)]); } SP.starts = st; spLines(); }
+function spE(x, y){ var E = gE(SP.G, x, y); if (SP.Gp){ var Ep = gE(SP.Gp, x, y); return [E[0] + SP.Vp*Ep[0], E[1] + SP.Vp*Ep[1]]; } return E; }   /* field per kV of gun voltage */
+function spLines(){ SP.lines = fieldLines(SP.G, SP.starts, -1, 600, spE); }
+function spCount0(){ SP.emitted = 0; SP.hit = 0; SP.lost = 0; SP.front = 0; SP.back = 0; SP.recess = 0; }
+function spReset(){ SP.drops = []; SP.acc = 0; spCount0(); if (SP.dep) SP.dep.fill(0); SP.Vp = SP.Vp0; SP.ev = 0; if (SP.Gp && SP.starts) spLines(); }
+function qm(){ return SP.on ? 4e-3*(SP.V/60)*(30/SP.dd) : 0; }
+function airAt(x, y){ var dx = Math.max(0, (x - TIP[0])*0.001), dy = (y - TIP[1])*0.001, wdt = 0.03 + 0.45*dx, u = 0.35 + SP.air*Math.exp(-dx/0.3)*Math.exp(-dy*dy/(wdt*wdt)), fl = flowAt(SP.G, x, y), sp = dx > 0 ? Math.atan2(dy, dx) : 0;
+  /* far from the part the air spreads like the jet; near the part it follows the flow round it */ var dir = [Math.cos(sp*0.9), Math.sin(sp*0.9)], m = Math.hypot(fl[0], fl[1]) || 1, wgt = clamp(Math.abs(m - 1)*3 + (x > CX - 90 ? 0.6 : 0), 0, 1);
+  var bb = SP.bb, wk = (bb && x > bb[1] - 10 && y > bb[2] - 12 && y < bb[3] + 12) ? 0.3 + 0.7*clamp((x - bb[1])/170, 0, 1) : 1;   /* the slow wake behind the part */
+  return [wk*u*((1 - wgt)*dir[0] + wgt*fl[0]), wk*u*((1 - wgt)*dir[1] + wgt*fl[1])]; }
+var SLOW = 0.05;   /* simulated seconds per real second: the spray is shown 20 times slower */
+function spStep(dt){ var T = dt*SLOW, G = SP.G, tau = 1200*Math.pow(SP.dd*1e-6, 2)/(18*MU), q = qm(), sub = Math.max(1, Math.ceil(T/0.0002)), h = T/sub;
+  SP.acc += T*5000; while (SP.acc >= 1){ SP.acc -= 1; var a = rnd(-0.45, 0.45), sp0 = SP.air*rnd(0.8, 1.1); SP.drops.push({ x:TIP[0] + 10, y:TIP[1] + rnd(-1.5, 1.5), vx:sp0*Math.cos(a), vy:sp0*Math.sin(a), px:TIP[0], py:TIP[1] }); SP.emitted++; }
+  /* the space charge of the spray cloud (each simulated drop stands for many real ones) adds its own field */ var G2 = SP.G2, cA = G2.h*G2.h, Qp = SP.space ? 2.5e-10*(q/4e-3) : 0; G2.rho.fill(0); if (Qp > 0){ SP.drops.forEach(function(d){ var id = gCell(G2, d.x, d.y); if (id >= 0) G2.rho[id] -= Qp/cA; }); gSolve(G2, 8, 1.85); } else { G2.ex.fill(0); G2.ey.fill(0); }
+  for (var s=0; s<sub; s++){ SP.drops.forEach(function(d){ if (d.done) return; var E = spE(d.x, d.y), E2 = gE(G2, d.x, d.y), u = airAt(d.x, d.y); dragStep(d, -q*(E[0]*SP.V*1000 + E2[0]), -q*(E[1]*SP.V*1000 + E2[1]) + 9.81, u[0], u[1], tau, h); d.px = d.x; d.py = d.y; d.x += d.vx*h*1000; d.y += d.vy*h*1000;
+    var id = gCell(G, d.x, d.y); if (id < 0){ d.done = 1; SP.lost++; return; } var k = G.kind[id];
+    if (k === 2){ d.done = 1; SP.hit++; if (!SP.gnd && q > 0) SP.Vp = Math.max(-0.92, SP.Vp - 0.0005); SP.dep[id] += 1; if (d.px < (SP.part === 'box' ? CX + 64 : CX)) SP.front++; else SP.back++; if (SP.part === 'box' && d.px > CX + 50 && d.py > 150 && d.py < 230) SP.recess++; }
+    else if (k === 3 || k === 1){ d.done = 1; SP.lost++; } }); }
+  SP.drops = SP.drops.filter(function(d){ return !d.done; }); if (SP.Gp){ SP.lt += dt; if (SP.lt > 0.4){ SP.lt = 0; spLines(); } if (SP.Vp < -0.6 && !SP.ev){ SP.ev = 1; say('The insulated part has charged up to about ' + f(SP.Vp*SP.V, 0) + ' kV: it now repels the paint. That is why parts are always grounded.'); } } }
+function gndSym(x, y, p){ g.strokeStyle = p.ground; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 10); g.lineTo(x, y); for (var i=0; i<3; i++){ g.moveTo(x - 9 + i*3, y + i*4); g.lineTo(x + 9 - i*3, y + i*4); } g.stroke(); }
+function drawSP(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var G = SP.G, i, j, col = PAINTS[SP.paint][0];
+  if (SP.pot){ for (j=0; j<G.ny; j++) for (i=0; i<G.nx; i++){ var v = -G.phi[j*G.nx + i]; if (v > 0.003){ g.fillStyle = 'rgba(58,139,255,' + clamp(Math.pow(v, 0.5)*0.55, 0, 0.55).toFixed(3) + ')'; g.fillRect(G.x0 + i*G.c, G.y0 + j*G.c, G.c, G.c); } } }
+  if (SP.field){ g.strokeStyle = th.lm ? 'rgba(0,100,180,0.35)' : 'rgba(127,211,255,0.35)'; g.lineWidth = 1; SP.lines.forEach(function(L){ g.beginPath(); L.forEach(function(q, k){ if (k) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke(); }); }
+  /* booth floor and back wall: grounded metal, or an insulating floor */ var fy = G.y0 + G.ny*G.c - 6; if (SP.floor){ g.fillStyle = p.metal; g.fillRect(0, fy, W, 6); g.fillRect(774, 30, 6, G.ny*G.c); gndSym(764, 120, p); lbl('grounded booth floor and back wall (0 V)', 560, fy - 12, p); } else { g.fillStyle = th.lm ? '#c9a77a' : '#5a4630'; g.fillRect(0, fy, W, 6); lbl('insulating floor, no back wall (not grounded)', 560, fy - 12, p); }
+  /* the part with its paint layer */ for (j=0; j<G.ny; j++) for (i=0; i<G.nx; i++){ var id = j*G.nx + i; if (G.kind[id] === 2){ g.fillStyle = p.metal; g.fillRect(G.x0 + i*G.c, G.y0 + j*G.c, G.c + 0.5, G.c + 0.5); } }
+  var dmax = 0; for (i=0; i<SP.dep.length; i++) dmax = Math.max(dmax, SP.dep[i]); var sc = Math.max(12, dmax);
+  for (j=0; j<G.ny; j++) for (i=0; i<G.nx; i++){ var id2 = j*G.nx + i; if (SP.dep[id2] > 0){ g.globalAlpha = clamp(0.25 + SP.dep[id2]/sc, 0, 1); g.fillStyle = col; g.fillRect(G.x0 + i*G.c - 1, G.y0 + j*G.c - 1, G.c + 2, G.c + 2); g.globalAlpha = 1; } }
+  var bb = SP.bb, sx = bb[1] + 30, sy = SP.part === 'frame' ? 245 : (bb[2] + bb[3])/2; if (SP.gnd){ g.strokeStyle = p.ground; g.lineWidth = 2; g.beginPath(); g.moveTo(bb[1] - 2, sy); g.lineTo(sx, sy); g.lineTo(sx, sy + 26); g.stroke(); gndSym(sx, sy + 34, p); lbl('to ground', sx + 14, sy + 30, p, 'left'); } else { g.strokeStyle = p.dim; g.setLineDash([4, 4]); g.lineWidth = 2; g.beginPath(); g.moveTo(bb[1] - 2, sy); g.lineTo(sx, sy); g.stroke(); g.setLineDash([]); g.fillStyle = p.bad; g.fillRect(sx - 2, sy - 8, 4, 16); lbl('insulated', sx + 8, sy + 4, p, 'left'); }
+  lbl(SP.gnd ? 'grounded part (0 V)' : 'part NOT grounded: ' + f(SP.Vp*SP.V, 1) + ' kV', CX + 6, SP.part === 'pipe' ? CY - 60 : 72, p, 'center', true);
+  /* the gun */ g.fillStyle = p.dark; g.fillRect(18, TIP[1] - 16, 72, 32); g.fillRect(36, TIP[1] + 16, 22, 54); g.fillStyle = p.metal; g.fillRect(90, TIP[1] - 3, 12, 6); lbl('spray gun', 54, TIP[1] - 22, p);
+  if (SP.on && SP.V > 0){ g.fillStyle = p.glow; g.globalAlpha = 0.35 + 0.2*Math.sin(perf()/80); g.beginPath(); g.arc(TIP[0], TIP[1], 9, 0, TAU); g.fill(); g.globalAlpha = 1; lbl('needle electrode −' + SP.V + ' kV', TIP[0] + 4, TIP[1] + 34, p, 'left'); }
+  /* drops */ SP.drops.forEach(function(d){ g.fillStyle = col; g.beginPath(); g.arc(d.x, d.y, 1.8, 0, TAU); g.fill(); });
+  if (SP.on && U.lbl){ for (i=0; i<SP.drops.length; i += 23){ var dd = SP.drops[i]; sgnDot(dd.x, dd.y - 6, -1, 2.6, p); } }
+  txt(SP.on ? 'Electrostatic spray: drops follow the field lines, even round the back' : 'Charging off: the drops only follow the air', 12, 20, p.txt, 12, 'left', true); }
+function spInfo(){ var done = SP.hit + SP.lost, te = done ? 100*SP.hit/done : NaN, tau = 1200*Math.pow(SP.dd*1e-6, 2)/(18*MU), Ep = spE(CX - 70, CY), Em = Math.hypot(Ep[0], Ep[1])*SP.V*1000;
+  var cells = [['charge-to-mass ratio', SP.on ? f(qm()*1000, 2) + ' mC/kg' : '0 (charging off)'], ['part potential', SP.gnd ? '0 V (grounded)' : f(SP.Vp*SP.V, 1) + ' kV (insulated)'], ['field in front of the part', sig(Em/1000, 3) + ' kV/m'], ['electric drift speed there', f(qm()*Em*tau, 2) + ' m/s'], ['drops counted', String(done)], ['transfer efficiency', isFinite(te) ? f(te, 1) + '%' : '—'],
+    ['paint on the back', SP.hit ? f(100*SP.back/SP.hit, 0) + '% of deposit' : '—'], [SP.part === 'box' ? 'paint at the back of the recess' : 'overspray', SP.part === 'box' ? (SP.hit ? f(100*SP.recess/SP.hit, 0) + '% of deposit' : '—') : (done ? f(100*SP.lost/done, 1) + '%' : '—')]];
+  var st = !U.run && !done ? 'Press Spray. Then switch the charging off and compare how much paint reaches the part, and where.' : SP.on ? 'Charged drops are pulled along the field lines to the grounded part. Field lines end all round it, so paint wraps round to the back: "wrap-around".' : 'Without charge, the drops go where the air takes them: much of the paint misses, and the back gets almost none.';
+  if (SP.on && SP.floor && done) st += ' The spray bends downwards because the grounded floor below also attracts the drops, while the space above is open (gravity is negligible for such small drops). Untick "booth floor grounded" to compare.'; if (!SP.gnd && SP.on) st = 'The part is insulated: each drop that lands adds negative charge, the part\u2019s potential falls towards the gun\u2019s, and it starts to repel the paint.'; if (SP.part === 'box' && SP.on) st += ' Inside the recess the field is weak (a Faraday cage): paint piles up on the edges and little reaches the back of the recess.';
+  var eq = 'Each drop feels <b>F = qE</b> plus the drag of the air, F = 3πμd(u − v). Its electric drift speed is <b>v_E = (q/m) E τ</b>, with the relaxation time τ = ρd²/(18μ) = ' + f(tau*1000, 2) + ' ms. Gravity alone would make a drop settle at only v = g\u03c4 = ' + f(9.81*tau*100, 1) + ' cm/s. Transfer efficiency = paint on the part / paint sprayed: about 25–45% for a plain air gun, 60–90% when the paint is charged.';
+  return [cells, st, eq]; }
+var LAB = { title:'Data: transfer efficiency', note:'Each measurement records the gun voltage and the transfer efficiency of the drops counted since the last measurement (at least 400), then starts a new count. Repeat at one voltage for the average and standard deviation; vary the voltage for the graph.',
+  xh:'V (kV)', yh:'TE (%)', fx:function(v){ return f(v, 0); }, fy:function(v){ return f(v, 1); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'V', Xu:'kV', Yn:'TE', Yu:'%', su:'%/kV', iu:'%', an:'TE', au:'%', avg:function(r){ return r.y; } };
+var M0 = { label:'SPRAY PAINTING', runLabel:'Spray', init:function(){ spBuildField(); spReset(); }, reset:spReset, step:spStep, draw:drawSP, info:spInfo,
+  hint:function(){ return { pipe:'a pipe', panel:'a flat panel', box:'a box with a recess', frame:'two thin tubes' }[SP.part] + ' · ' + PAINTS[SP.paint][1].toLowerCase() + ' paint'; },
+  enter:function(){ return 'Spray painting: the gun charges the paint drops and the part is grounded. Press Spray, then compare with the charging switched off.'; },
+  describe:function(){ return 'A spray gun on the left, its needle electrode at minus ' + SP.V + ' kilovolts, sprays drops to the right towards a grounded part in the middle of a booth with a grounded floor and back wall. Field lines run from the needle to the part, the floor and the wall. Paint builds up as coloured cells on the part.'; },
+  record:function(){ var done = SP.hit + SP.lost; if (done < 400) return 'Spray at least 400 drops first (' + done + ' counted so far).'; var r = { x:SP.V*(SP.on ? 1 : 0), y:+(100*SP.hit/done).toFixed(1) }; spCount0(); return r; },
+  build:function(){ return ['The gun', row('spV', 'gun voltage', 0, 100, 5, SP.V, '−' + SP.V + ' kV') + chk('spOn', 'charge the paint', SP.on) + row('spD', 'drop diameter', 10, 80, 2, SP.dd, SP.dd + ' µm') + row('spA', 'air speed from the gun', 2, 14, 0.5, SP.air, f(SP.air, 1) + ' m/s'),
+    'The part', sel('spP', 'part', [['pipe', 'Pipe'], ['panel', 'Flat panel'], ['box', 'Box with a recess (Faraday cage)'], ['frame', 'Two thin tubes (bicycle frame)']], SP.part) + sel('spC', 'paint', Object.keys(PAINTS).map(function(k){ return [k, PAINTS[k][1]]; }), SP.paint) + chk('spG', 'part grounded', SP.gnd) + chk('spFl', 'booth floor and back wall grounded', SP.floor) + chk('spF', 'show field lines', SP.field) + chk('spPo', 'show the potential', SP.pot)]; },
+  wire:function(){ slide('spV', SP, 'V', function(v){ return '−' + v + ' kV'; }, spCount0); on('spOn', 'change', function(){ SP.on = this.checked; spCount0(); say(SP.on ? 'Charging on.' : 'Charging off: an ordinary air spray gun.'); }); slide('spD', SP, 'dd', function(v){ return v + ' µm'; }, spCount0); slide('spA', SP, 'air', function(v){ return f(v, 1) + ' m/s'; }, spCount0);
+    on('spP', 'change', function(){ SP.part = this.value; spBuildField(); spReset(); }); on('spC', 'change', function(){ SP.paint = this.value; }); on('spF', 'change', function(){ SP.field = this.checked; }); on('spG', 'change', function(){ SP.gnd = this.checked; spBuildField(); spReset(); say(SP.gnd ? 'The part is grounded again: charge reaching it flows away to earth.' : 'The part now stands on an insulator. Spray, and watch its potential.'); }); on('spFl', 'change', function(){ SP.floor = this.checked; spBuildField(); spReset(); say(SP.floor ? 'Grounded floor and back wall: some field lines from the needle end on the floor.' : 'Insulating floor: the field, and the spray, become symmetric about the gun axis.'); }); on('spPo', 'change', function(){ SP.pot = this.checked; }); } };
+/* ══════════ tab 2: crop spraying ══════════
+   1 px = 1.25 mm. Plants and the ground are grounded conductors. The charged spray cloud makes its own field (Poisson's equation with the drops' space
+   charge, re-solved every frame), and that field drives the drops to the nearest grounded surfaces: the plants, including the undersides of leaves. */
+var CR = { qm:6, dd:100, wind:1.5, assist:false, G:null, drops:[], acc:0, leaves:[], n:{ top:0, under:0, stem:0, ground:0, drift:0 }, deps:[], showE:false };
+var MPP = 0.00125;
+function crBuild(){ var G = Grid(98, 55, 8, 0, 30, MPP); G.open.l = G.open.r = G.open.t = true; CR.G = G; var gy = 30 + 55*8 - 12;
+  gPaint(G, function(x, y){ return y > gy; }, 3, 0); CR.leaves = [];
+  [[200, 0.9], [400, 1.15], [600, 1.0]].forEach(function(pl, k){ var x = pl[0], hgt = 170*pl[1], top = gy - hgt;
+    gPaint(G, function(xx, yy){ return Math.abs(xx - x) < 4 && yy > top && yy <= gy; }, 4, 0);
+    for (var m=0; m<5; m++){ var yb = gy - hgt*(0.3 + 0.17*m), side = m % 2 ? 1 : -1, len = 70 - m*7, ang = (m % 2 ? -1 : 1)*0.0 + (0.25 - 0.08*m), x2 = x + side*len*Math.cos(ang), y2 = yb - len*Math.sin(ang);
+      CR.leaves.push({ x1:x, y1:yb, x2:x2, y2:y2, id:10 + CR.leaves.length }); } });
+  CR.leaves.forEach(function(L){ gPaint(G, function(xx, yy){ var dx = L.x2 - L.x1, dy = L.y2 - L.y1, t = clamp(((xx - L.x1)*dx + (yy - L.y1)*dy)/(dx*dx + dy*dy), 0, 1), d = Math.hypot(xx - L.x1 - t*dx, yy - L.y1 - t*dy); return d < 4.5; }, L.id, 0); });
+  gSolve(G, 10, 1.85); }
+function crReset(){ CR.drops = []; CR.acc = 0; CR.n = { top:0, under:0, stem:0, ground:0, drift:0 }; CR.deps = []; if (CR.G){ CR.G.rho.fill(0); CR.G.phi.fill(0); } }
+var NOZ = [390, 70], NOZX = [200, 400, 600], SLOW2 = 0.12;
+function crStep(dt){ var T = dt*SLOW2, G = CR.G, d0 = CR.dd*1e-6, tau = 1000*d0*d0/(18*MU), q = CR.qm*1e-3*(80/CR.dd), sub = Math.max(1, Math.ceil(T/0.001)), h = T/sub, gy = 30 + 55*8 - 12, i;
+  CR.acc += T*900; while (CR.acc >= 1){ CR.acc -= 1; var a = rnd(-0.5, 0.5), v0 = CR.assist ? 12 : 7, nz = NOZX[Math.floor(Math.random()*3)]; CR.drops.push({ x:nz + rnd(-3, 3), y:NOZ[1] + 6, vx:v0*Math.sin(a), vy:v0*Math.cos(a) }); }
+  /* the space charge of the cloud: each simulated drop stands for many real ones */ G.rho.fill(0); var Qp = 2.2e-6*(CR.qm/6)*(80/CR.dd)*0.8, cellA = G.h*G.h; CR.drops.forEach(function(d){ var id = gCell(G, d.x, d.y); if (id >= 0) G.rho[id] -= Qp*1e-3/cellA; });
+  gSolve(G, 6, 1.85);
+  for (var s=0; s<sub; s++){ CR.drops.forEach(function(d){ if (d.done) return; var E = gE(G, d.x, d.y), uw = d.y < gy - 230 ? CR.wind : CR.wind*0.35; dragStep(d, -q*E[0], -q*E[1] + 9.81, uw, 0, tau, h); var px = d.x, py = d.y; d.x += d.vx*h/MPP; d.y += d.vy*h/MPP;
+    var id = gCell(G, d.x, d.y); if (id < 0 || d.x < 2 || d.x > 778 || d.y < 32){ d.done = 1; CR.n.drift++; return; } var k = G.kind[id]; if (!G.fix[id]) return;
+    d.done = 1; if (k === 3){ CR.n.ground++; CR.deps.push([d.x, gy, 0]); } else if (k === 4){ CR.n.stem++; CR.deps.push([px, py, 3]); }
+    else { var L = CR.leaves[k - 10], t = clamp((px - L.x1)/(L.x2 - L.x1), 0, 1), yl = L.y1 + t*(L.y2 - L.y1), under = py > yl; if (under) CR.n.under++; else CR.n.top++; CR.deps.push([L.x1 + t*(L.x2 - L.x1), yl + (under ? 4 : -4), under ? 2 : 1]); }
+    if (CR.deps.length > 2500) CR.deps.shift(); }); }
+  CR.drops = CR.drops.filter(function(d){ return !d.done; }); }
+function crTotal(){ var n = CR.n; return n.top + n.under + n.stem + n.ground + n.drift; }
+function drawCR(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var G = CR.G, gy = 30 + 55*8 - 12, i, j;
+  var sky = g.createLinearGradient(0, 30, 0, gy); sky.addColorStop(0, th.lm ? '#cfe6ff' : '#0f1a2a'); sky.addColorStop(1, th.lm ? '#eaf4ff' : '#0b0e14'); g.fillStyle = sky; g.fillRect(0, 30, W, gy - 30);
+  if (CR.showE){ for (j=1; j<G.ny - 1; j += 3) for (i=1; i<G.nx - 1; i += 3){ var id = j*G.nx + i; if (G.fix[id]) continue; var ex = G.ex[id], ey = G.ey[id], m = Math.hypot(ex, ey); if (m < 300) continue; var x = G.x0 + (i + 0.5)*G.c, y = G.y0 + (j + 0.5)*G.c, l = clamp(m/4000, 4, 12); arrow(x, y, x + ex/m*l, y + ey/m*l, th.lm ? 'rgba(0,90,170,0.5)' : 'rgba(127,211,255,0.55)', 1, 4); } }
+  g.fillStyle = th.lm ? '#8b6a43' : '#4a3826'; g.fillRect(0, gy, W, H - gy); lbl('soil (grounded)', 60, gy + 22, p, 'left');
+  /* plants */ g.strokeStyle = th.cb ? '#009e73' : '#2f8f3a'; g.lineWidth = 6; [[200, 0.9], [400, 1.15], [600, 1.0]].forEach(function(pl){ g.beginPath(); g.moveTo(pl[0], gy); g.lineTo(pl[0], gy - 170*pl[1]); g.stroke(); });
+  CR.leaves.forEach(function(L){ g.fillStyle = th.cb ? '#009e73' : '#3fae4a'; var dx = L.x2 - L.x1, dy = L.y2 - L.y1, len = Math.hypot(dx, dy), nx = -dy/len, ny = dx/len; g.beginPath(); g.moveTo(L.x1, L.y1); g.quadraticCurveTo((L.x1 + L.x2)/2 + nx*9, (L.y1 + L.y2)/2 + ny*9, L.x2, L.y2); g.quadraticCurveTo((L.x1 + L.x2)/2 - nx*9, (L.y1 + L.y2)/2 - ny*9, L.x1, L.y1); g.fill(); });
+  /* deposits: tops pale, undersides bright */ CR.deps.forEach(function(q){ g.fillStyle = q[2] === 2 ? (th.cb ? '#e69f00' : '#ffe14d') : q[2] === 1 ? (th.cb ? '#56b4e9' : '#9fe0ff') : q[2] === 3 ? '#cfe' : 'rgba(150,200,255,0.5)'; g.fillRect(q[0] - 1.2, q[1] - 1.2, 2.4, 2.4); });
+  /* the boom and nozzle */ g.fillStyle = p.metal; g.fillRect(40, NOZ[1] - 14, 700, 8); g.fillStyle = p.dark; NOZX.forEach(function(x){ g.fillRect(x - 8, NOZ[1] - 8, 16, 14); }); lbl('spray boom', 90, NOZ[1] - 20, p);
+  if (CR.qm > 0){ g.strokeStyle = p.pos; g.lineWidth = 2; NOZX.forEach(function(x){ g.beginPath(); g.arc(x, NOZ[1] + 8, 9, 0, Math.PI); g.stroke(); }); lbl('induction rings (+): drops leave negative', NOZX[0] + 16, NOZ[1] + 24, p, 'left'); }
+  CR.drops.forEach(function(d){ g.fillStyle = th.lm ? 'rgba(0,90,200,0.75)' : 'rgba(160,220,255,0.85)'; g.beginPath(); g.arc(d.x, d.y, clamp(CR.dd/60, 1.2, 3), 0, TAU); g.fill(); });
+  if (CR.wind > 0){ for (i=0; i<3; i++) arrow(30 + i*24, 110 + i*6, 30 + i*24 + 12 + CR.wind*5, 110 + i*6, p.dim, 1.5, 5); lbl('wind ' + f(CR.wind, 1) + ' m/s', 30, 100, p, 'left'); }
+  txt('Crop spraying: charged drops are drawn to the plants, even under the leaves', 12, 20, p.txt, 12, 'left', true);
+  plotBox(14, 150, 200, 92, 'where the spray went', p); var n = CR.n, tot = crTotal() || 1, rows = [['leaf tops', n.top, th.cb ? '#56b4e9' : '#9fe0ff'], ['leaf undersides', n.under, th.cb ? '#e69f00' : '#ffe14d'], ['stems', n.stem, '#cfe'], ['soil', n.ground, '#a07a50'], ['drift (lost)', n.drift, p.bad]];
+  rows.forEach(function(r, k){ var y = 162 + k*16; txt(r[0], 20, y + 9, p.txt, 10); g.fillStyle = r[2]; g.fillRect(104, y, 80*r[1]/tot, 11); txt(f(100*r[1]/tot, 0) + '%', 210, y + 9, p.dim, 9, 'right'); }); }
+function crInfo(){ var n = CR.n, tot = crTotal(), pc = function(v){ return tot ? f(100*v/tot, 1) + '%' : '—'; }, d0 = CR.dd*1e-6, tau = 1000*d0*d0/(18*MU), vs = 9.81*tau;
+  var cells = [['charge-to-mass ratio', f(CR.qm*(80/CR.dd), 2) + ' mC/kg'], ['drop diameter', CR.dd + ' µm'], ['settling speed in still air', f(vs, 2) + ' m/s'], ['drops counted', String(tot)], ['on the plants', pc(n.top + n.under + n.stem)], ['under the leaves', pc(n.under)], ['on the soil', pc(n.ground)], ['drift', pc(n.drift)]];
+  var st = !tot ? 'Press Spray. Compare charged and uncharged spray, small and large drops, with and without wind.' : CR.qm > 0 ? 'The charged cloud makes a field that ends on the grounded plants. Drops are pulled to the nearest surface, including the undersides of leaves, where pests and diseases hide.' : 'Uncharged drops fall and drift with the wind; they reach only surfaces facing up.';
+  var eq = 'The spray cloud’s own charge creates the field (Gauss’s law: ∇·E = ρ/ε₀). Small drops are easily blown away (settling speed v = gτ = ' + f(vs, 2) + ' m/s), but they carry more charge per kilogram, so the electric force helps them most. Charged sprays often double the deposit on plants and cut drift.';
+  return [cells, st, eq]; }
+var M1 = { label:'CROP SPRAYING', runLabel:'Spray', init:function(){ crBuild(); crReset(); }, reset:function(){ crReset(); crBuild(); }, step:crStep, draw:drawCR, info:crInfo,
+  hint:function(){ return CR.qm > 0 ? 'electrostatic sprayer' : 'conventional sprayer'; },
+  enter:function(){ return 'Crop spraying: the nozzle charges the drops by induction. Press Spray, and watch where the drops land, on top of the leaves and underneath.'; },
+  describe:function(){ return 'A spray boom with a nozzle at the top sprays drops down onto three plants standing on the soil. A panel at the top right shows the share of drops on leaf tops, leaf undersides, stems, soil, and lost as drift.'; },
+  build:function(){ return ['The sprayer', row('crQ', 'charge-to-mass ratio (80 µm drops)', 0, 10, 0.5, CR.qm, f(CR.qm, 1) + ' mC/kg') + row('crD', 'drop diameter', 40, 300, 10, CR.dd, CR.dd + ' µm') + chk('crA', 'air assistance (faster drops)', CR.assist),
+    'The field', row('crW', 'wind', 0, 5, 0.25, CR.wind, f(CR.wind, 2) + ' m/s') + chk('crE', 'show the electric field', CR.showE) + note('Set the charge to 0 for a conventional sprayer. Tip: compare the drift with 80 µm drops and with 300 µm drops.')]; },
+  wire:function(){ function rs(){ crReset(); } slide('crQ', CR, 'qm', function(v){ return f(v, 1) + ' mC/kg'; }, rs); slide('crD', CR, 'dd', function(v){ return v + ' µm'; }, rs); on('crA', 'change', function(){ CR.assist = this.checked; rs(); }); slide('crW', CR, 'wind', function(v){ return f(v, 2) + ' m/s'; }, rs); on('crE', 'change', function(){ CR.showE = this.checked; }); } };
+/* ══════════ tab 3: charging the drops, and how much charge a drop can hold ══════════
+   Corona charging (ions from a needle), induction charging (a ring electrode at the jet's break-up point), and triboelectric charging (powder rubbing on PTFE).
+   A drop of radius r and surface tension gamma bursts above the Rayleigh limit q_R = 8 pi sqrt(eps0 gamma r^3). Before that, the air at its surface may break down
+   (Peek's law for a sphere: E_b = 3.1 MV/m x (1 + 0.308/sqrt(r in cm))). */
+var RL = { dd:100, pct:50, gam:0.072, t:0, burst:0, bits:[] };
+function rlQR(){ var r = RL.dd*0.5e-6; return 8*Math.PI*Math.sqrt(EPS0*RL.gam*r*r*r); }
+function rlQair(){ var r = RL.dd*0.5e-6, Eb = 3.1e6*(1 + 0.308/Math.sqrt(r*100)); return 4*Math.PI*EPS0*r*r*Eb; }
+function rlStep(dt){ RL.t += dt; if (RL.pct > 100){ RL.burst += dt; if (Math.random() < dt*12) RL.bits.push({ a:rnd(-0.3, 0.3) + (Math.random() < 0.5 ? 0 : Math.PI), r:0 }); } else RL.burst = 0; RL.bits.forEach(function(b){ b.r += dt*140; }); RL.bits = RL.bits.filter(function(b){ return b.r < 200; }); }
+function drawRL(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var t = RL.t, i, x, y;
+  var boxes = [[14, 'Corona charging', 'ions from a sharp needle stick to the drops'], [272, 'Induction charging', 'the ring induces charge in the grounded jet'], [530, 'Triboelectric charging', 'powder charges by rubbing on PTFE']];
+  boxes.forEach(function(b){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.03)'; g.fillRect(b[0], 30, 236, 200); g.strokeStyle = p.grid; g.strokeRect(b[0], 30, 236, 200); txt(b[1], b[0] + 118, 50, p.txt, 13, 'center', true); txt(b[2], b[0] + 118, 66, p.dim, 9.5, 'center'); });
+  /* corona */ var cx = 132, cy = 150; g.strokeStyle = p.metal; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 60, cy); g.lineTo(cx - 20, cy); g.stroke(); g.fillStyle = p.glow; g.globalAlpha = 0.4 + 0.2*Math.sin(t*20); g.beginPath(); g.arc(cx - 18, cy, 8, 0, TAU); g.fill(); g.globalAlpha = 1; lbl('− kV', cx - 50, cy - 10, p);
+  for (i=0; i<14; i++){ var ph = (t*0.8 + i/14) % 1, a = (i*2.4) % 1.6 - 0.8; sgnDot(cx - 18 + ph*90*Math.cos(a), cy + ph*90*Math.sin(a), -1, 2.4, p); }
+  for (i=0; i<4; i++){ x = cx - 60 + ((t*40 + i*60) % 240); if (x > cx + 100) continue; y = cy + 50; g.fillStyle = '#1f5fd6'; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); var nq = x > cx - 20 ? Math.min(3, Math.floor((x - cx + 20)/25) + 1) : 0; for (var k=0; k<nq; k++) sgnDot(x - 6 + k*6, y - 8, -1, 2.2, p); }
+  /* induction */ cx = 390; cy = 120; g.fillStyle = '#1f5fd6'; g.fillRect(cx - 4, 80, 8, 50); g.strokeStyle = p.pos; g.lineWidth = 3; g.strokeRect(cx - 22, 118, 44, 18); for (i=0; i<3; i++){ sgnDot(cx - 16 + i*16, 112, 1, 2.6, p); } lbl('ring +', cx + 40, 128, p, 'left'); lbl('jet (grounded)', cx - 30, 92, p, 'right');
+  for (i=0; i<3; i++){ sgnDot(cx, 122 + i*4, -1, 2.2, p); } for (i=0; i<4; i++){ y = 140 + ((t*50 + i*22) % 88); g.fillStyle = '#1f5fd6'; g.beginPath(); g.arc(cx, y, 5, 0, TAU); g.fill(); sgnDot(cx + 9, y, -1, 2.4, p); }
+  /* tribo */ cx = 648; cy = 140; g.strokeStyle = th.lm ? '#888' : '#ccc'; g.lineWidth = 2; g.strokeRect(cx - 90, cy - 14, 160, 28); lbl('PTFE tube', cx - 10, cy - 20, p); for (i=0; i<8; i++){ x = cx - 86 + ((t*70 + i*20) % 156); y = cy + Math.sin(t*9 + i)*9; g.fillStyle = '#cc5500'; g.fillRect(x - 2, y - 2, 4, 4); if (x > cx - 40) sgnDot(x + 4, y - 6, 1, 2, p); } for (i=0; i<6; i++) sgnDot(cx - 80 + i*28, cy + 17, -1, 2, p); lbl('powder (+), tube (\u2212)', cx - 10, cy + 40, p);
+  /* the Rayleigh limit */ g.fillStyle = th.lm ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.03)'; g.fillRect(14, 244, 752, 224); g.strokeStyle = p.hi; g.strokeRect(14, 244, 752, 224); txt('How much charge can one drop hold?', 30, 266, p.txt, 13, 'left', true);
+  var bx = 200, by = 360, rr = 34 + 26*Math.log10(RL.dd/10 + 1), qR = rlQR(), qa = rlQair(), q = RL.pct/100*qR, nq2 = Math.round(clamp(RL.pct/100, 0, 1.3)*18), wob = RL.pct > 100 ? 1 + 0.25*Math.sin(RL.burst*30) : 1;
+  g.fillStyle = '#1f5fd6'; g.beginPath(); g.ellipse(bx, by, rr*wob, rr/wob, 0, 0, TAU); g.fill(); for (i=0; i<nq2; i++){ var aa = i*TAU/nq2; sgnDot(bx + (rr*wob + 6)*Math.cos(aa), by + (rr/wob + 6)*Math.sin(aa), -1, 3, p); }
+  RL.bits.forEach(function(b){ var xx = bx + (rr + b.r)*Math.cos(b.a), yy = by + (rr*0.4 + b.r*0.15)*Math.sin(b.a); g.fillStyle = '#1f5fd6'; g.beginPath(); g.arc(xx, yy, 2, 0, TAU); g.fill(); sgnDot(xx, yy - 5, -1, 1.8, p); });
+  if (RL.pct > 100) lbl('Coulomb fission: the drop sheds tiny charged drops', bx, by + rr + 30, p, 'center', true); else if (q > qa) lbl('the air at the surface breaks down: corona from the drop', bx, by + rr + 30, p, 'center', true);
+  /* the bar chart of limits */ var gx = 420, gw = 320, qmax = Math.max(qR, qa)*1.3; function X(v){ return gx + gw*v/qmax; }
+  [['charge on the drop', q, p.neg], ['air breakdown limit (Peek)', qa, p.hi], ['Rayleigh limit (bursts)', qR, p.bad]].forEach(function(r, k){ var yy = 300 + k*46; txt(r[0] + ': ' + sig(r[1]*1e12, 3) + ' pC', gx, yy - 6, p.txt, 11); g.fillStyle = r[2]; g.fillRect(gx, yy, X(r[1]) - gx, 16); });
+  g.strokeStyle = p.dim; g.beginPath(); g.moveTo(gx, 286); g.lineTo(gx, 440); g.stroke(); }
+function rlInfo(){ var r = RL.dd*0.5e-6, m = 1000*4/3*Math.PI*r*r*r, qR = rlQR(), qa = rlQair(), q = RL.pct/100*qR, Es = q/(4*Math.PI*EPS0*r*r);
+  var cells = [['drop diameter', RL.dd + ' µm'], ['surface tension', f(RL.gam*1000, 0) + ' mN/m'], ['charge', sig(q*1e12, 3) + ' pC'], ['electrons (extra)', sig(q/1.602e-19, 3)], ['charge-to-mass ratio', sig(q/m*1000, 3) + ' mC/kg'], ['field at the surface', sig(Es/1e6, 3) + ' MV/m'], ['air breakdown limit', sig(qa*1e12, 3) + ' pC'], ['Rayleigh limit', sig(qR*1e12, 3) + ' pC']];
+  var st = RL.pct > 100 ? 'Above the Rayleigh limit the electric repulsion beats surface tension: the drop elongates and throws off tiny, highly charged drops.' : q > qa ? 'The field at the surface exceeds the breakdown field of air: the drop leaks charge into the air before it could reach the Rayleigh limit.' : 'This charge is safely below both limits. Sprayers usually reach 10–30% of the Rayleigh limit.';
+  var eq = 'Rayleigh limit: <b>q_R = 8π√(ε₀γr³)</b>. Air breakdown at the surface: <b>q = 4πε₀r²E_b</b>, with E_b about 3 MV/m for large drops and more for tiny ones. Both grow more slowly than the mass (∝ r³), so small drops can carry the most charge per kilogram.';
+  return [cells, st, eq]; }
+var M2 = { label:'CHARGING THE DROPS', runLabel:'Run', init:function(){}, reset:function(){ RL.bits = []; RL.burst = 0; }, step:rlStep, draw:drawRL, info:rlInfo, autoRun:true,
+  hint:function(){ return 'corona, induction, contact · the Rayleigh limit'; },
+  enter:function(){ return 'Three ways to charge drops and powder, and the limit to how much charge a drop can carry. Raise the charge past 100% of the Rayleigh limit.'; },
+  describe:function(){ return 'Top: three small diagrams, a corona needle charging passing drops, an induction ring charging drops as they break off a jet, and powder charging by rubbing in a PTFE tube. Bottom: a drop with charges round it, and bars comparing its charge with the air breakdown limit and the Rayleigh limit.'; },
+  build:function(){ return ['The drop', row('rlD', 'drop diameter', 10, 500, 10, RL.dd, RL.dd + ' µm') + row('rlP', 'charge (% of the Rayleigh limit)', 0, 120, 1, RL.pct, RL.pct + '%'), 'The liquid', sel('rlG', 'liquid', [['0.072', 'water-based (γ = 72 mN/m)'], ['0.035', 'solvent paint (γ = 35 mN/m)'], ['0.025', 'oil (γ = 25 mN/m)']], RL.gam) + note('Powder coating uses the same physics with dry powder: charged powder sticks to the grounded part until it is baked into a coat.')]; },
+  wire:function(){ slide('rlD', RL, 'dd', function(v){ return v + ' µm'; }); slide('rlP', RL, 'pct', function(v){ return v + '%'; }); on('rlG', 'change', function(){ RL.gam = +this.value; }); } };
+var MODS = [M0, M1, M2];
+function saveExtra(){ return { paint:SP.paint, part:SP.part }; }
+function loadExtra(x){ if (x.paint && PAINTS[x.paint] && !txt_(MOM.paint) && !QUERY.paint) SP.paint = x.paint; }
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('esPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('esCtlT').textContent = b[0]; el('esCtl').innerHTML = b[1]; el('esCtl2T').textContent = b[2]; el('esCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('esLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('esLabT').textContent = LAB.title; el('esLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('esRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('esStatus').textContent = r[1]; el('esEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('esT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('esLab').textContent = M.label; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('esT' + i, 'click', function(){ tab(i); }); })(k0);
+on('esPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('esRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('esSpd', 'input', function(){ U.spd = +this.value; el('esSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('esLbl', 'change', function(){ U.lbl = this.checked; });
+on('esDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('es_hc'), th.hc); ROOT.classList.toggle(cls('es_lm'), th.lm); ROOT.classList.toggle(cls('es_fs1'), th.fs === 1); ROOT.classList.toggle(cls('es_fs2'), th.fs === 2);
+  [['hc', 'esBtnHC'], ['lm', 'esBtnLM'], ['cb', 'esBtnCB'], ['nr', 'esBtnNR'], ['fs', 'esBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('es_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('esBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('esBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('esNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'esBtnHC'], ['lm', 'esBtnLM'], ['cb', 'esBtnCB'], ['nr', 'esBtnNR'], ['fs', 'esBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('esDescBtn', 'click', function(){ var d = el('esDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('esHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('esRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

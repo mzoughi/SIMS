@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ink-Jet Printers</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, electrostatics, ink jet, continuous ink jet, charged drops, deflection plates, charge to mass ratio, Taylor cone, electrohydrodynamic printing, simulation">
+<meta name="description" content="How continuous ink-jet printers charge and deflect drops to print codes on products, a lab to measure the charge-to-mass ratio of a drop, and a comparison with thermal, piezo and electrostatic (EHD) printing.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>MESSAGE</code>, <code>INK</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$message</code>, <code>$ink</code>. Presets: <a href="?tab=0">continuous ink jet</a> &middot; <a href="?tab=0&amp;message=BEST%20BEFORE&amp;ink=red">red "BEST BEFORE"</a> &middot; <a href="?tab=1">deflection lab</a> &middot; <a href="?tab=2">drop on demand and EHD</a>. Companions: <a href="electrostatics-laser-printer.html">laser printers and copiers</a> &middot; <a href="electrostatics-spraying.html">electrostatic spraying</a> &middot; <a href="electrostatics-precipitator-air-purifier.html">precipitators and air purifiers</a>.</div><div id="ijRoot" class="ij_root" role="region" aria-label="How ink-jet printers use electrostatics">
+<div class="ij_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="ij_a11ybtn" id="ijBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="ij_a11ybtn" id="ijBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="ij_a11ybtn" id="ijBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="ij_a11ybtn" id="ijBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="ij_a11ybtn ij_a11yon" id="ijBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="ij_header"><p class="ij_h1">Ink-Jet Printers</p><p class="ij_sub">charged drops &middot; deflection plates &middot; dot-matrix codes &middot; electrostatic jets</p></div>
+<div class="ij_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="ij_tab" id="ijT0" aria-selected="true">1. Continuous ink jet</button>
+<button type="button" role="tab" class="ij_tab" id="ijT1" aria-selected="false">2. Deflection lab</button>
+<button type="button" role="tab" class="ij_tab" id="ijT2" aria-selected="false">3. Drop on demand &amp; EHD</button>
+</div>
+<div class="ij_diag"><div class="ij_dlabel"><b id="ijLab"></b><span id="ijHint"></span></div>
+<canvas id="ijCv" width="780" height="480" role="img" aria-label="The selected part of the simulation: a side view of a continuous ink-jet print head with drops in flight and a front view of the product being printed, a deflection experiment with a magnified target, or three print heads compared. The status line, the readout and the narration describe it." aria-describedby="ijStatus"></canvas></div>
+<div class="ij_status" id="ijStatus" role="status" aria-live="polite"></div>
+<div class="ij_bbar">
+<button type="button" class="ij_btn ij_kick" id="ijPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="ij_btn" id="ijRst">Restart</button>
+<label>speed <input type="range" id="ijSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="ijSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="ijLbl" checked> labels</label>
+<button type="button" class="ij_btn" id="ijDsc">Describe</button>
+</div>
+<div class="ij_panels"><div class="ij_panel"><div class="ij_ptitle" id="ijCtlT">Controls</div><div class="ij_pbody" id="ijCtl"></div></div>
+<div class="ij_panel"><div class="ij_ptitle" id="ijCtl2T">More</div><div class="ij_pbody" id="ijCtl2"></div></div></div>
+<div class="ij_read" id="ijRead" aria-label="Readout"></div>
+<div class="ij_lab" id="ijLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="ij_ptitle" id="ijLabT">Data</div>
+<div class="ij_labbody">
+<div class="ij_brow"><button type="button" class="ij_btn ij_kick" id="ijRec" aria-pressed="true">Record this measurement</button><button type="button" class="ij_btn" id="ijUndo">Delete the last</button><button type="button" class="ij_btn" id="ijClr">Clear all</button></div>
+<p class="ij_note" id="ijLabNote"></p>
+<div class="ij_labgrid"><div class="ij_tbl" id="ijTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="ij_gr" id="ijGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="ij_fit" id="ijFit" aria-live="polite"></div>
+<div class="ij_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="ij_btn" id="ijSSlope">slope &plusmn; uncertainty</button><button type="button" class="ij_btn" id="ijSInt">intercept &plusmn; uncertainty</button><button type="button" class="ij_btn" id="ijSAvg">average &plusmn; std. deviation</button><button type="button" class="ij_btn" id="ijSData">the data</button></div>
+<div class="ij_msg" id="ijLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="ij_eqs" id="ijEq"></div>
+<div id="ijNar" class="ij_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="ij_descwrap">
+<button type="button" class="ij_descbtn" id="ijDescBtn" aria-expanded="false" aria-controls="ijDesc">&#9656; SIM DESCRIPTION</button>
+<div class="ij_desc" id="ijDesc" role="region" aria-labelledby="ijDescBtn" style="display:none">
+<p>Do ink-jet printers use electrostatics? Some do, and some do not. The printers that put the "best before" dates on cans, the batch codes on eggs and the markings on cables are <b>continuous ink-jet</b> (CIJ) printers, and they depend entirely on electric forces. Most home and office ink-jets are <b>drop-on-demand</b> printers that do not.</p>
+<p><b>1. Continuous ink jet.</b> Ink is pumped through a nozzle about 60 &micro;m wide. A piezoelectric crystal vibrates the nozzle so that the jet breaks into a steady stream of identical drops (surface tension breaks a jet into drops spaced about 4.5 jet diameters apart: the Rayleigh&ndash;Plateau instability). The jet breaks up inside a <b>charge electrode</b>: the ink is grounded, so a voltage on the electrode induces a charge on the tip of the jet, and the drop that breaks off carries it away, `q = C V_c`. Each drop can get a different charge. The drops then fly between two <b>deflection plates</b> with a field `E = V//d` of a few MV/m. A drop of mass `m` and speed `v` is deflected by</p>
+<p style="text-align:center">`y = (q E L (L/2 + D))/(m v^2)`</p>
+<p>at the product, where `L` is the plate length and `D` the distance from the plates to the product. The more charge, the higher the dot: the printer builds each character as columns of 7 dots while the product moves past. Uncharged drops fly straight into a <b>gutter</b> and return to the tank, so most of the ink is recycled. Real printers make 60 000 to 120 000 drops per second; the simulation shows them about 1700 times slower and stretches the vertical scale by 4.</p>
+<p>The charges are calibrated for one plate voltage, drop speed and drop size. Change any of them and the characters stretch, shrink, lose their bottom rows into the gutter, or the drops hit the plates. Each column is slightly slanted because the product moves while the drops of one column are printed, as in real printers.</p>
+<p><b>2. Deflection lab.</b> All drops get the same charge, and the students measure where they land on a target for different plate voltages. The deflection is proportional to the voltage, and the slope gives the charge-to-mass ratio, `q/m = "slope" * v^2 d // (L(L/2 + D))`. With the drop mass from its diameter (ink density 1000 kg/m&sup3;), they find the charge on one drop, a fraction of a picocoulomb, and can check `q = C V_c`. The data table gives the slope with its uncertainty and the average with its standard deviation, and can send them to the answer boxes.</p>
+<p><b>3. Drop on demand and EHD.</b> A <b>thermal</b> (bubble-jet) head heats a resistor for a few microseconds: a vapour bubble pushes out a drop. A <b>piezo</b> head flexes a crystal to squeeze a drop out. Neither uses electric forces on the ink. <b>Electrohydrodynamic</b> (EHD) printers do: a voltage between a fine nozzle and the substrate charges the ink surface, and the electric pressure `epsilon_0 E^2//2` competes with the capillary pressure `2 gamma // r`. Above the onset voltage `V_(on) = sqrt(2 gamma r cos 49.3^@ // epsilon_0) ln(4h//r)` the meniscus becomes a <b>Taylor cone</b> that emits a jet much thinner than the nozzle, which can print features below a micrometre for printed electronics.</p>
+
+</div></div>
+</div><!-- #ijRoot -->
+<style>
+#ijRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#ijRoot * { box-sizing:border-box; }
+#ijRoot.ij_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#ijRoot.ij_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#ijRoot .ij_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#ijRoot .ij_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#ijRoot .ij_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#ijRoot .ij_header { text-align:center; }
+#ijRoot .ij_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#ijRoot .ij_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#ijRoot .ij_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#ijRoot .ij_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#ijRoot .ij_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#ijRoot .ij_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#ijRoot .ij_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#ijRoot .ij_dlabel b { color:var(--c-accent); }
+#ijRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#ijRoot .ij_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#ijRoot .ij_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#ijRoot .ij_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#ijRoot .ij_btn:hover { border-color:var(--c-accent); }
+#ijRoot .ij_btn[aria-pressed="true"], #ijRoot .ij_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#ijRoot .ij_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#ijRoot .ij_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#ijRoot .ij_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#ijRoot .ij_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#ijRoot .ij_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#ijRoot .ij_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#ijRoot .ij_ctrl { display:flex; flex-direction:column; gap:3px; }
+#ijRoot .ij_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#ijRoot .ij_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#ijRoot .ij_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#ijRoot .ij_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#ijRoot .ij_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#ijRoot .ij_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#ijRoot .ij_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#ijRoot .ij_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#ijRoot .ij_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#ijRoot .ij_series div.ij_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#ijRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#ijRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#ijRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#ijRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#ijRoot .ij_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#ijRoot .ij_read > div { min-width:0; }
+#ijRoot .ij_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#ijRoot .ij_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#ijRoot .ij_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#ijRoot .ij_eqs b { color:var(--c-val); }
+#ijRoot .ij_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#ijRoot .ij_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#ijRoot .ij_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#ijRoot .ij_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#ijRoot .ij_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#ijRoot .ij_desc p { margin:0 0 9px; }
+#ijRoot button:focus-visible, #ijRoot input:focus-visible, #ijRoot select:focus-visible, #ijRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #ijRoot .ij_panels { grid-template-columns:minmax(0,1fr); } #ijRoot .ij_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #ijRoot .ij_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #ijRoot input[type=range] { height:8px; } #ijRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #ijRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #ijRoot .ij_a11ybtn { min-height:40px; } #ijRoot input[type=checkbox] { width:22px; height:22px; } #ijRoot .ij_btn { min-height:42px; } }
+#ijRoot.ij_fs1 { zoom:1.12; } #ijRoot.ij_fs2 { zoom:1.25; }
+#ijRoot .ij_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#ijRoot .ij_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#ijRoot .ij_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#ijRoot .ij_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#ijRoot .ij_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#ijRoot .ij_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#ijRoot .ij_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#ijRoot .ij_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#ijRoot .ij_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#ijRoot .ij_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#ijRoot .ij_fit b { color:var(--c-val); }
+#ijRoot .ij_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#ijRoot .ij_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #ijRoot .ij_labgrid { grid-template-columns:minmax(0,1fr); } }
+</style>
+<script>
+var ijSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB:     the part shown first: 0 (continuous ink jet), 1 (deflection lab), 2 (drop on demand and EHD printing)
+   MESSAGE: the text printed in part 1 (up to 16 characters: letters, digits, space and / - : . ! # + ? * &)
+   INK:     'black', 'red', 'blue', 'yellow', 'white' or 'green'
+   In MOM, the variables $tab, $message and $ink, when set, replace these defaults.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, MESSAGE = 'EXP 12/27', INK = 'black';
+var MOM = { tab:'', message:'', ink:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('ijRoot'), cv = el('ijCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('ijNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('ij_flabel') + '">' + a + '</div><div class="' + cls('ij_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('ij_ctrl') + '"><div class="' + cls('ij_ctrlhdr') + '"><label class="' + cls('ij_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('ij_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('ij_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('ij_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('ij_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('ij_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('ij_ctrl') + '"><label class="' + cls('ij_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('ij_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('ijLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('ijTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('ijTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('ijFit').innerHTML = t; el('ijSSlope').disabled = el('ijSInt').disabled = F.m === undefined; el('ijSAvg').disabled = S.n < 2; el('ijSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('ijGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('ijRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('ijUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('ijClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('ijSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('ijSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('ijSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('ijSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'ijSSlope'], ['intercept', 'ijSInt'], ['mean', 'ijSAvg'], ['data', 'ijSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'ijSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); MESSAGE = setting('message', MESSAGE, MOM.message); INK = setting('ink', INK, MOM.ink);
+/* ══════════ a 5 x 7 dot-matrix font (rows from the top, 5 bits each) ══════════ */
+var FONT = { A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30], C:[14,17,16,16,16,17,14], D:[28,18,17,17,17,18,28], E:[31,16,16,30,16,16,31], F:[31,16,16,30,16,16,16], G:[14,17,16,23,17,17,15], H:[17,17,17,31,17,17,17], I:[14,4,4,4,4,4,14], J:[7,2,2,2,2,18,12], K:[17,18,20,24,20,18,17], L:[16,16,16,16,16,16,31], M:[17,27,21,21,17,17,17],
+  N:[17,17,25,21,19,17,17], O:[14,17,17,17,17,17,14], P:[30,17,17,30,16,16,16], Q:[14,17,17,17,21,18,13], R:[30,17,17,30,20,18,17], S:[15,16,16,14,1,1,30], T:[31,4,4,4,4,4,4], U:[17,17,17,17,17,17,14], V:[17,17,17,17,17,10,4], W:[17,17,17,21,21,21,10], X:[17,17,10,4,10,17,17], Y:[17,17,10,4,4,4,4], Z:[31,1,2,4,8,16,31],
+  '0':[14,17,19,21,25,17,14], '1':[4,12,4,4,4,4,14], '2':[14,17,1,2,4,8,31], '3':[31,2,4,2,1,17,14], '4':[2,6,10,18,31,2,2], '5':[31,16,30,1,1,17,14], '6':[6,8,16,30,17,17,14], '7':[31,1,2,4,8,8,8], '8':[14,17,17,14,17,17,14], '9':[14,17,17,15,1,2,12],
+  ' ':[0,0,0,0,0,0,0], '/':[1,2,2,4,8,8,16], '-':[0,0,0,31,0,0,0], ':':[0,12,12,0,12,12,0], '.':[0,0,0,0,0,12,12], '!':[4,4,4,4,4,0,4], '#':[10,10,31,10,31,10,10], '+':[0,4,4,31,4,4,0], '?':[14,17,1,2,4,0,4], '*':[0,21,14,31,14,21,0], '&':[12,18,20,8,21,18,13] };
+function matrix(msg){ var cols = []; String(msg).toUpperCase().split('').forEach(function(ch){ var F = FONT[ch] || FONT['?']; for (var c=0; c<5; c++){ var col = []; for (var r=0; r<7; r++) col.push((F[r] >> (4 - c)) & 1); cols.push(col); } cols.push([0,0,0,0,0,0,0]); }); return cols; }
+var INKS = { black:['#111111', 'Black'], red:['#d4202a', 'Red'], blue:['#1f5fd6', 'Blue'], yellow:['#f2c200', 'Yellow'], white:['#f4f4f4', 'White'], green:['#119944', 'Green'] };
+if (!INKS[INK]) INK = 'black';
+var MOM_SET = { message:!!txt_(MOM.message) || !!QUERY.message, ink:!!txt_(MOM.ink) || !!QUERY.ink };
+/* ══════════ tab 1: the continuous ink-jet printer ══════════
+   Real-unit model (SI): drops of diameter dd and density RHO move at speed v; a drop charged q passes between plates of length LP and gap GAP at voltage Vp,
+   then flies a distance DP to the product. Deflection inside the plates y = qE x^2/(2 m v^2); at the product y = qE LP (LP/2 + DP)/(m v^2).
+   The printer is calibrated at 4 kV, 20 m/s, 100 um: dot row k (1 = lowest) is put at 1.0 + 0.42 (k - 1) mm by choosing the drop's charge. */
+var RHO = 1000, LP = 0.012, GAP = 0.004, DP = 0.012, XGUT = 0.004, GUT = 0.0004, ROWMM = 0.42;
+var CI = { Vp:4, v:20, dd:100, msg:MESSAGE, ink:INK, prod:'can', field:true, paths:false, drops:[], slot:0, col:0, cols:matrix(MESSAGE), printed:[], off:0, acc:0, hitPlate:0, guttered:0, printedN:0, sent:0, done:false, ev:{} };
+function dropMass(dd){ var r = dd*1e-6/2; return RHO*4/3*Math.PI*r*r*r; }
+var QCAL = (function(){ var m = dropMass(100), E = 4000/GAP, q = []; for (var k=0; k<=7; k++){ var y = k ? (1.0 + ROWMM*(k - 1))*1e-3 : 0; q.push(y*m*400/(E*LP*(LP/2 + DP))); } return q; })();   /* the charge given to each dot row, in coulombs */
+function defl(q, x, P){ var m = dropMass(P.dd), E = P.Vp*1000/GAP, a = q*E/m, t; if (x <= LP){ t = x/P.v; return 0.5*a*t*t; } var tL = LP/P.v, yL = 0.5*a*tL*tL, vy = a*tL; return yL + vy*(x - LP)/P.v; }
+/* screen mapping of the side view: 1 mm = 9 px along the jet, 36 px across (vertical scale x4) */
+var SX0 = 60, SXS = 9000, SY0 = 330, SYS = 36000, XN = -0.010, XPROD = LP + DP;
+function sxp(x){ return SX0 + (x - XN)*SXS; } function syp(y){ return SY0 - y*SYS; }
+function ciReset(){ CI.drops = []; CI.slot = 0; CI.col = 0; CI.cols = matrix(CI.msg); CI.printed = []; CI.off = 0; CI.acc = 0; CI.hitPlate = 0; CI.guttered = 0; CI.printedN = 0; CI.sent = 0; CI.done = false; CI.ev = {}; }
+var ANIM_V = 0.012;   /* the drawn drops move 12 mm per second: about 1700 times slower than real */
+function ciStep(dt){ CI.acc += dt*14; var x0 = -0.001;
+  while (CI.acc >= 1){ CI.acc -= 1; var k = 0, colIdx = CI.col;
+    if (CI.col < CI.cols.length){ if (CI.slot < 7){ var rowTop = 6 - CI.slot; k = CI.cols[CI.col][rowTop] ? CI.slot + 1 : 0; } CI.slot++; if (CI.slot >= 8){ CI.slot = 0; CI.col++; } }
+    CI.drops.push({ x:x0, k:k, q:-QCAL[k], col:colIdx, state:'fly', y:0 }); CI.sent++; }
+  if (CI.col < CI.cols.length || CI.drops.some(function(d){ return d.k > 0; })) CI.off += dt*14/8*5;   /* the product moves 6 px (one column) for every 8 drops, and stops when the message is done */
+  CI.drops.forEach(function(d){ if (d.state !== 'fly') return; d.x += dt*ANIM_V*(CI.v/20); var y = defl(-d.q, Math.max(0, d.x), CI); d.y = d.x > 0 ? y : 0;
+    if (d.x > 0 && d.x <= LP && d.y > GAP/2 - CI.dd*0.5e-6){ d.state = 'plate'; CI.hitPlate++; if (!CI.ev.plate){ CI.ev.plate = 1; say('Drops are hitting the top deflection plate: they are deflected too much inside the plates. Lower the plate voltage, or speed the drops up.'); } }
+    else if (d.x >= LP + XGUT && d.x < LP + XGUT + 0.0006 && Math.abs(d.y) < GUT){ d.state = 'gutter'; CI.guttered++; if (d.k > 0 && !CI.ev.gut){ CI.ev.gut = 1; say('Some charged drops were deflected too little and fell into the gutter: the bottom rows of the characters are missing.'); } }
+    else if (d.x >= XPROD){ d.state = 'land'; CI.printedN++; CI.printed.push({ s:CI.off, y:d.y }); } });
+  CI.drops = CI.drops.filter(function(d){ return d.state === 'fly'; });
+  if (CI.col >= CI.cols.length && !CI.drops.some(function(d){ return d.k > 0; }) && !CI.done){ CI.done = true; say('Message printed. Change the plate voltage or the drop speed and print again: the characters stretch or shrink. Real printers do this 60 000 to 100 000 times a second.'); } }
+function inkCol(){ return INKS[CI.ink][0]; }
+function dropDot(x, y, r, col, charged, p){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = charged ? p.neg : (th.lm ? '#888' : '#666'); g.lineWidth = charged ? 1.6 : 1; g.stroke(); }
+function drawCI(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var P = CI, i, x, y, col = inkCol();
+  txt('Side view (vertical scale ×4)', 12, 20, p.txt, 12, 'left', true);
+  /* ink system: tank, pump, nozzle with piezo */ var nx = sxp(-0.004), ny = SY0; g.fillStyle = p.dark; g.fillRect(nx - 50, ny - 22, 46, 44); g.fillStyle = col; g.globalAlpha = 0.6; g.fillRect(nx - 46, ny - 6, 38, 24); g.globalAlpha = 1;
+  g.fillStyle = th.cb ? '#e69f00' : '#d9b44a'; var vib = U.run ? 2*Math.sin(perf()/20) : 0; g.fillRect(nx - 40, ny - 32 + vib, 26, 8); lbl('piezo', nx - 27, ny - 38, p); lbl('nozzle', nx - 30, ny + 38, p);
+  g.fillStyle = p.metal; g.beginPath(); g.moveTo(nx - 4, ny - 10); g.lineTo(nx + 6, ny - 3); g.lineTo(nx + 6, ny + 3); g.lineTo(nx - 4, ny + 10); g.fill();
+  /* the unbroken jet, then drops */ g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(nx + 6, ny); g.lineTo(sxp(-0.0045 + 0.0035), ny); g.stroke();
+  /* charge electrode */ var ex0 = sxp(-0.0022), ex1 = sxp(0.0004), lastK = P.drops.length ? P.drops[P.drops.length - 1].k : 0; g.fillStyle = p.metal; g.fillRect(ex0, ny - 20, ex1 - ex0, 8); g.fillRect(ex0, ny + 12, ex1 - ex0, 8);
+  for (i=0; i<Math.min(4, Math.ceil(lastK/2)); i++){ sgnDot(ex0 + 6 + i*6, ny - 16, 1, 2.6, p); sgnDot(ex0 + 6 + i*6, ny + 16, 1, 2.6, p); } lbl('charge electrode', (ex0 + ex1)/2 + 10, ny + 54, p);
+  /* the charging signal: a staircase of voltages, one per drop */ plotBox(18, 54, 160, 60, 'charge electrode voltage, last 24 drops', p); var rec = P.drops.slice(-24); g.strokeStyle = p.hi; g.lineWidth = 1.5; g.beginPath(); rec.forEach(function(d, j){ var yy = 110 - d.k*7, xx = 22 + j*6.4; if (!j) g.moveTo(xx, yy); else g.lineTo(xx, yy); g.lineTo(xx + 6.4, yy); }); g.stroke();
+  /* deflection plates */ var px0 = sxp(0), px1 = sxp(LP), yT = syp(GAP/2), yB = syp(-GAP/2); g.fillStyle = p.metal; g.fillRect(px0, yT - 8, px1 - px0, 8); g.fillRect(px0, yB, px1 - px0, 8);
+  for (i=0; i<6; i++){ sgnDot(px0 + 10 + i*(px1 - px0 - 20)/5, yT - 4, 1, 3, p); } txt('+' + f(P.Vp, 1) + ' kV', px1 + 6, yT - 1, p.pos, 11, 'left', true); txt('0 V (ground)', px1 + 6, yB + 9, p.ground, 11, 'left', true);
+  if (P.field && P.Vp > 0){ g.globalAlpha = clamp(P.Vp/6, 0.2, 0.8); for (i=0; i<7; i++){ x = px0 + 8 + i*(px1 - px0 - 16)/6; arrow(x, yT + 4, x, yB - 4, p.field, 1, 5); } g.globalAlpha = 1; lbl('E', px1 - 4, yT + 30, p, 'left'); }
+  /* gutter */ var gx = sxp(LP + XGUT); g.fillStyle = p.dark; g.fillRect(gx, syp(GUT) - 2, 14, syp(-GUT) - syp(GUT) + 22); g.strokeStyle = p.metal; g.lineWidth = 2; g.strokeRect(gx, syp(GUT) - 2, 14, syp(-GUT) - syp(GUT) + 22); g.strokeStyle = th.lm ? '#9aa' : '#445'; g.lineWidth = 3; g.beginPath(); g.moveTo(gx + 7, syp(-GUT) + 20); g.lineTo(gx + 7, 450); g.lineTo(nx - 27, 450); g.lineTo(nx - 27, ny + 22); g.stroke(); lbl('gutter: unused ink returns to the tank', gx + 10, 466, p);
+  /* the product surface (side view) */ var sx = sxp(XPROD); g.fillStyle = { can:'#b8c2cc', egg:'#e9dcc4', bottle:'#2f7d4f', cable:'#2b2b2b' }[P.prod]; g.fillRect(sx, 90, 26, 330); lbl('product', sx + 13, 84, p);
+  /* predicted paths */ if (P.paths){ for (var k=1; k<=7; k++){ g.strokeStyle = 'rgba(232,160,32,0.35)'; g.lineWidth = 1; g.beginPath(); for (x=0; x<=XPROD; x += 0.0005){ y = defl(QCAL[k], x, P); if (x === 0) g.moveTo(sxp(x), syp(y)); else g.lineTo(sxp(x), syp(y)); } g.stroke(); } }
+  /* the drops in flight */ P.drops.forEach(function(d){ var xx = sxp(d.x), yy = syp(d.y); dropDot(xx, yy, 3.2, col, d.k > 0, p); });
+  /* the scale bar */ g.strokeStyle = p.dim; g.lineWidth = 1; g.beginPath(); g.moveTo(sxp(0), 440); g.lineTo(sxp(0.010), 440); g.stroke(); txt('10 mm', sxp(0.005), 436, p.dim, 10, 'center');
+  /* front view of the product moving past */ var fx0 = 420, fx1 = 770, fy0 = 120, fy1 = 380, head = 740; g.save(); g.beginPath(); g.rect(fx0, fy0, fx1 - fx0, fy1 - fy0); g.clip();
+  g.fillStyle = th.lm ? '#dfe5ea' : '#1b2129'; g.fillRect(fx0, fy0, fx1 - fx0, fy1 - fy0);
+  var pc = { can:['#c3ccd5', '#9aa6b2'], egg:['#efe2c9', '#d9c8a8'], bottle:['#2f7d4f', '#1f5a37'], cable:['#2b2b2b', '#111'] }[P.prod], base = 300;
+  if (P.prod === 'egg'){ for (i=-1; i<6; i++){ var ex = head - P.off + i*150 + 200; g.fillStyle = pc[0]; g.beginPath(); g.ellipse(ex - 200, 250, 62, 80, 0, 0, TAU); g.fill(); } }
+  else if (P.prod === 'cable'){ g.fillStyle = pc[0]; g.fillRect(fx0, 200, fx1 - fx0, 110); g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(fx0, 210, fx1 - fx0, 14); }
+  else { g.fillStyle = pc[0]; g.fillRect(fx0, 150, fx1 - fx0, 210); g.fillStyle = pc[1]; for (i=-2; i<12; i++){ g.fillRect(((i*60 - P.off) % 720 + 720) % 720 + fx0 - 60, 150, 3, 210); } }
+  P.printed.forEach(function(d){ var xx = head - (P.off - d.s), yy = base - (d.y*1000 - 1.0)/ROWMM*6; if (xx < fx0 - 10) return; g.fillStyle = col; g.beginPath(); g.arc(xx, yy, 2.7, 0, TAU); g.fill(); if (CI.ink === 'white' || (CI.ink === 'black' && P.prod === 'cable')){ g.strokeStyle = '#777'; g.lineWidth = 0.6; g.stroke(); } });
+  g.restore(); g.strokeStyle = p.dim; g.strokeRect(fx0, fy0, fx1 - fx0, fy1 - fy0); txt('Front view of the product (magnified): it moves ←', fx0, fy0 - 8, p.txt, 12, 'left', true);
+  g.strokeStyle = p.hi; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(head, fy0); g.lineTo(head, fy1); g.stroke(); g.setLineDash([]); lbl('print head', head, fy1 + 14, p);
+  /* the message as a whole, small */ var mx = fx0, my = 420, cs = Math.min(4, (fx1 - fx0)/Math.max(1, P.cols.length)); txt('The message, as dots (the next column is marked):', mx, my - 8, p.dim, 10, 'left');
+  P.cols.forEach(function(c, j){ for (var r=0; r<7; r++){ if (c[r]){ g.fillStyle = j < P.col ? col : p.dim; g.fillRect(mx + j*cs, my + r*cs, cs - 0.6, cs - 0.6); } } }); if (P.col < P.cols.length){ g.strokeStyle = p.hi; g.strokeRect(mx + P.col*cs - 0.5, my - 1, cs, 7*cs + 2); } }
+function ciInfo(){ var P = CI, m = dropMass(P.dd), E = P.Vp*1000/GAP, dj = P.dd/1.89, lam = 4.51*dj, fr = P.v/(lam*1e-6), yTop = defl(QCAL[7], XPROD, P), yLow = defl(QCAL[1], XPROD, P), yExit = defl(QCAL[7], LP, P);
+  var cells = [['drop mass', sig(m*1e12, 3) + ' ng'], ['drops per second (real)', sig(fr/1000, 3) + ' kHz'], ['top-dot charge', sig(QCAL[7]*1e12, 3) + ' pC'], ['field between plates', sig(E/1e6, 3) + ' MV/m'], ['top dot: deflection', f(yTop*1000, 2) + ' mm'], ['character height', f((yTop - yLow)*1000, 2) + ' mm'], ['top dot leaves plates at', f(yExit*1000, 2) + ' mm (gap ±2)'], ['drops to the gutter', P.sent ? f(100*P.guttered/P.sent, 0) + '%' : '—']];
+  var st = P.done ? 'Printed. Restart to print again, or change a setting first.' : (U.run ? 'Each drop gets its own charge as it breaks off the jet. The plates deflect it in proportion to that charge: the more charge, the higher the dot. Uncharged drops go straight into the gutter.' : 'Press Print. The piezo crystal breaks the jet into identical drops; the charge electrode charges the drops that should print.');
+  var eq = 'A drop of charge <b>q</b> and mass <b>m</b> crossing plates of length L with field <b>E = V/d</b> lands a distance <b>y = qE L (L/2 + D) / (m v²)</b> from the axis. Here E = ' + sig(E/1e6, 3) + ' MV/m and m v² = ' + sig(m*P.v*P.v*1e9, 3) + ' nJ. The jet breaks into drops spaced λ ≈ 4.5 jet diameters = ' + f(lam, 0) + ' µm, so f = v/λ.';
+  return [cells, st, eq]; }
+var M0 = { label:'CONTINUOUS INK JET', runLabel:'Print', init:ciReset, reset:ciReset, step:ciStep, draw:drawCI, info:ciInfo,
+  beforeRun:function(){ if (CI.done) ciReset(); },
+  hint:function(){ return 'industrial coder · ' + INKS[CI.ink][1].toLowerCase() + ' ink'; },
+  enter:function(){ return 'Continuous ink jet: the printers that put dates and codes on cans, eggs and cables. Press Print, and watch how the charge on each drop decides where it lands.'; },
+  describe:function(){ return 'Side view: on the left the ink nozzle with a vibrating piezo crystal, then the charge electrode, the two deflection plates (top at +' + f(CI.Vp, 1) + ' kV, bottom grounded), the gutter on the axis and the product surface. Drops in flight are dots; charged ones have a blue outline. On the right, a magnified front view of the product moving left under the print head, with the dots forming the message.'; },
+  build:function(){ return ['The printer', '<div class="' + cls('ij_ctrl') + '"><label class="' + cls('ij_ctrlname') + '" for="ijMsg">message (up to 16 characters)</label><input type="text" class="' + cls('ij_txt') + '" id="ijMsg" maxlength="16" value="' + CI.msg.replace(/[<>"&]/g, '') + '"></div>'
+    + sel('ijProd', 'product', [['can', 'Drink can'], ['egg', 'Eggs'], ['bottle', 'Green bottle'], ['cable', 'Black cable']], CI.prod) + sel('ijInk', 'ink', Object.keys(INKS).map(function(k){ return [k, INKS[k][1]]; }), CI.ink),
+    'The physics', row('ijVp', 'plate voltage', 0, 8, 0.1, CI.Vp, f(CI.Vp, 1) + ' kV') + row('ijV', 'drop speed (ink pressure)', 12, 30, 0.5, CI.v, f(CI.v, 1) + ' m/s') + row('ijD', 'drop diameter', 70, 140, 2, CI.dd, CI.dd + ' µm') + chk('ijF', 'show the field between the plates', CI.field) + chk('ijPa', 'show the paths of the 7 dot rows', CI.paths)
+    + note('The charges were calibrated at 4 kV, 20 m/s and 100 µm. Change the physics and see what happens to the characters.')]; },
+  wire:function(){ on('ijMsg', 'change', function(){ CI.msg = this.value.slice(0, 16) || ' '; ciReset(); save(); say('New message: ' + CI.msg + '. Press Print.'); });
+    on('ijProd', 'change', function(){ CI.prod = this.value; }); on('ijInk', 'change', function(){ CI.ink = this.value; });
+    slide('ijVp', CI, 'Vp', function(v){ return f(v, 1) + ' kV'; }, function(){ CI.ev = {}; }); slide('ijV', CI, 'v', function(v){ return f(v, 1) + ' m/s'; }, function(){ CI.ev = {}; }); slide('ijD', CI, 'dd', function(v){ return v + ' µm'; }, function(){ CI.ev = {}; });
+    on('ijF', 'change', function(){ CI.field = this.checked; }); on('ijPa', 'change', function(){ CI.paths = this.checked; }); } };
+/* ══════════ tab 2: the deflection lab ══════════
+   One stream of identical drops, all with the same charge, lands on a target strip at distance D after the plates. The students measure the deflection y
+   against the plate voltage: y = [q L (L/2 + D)/(m v^2 d)] V, so the slope gives q/m. Each recorded value is the centre of the last 20 drops, read with a
+   reading uncertainty of about 0.03 mm. */
+var DL = { Vp:2, Vc:150, v:20, dd:100, D:12, drops:[], hits:[], acc:0 };
+function dlQ(){ return 0.0125e-12*DL.Vc*(DL.dd/100); }   /* the charge induced by the charge electrode: q = C Vc, with C about 0.0125 pF for a 100 um drop */
+function dlY(Vp){ var P = { Vp:Vp, v:DL.v, dd:DL.dd }, m = dropMass(DL.dd), E = Vp*1000/GAP; return dlQ()*E*LP*(LP/2 + DL.D/1000)/(m*DL.v*DL.v); }
+function dlReset(){ DL.drops = []; DL.hits = []; DL.acc = 0; }
+function dlStep(dt){ DL.acc += dt*10; while (DL.acc >= 1){ DL.acc -= 1; DL.drops.push({ x:-0.004, j:gauss()*0.025e-3 }); }
+  var xt = LP + DL.D/1000, m = dropMass(DL.dd), E = DL.Vp*1000/GAP, a = dlQ()*E/m;
+  DL.drops.forEach(function(d){ d.x += dt*0.014*(DL.v/20); var x = Math.max(0, d.x); d.y = x <= LP ? 0.5*a*Math.pow(x/DL.v, 2) : 0.5*a*Math.pow(LP/DL.v, 2) + a*(LP/DL.v)*(x - LP)/DL.v; d.y += d.j*Math.min(1, x/xt);
+    if (x <= LP && d.y > GAP/2){ d.dead = true; } if (d.x >= xt){ d.dead = true; DL.hits.push(d.y); if (DL.hits.length > 60) DL.hits.shift(); } });
+  DL.drops = DL.drops.filter(function(d){ return !d.dead; }); }
+function drawDL(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var xs = 9000, X0 = 60, Y0 = 300, ys = 36000, xt = LP + DL.D/1000, i;
+  function X(x){ return X0 + (x + 0.006)*xs; } function Y(y){ return Y0 - y*ys; }
+  txt('Measuring a drop’s charge-to-mass ratio (side view, vertical scale ×4)', 12, 20, p.txt, 12, 'left', true);
+  g.fillStyle = p.metal; g.fillRect(X(0), Y(GAP/2) - 8, LP*xs, 8); g.fillRect(X(0), Y(-GAP/2), LP*xs, 8); txt('+' + f(DL.Vp, 2) + ' kV', X(LP) + 6, Y(GAP/2) - 1, p.pos, 11, 'left', true); txt('0 V', X(LP) + 6, Y(-GAP/2) + 9, p.ground, 11, 'left', true);
+  g.fillStyle = p.metal; g.fillRect(X(-0.004) - 30, Y0 - 8, 30, 16); g.fillRect(X(-0.0035), Y0 - 20, 22, 6); g.fillRect(X(-0.0035), Y0 + 14, 22, 6); lbl('charge electrode ' + DL.Vc + ' V', X(-0.0025), Y0 + 36, p);
+  var tx = X(xt); g.fillStyle = p.panel; g.fillRect(tx, 60, 12, 400); g.strokeStyle = p.dim; g.strokeRect(tx, 60, 12, 400); lbl('target strip', tx + 6, 54, p);
+  /* the theoretical path */ g.strokeStyle = 'rgba(232,160,32,0.35)'; g.lineWidth = 1; g.beginPath(); for (var x=0; x<=xt; x += 0.0004){ var P = { Vp:DL.Vp, v:DL.v, dd:DL.dd }, m = dropMass(DL.dd), E = DL.Vp*1000/GAP, a = dlQ()*E/m, y = x <= LP ? 0.5*a*Math.pow(x/DL.v, 2) : 0.5*a*Math.pow(LP/DL.v, 2) + a*(LP/DL.v)*(x - LP)/DL.v; if (!x) g.moveTo(X(x), Y(y)); else g.lineTo(X(x), Y(y)); } g.stroke();
+  DL.drops.forEach(function(d){ dropDot(X(d.x), Y(d.y || 0), 3.2, '#1f5fd6', true, p); });
+  /* the magnified target with its ruler */ var rx = 560, ry0 = 60, rh = 380, zoom = 60, mid = ry0 + rh - 40;   /* 1 mm = 60 px */
+  g.fillStyle = '#fbfaf5'; g.fillRect(rx, ry0, 120, rh); g.strokeStyle = '#333'; g.lineWidth = 1; g.fillStyle = '#333'; g.font = '10px Arial'; g.textAlign = 'right';
+  for (i=0; i<=60; i++){ var yy = mid - i*zoom/10; if (yy < ry0) break; g.beginPath(); g.moveTo(rx + 120, yy); g.lineTo(rx + 120 - (i % 10 ? (i % 5 ? 8 : 14) : 22), yy); g.stroke(); if (i % 10 === 0) g.fillText(i/10 + ' mm', rx + 92, yy + 3); }
+  g.strokeStyle = '#999'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(rx, mid); g.lineTo(rx + 120, mid); g.stroke(); g.setLineDash([]);
+  DL.hits.forEach(function(y, j){ g.fillStyle = 'rgba(31,95,214,0.8)'; g.beginPath(); g.arc(rx + 30 + (j % 7)*5, mid - y*1000*zoom, 2.6, 0, TAU); g.fill(); });
+  txt('Target, magnified ×60', rx, ry0 - 8, p.txt, 12, 'left', true); txt('0 = undeflected', rx + 124, mid + 4, p.dim, 10, 'left');
+  g.strokeStyle = p.dim; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(tx + 12, Y(dlY(DL.Vp))); g.lineTo(rx, mid - dlY(DL.Vp)*1000*zoom); g.stroke(); g.setLineDash([]); }
+function dlInfo(){ var m = dropMass(DL.dd), q = dlQ(), y = dlY(DL.Vp), ya = DL.hits.length ? DL.hits.slice(-20).reduce(function(a, b){ return a + b; }, 0)/Math.min(20, DL.hits.length) : NaN;
+  var cells = [['plate voltage', f(DL.Vp, 2) + ' kV'], ['plate gap d, length L', '4.0 mm, 12.0 mm'], ['plates to target D', f(DL.D, 1) + ' mm'], ['drop speed v', f(DL.v, 1) + ' m/s'], ['drop diameter', DL.dd + ' µm'], ['drops on the target', String(DL.hits.length)], ['centre of the last 20', isFinite(ya) ? f(ya*1000, 3) + ' mm' : '—'], ['field E = V/d', sig(DL.Vp*1000/GAP/1e6, 3) + ' MV/m']];
+  var st = DL.hits.length < 20 ? 'Press Run and let at least 20 drops land, then record the deflection. Change the plate voltage between measurements.' : 'Record the deflection, change the plate voltage, and repeat. Repeating a measurement at the same voltage shows the scatter.';
+  var eq = 'Theory: <b>y = (q/m) · L(L/2 + D)/(v² d) · V</b>. The slope of y against V gives <b>q/m = slope · v² d / [L(L/2 + D)]</b>, and with the drop mass (from its diameter and the ink density, 1000 kg/m³) the charge q of one drop.';
+  return [cells, st, eq]; }
+var LAB = { title:'Data: deflection against plate voltage', note:'Each measurement records the plate voltage and the centre of the last 20 drops on the target (read to about ±0.03 mm). The slope of the graph is in mm/kV; the average is of the recorded deflections (useful for repeated measurements at one voltage).',
+  xh:'V (kV)', yh:'y (mm)', fx:function(v){ return f(v, 2); }, fy:function(v){ return f(v, 3); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'V', Xu:'kV', Yn:'y', Yu:'mm', su:'mm/kV', iu:'mm', an:'y', au:'mm', avg:function(r){ return r.y; } };
+var M1 = { label:'DEFLECTION LAB', runLabel:'Run', init:dlReset, reset:dlReset, step:dlStep, draw:drawDL, info:dlInfo, autoRun:true,
+  hint:function(){ return 'q/m from the slope'; },
+  enter:function(){ return 'The deflection lab: measure how far charged drops are deflected for different plate voltages, and find the charge-to-mass ratio of a drop from the slope.'; },
+  describe:function(){ return 'Side view of the charge electrode, the plates and a target strip; on the right, a magnified ruler on the target showing where the drops land.'; },
+  record:function(){ if (DL.hits.length < 20) return 'Let at least 20 drops land on the target first.'; var ya = DL.hits.slice(-20).reduce(function(a, b){ return a + b; }, 0)/20; return { x:DL.Vp, y:+(ya*1000 + gauss()*0.03).toFixed(3) }; },
+  build:function(){ return ['The experiment', row('dlVp', 'plate voltage', 0, 6, 0.05, DL.Vp, f(DL.Vp, 2) + ' kV') + row('dlVc', 'charge electrode voltage', 0, 300, 5, DL.Vc, DL.Vc + ' V') + note('The charge on each drop is set by the charge electrode voltage. Keep it fixed during one series of measurements.'),
+    'The drops and the geometry', row('dlV', 'drop speed v', 12, 30, 0.5, DL.v, f(DL.v, 1) + ' m/s') + row('dlD', 'drop diameter', 70, 140, 2, DL.dd, DL.dd + ' µm') + row('dlDD', 'plates to target D', 5, 20, 0.5, DL.D, f(DL.D, 1) + ' mm')]; },
+  wire:function(){ function rs(){ DL.hits = []; } slide('dlVp', DL, 'Vp', function(v){ return f(v, 2) + ' kV'; }, rs); slide('dlVc', DL, 'Vc', function(v){ return v + ' V'; }, rs); slide('dlV', DL, 'v', function(v){ return f(v, 1) + ' m/s'; }, rs); slide('dlD', DL, 'dd', function(v){ return v + ' µm'; }, rs); slide('dlDD', DL, 'D', function(v){ return f(v, 1) + ' mm'; }, rs); } };
+/* ══════════ tab 3: drop on demand, and electrostatic (EHD) printing ══════════
+   Home printers fire drops only when needed, with a heater (thermal) or a piezo element: no electrostatics. Electrohydrodynamic printers pull ink out of a fine
+   nozzle with an electric field: above the onset voltage V_on = sqrt(2 gamma r cos(49.3 deg)/eps0) ln(4h/r) (Smith), the meniscus becomes a Taylor cone
+   that emits a jet much finer than the nozzle. */
+var EH = { V:1.5, r:25, gam:0.03, h:1.0, t:0, fireT:-9, fireP:-9, drops:[], auto:true };
+function ehVon(){ var r = EH.r*1e-6; return Math.sqrt(2*EH.gam*r*Math.cos(49.3*DEG)/EPS0)*Math.log(4*EH.h*1e-3/r)/1000; }   /* kV */
+function ehReset(){ EH.t = 0; EH.drops = []; EH.fireT = EH.fireP = -9; }
+function ehStep(dt){ EH.t += dt; if (EH.auto){ if (EH.t - EH.fireT > 1.6) EH.fireT = EH.t; if (EH.t - EH.fireP > 1.6 && EH.t > 0.8) EH.fireP = EH.t; }
+  var ratio = EH.V/ehVon(); if (ratio >= 1 && Math.random() < dt*Math.min(30, 10*(ratio - 0.9)*(ratio > 1.6 ? 2 : 1))) EH.drops.push({ x:0, y:0, vy:220 + 80*ratio, k:2, dx:ratio > 1.6 ? (Math.random() < 0.5 ? -1 : 1)*rnd(4, 9) : 0 });
+  [[EH.fireT, 0], [EH.fireP, 1]].forEach(function(q){ var a = EH.t - q[0]; if (a > 0.35 && a - dt <= 0.35) EH.drops.push({ x:0, y:0, vy:160, k:q[1], dx:0 }); });
+  EH.drops.forEach(function(d){ d.y += d.vy*dt; }); EH.drops = EH.drops.filter(function(d){ return d.y < 330; }); }
+function drawEH(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var cols = [20, 280, 540], cw = 230, ny = 150, i, ink = '#1f5fd6';
+  var titles = ['Thermal (bubble jet)', 'Piezoelectric', 'Electrostatic (EHD) jet'], subs = ['a heater boils a tiny bubble: no electrostatics', 'a piezo crystal squeezes the chamber: no electrostatics', 'the electric field pulls the ink out'];
+  cols.forEach(function(x0, k){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.03)'; g.fillRect(x0, 30, cw, 430); g.strokeStyle = k === 2 ? p.hi : p.grid; g.lineWidth = k === 2 ? 2 : 1; g.strokeRect(x0, 30, cw, 430); txt(titles[k], x0 + cw/2, 52, p.txt, 13, 'center', true); txt(subs[k], x0 + cw/2, 68, p.dim, 10, 'center'); });
+  /* paper / substrate */ cols.forEach(function(x0, k){ g.fillStyle = k === 2 ? p.metal : '#fbfaf5'; g.fillRect(x0 + 15, 440, cw - 30, 10); if (k === 2) txt('grounded substrate (0 V)', x0 + cw/2, 436, p.ground, 10, 'center', true); else txt('paper', x0 + cw/2, 436, p.dim, 10, 'center'); });
+  /* thermal */ var cx = cols[0] + cw/2, a = EH.t - EH.fireT; g.fillStyle = p.dark; g.fillRect(cx - 50, ny - 40, 100, 50); g.fillStyle = ink; g.globalAlpha = 0.7; g.fillRect(cx - 44, ny - 34, 88, 38); g.globalAlpha = 1; g.fillStyle = p.dark; g.fillRect(cx - 6, ny + 4, 12, 18);
+  var heat = a >= 0 && a < 0.12; g.fillStyle = heat ? '#ff5a2a' : '#7a4a3a'; g.fillRect(cx - 30, ny - 40, 60, 6); lbl('heater', cx, ny - 46, p);
+  if (a >= 0 && a < 0.5){ var b = Math.sin(Math.PI*Math.min(1, a/0.45)); g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.ellipse(cx, ny - 28 + 10*b, 26*b + 1, 10*b + 1, 0, 0, TAU); g.fill(); if (b > 0.2) lbl('vapour bubble', cx + 60, ny - 20, p, 'left'); }
+  /* piezo */ cx = cols[1] + cw/2; a = EH.t - EH.fireP; var bend = a >= 0 && a < 0.4 ? Math.sin(Math.PI*a/0.4)*10 : 0; g.fillStyle = p.dark; g.fillRect(cx - 50, ny - 40, 100, 50); g.fillStyle = ink; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(cx - 44, ny - 34 + bend); g.quadraticCurveTo(cx, ny - 34 + bend*2, cx + 44, ny - 34 + bend); g.lineTo(cx + 44, ny + 4); g.lineTo(cx - 44, ny + 4); g.fill(); g.globalAlpha = 1; g.fillStyle = p.dark; g.fillRect(cx - 6, ny + 4, 12, 18);
+  g.fillStyle = th.cb ? '#e69f00' : '#d9b44a'; g.fillRect(cx - 44, ny - 52 + bend, 88, 10); lbl('piezo element', cx, ny - 58, p);
+  /* EHD: capillary, meniscus, cone, jet, field lines and charges */ cx = cols[2] + cw/2; var Von = ehVon(), ratio = EH.V/Von, tipY = ny + 22, rn = 13;
+  g.fillStyle = p.metal; g.fillRect(cx - rn - 4, ny - 40, 4, 62); g.fillRect(cx + rn, ny - 40, 4, 62); g.fillStyle = ink; g.globalAlpha = 0.7; g.fillRect(cx - rn, ny - 40, 2*rn, 62); g.globalAlpha = 1; txt('+' + f(EH.V, 2) + ' kV', cx + rn + 10, ny - 20, p.pos, 11, 'left', true);
+  if (EH.V > 0.05){ g.globalAlpha = clamp(ratio*0.5, 0.15, 0.6); for (i=-4; i<=4; i++){ g.strokeStyle = p.field; g.lineWidth = 1; g.beginPath(); g.moveTo(cx + i*2, tipY); g.quadraticCurveTo(cx + i*16, tipY + 120, cx + i*24, 440); g.stroke(); } g.globalAlpha = 1; }
+  var hgt = ratio < 1 ? rn*(0.4 + 0.9*ratio*ratio) : rn/Math.tan(49.3*DEG)*1.6; g.fillStyle = ink; g.beginPath(); g.moveTo(cx - rn, tipY);
+  if (ratio < 1){ g.quadraticCurveTo(cx - rn, tipY + hgt, cx, tipY + hgt); g.quadraticCurveTo(cx + rn, tipY + hgt, cx + rn, tipY); } else { g.lineTo(cx - 1, tipY + hgt); g.lineTo(cx + 1, tipY + hgt); g.lineTo(cx + rn, tipY); } g.fill();
+  var nq = Math.round(clamp(ratio, 0, 1.6)*5); for (i=0; i<nq; i++){ var u = (i + 0.5)/nq, xs = cx - rn + 2*rn*u, ys = tipY + (ratio < 1 ? hgt*Math.sin(Math.PI*u)*0.9 : hgt*(1 - Math.abs(2*u - 1))*0.9); sgnDot(xs, ys, 1, 2.6, p); }
+  if (ratio >= 1){ g.strokeStyle = ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx, tipY + hgt); g.lineTo(cx, tipY + hgt + 50); g.stroke(); lbl('Taylor cone (49.3°)', cx + 18, tipY + hgt/2 + 4, p, 'left'); }
+  /* drops */ EH.drops.forEach(function(d){ var x = cols[d.k] + cw/2 + d.dx*(d.y/300), y = ny + 22 + d.y + (d.k === 2 ? 40 : 0); if (y > 438) return; g.fillStyle = ink; g.beginPath(); g.arc(x, y, d.k === 2 ? 2 : 5, 0, TAU); g.fill(); });
+  txt(ratio < 1 ? 'below onset: the meniscus only bulges' : (ratio > 1.6 ? 'far above onset: several jets (multi-jet)' : 'cone-jet: a fine jet of charged drops'), cols[2] + cw/2, 400, ratio < 1 ? p.dim : p.hi, 11, 'center', true);
+  txt('drop ≈ nozzle size', cols[0] + cw/2, 400, p.dim, 11, 'center'); txt('drop ≈ nozzle size', cols[1] + cw/2, 400, p.dim, 11, 'center'); }
+function ehInfo(){ var Von = ehVon(), r = EH.r*1e-6, Etip = 2*EH.V*1000/(r*Math.log(4*EH.h*1e-3/r)), pe = 0.5*EPS0*Etip*Etip, pc = 2*EH.gam/r, ratio = EH.V/Von;
+  var cells = [['nozzle radius', EH.r + ' µm'], ['surface tension', f(EH.gam*1000, 0) + ' mN/m'], ['onset voltage V_on', f(Von, 2) + ' kV'], ['applied voltage', f(EH.V, 2) + ' kV'], ['field at the tip', sig(Etip/1e6, 3) + ' MV/m'], ['electric pressure ε₀E²/2', sig(pe/1000, 3) + ' kPa'], ['capillary pressure 2γ/r', sig(pc/1000, 3) + ' kPa'], ['mode', ratio < 1 ? 'no jet' : (ratio > 1.6 ? 'multi-jet' : 'cone-jet')]];
+  var st = ratio < 1 ? 'Below the onset voltage the electric pull on the ink surface is weaker than surface tension: the meniscus bulges but no ink leaves.' : 'Above onset the electric pressure beats the capillary pressure: the surface charges pull the meniscus into a cone that emits a jet far thinner than the nozzle.';
+  var eq = 'The electric pressure on a charged liquid surface is <b>ε₀E²/2</b>; surface tension holds the meniscus with a pressure <b>2γ/r</b>. A jet starts near <b>V_on = √(2γ r cos 49.3°/ε₀) · ln(4h/r)</b> (h = ' + f(EH.h, 1) + ' mm, nozzle to substrate). EHD printers make drops and lines below 1 µm wide, for printed electronics.';
+  return [cells, st, eq]; }
+var M2 = { label:'DROP ON DEMAND AND EHD', runLabel:'Run', init:ehReset, reset:ehReset, step:ehStep, draw:drawEH, info:ehInfo, autoRun:true,
+  hint:function(){ return 'home printers vs electrostatic printing'; },
+  enter:function(){ return 'Most home and office ink-jets are drop on demand: a heater or a piezo crystal fires each drop, with no electrostatics. The third printer pulls ink out with an electric field. Raise its voltage past the onset.'; },
+  describe:function(){ return 'Three print heads side by side: a thermal head with a heater and a vapour bubble, a piezo head with a flexing wall, and an electrostatic capillary above a grounded substrate, with field lines and positive charges on the ink surface.'; },
+  build:function(){ return ['The electrostatic (EHD) jet', row('ehV', 'voltage on the nozzle', 0, 4, 0.05, EH.V, f(EH.V, 2) + ' kV') + sel('ehR', 'nozzle radius', [['10', '10 µm'], ['25', '25 µm'], ['50', '50 µm']], EH.r) + sel('ehG', 'liquid', [['0.03', 'ink (γ = 30 mN/m)'], ['0.072', 'water (γ = 72 mN/m)']], EH.gam),
+    'Drop on demand', chk('ehA', 'fire the thermal and piezo heads automatically', EH.auto) + brow(btn('ehFT', 'Fire thermal') + btn('ehFP', 'Fire piezo')) + note('Thermal heads heat a resistor to about 300 °C for a few microseconds; piezo heads flex a crystal with a voltage pulse. Neither uses electric forces on the ink.')]; },
+  wire:function(){ slide('ehV', EH, 'V', function(v){ return f(v, 2) + ' kV'; }); on('ehR', 'change', function(){ EH.r = +this.value; }); on('ehG', 'change', function(){ EH.gam = +this.value; });
+    on('ehA', 'change', function(){ EH.auto = this.checked; }); on('ehFT', 'click', function(){ EH.fireT = EH.t; if (!U.run) setRun(true); }); on('ehFP', 'click', function(){ EH.fireP = EH.t; if (!U.run) setRun(true); }); } };
+var MODS = [M0, M1, M2];
+function saveExtra(){ return { msg:CI.msg, ink:CI.ink, prod:CI.prod }; }
+function loadExtra(x){ if (!MOM_SET.message && x.msg) CI.msg = x.msg; if (!MOM_SET.ink && x.ink && INKS[x.ink]) CI.ink = x.ink; if (x.prod) CI.prod = x.prod; CI.cols = matrix(CI.msg); }
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('ijPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('ijCtlT').textContent = b[0]; el('ijCtl').innerHTML = b[1]; el('ijCtl2T').textContent = b[2]; el('ijCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('ijLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('ijLabT').textContent = LAB.title; el('ijLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('ijRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('ijStatus').textContent = r[1]; el('ijEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('ijT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('ijLab').textContent = M.label; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('ijT' + i, 'click', function(){ tab(i); }); })(k0);
+on('ijPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('ijRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('ijSpd', 'input', function(){ U.spd = +this.value; el('ijSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('ijLbl', 'change', function(){ U.lbl = this.checked; });
+on('ijDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('ij_hc'), th.hc); ROOT.classList.toggle(cls('ij_lm'), th.lm); ROOT.classList.toggle(cls('ij_fs1'), th.fs === 1); ROOT.classList.toggle(cls('ij_fs2'), th.fs === 2);
+  [['hc', 'ijBtnHC'], ['lm', 'ijBtnLM'], ['cb', 'ijBtnCB'], ['nr', 'ijBtnNR'], ['fs', 'ijBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('ij_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('ijBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('ijBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('ijNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'ijBtnHC'], ['lm', 'ijBtnLM'], ['cb', 'ijBtnCB'], ['nr', 'ijBtnNR'], ['fs', 'ijBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('ijDescBtn', 'click', function(){ var d = el('ijDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('ijHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('ijRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

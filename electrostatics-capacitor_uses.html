@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Electricity: What Are Capacitors Used For?</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, capacitor, energy storage, flash, smoothing, ripple, RC time constant, 555 timer, filter, reactance, capacitive sensor, DRAM">
+<meta name="description" content="Six uses of capacitors: energy bursts, smoothing, timing, filters, sensors and computer memory, with questions to explore.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div id="cpRoot" class="cp_root" role="region" aria-label="What capacitors are used for: storing energy for a flash, smoothing a power supply, timing, filtering signals, sensing, and computer memory">
+<div class="cp_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="cp_a11ybtn" id="cpBtnHC" onclick="cpSim.theme('hc')" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="cp_a11ybtn" id="cpBtnLM" onclick="cpSim.theme('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="cp_a11ybtn" id="cpBtnCB" onclick="cpSim.theme('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="cp_a11ybtn cp_a11yon" id="cpBtnNR" onclick="cpSim.theme('nr')" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="cp_header"><p class="cp_h1">What Are Capacitors Used For?</p><p class="cp_sub">Q = CV &middot; U = &frac12;CV&sup2; &middot; &tau; = RC &middot; X<sub>C</sub> = 1/(2&pi;fC) &middot; C = &kappa;&epsilon;&#8320;A/d</p></div>
+<div class="cp_tabs" role="tablist" aria-label="Uses of capacitors">
+<button type="button" role="tab" class="cp_tab" id="cpT0" aria-selected="true" onclick="cpSim.tab(0)">1. Energy burst (flash)</button>
+<button type="button" role="tab" class="cp_tab" id="cpT1" aria-selected="false" onclick="cpSim.tab(1)">2. Smoothing</button>
+<button type="button" role="tab" class="cp_tab" id="cpT2" aria-selected="false" onclick="cpSim.tab(2)">3. Timing</button>
+<button type="button" role="tab" class="cp_tab" id="cpT3" aria-selected="false" onclick="cpSim.tab(3)">4. Filters</button>
+<button type="button" role="tab" class="cp_tab" id="cpT4" aria-selected="false" onclick="cpSim.tab(4)">5. Sensors</button>
+<button type="button" role="tab" class="cp_tab" id="cpT5" aria-selected="false" onclick="cpSim.tab(5)">6. Memory (DRAM)</button>
+</div>
+<div class="cp_diag"><div class="cp_dlabel"><b id="cpLab">STORING ENERGY FOR A BURST</b><span id="cpHint"></span></div>
+<canvas id="cpCv" width="780" height="470" tabindex="0" role="img" aria-label="Top: the circuit of the selected application, with the capacitor, its charges and what it drives. Bottom: a graph of the voltages or signals over time." aria-describedby="cpStatus"></canvas></div>
+<div class="cp_status" id="cpStatus"></div>
+<div class="cp_phys" id="cpPhys" role="region" aria-label="The physics of this application" hidden><div class="cp_physhdr"><b id="cpPhysT">The physics</b><button type="button" class="cp_btn" id="cpPhysX">Hide</button></div><div id="cpPhysB"></div></div>
+<div class="cp_bbar" id="cpAct"></div>
+<div class="cp_bbar">
+<button type="button" class="cp_btn cp_btnon" id="cpPlay">&#10073;&#10073; Pause</button>
+<label><input type="checkbox" id="cpChg" checked> charges</label>
+<label><input type="checkbox" id="cpLbl" checked> labels</label>
+<button type="button" class="cp_btn" id="cpDsc" aria-pressed="false">Describe &amp; explain</button>
+</div>
+<div class="cp_panels"><div class="cp_panel"><div class="cp_ptitle" id="cpPT1">Settings</div><div class="cp_pbody" id="cpCtl1"></div></div>
+<div class="cp_panel"><div class="cp_ptitle" id="cpPT2">Presets</div><div class="cp_pbody" id="cpCtl2"></div></div></div>
+<div class="cp_read" id="cpRead" aria-label="Readout"></div>
+<div class="cp_eqs" id="cpEq"></div>
+<div id="cpNar" class="cp_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="cp_qwrap" role="region" aria-labelledby="cpQh">
+<div class="cp_qhead"><b id="cpQh">Explore: questions to investigate</b><label class="cp_chk"><input type="checkbox" id="cpQall"> show the questions for every tab</label></div>
+<p class="cp_note">Use the simulation to answer each question. Open a hint only after you have tried.</p>
+<div id="cpQ"></div>
+</div>
+<div class="cp_descwrap">
+<button type="button" class="cp_descbtn" id="cpDescBtn" aria-expanded="false" aria-controls="cpDesc" onclick="cpSim.toggleDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="cp_desc" id="cpDesc" role="region" aria-labelledby="cpDescBtn" style="display:none">
+<p>A capacitor is two conductors separated by an insulator. Connected to a voltage `V`, it stores equal and opposite charges `Q = CV` on its plates, and energy `U = 1/2 C V^2` in the electric field between them. For parallel plates `C = kappa epsilon_0 A // d`. Charging or discharging through a resistor `R` takes time: the voltage changes exponentially with time constant `tau = RC` (63% of the way in one `tau`, more than 99% in `5 tau`). In an AC circuit a capacitor lets alternating current through but blocks steady current; its reactance `X_C = 1//(2 pi f C)` is large at low frequencies and small at high ones. Every use of capacitors relies on one of these properties.</p>
+<p><b>1. Energy burst.</b> A small battery charges the capacitor slowly through a resistor (seconds); the capacitor then dumps its energy through a low resistance in milliseconds or less. The energy is the same, but the power `P = U // t` is thousands of times larger. Camera flashes, defibrillators, spot welders, lasers and pulsed magnets work this way; supercapacitors store much more energy at low voltage for backup power and regenerative braking.</p>
+<p><b>2. Smoothing.</b> A rectifier turns AC into pulses that all go the same way. A capacitor across the output charges at each peak and supplies the load between peaks, discharging slowly through it. The remaining wobble, the <b>ripple</b>, is about `Delta V ~~ I // (f C)`, where `f` is the number of peaks per second (120 Hz for full-wave rectification of 60 Hz mains). More capacitance or a smaller current gives a smoother supply.</p>
+<p><b>3. Timing.</b> Because charging takes a predictable time, `tau = RC` sets a delay. In the 555 timer circuit used here the capacitor charges through `R_1 + R_2` from `1//3` to `2//3` of the supply voltage and discharges through `R_2` back to `1//3`; the period `T = 0.693 (R_1 + 2R_2) C` does not depend on the supply voltage. Blinking lights, turn signals, wiper delays and clocks use this.</p>
+<p><b>4. Filters.</b> In series with a load (a coupling capacitor), a capacitor blocks the steady (DC) part of a signal and passes the changing part: high frequencies pass more easily. With a resistor it forms a high-pass filter; placed across the output it short-circuits high frequencies to ground, forming a low-pass filter. The crossover is at `f_c = 1//(2 pi R C)`. Loudspeaker crossovers send treble to the tweeter this way; tone controls and radio tuners use the same idea.</p>
+<p><b>5. Sensors.</b> Anything that changes `A`, `d` or `kappa` changes `C`. A keyboard key or pressure sensor changes the gap `d`; a fuel or water level sensor changes how much of the space between the plates is filled with a dielectric (water `kappa ~~ 80`, fuel `kappa ~~ 2`). Circuits measure `C` by timing how long it takes to charge through a known resistor, `t ~~ 0.693 RC`. Touch screens, microphones and accelerometers in phones are capacitive sensors too.</p>
+<p><b>6. Memory.</b> Each bit of the DRAM in a computer is a tiny capacitor (about 25 fF) plus a transistor switch: charged means 1, empty means 0. A stored 1 holds only about 10<sup>5</sup> electrons, and charge leaks away in a fraction of a second to a few seconds (faster when hot), so every cell is read and rewritten (<b>refreshed</b>) about every 64 ms. Reading connects the cell to a bit line about ten times larger, so the voltage changes by only `Delta V = (V_(cell) - V_(DD)//2) C_s // (C_s + C_(BL))`, a few tens of mV, which a sense amplifier detects.</p>
+<p>Component values are typical; leakage, diode drops and the internal resistance of real parts are simplified. Fast events (a flash lasting a fraction of a millisecond, 60 Hz ripple) are drawn on their own time scale, given on each graph.</p>
+</div></div>
+</div><!-- #cpRoot -->
+<style>
+#cpRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#cpRoot * { box-sizing:border-box; }
+#cpRoot [hidden] { display:none !important; }
+#cpRoot.cp_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; }
+#cpRoot.cp_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; }
+#cpRoot .cp_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#cpRoot .cp_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#cpRoot .cp_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#cpRoot .cp_header { text-align:center; }
+#cpRoot .cp_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#cpRoot .cp_sub { margin:3px 0 0; font-size:.72rem; color:var(--c-dim); letter-spacing:.04em; }
+#cpRoot .cp_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#cpRoot .cp_tab { flex:1 1 110px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.7rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#cpRoot .cp_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#cpRoot .cp_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#cpRoot .cp_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#cpRoot .cp_dlabel b { color:var(--c-accent); }
+#cpRoot canvas { display:block; width:100%; height:auto; }
+#cpRoot .cp_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#cpRoot .cp_bbar:empty { display:none; }
+#cpRoot .cp_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#cpRoot .cp_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#cpRoot .cp_btn:hover { border-color:var(--c-accent); }
+#cpRoot .cp_btn[aria-pressed="true"], #cpRoot .cp_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#cpRoot .cp_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#cpRoot .cp_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#cpRoot .cp_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#cpRoot .cp_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#cpRoot .cp_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#cpRoot .cp_ctrl { display:flex; flex-direction:column; gap:3px; }
+#cpRoot .cp_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#cpRoot .cp_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#cpRoot .cp_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#cpRoot .cp_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#cpRoot .cp_brow button { padding:5px 8px; font-size:.7rem; }
+#cpRoot .cp_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#cpRoot .cp_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#cpRoot input[type=range] { width:100%; accent-color:var(--c-accent); cursor:pointer; }
+#cpRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#cpRoot .cp_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#cpRoot .cp_read > div { min-width:0; }
+#cpRoot .cp_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#cpRoot .cp_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#cpRoot .cp_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#cpRoot .cp_eqs b { color:var(--c-val); }
+#cpRoot .cp_status { padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; min-height:3.3em; }
+#cpRoot .cp_phys, #cpRoot .cp_desc { background:#fbfbf7; color:#1d232a; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:10px 14px; font-size:.9rem; line-height:1.55; }
+#cpRoot .cp_phys p, #cpRoot .cp_desc p { margin:0 0 8px; }
+#cpRoot .cp_physhdr { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+#cpRoot .cp_physhdr b { color:#8a4a00; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+#cpRoot .cp_physhdr .cp_btn { color:#1d232a; background:#eef1f4; min-height:28px; padding:4px 10px; }
+#cpRoot .cp_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#cpRoot .cp_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#cpRoot .cp_qhead { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+#cpRoot .cp_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#cpRoot .cp_qgrp { margin-top:4px; }
+#cpRoot .cp_qgrp h4 { margin:6px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#cpRoot .cp_qgrp.cp_qcur h4 { color:var(--c-accent); }
+#cpRoot ol.cp_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#cpRoot ol.cp_ql li { font-size:.86rem; line-height:1.45; }
+#cpRoot ol.cp_ql details { margin-top:2px; }
+#cpRoot ol.cp_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#cpRoot ol.cp_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+#cpRoot .cp_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#cpRoot .cp_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#cpRoot .cp_desc { width:100%; }
+#cpRoot button:focus-visible, #cpRoot input:focus-visible, #cpRoot summary:focus-visible, #cpRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #cpRoot .cp_panels { grid-template-columns:minmax(0,1fr); } #cpRoot .cp_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #cpRoot .cp_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #cpRoot .cp_a11ybtn, #cpRoot .cp_btn { min-height:42px; } #cpRoot input[type=checkbox] { width:22px; height:22px; } #cpRoot input[type=range] { height:28px; } }
+</style>
+<!-- ════════ SIMULATION ════════
+1 Flash: charge through Rch to V0 (tau = Rch C), fire through Rf (tau_f = Rf C, drawn in ms). 2 Smoothing: 12 V peak, 60 Hz, ideal diodes;
+C charges to the input when the input is higher, otherwise discharges through R (numerical, steady state). 3 Timing: 555 astable,
+t_high = 0.693 (R1 + R2) C, t_low = 0.693 R2 C; shown slowed or sped up to a period of about 2 s. 4 Filters: input = 2 V DC + 1 V at 100 Hz
++ 0.5 V at 3 kHz; high-pass H = jwRC/(1 + jwRC), low-pass H = 1/(1 + jwRC). 5 Sensors: key C = eps0 A/d (A = 1 cm^2); level C = eps0 w (k h + H - h)/d.
+6 DRAM: Cs = 25 fF, Vdd = 1.2 V, leakage tau = 2 s at 25 C, halved every 10 C; refresh every 64 ms; Cbl = 250 fF. No dollar signs or backticks.
+-->
+<script>
+var cpSim = (function(){
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var PHYS = [].map.call(el('cpDesc').querySelectorAll('p'), function(q){ return q.innerHTML; });
+var ROOT = el('cpRoot'), cv = el('cpCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, EPS0 = 8.854e-12;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function f(v, k){ return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function eng(v, u, d){ var a = Math.abs(v), P = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, '\u00b5'], [1e-9, 'n'], [1e-12, 'p'], [1e-15, 'f']], i;
+  if (a === 0) return '0 ' + u; for (i=0; i<P.length; i++) if (a >= P[i][0]*0.9995) break; i = Math.min(i, P.length - 1); var x = v/P[i][0]; return (+x.toPrecision(d || 3)) + ' ' + P[i][1] + u; }
+function lg(x, a, b){ return a*Math.pow(b/a, x/1000); } function xl(v, a, b){ return Math.round(1000*Math.log(v/a)/Math.log(b/a)); }
+var U = { tab:0, run:true, chg:true, lbl:true, ev:{} }, th = { hc:false, lm:false, cb:false, nr:true };
+/* ══════════ state ══════════ */
+var FL = { C:150e-6, V0:330, Rch:4000, Rf:2, V:0, charging:false, hist:[], t:0, fireT:-9, lastV:0, preset:0 };
+var FPRE = [['Camera flash', 150e-6, 330, 4000, 2, 'flash tube'], ['Defibrillator', 200e-6, 1800, 3000, 50, 'patient (\u2248 50 \u03a9)'], ['Supercapacitor backup', 10, 2.7, 0.5, 0.1, 'motor load']];
+var SM = { C:1000e-6, R:100, full:true, Vp:12, t:0 };
+var TM = { R1:1000, R2:68000, C:10e-6, Vcc:9, Vc:3, out:1, t:0, hist:[], scale:1 };
+var FI = { mode:'tweet', R:8, C:10e-6, t:0 };
+var SE = { mode:'key', press:0, level:0.4, liq:0 };
+var LIQ = [['Water', 80], ['Fuel (petrol)', 2.0], ['Cooking oil', 3.1]];
+var DR = { V:[], bits:'01000011', temp:25, refresh:true, rt:0, t:0, hist:[], reads:0 };
+var NAMES = ['STORING ENERGY FOR A BURST', 'SMOOTHING A POWER SUPPLY', 'TIMING: A BLINKING LIGHT', 'FILTERS: SORTING SIGNALS BY FREQUENCY', 'CAPACITIVE SENSORS', 'COMPUTER MEMORY (DRAM)'];
+/* ══════════ colours and drawing helpers ══════════ */
+function pal(){ var cb = th.cb, hc = th.hc, lm = th.lm;
+  return { bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#ffffff' : '#0f1520'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.18)'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'),
+    wire:hc ? '#fff' : (lm ? '#4a5563' : '#c9d0d8'), pos:cb ? '#d55e00' : '#ff4a4a', neg:cb ? '#0072b2' : '#3a8bff', a:cb ? '#56b4e9' : '#4fa8ff', b:cb ? '#e69f00' : '#3ad08f', c:cb ? '#cc79a7' : '#ffd23f', hi:'#ffd23f', bad:cb ? '#d55e00' : '#ff6b6b', ok:cb ? '#009e73' : '#3ad08f' }; }
+function txt(t, x, y, col, size, al){ g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); g.textBaseline = 'alphabetic'; }
+function lbl(t, x, y, col, size, al){ if (U.lbl) txt(t, x, y, col, size, al); }
+function wire(pts, col, w){ g.strokeStyle = col; g.lineWidth = w || 2; g.beginPath(); pts.forEach(function(q, i){ if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke(); }
+function box(x, y, w, h, t, p){ g.fillStyle = p.panel; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (t) txt(t, x + w/2, y + 11, p.dim, 10); }
+/* a capacitor drawn as two plates with charges; frac 0..1, sign +1 top/left positive */
+function capV(x, y, h, frac, p, sign, label){ var s = sign || 1; g.fillStyle = p.wire; g.fillRect(x - 3, y - h/2, 6, h); g.fillRect(x + 13, y - h/2, 6, h); if (U.chg){ var n = Math.round(clamp(Math.abs(frac), 0, 1)*Math.max(2, h/9)), sg = frac >= 0 ? s : -s;
+  for (var i=0; i<n; i++){ var yy = y - h/2 + 5 + i*(h - 10)/Math.max(n - 1, 1); sym(x - 9, yy, sg, p); sym(x + 25, yy, -sg, p); } } if (label) lbl(label, x + 8, y + h/2 + 12, p.txt, 10); }
+function sym(x, y, s, p){ g.fillStyle = s > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - 2.3, y); g.lineTo(x + 2.3, y); if (s > 0){ g.moveTo(x, y - 2.3); g.lineTo(x, y + 2.3); } g.stroke(); }
+function resistor(x1, y, x2, p, lab){ var n = 6, w = (x2 - x1)/n; g.strokeStyle = p.wire; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, y); for (var i=0; i<n; i++) g.lineTo(x1 + (i + 0.5)*w, y + (i % 2 ? 6 : -6)); g.lineTo(x2, y); g.stroke(); if (lab) lbl(lab, (x1 + x2)/2, y - 16, p.dim, 10); }
+function resV(x, y1, y2, p, lab){ var n = 6, h = (y2 - y1)/n; g.strokeStyle = p.wire; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y1); for (var i=0; i<n; i++) g.lineTo(x + (i % 2 ? 6 : -6), y1 + (i + 0.5)*h); g.lineTo(x, y2); g.stroke(); if (lab) lbl(lab, x + 12, (y1 + y2)/2, p.dim, 10, 'left'); }
+function battery(x, y, p, lab){ g.strokeStyle = p.wire; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 12, y - 4); g.lineTo(x + 12, y - 4); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(x - 6, y + 4); g.lineTo(x + 6, y + 4); g.stroke(); if (lab) lbl(lab, x + 18, y, p.dim, 10, 'left'); }
+function glow(x, y, r, rgb, a){ var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+/* graph: series of [fn(x) or array of [x,y]], colour, width, dash */
+function graph(x0, y0, w, h, xr, yr, series, p, xl2, yl2, ticksX, ticksY){ box(x0, y0, w, h, '', p); var L = x0 + 46, R = x0 + w - 12, T = y0 + 16, B = y0 + h - 26;
+  function X(x){ return L + (x - xr[0])/(xr[1] - xr[0])*(R - L); } function Y(y){ return B - (y - yr[0])/(yr[1] - yr[0])*(B - T); }
+  g.strokeStyle = p.grid; g.lineWidth = 1; g.font = '9px Arial'; g.fillStyle = p.dim;
+  (ticksX || []).forEach(function(t){ g.beginPath(); g.moveTo(X(t[0]), T); g.lineTo(X(t[0]), B); g.stroke(); g.textAlign = 'center'; g.fillText(t[1], X(t[0]), B + 11); });
+  (ticksY || []).forEach(function(t){ g.beginPath(); g.moveTo(L, Y(t[0])); g.lineTo(R, Y(t[0])); g.stroke(); g.textAlign = 'right'; g.fillText(t[1], L - 4, Y(t[0]) + 3); });
+  g.textAlign = 'center'; g.fillText(xl2 || '', (L + R)/2, B + 22); g.save(); g.translate(x0 + 10, (T + B)/2); g.rotate(-Math.PI/2); g.fillText(yl2 || '', 0, 0); g.restore();
+  g.save(); g.beginPath(); g.rect(L, T - 2, R - L, B - T + 4); g.clip();
+  series.forEach(function(s){ g.strokeStyle = s[1]; g.lineWidth = s[2] || 2; g.setLineDash(s[3] || []); g.beginPath(); var st = false;
+    if (typeof s[0] === 'function'){ for (var i=0; i<=500; i++){ var x = xr[0] + (xr[1] - xr[0])*i/500, y = s[0](x); if (!isFinite(y)){ st = false; continue; } if (st) g.lineTo(X(x), Y(y)); else { g.moveTo(X(x), Y(y)); st = true; } } }
+    else s[0].forEach(function(q){ if (st) g.lineTo(X(q[0]), Y(q[1])); else { g.moveTo(X(q[0]), Y(q[1])); st = true; } });
+    g.stroke(); g.setLineDash([]); }); g.restore(); return { X:X, Y:Y, L:L, R:R, T:T, B:B }; }
+/* ══════════ 1. flash ══════════ */
+function flStep(dt){ FL.t += dt; var tau = FL.Rch*FL.C; if (FL.charging){ FL.V = FL.V0 + (FL.V - FL.V0)*Math.exp(-dt/tau); if (FL.V > 0.99*FL.V0 && !U.ev.full){ U.ev.full = 1; say('Ready: the capacitor is charged to ' + f(FL.V, FL.V0 < 10 ? 2 : 0) + ' V and holds ' + eng(0.5*FL.C*FL.V*FL.V, 'J') + '. Press Fire.'); } }
+  FL.hist.push([FL.t, FL.V]); while (FL.hist.length && FL.t - FL.hist[0][0] > 12) FL.hist.shift(); }
+function flFire(){ if (FL.V < 0.05*FL.V0){ say('Nothing to fire: charge the capacitor first.'); return; } FL.lastV = FL.V; FL.fireT = perf(); var U0 = 0.5*FL.C*FL.V*FL.V, tf = FL.Rf*FL.C; FL.V = 0; FL.charging = false; U.ev.full = 0; setAct();
+  say('Fired! ' + eng(U0, 'J') + ' released in about ' + eng(5*tf, 's') + ', a peak power of ' + eng(FL.lastV*FL.lastV/FL.Rf, 'W') + '. Charging took seconds; the discharge takes a tiny fraction of that.'); }
+function perf(){ return window.performance && performance.now ? performance.now() : Date.now(); }
+function drawFL(p){ var pr = FPRE[FL.preset], frac = FL.V/FL.V0, age = (perf() - FL.fireT)/1000, flash = age < 0.35 ? 1 - age/0.35 : 0;
+  box(10, 8, 760, 225, '', p);
+  wire([[70, 60], [70, 40], [230, 40]], p.wire); battery(70, 117, p, ''); wire([[70, 123], [70, 200], [340, 200]], p.wire); wire([[70, 112], [70, 60]], p.wire);
+  lbl(pr[0] === 'Supercapacitor backup' ? 'charger' : 'battery + charger', 40, 140, p.dim, 10);
+  resistor(230, 40, 300, p, 'R charge = ' + eng(FL.Rch, '\u03a9')); g.fillStyle = FL.charging ? p.ok : p.dim; g.beginPath(); g.arc(322, 40, 4, 0, TAU); g.fill();
+  wire([[320, 40], [340, 40], [340, 100]], p.wire); g.strokeStyle = p.wire; g.beginPath(); g.moveTo(300, 40); g.lineTo(FL.charging ? 320 : 320, FL.charging ? 40 : 28); g.stroke();
+  /* capacitor horizontal plates */ g.fillStyle = p.wire; g.fillRect(310, 100, 60, 6); g.fillRect(310, 124, 60, 6); wire([[340, 130], [340, 200]], p.wire);
+  if (U.chg){ var n = Math.round(clamp(frac, 0, 1)*7); for (var i=0; i<n; i++){ sym(316 + i*8, 93, 1, p); sym(316 + i*8, 137, -1, p); } if (frac > 0.05){ g.strokeStyle = 'rgba(255,214,90,' + (0.3 + 0.5*frac) + ')'; g.lineWidth = 1; for (i=0; i<6; i++){ g.beginPath(); g.moveTo(316 + i*10, 107); g.lineTo(316 + i*10, 123); g.stroke(); } } }
+  lbl('C = ' + eng(FL.C, 'F'), 395, 115, p.txt, 11, 'left');
+  wire([[340, 40], [430, 40]], p.wire);wire([[450, 40], [520, 40], [520, 80]], p.wire); wire([[340, 200], [520, 200], [520, 160]], p.wire);
+  g.strokeStyle = p.wire; g.beginPath(); g.moveTo(430, 40); g.lineTo(450, (flash > 0)?40:28); g.stroke(); lbl('fire switch', 440, 22, p.dim, 10);
+  /* load: flash tube */ g.strokeStyle = '#9ab'; g.lineWidth = 2; g.strokeRect(490, 80, 60, 80); if (flash > 0){ glow(520, 120, 130*flash, '220,235,255', 0.9*flash); g.fillStyle = 'rgba(255,255,255,' + flash + ')'; g.fillRect(492, 82, 56, 76); }
+  lbl(pr[5], 520, 172, p.txt, 10);
+  /* bar of energy */ var U0 = 0.5*FL.C*FL.V*FL.V, Umax = 0.5*FL.C*FL.V0*FL.V0; g.fillStyle = p.grid; g.fillRect(610, 50, 30, 150); g.fillStyle = p.c; g.fillRect(610, 200 - 150*clamp(U0/Umax, 0, 1), 30, 150*clamp(U0/Umax, 0, 1)); txt('stored energy', 625, 36, p.dim, 10); txt(eng(U0, 'J'), 690, 125, p.c, 12);
+  if (flash > 0) txt('FLASH: ' + eng(0.5*FL.C*FL.lastV*FL.lastV, 'J') + ' in ' + eng(5*FL.Rf*FL.C, 's'), 520, 220, p.hi, 12);
+  /* graphs */ var tN = FL.t, Vm = FL.V0*1.1, ys = [[0, '0'], [FL.V0/2, f(FL.V0/2, FL.V0 < 10 ? 1 : 0)], [FL.V0, f(FL.V0, FL.V0 < 10 ? 1 : 0) + ' V']];
+  graph(10, 240, 460, 225, [tN - 12, tN], [0, Vm], [[FL.hist.map(function(q){ return q; }), p.a, 2]], p, 'time (s), last 12 s: charging takes seconds', 'capacitor voltage', [0, 2, 4, 6, 8, 10, 12].map(function(k){ return [tN - 12 + k, (k - 12) + ' s']; }), ys);
+  var tf = FL.Rf*FL.C, Vd = FL.lastV || FL.V0;
+  graph(478, 240, 292, 225, [0, 5*tf], [0, Vm], [[function(x){ return Vd*Math.exp(-x/tf); }, p.b, 2], [function(x){ return Vd*Math.exp(-1); }, p.dim, 1, [4, 3]]], p, 'time during the discharge', 'voltage', [0, 1, 2, 3, 4, 5].map(function(k){ return [k*tf, k ? eng(k*tf, 's', 2) : '0']; }), ys);
+  txt('\u03c4 = RC = ' + eng(tf, 's'), 640, 262, p.b, 11); }
+/* ══════════ 2. smoothing ══════════ */
+function smSolve(){ var fN = 60, dt = 1/(fN*400), Vc = SM.Vp*0.9, pts = [], inp = [], i, N = 400*12, R = SM.R, C = SM.C, out = [];
+  for (i=0; i<N; i++){ var t = i*dt, s = Math.sin(TAU*fN*t), vin = SM.full ? Math.abs(s)*SM.Vp : Math.max(0, s)*SM.Vp;
+    if (C < 1e-7){ Vc = vin; } else { if (vin > Vc) Vc = vin; else Vc = Vc*Math.exp(-dt/(R*C)); }
+    if (i >= N - 400*3){ inp.push([(i - (N - 1200))*dt*1000, vin]); out.push([(i - (N - 1200))*dt*1000, Vc]); } }
+  var mx = -1, mn = 1e9; out.forEach(function(q){ mx = Math.max(mx, q[1]); mn = Math.min(mn, q[1]); }); return { inp:inp, out:out, rip:mx - mn, avg:(mx + mn)/2, mn:mn, mx:mx }; }
+var SMC = null, SMK = '';
+function smGet(){ var k = SM.C + '|' + SM.R + '|' + SM.full; if (k !== SMK){ SMK = k; SMC = smSolve(); } return SMC; }
+function drawSM(p){ var S = smGet(), ph = (SM.t*0.4) % 1, idx = Math.floor(ph*(S.out.length - 1)), vnow = S.out[idx][1], vin = S.inp[idx][1];
+  box(10, 8, 760, 225, '', p);
+  g.strokeStyle = p.wire; g.lineWidth = 2; for (var i=0; i<4; i++){ g.beginPath(); g.arc(95, 70 + i*20, 10, -Math.PI/2, Math.PI/2); g.stroke(); g.beginPath(); g.arc(125, 70 + i*20, 10, Math.PI/2, Math.PI*1.5); g.stroke(); } lbl('transformer', 110, 170, p.dim, 10); lbl('120 V AC in', 50, 110, p.dim, 10);
+  wire([[30, 60], [95, 60]], p.wire); wire([[30, 140], [95, 140]], p.wire);
+  wire([[120, 60], [200, 60]], p.wire); wire([[120, 140], [200, 140]], p.wire);
+  g.strokeStyle = p.wire; g.strokeRect(200, 50, 90, 100); txt(SM.full ? 'diode bridge' : 'one diode', 245, 92, p.txt, 11); txt(SM.full ? 'full-wave' : 'half-wave', 245, 110, p.dim, 10);
+  wire([[290, 70], [420, 70]], p.wire); wire([[290, 130], [420, 130]], p.wire); txt('+', 300, 60, p.pos, 12); txt('\u2212', 300, 142, p.neg, 12);
+  if (SM.C > 1e-7){ wire([[360, 70], [360, 88]], p.wire); wire([[360, 112], [360, 130]], p.wire); g.fillStyle = p.wire; g.fillRect(335, 88, 50, 5); g.fillRect(335, 107, 50, 5);
+    if (U.chg){ var n = Math.round(clamp(vnow/SM.Vp, 0, 1)*5); for (i=0; i<n; i++){ sym(340 + i*10, 82, 1, p); sym(340 + i*10, 118, -1, p); } } lbl('C = ' + eng(SM.C, 'F'), 360, 150, p.txt, 10);
+    var chg2 = vin >= vnow - 0.01 && vin > 0.1; txt(chg2 ? 'recharging from the peak' : 'supplying the load', 360, 190, chg2 ? p.a : p.b, 10); }
+  else lbl('no capacitor', 360, 100, p.dim, 10);
+  resV(470, 70, 130, p, 'load ' + eng(SM.R, '\u03a9')); wire([[420, 70], [470, 70]], p.wire); wire([[420, 130], [470, 130]], p.wire);
+  var b = clamp(vnow/SM.Vp, 0, 1); glow(620, 100, 30 + 50*b, '255,220,120', 0.25 + 0.6*b); g.strokeStyle = p.wire; g.beginPath(); g.arc(620, 100, 22, 0, TAU); g.stroke(); wire([[470, 70], [620, 70], [620, 78]], p.wire); wire([[470, 130], [620, 130], [620, 122]], p.wire);
+  lbl('lamp brightness follows the output', 620, 160, p.dim, 10); txt('output now: ' + f(vnow, 2) + ' V', 620, 190, p.b, 12);
+  var gr = graph(10, 240, 760, 225, [0, 50], [-0.5, 13.5], [[S.inp, p.a, 1.5, [5, 4]], [S.out, p.b, 2.5]], p, 'time (ms): three cycles of 60 Hz mains', 'voltage (V)', [0, 10, 20, 30, 40, 50].map(function(k){ return [k, k + ' ms']; }), [[0, '0'], [6, '6'], [12, '12 V']]);
+  var xc = gr.X(ph*50); g.strokeStyle = p.hi; g.lineWidth = 1; g.beginPath(); g.moveTo(xc, gr.T); g.lineTo(xc, gr.B); g.stroke();
+  txt('dashed: rectified input \u00b7 solid: output across the load', 500, 258, p.dim, 10);
+  if (S.rip > 0.05 && SM.C > 1e-7){ var yA = gr.Y(S.mx), yB = gr.Y(S.mn); g.strokeStyle = p.hi; g.beginPath(); g.moveTo(gr.R - 20, yA); g.lineTo(gr.R - 20, yB); g.stroke(); txt('ripple ' + f(S.rip, 2) + ' V', gr.R - 24, (yA + yB)/2, p.hi, 10, 'right'); } }
+/* ══════════ 3. timing ══════════ */
+function tmPeriod(){ return 0.693*(TM.R1 + 2*TM.R2)*TM.C; }
+function tmScale(){ var T = tmPeriod(); return T < 0.4 || T > 8 ? 2/T : 1; }
+function tmStep(dt){ var s = tmScale(), dtr = dt/s, Vcc = TM.Vcc, n = 40, h = dtr/n, i;
+  for (i=0; i<n; i++){ if (TM.out){ TM.Vc = Vcc + (TM.Vc - Vcc)*Math.exp(-h/((TM.R1 + TM.R2)*TM.C)); if (TM.Vc >= 2*Vcc/3){ TM.out = 0; } } else { TM.Vc = TM.Vc*Math.exp(-h/(TM.R2*TM.C)); if (TM.Vc <= Vcc/3){ TM.out = 1; } } }
+  TM.t += dt; TM.hist.push([TM.t, TM.Vc, TM.out]); while (TM.hist.length && TM.t - TM.hist[0][0] > 6) TM.hist.shift(); }
+function drawTM(p){ var Vcc = TM.Vcc, s = tmScale(); box(10, 8, 760, 225, '', p);
+  battery(60, 120, p, Vcc + ' V'); wire([[60, 115], [60, 40], [350, 40], [350, 70]], p.wire); wire([[60, 125], [60, 205], [470, 205]], p.wire);
+  wire([[150, 40], [150, 55]], p.wire); resV(150, 55, 95, p, 'R\u2081 ' + eng(TM.R1, '\u03a9')); wire([[150, 95], [150, 105]], p.wire); resV(150, 105, 145, p, 'R\u2082 ' + eng(TM.R2, '\u03a9')); wire([[150, 145], [150, 160]], p.wire);
+  g.fillStyle = p.wire; g.fillRect(125, 160, 50, 5); g.fillRect(125, 178, 50, 5); wire([[150, 183], [150, 205]], p.wire);
+  if (U.chg){ var n = Math.round(clamp(TM.Vc/Vcc, 0, 1)*5); for (var i=0; i<n; i++){ sym(130 + i*10, 154, 1, p); sym(130 + i*10, 189, -1, p); } } lbl('C ' + eng(TM.C, 'F'), 200, 172, p.txt, 10, 'left');
+  g.strokeStyle = p.wire; g.lineWidth = 2; g.strokeRect(300, 70, 110, 110); txt('555', 355, 115, p.txt, 16); txt('timer chip', 355, 135, p.dim, 10);
+  wire([[150, 100], [300, 100]], p.wire, 1.5); wire([[150, 152], [300, 152]], p.wire, 1.5); lbl('discharge', 270, 92, p.dim, 9); lbl('watches V_C', 260, 145, p.dim, 9);
+  wire([[410, 125], [470, 125], [470, 140]], p.wire); g.fillStyle = TM.out ? '#ff5040' : '#402020'; g.beginPath(); g.moveTo(460, 140); g.lineTo(480, 140); g.lineTo(470, 158); g.closePath(); g.fill(); wire([[460, 158], [480, 158]], p.wire); wire([[470, 158], [470, 205]], p.wire);
+  if (TM.out) glow(470, 150, 50, '255,80,60', 0.7); lbl('LED', 495, 150, p.dim, 10, 'left');
+  txt(TM.out ? 'charging through R\u2081 + R\u2082: LED on' : 'discharging through R\u2082: LED off', 610, 70, TM.out ? p.a : p.b, 12);
+  txt('period T = ' + eng(tmPeriod(), 's'), 610, 105, p.txt, 13); txt('blinks ' + f(1/tmPeriod(), 2) + ' times per second', 610, 128, p.dim, 11);
+  if (s !== 1) txt(s > 1 ? 'too fast to see: shown ' + f(s, s > 10 ? 0 : 1) + '\u00d7 slower' : 'shown ' + f(1/s, 1) + '\u00d7 faster', 610, 160, p.hi, 11);
+  var tN = TM.t, gr = graph(10, 240, 760, 225, [tN - 6, tN], [0, Vcc*1.05], [[TM.hist.map(function(q){ return [q[0], q[1]]; }), p.a, 2.5], [function(){ return 2*Vcc/3; }, p.dim, 1, [5, 4]], [function(){ return Vcc/3; }, p.dim, 1, [5, 4]]], p,
+    'time shown' + (s !== 1 ? ' (scaled)' : ' (s)'), 'capacitor voltage', [0, 1, 2, 3, 4, 5, 6].map(function(k){ return [tN - 6 + k, eng((k - 6)/s, 's', 2)]; }), [[0, '0'], [Vcc/3, '\u2153'], [2*Vcc/3, '\u2154'], [Vcc, Vcc + ' V']]);
+  TM.hist.forEach(function(q, i){ if (q[2] && i % 2 === 0){ g.fillStyle = 'rgba(255,80,60,0.25)'; g.fillRect(gr.X(q[0]) - 1, gr.B - 6, 3, 6); } }); txt('red marks: LED on', gr.R - 6, gr.T + 4, p.dim, 9, 'right'); }
+/* ══════════ 4. filters ══════════ */
+var COMP = [[0, 2], [100, 1], [3000, 0.5]];
+function fiH(fr){ var wrc = TAU*fr*FI.R*FI.C; if (FI.mode === 'woof') return { m:1/Math.sqrt(1 + wrc*wrc), ph:-Math.atan(wrc) }; return { m:fr === 0 ? 0 : wrc/Math.sqrt(1 + wrc*wrc), ph:fr === 0 ? 0 : Math.PI/2 - Math.atan(wrc) }; }
+function fc(){ return 1/(TAU*FI.R*FI.C); }
+function sigIn(t){ var s = 0; COMP.forEach(function(c){ s += c[0] ? c[1]*Math.sin(TAU*c[0]*t) : c[1]; }); return s; }
+function sigOut(t){ var s = 0; COMP.forEach(function(c){ var h = fiH(c[0]); s += c[0] ? c[1]*h.m*Math.sin(TAU*c[0]*t + h.ph) : c[1]*h.m; }); return s; }
+function drawFI(p){ var m = FI.mode; box(10, 8, 760, 225, '', p);
+  g.strokeStyle = p.wire; g.lineWidth = 2; g.strokeRect(30, 70, 90, 70); txt('amplifier', 75, 98, p.txt, 11); txt('or signal', 75, 114, p.dim, 10);
+  wire([[120, 85], [200, 85]], p.wire); wire([[120, 125], [520, 125]], p.wire);
+  if (m === 'woof'){ resistor(200, 85, 270, p, 'R ' + eng(FI.R, '\u03a9')); wire([[270, 85], [520, 85]], p.wire); wire([[350, 85], [350, 95]], p.wire); g.fillStyle = p.wire; g.fillRect(325, 95, 50, 5); g.fillRect(325, 110, 50, 5); wire([[350, 115], [350, 125]], p.wire); lbl('C across the output: shorts the treble to ground', 350, 158, p.txt, 10); lbl('C ' + eng(FI.C, 'F'), 400, 104, p.txt, 10, 'left'); }
+  else { wire([[200, 85], [230, 85]], p.wire); g.fillStyle = p.wire; g.fillRect(230, 62, 5, 46); g.fillRect(245, 62, 5, 46); wire([[250, 85], [520, 85]], p.wire); lbl('C ' + eng(FI.C, 'F') + ' in series', 240, 50, p.txt, 10); if (U.chg){ sym(222, 75, 1, p); sym(258, 75, -1, p); } lbl(m === 'dc' ? 'blocks the steady (DC) part' : 'blocks the bass, passes the treble', 240, 158, p.txt, 10); }
+  if (m === 'dc'){ resV(520, 85, 125, p, 'next stage, R ' + eng(FI.R, '\u03a9')); }
+  else { g.fillStyle = '#3a3f48'; g.fillRect(520, 80, 16, 50); g.beginPath(); g.moveTo(536, 80); g.lineTo(560, 60); g.lineTo(560, 150); g.lineTo(536, 130); g.closePath(); g.fill(); lbl(m === 'tweet' ? 'tweeter (' + eng(FI.R, '\u03a9') + ')' : 'woofer (' + eng(FI.R, '\u03a9') + ')', 545, 168, p.txt, 10); }
+  /* bode */ var x0 = 600, w = 165, y0 = 20, h = 200; g.strokeStyle = p.grid; g.strokeRect(x0, y0, w, h); txt('how much passes', x0 + w/2, y0 + 10, p.dim, 10);
+  function Xf(fr){ return x0 + 8 + Math.log(fr/10)/Math.log(1e4)*(w - 16); } g.strokeStyle = p.c; g.lineWidth = 2; g.beginPath(); for (var i=0; i<=200; i++){ var fr = 10*Math.pow(1e4, i/200), y = y0 + h - 28 - fiH(fr).m*(h - 50); if (i) g.lineTo(Xf(fr), y); else g.moveTo(Xf(fr), y); } g.stroke();
+  [[100, p.a, 'bass'], [3000, p.b, 'treble']].forEach(function(q){ var y = y0 + h - 28 - fiH(q[0]).m*(h - 50); g.fillStyle = q[1]; g.beginPath(); g.arc(Xf(q[0]), y, 4, 0, TAU); g.fill(); txt(q[2] + ' ' + f(100*fiH(q[0]).m, 0) + '%', Xf(q[0]), y - 12, q[1], 9); });
+  var fcv = fc(); if (fcv > 10 && fcv < 1e5){ g.setLineDash([3, 3]); g.strokeStyle = p.dim; g.beginPath(); g.moveTo(Xf(fcv), y0 + 18); g.lineTo(Xf(fcv), y0 + h - 22); g.stroke(); g.setLineDash([]); }
+  g.font = '9px Arial'; g.fillStyle = p.dim; g.textAlign = 'center'; [[10, '10'], [100, '100'], [1000, '1k'], [1e4, '10k'], [1e5, '100k Hz']].forEach(function(q){ g.fillText(q[1], Xf(q[0]), y0 + h - 8); }); txt('f_c = ' + eng(fcv, 'Hz'), x0 + w/2, y0 + h - 34, p.c, 10);
+  var T = 0.02, inp = [], out = [], i2; for (i2=0; i2<=1400; i2++){ var t = T*i2/1400; inp.push([t*1000, sigIn(t)]); out.push([t*1000, sigOut(t)]); }
+  graph(10, 240, 760, 225, [0, 20], [-2.2, 4.2], [[function(){ return 0; }, p.dim, 1], [inp, p.a, 1.2], [out, p.b, 2]], p, 'time (ms): input = 2 V DC + 1 V bass (100 Hz) + 0.5 V treble (3 kHz)', 'voltage (V)', [0, 5, 10, 15, 20].map(function(k){ return [k, k + ' ms']; }), [[-2, '\u22122'], [0, '0'], [2, '2'], [4, '4 V']]);
+  txt('blue: input \u00b7 ' + (th.cb ? 'orange' : 'green') + ': output', 640, 258, p.dim, 10); }
+/* ══════════ 5. sensors ══════════ */
+function seC(){ if (SE.mode === 'key'){ var d = 3e-3 - SE.press*2.7e-3; return EPS0*1e-4/d; } var w = 0.02, Hh = 0.2, d2 = 5e-3, k = LIQ[SE.liq][1], h = SE.level*Hh; return EPS0*w*(k*h + (Hh - h))/d2; }
+function drawSE(p){ box(10, 8, 760, 225, '', p); var C = seC(), i;
+  if (SE.mode === 'key'){ var d = 3 - SE.press*2.7, top = 60 + SE.press*60, base = 160; g.fillStyle = '#444b55'; g.fillRect(90, top - 40, 160, 34); txt('key', 170, top - 23, '#ddd', 12);
+    g.strokeStyle = '#888'; g.lineWidth = 2; for (i=0; i<4; i++){ g.beginPath(); g.moveTo(100 + i*6, top - 6); g.lineTo(106 + i*6, base - 10); g.stroke(); }
+    g.fillStyle = p.wire; g.fillRect(110, top - 6, 120, 6); g.fillRect(110, base, 120, 6); lbl('moving plate', 280, top - 3, p.txt, 10, 'left'); lbl('fixed plate', 280, base + 3, p.txt, 10, 'left');
+    if (U.chg){ var n = Math.round(clamp(C/3.3e-12, 0.15, 1)*9); for (i=0; i<n; i++){ sym(116 + i*13, top - 13 + 0, 1, p); sym(116 + i*13, base + 13, -1, p); } }
+    g.strokeStyle = p.hi; g.beginPath(); g.moveTo(80, top); g.lineTo(80, base); g.stroke(); txt('d = ' + f(d, 2) + ' mm', 74, (top + base)/2, p.hi, 10, 'right'); }
+  else { var x0 = 120, y0 = 30, Hh = 190, lev = SE.level*Hh; g.strokeStyle = p.wire; g.lineWidth = 2; g.strokeRect(x0 - 40, y0, 160, Hh); txt('tank', x0 + 40, y0 - 10 + 3, p.dim, 10);
+    var liqC = SE.liq === 0 ? 'rgba(70,140,230,0.55)' : SE.liq === 1 ? 'rgba(230,200,90,0.5)' : 'rgba(220,170,60,0.6)'; g.fillStyle = liqC; g.fillRect(x0 - 39, y0 + Hh - lev, 158, lev);
+    g.fillStyle = p.wire; g.fillRect(x0 + 20, y0 + 6, 6, Hh - 6); g.fillRect(x0 + 54, y0 + 6, 6, Hh - 6); lbl('two plates', x0 + 40, y0 + Hh + 14, p.txt, 10);
+    if (U.chg){ var n2 = Math.round(clamp(C/6e-11, 0.1, 1)*10); for (i=0; i<n2; i++){ sym(x0 + 12, y0 + Hh - 8 - i*17, 1, p); sym(x0 + 68, y0 + Hh - 8 - i*17, -1, p); } }
+    txt(LIQ[SE.liq][0] + ' (\u03ba = ' + LIQ[SE.liq][1] + ')', x0 + 40, y0 + Hh - lev - 10, p.txt, 10); }
+  var R = 1e6, t = 0.693*R*C; g.strokeStyle = p.wire; g.lineWidth = 2; g.strokeRect(430, 50, 150, 80); txt('measuring chip', 505, 76, p.txt, 11); txt('times the charging', 505, 94, p.dim, 10); txt('through R = 1 M\u03a9', 505, 110, p.dim, 10);
+  txt('C = ' + eng(C, 'F'), 505, 160, p.c, 14); txt('t = 0.693 RC = ' + eng(t, 's'), 505, 185, p.txt, 11);
+  txt(SE.mode === 'key' ? (SE.press > 0.85 ? 'KEY PRESSED' : 'key up') : 'level ' + f(SE.level*100, 0) + ' %', 690, 110, SE.mode === 'key' && SE.press > 0.85 ? p.ok : p.hi, 13);
+  if (SE.mode === 'key'){ graph(10, 240, 760, 225, [0, 1], [0, 3.6], [[function(x){ return EPS0*1e-4/(3e-3 - x*2.7e-3)*1e12; }, p.c, 2.5], [function(){ return 1.2; }, p.dim, 1, [5, 4]]], p, 'how far the key is pressed (0 = up, 1 = fully down)', 'C (pF)', [0, 0.25, 0.5, 0.75, 1].map(function(k){ return [k, f(3 - k*2.7, 2) + ' mm']; }), [[0, '0'], [1, '1'], [2, '2'], [3, '3 pF']]); }
+  else { var mx = EPS0*0.02*80*0.2/5e-3*1e12; graph(10, 240, 760, 225, [0, 1], [0, mx*1.05], LIQ.map(function(q, j){ return [function(x){ return EPS0*0.02*(q[1]*x*0.2 + 0.2*(1 - x))/5e-3*1e12; }, [p.a, p.b, p.c][j], j === SE.liq ? 3 : 1.2, j === SE.liq ? [] : [4, 3]]; }), p, 'fill level of the tank', 'C (pF)', [0, 0.25, 0.5, 0.75, 1].map(function(k){ return [k, f(k*100, 0) + '%']; }), [[0, '0'], [mx/2, f(mx/2, 0)], [mx, f(mx, 0) + ' pF']]); }
+  var gr = { L:56, R:758, T:256, B:439 }; var xm = gr.L + (SE.mode === 'key' ? SE.press : SE.level)*(gr.R - gr.L), ym = SE.mode === 'key' ? gr.B - (C*1e12/3.6)*(gr.B - gr.T) : gr.B - C*1e12/(EPS0*0.02*80*0.2/5e-3*1e12*1.05)*(gr.B - gr.T); g.fillStyle = p.hi; g.beginPath(); g.arc(xm, ym, 5, 0, TAU); g.fill();
+  if (SE.mode === 'key') txt('dashed: the chip says \u201cpressed\u201d above 1.2 pF', 600, 270, p.dim, 10); else txt('thick: ' + LIQ[SE.liq][0].toLowerCase() + '; dashed: the other liquids', 600, 270, p.dim, 10); }
+/* ══════════ 6. DRAM ══════════ */
+var VDD = 1.2, CS = 25e-15, CBL = 250e-15;
+function drTau(){ return 2*Math.pow(0.5, (DR.temp - 25)/10); }
+function drWrite(bits){ DR.bits = bits; DR.V = bits.split('').map(function(b){ return b === '1' ? VDD : 0; }); DR.hist = []; }
+function drRead(){ return DR.V.map(function(v){ return v > VDD/2 ? '1' : '0'; }).join(''); }
+function drStep(dt){ var k = Math.exp(-dt/drTau()); DR.V = DR.V.map(function(v){ return v*k; }); DR.t += dt;
+  if (DR.refresh){ DR.rt += dt; if (DR.rt >= 0.064){ DR.rt = 0; DR.V = DR.V.map(function(v){ return v > VDD/2 ? VDD : 0; }); } }
+  DR.hist.push([DR.t, DR.V.slice()]); while (DR.hist.length && DR.t - DR.hist[0][0] > 4) DR.hist.shift();
+  if (!DR.refresh && drRead() !== DR.bits && !U.ev.lost){ U.ev.lost = 1; say('Data lost! Without refresh the stored 1s leaked below half of V_DD and now read as 0. The letter has changed.'); } }
+function chr(b){ var c = parseInt(b, 2); return c >= 32 && c < 127 ? String.fromCharCode(c) : '?'; }
+function drawDR(p){ box(10, 8, 760, 225, '', p); var i, rd = drRead();
+  txt('one byte = 8 cells, each a capacitor + a transistor switch', 390, 22, p.dim, 10);
+  for (i=0; i<8; i++){ var x = 70 + i*82, v = DR.V[i], fr = v/VDD; wire([[x, 40], [x, 60]], p.wire); g.strokeStyle = p.wire; g.lineWidth = 2; g.strokeRect(x - 10, 60, 20, 22); lbl('T', x, 71, p.dim, 9);
+    wire([[x, 82], [x, 98]], p.wire); g.fillStyle = p.wire; g.fillRect(x - 22, 98, 44, 5); g.fillRect(x - 22, 120, 44, 5); wire([[x, 125], [x, 140]], p.wire);
+    g.fillStyle = 'rgba(255,214,90,' + (0.15 + 0.6*fr) + ')'; g.fillRect(x - 20, 104, 40, 15);
+    if (U.chg){ var n = Math.round(fr*4); for (var j=0; j<n; j++) sym(x - 15 + j*10, 92, 1, p); }
+    var bit = v > VDD/2 ? '1' : '0', ok = bit === DR.bits[i]; txt(bit, x, 160, ok ? p.ok : p.bad, 16); txt(f(v, 2) + ' V', x, 180, p.dim, 9); }
+  wire([[40, 40], [740, 40]], p.wire, 1.5); lbl('word line (opens all 8 switches together)', 600, 32, p.dim, 9);
+  txt('stored: ' + DR.bits + ' = \u201c' + chr(DR.bits) + '\u201d', 230, 210, p.txt, 13); txt('reads now: ' + rd + ' = \u201c' + chr(rd) + '\u201d', 560, 210, rd === DR.bits ? p.ok : p.bad, 13);
+  var tN = DR.t, ser = [], cols = [p.a, p.b, p.c, p.pos, p.neg, '#c58cff', '#9ad', '#e9a']; for (i=0; i<8; i++) (function(k){ ser.push([DR.hist.map(function(q){ return [q[0], q[1][k]]; }), cols[k], 1.6]); })(i);
+  ser.push([function(){ return VDD/2; }, p.dim, 1, [5, 4]]);
+  graph(10, 240, 760, 225, [tN - 4, tN], [0, VDD*1.08], ser, p, 'time (s), last 4 s \u00b7 dashed: the 0/1 threshold, V_DD/2', 'cell voltage', [0, 1, 2, 3, 4].map(function(k){ return [tN - 4 + k, (k - 4) + ' s']; }), [[0, '0'], [VDD/2, '0.6'], [VDD, '1.2 V']]);
+  txt(DR.refresh ? 'refresh ON: every 64 ms each cell is read and rewritten (the saw-tooth)' : 'refresh OFF: the charge leaks away', 520, 258, DR.refresh ? p.ok : p.bad, 10); }
+/* ══════════ readout and text ══════════ */
+function card(a, b){ return '<div><div class="' + cls('cp_flabel') + '">' + a + '</div><div class="' + cls('cp_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function info(){ var t = U.tab, c = [], st = '', eq = '';
+  if (t === 0){ var U0 = 0.5*FL.C*FL.V*FL.V, Um = 0.5*FL.C*FL.V0*FL.V0, tc = FL.Rch*FL.C, tf = FL.Rf*FL.C;
+    c = [['voltage', f(FL.V, FL.V0 < 10 ? 2 : 0) + ' V'], ['charge Q = CV', eng(FL.C*FL.V, 'C')], ['stored U = \u00bdCV\u00b2', eng(U0, 'J')], ['full charge stores', eng(Um, 'J')], ['charging \u03c4 = R_ch C', eng(tc, 's')], ['discharge \u03c4 = R C', eng(tf, 's')], ['peak power, discharge', eng(FL.V0*FL.V0/FL.Rf, 'W')], ['avg power, charging', eng(Um/(5*tc), 'W')]];
+    st = FL.charging ? (FL.V < 0.99*FL.V0 ? 'Charging: the current is large at first, then falls as the capacitor fills (it pushes back with its own voltage).' : 'Fully charged and holding its energy.') : FL.V > 0.05*FL.V0 ? 'Holding its charge. Press Fire.' : 'Empty. Press Charge.';
+    eq = 'U = \u00bdCV\u00b2 = \u00bd \u00d7 ' + eng(FL.C, 'F') + ' \u00d7 (' + FL.V0 + ' V)\u00b2 = <b>' + eng(Um, 'J') + '</b>. Charged over ~5\u03c4 = ' + eng(5*tc, 's') + ', released over ~5\u03c4 = ' + eng(5*tf, 's') + ': the power is <b>' + f(tc/tf, 0) + ' times</b> larger.'; }
+  if (t === 1){ var S = smGet(), I = S.avg/SM.R, fr = SM.full ? 120 : 60;
+    c = [['output average', f(S.avg, 2) + ' V'], ['ripple (peak to peak)', f(S.rip, 2) + ' V'], ['load current', eng(I, 'A')], ['peaks per second', fr + ' Hz'], ['estimate I/(fC)', SM.C > 1e-7 ? f(I/(fr*SM.C), 2) + ' V' : '\u2014'], ['time constant RC', SM.C > 1e-7 ? eng(SM.R*SM.C, 's') : '\u2014'], ['capacitance', eng(SM.C, 'F')], ['rectifier', SM.full ? 'full-wave' : 'half-wave']];
+    st = SM.C < 1e-7 ? 'Without a capacitor the output drops to zero 120 times a second: a flickering lamp, a crashing computer.' : S.rip < 0.5 ? 'Smooth enough for most electronics.' : 'Large ripple: the capacitor empties too much between peaks.';
+    eq = 'Between peaks the capacitor supplies the load and loses \u0394Q = I/f, so <b>\u0394V \u2248 I/(fC)</b>' + (SM.C > 1e-7 ? ' = ' + eng(I, 'A') + '/(' + fr + ' Hz \u00d7 ' + eng(SM.C, 'F') + ') = <b>' + f(I/(fr*SM.C), 2) + ' V</b>' : '') + '. It works well when RC is much longer than the gap between peaks.'; }
+  if (t === 2){ var T = tmPeriod(), th2 = 0.693*(TM.R1 + TM.R2)*TM.C, tl = 0.693*TM.R2*TM.C;
+    c = [['period T', eng(T, 's')], ['flashes per second', f(1/T, 3)], ['LED on (charging)', eng(th2, 's')], ['LED off (discharging)', eng(tl, 's')], ['\u03c4 charging', eng((TM.R1 + TM.R2)*TM.C, 's')], ['\u03c4 discharging', eng(TM.R2*TM.C, 's')], ['supply', TM.Vcc + ' V'], ['capacitor now', f(TM.Vc, 2) + ' V']];
+    st = TM.out ? 'Charging toward ' + TM.Vcc + ' V; at \u2154 of it the chip switches the LED off and starts discharging.' : 'Discharging; at \u2153 of the supply the chip switches the LED on and starts charging again.';
+    eq = 'From \u2153 to \u2154: t = RC ln 2 = 0.693 RC. <b>T = 0.693 (R\u2081 + 2R\u2082) C</b> = 0.693 \u00d7 ' + eng(TM.R1 + 2*TM.R2, '\u03a9') + ' \u00d7 ' + eng(TM.C, 'F') + ' = <b>' + eng(T, 's') + '</b>. The supply voltage cancels out.'; }
+  if (t === 3){ var hb = fiH(100), ht = fiH(3000), hd = fiH(0);
+    c = [['crossover f_c', eng(fc(), 'Hz')], ['X_C at 100 Hz', eng(1/(TAU*100*FI.C), '\u03a9')], ['X_C at 3 kHz', eng(1/(TAU*3000*FI.C), '\u03a9')], ['DC passed', f(100*hd.m, 0) + ' %'], ['bass passed', f(100*hb.m, 0) + ' %'], ['treble passed', f(100*ht.m, 0) + ' %'], ['R', eng(FI.R, '\u03a9')], ['C', eng(FI.C, 'F')]];
+    st = FI.mode === 'dc' ? 'Coupling: the steady 2 V cannot pass, but the changing signal can. The output wobbles around zero.' : FI.mode === 'tweet' ? 'Tweeter: the series capacitor has a large reactance at bass frequencies, so mostly treble reaches the small speaker.' : 'Woofer: the capacitor across the output is a short circuit for treble, so mostly bass remains.';
+    eq = 'Reactance <b>X_C = 1/(2\u03c0fC)</b>: infinite for DC, small for high f. Crossover where X_C = R: <b>f_c = 1/(2\u03c0RC)</b> = 1/(2\u03c0 \u00d7 ' + eng(FI.R, '\u03a9') + ' \u00d7 ' + eng(FI.C, 'F') + ') = <b>' + eng(fc(), 'Hz') + '</b>.'; }
+  if (t === 4){ var C = seC(); c = SE.mode === 'key' ? [['gap d', f(3 - SE.press*2.7, 2) + ' mm'], ['plate area', '1 cm\u00b2'], ['C = \u03b5\u2080A/d', eng(C, 'F')], ['charge time 0.693RC', eng(0.693e6*C, 's')]] : [['liquid', LIQ[SE.liq][0]], ['\u03ba', String(LIQ[SE.liq][1])], ['level', f(SE.level*100, 0) + ' %'], ['C', eng(C, 'F')]];
+    c.push(['empty / up value', eng(SE.mode === 'key' ? EPS0*1e-4/3e-3 : EPS0*0.02*0.2/5e-3, 'F')]); c.push(['change', f(C/(SE.mode === 'key' ? EPS0*1e-4/3e-3 : EPS0*0.02*0.2/5e-3), 2) + '\u00d7']); c.push(['R used', '1 M\u03a9']); c.push(['type', SE.mode === 'key' ? 'gap changes' : 'dielectric changes']);
+    st = SE.mode === 'key' ? 'Pressing the key brings the plates closer: C rises as 1/d. No mechanical contact is needed, so the key does not wear out.' : 'The liquid between the plates multiplies the field\u2019s capacity by \u03ba where it is present; C grows in proportion to the level.';
+    eq = SE.mode === 'key' ? '<b>C = \u03b5\u2080A/d</b> = 8.85\u00d710\u207b\u00b9\u00b2 \u00d7 10\u207b\u2074 m\u00b2 / ' + f(3 - SE.press*2.7, 2) + ' mm = <b>' + eng(C, 'F') + '</b>' : '<b>C = \u03b5\u2080w[\u03bah + (H \u2212 h)]/d</b>: the filled part counts \u03ba times. C = <b>' + eng(C, 'F') + '</b>'; }
+  if (t === 5){ var tau = drTau(), e = Math.round(CS*VDD/1.602e-19), dV = (VDD - VDD/2)*CS/(CS + CBL);
+    c = [['cell capacitance', '25 fF'], ['electrons in a 1', e.toLocaleString()], ['leak time \u03c4', eng(tau, 's')], ['1 survives about', eng(tau*Math.log(2), 's')], ['refresh every', '64 ms'], ['bit-line signal', f(dV*1000, 0) + ' mV'], ['temperature', DR.temp + ' \u00b0C'], ['data', drRead() === DR.bits ? 'intact' : 'CORRUPTED']];
+    st = DR.refresh ? 'Refresh keeps topping up every 1 before it can leak below half of V_DD.' : 'No refresh: watch the 1s sag toward the dashed line.';
+    eq = 'A 1 stores Q = CV = 25 fF \u00d7 1.2 V = <b>' + eng(CS*VDD, 'C') + '</b>, only ' + e.toLocaleString() + ' electrons. Reading shares this with a bit line 10\u00d7 larger: <b>\u0394V = (V \u2212 V_DD/2)C_s/(C_s + C_BL) \u2248 ' + f(dV*1000, 0) + ' mV</b>.'; }
+  el('cpRead').innerHTML = c.map(function(q){ return card(q[0], q[1]); }).join(''); el('cpStatus').textContent = st; el('cpEq').innerHTML = eq; return st; }
+function say(m){ if (th.nr) el('cpNar').textContent = m; }
+/* ══════════ questions (18 in all) ══════════ */
+var QS = [
+ [['A camera flash runs on a small battery, yet the flash is far brighter than the battery could ever light a bulb. Charge, then fire: compare the charging time with the discharge time. Where does the extra power come from?', 'The energy is the same in both directions; power = energy/time. Compare the two values of \u03c4 in the readout.'],
+  ['Predict, then test: what happens to the stored energy if you double the voltage? If you double the capacitance instead?', 'U = \u00bdCV\u00b2: V is squared, C is not.'],
+  ['Compare the defibrillator and the supercapacitor presets. Which stores more energy? Why is a high voltage useful for the defibrillator but not for a backup supply?', 'Look at the stored energy and at the peak power through the load each one drives.']],
+ [['Set C to its minimum (no capacitor). Describe the output. Then add capacitance: what does the capacitor do during the gaps between the peaks?', 'Watch the labels under the capacitor: it alternates between recharging and supplying the load.'],
+  ['Halve the load resistance (double the current). What happens to the ripple? Check the estimate \u0394V \u2248 I/(fC).', 'More current drains more charge between peaks.'],
+  ['Switch to half-wave rectification. Why does the ripple roughly double?', 'How many peaks per second does each rectifier give?']],
+ [['Measure the period and check T = 0.693(R\u2081 + 2R\u2082)C. What happens to the period when you double C? When you double R\u2082?', 'The period is proportional to each RC product.'],
+  ['Change the supply voltage. Does the blinking rate change? Explain why not.', 'The thresholds are fractions of the supply voltage, and the charging curve scales with it too.'],
+  ['Design a turn signal that blinks about 1.5 times per second. Which R\u2082 and C did you choose?', 'Aim for T \u2248 0.67 s; many combinations work.']],
+ [['Choose the coupling mode. What happened to the 2 V DC part of the signal? Use X_C = 1/(2\u03c0fC) at f = 0 to explain.', 'At zero frequency the reactance is infinite: no steady current can flow through a capacitor.'],
+  ['In the tweeter mode, find f_c. Which component (bass at 100 Hz or treble at 3 kHz) is above it? Does the output agree?', 'Compare each frequency with f_c and read the percentages on the small graph.'],
+  ['Change to the woofer mode, where the capacitor is across the output. Why does the same capacitor now remove the treble instead of the bass?', 'A small reactance in parallel is a short circuit: at high frequency the signal goes through the capacitor instead of the speaker.']],
+ [['Press the key all the way. By what factor does C change when the gap goes from 3 mm to 0.3 mm? Is the graph a straight line? Why?', 'C = \u03b5\u2080A/d: C is proportional to 1/d, not to the distance pressed.'],
+  ['With the tank half full, compare water and fuel. Why does water change the capacitance so much more?', 'Compare the dielectric constants \u03ba.'],
+  ['The chip never measures C directly. How does it turn the capacitance into something it can measure?', 'Look at the charging time t = 0.693RC.']],
+ [['How many electrons store a single 1? Why does such a small number make the cell vulnerable?', 'Q = CV, then divide by e = 1.6\u00d710\u207b\u00b9\u2079 C. Even a tiny leakage current is a large fraction.'],
+  ['Turn refresh off and watch. Then raise the temperature. Why must a computer\u2019s memory refresh, and why does a hot chip need it more?', 'Compare the leak time \u03c4 at 25 \u00b0C and at 85 \u00b0C.'],
+  ['When a cell is read, its charge is shared with a bit line 10 times larger. Calculate the voltage change. Why is a sensitive amplifier needed?', '\u0394V = (V \u2212 V_DD/2)C_s/(C_s + C_BL).']]];
+var TABN = ['Energy burst', 'Smoothing', 'Timing', 'Filters', 'Sensors', 'Memory'];
+function buildQ(){ var all = el('cpQall').checked, h = '', n = 0;
+  QS.forEach(function(grp, t){ var start = n + 1; n += grp.length; if (!all && t !== U.tab) return; h += '<div class="' + cls('cp_qgrp') + (t === U.tab ? ' ' + cls('cp_qcur') : '') + '"><h4>Tab ' + (t + 1) + ': ' + TABN[t] + '</h4><ol class="' + cls('cp_ql') + '" start="' + start + '">' + grp.map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; });
+  el('cpQ').innerHTML = h; }
+el('cpQall').addEventListener('change', buildQ);
+/* ══════════ controls ══════════ */
+function row(id, label, min, max, step, val, t2){ return '<div class="' + cls('cp_ctrl') + '"><div class="' + cls('cp_ctrlhdr') + '"><label class="' + cls('cp_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('cp_sval') + '" id="' + id + 'v">' + t2 + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function btns(id, list, cur){ return '<div class="' + cls('cp_brow') + '" id="' + id + '">' + list.map(function(q, i){ return '<button type="button" class="' + cls('cp_btn') + '" data-v="' + i + '" aria-pressed="' + (i === cur) + '">' + q + '</button>'; }).join('') + '</div>'; }
+function on(id, ev, fn){ var e = el(id); if (e) e.addEventListener(ev, fn); }
+function grp(id, fn){ var e = el(id); if (!e) return; [].forEach.call(e.querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ fn(+b.getAttribute('data-v')); build(); later(); }); }); }
+function sl(id, set, fmt){ on(id, 'input', function(){ set(+this.value); el(id + 'v').textContent = fmt(+this.value); }); on(id, 'change', later); }
+var lt = null; function later(){ clearTimeout(lt); lt = setTimeout(function(){ say(info()); }, 400); }
+function setAct(){ var t = U.tab, h = '';
+  if (t === 0) h = '<button type="button" class="' + cls('cp_btn') + ' ' + cls('cp_kick') + '" id="cpCh" aria-pressed="' + FL.charging + '">' + (FL.charging ? 'Stop charging' : 'Charge') + '</button><button type="button" class="' + cls('cp_btn') + '" id="cpFire">\u26a1 Fire</button>';
+  if (t === 5) h = '<button type="button" class="' + cls('cp_btn') + '" id="cpRef" aria-pressed="' + DR.refresh + '">Refresh: ' + (DR.refresh ? 'ON' : 'OFF') + '</button><button type="button" class="' + cls('cp_btn') + '" id="cpWr">Write a new letter</button>';
+  el('cpAct').innerHTML = h;
+  on('cpCh', 'click', function(){ FL.charging = !FL.charging; setAct(); if (FL.charging) say('Charging through ' + eng(FL.Rch, '\u03a9') + ': \u03c4 = ' + eng(FL.Rch*FL.C, 's') + '.'); });
+  on('cpFire', 'click', flFire);
+  on('cpRef', 'click', function(){ DR.refresh = !DR.refresh; U.ev.lost = 0; setAct(); say(DR.refresh ? 'Refresh on.' : 'Refresh off: the cells are on their own.'); });
+  on('cpWr', 'click', function(){ var c = 65 + Math.floor(Math.random()*58); if (c > 90 && c < 97) c += 6; var b = c.toString(2); while (b.length < 8) b = '0' + b; drWrite(b); U.ev.lost = 0; say('Wrote \u201c' + chr(b) + '\u201d = ' + b + '.'); }); }
+function build(){ var t = U.tab, h1 = '', h2 = '', t1 = 'Settings', t2 = 'Presets';
+  if (t === 0){ h1 = row('cpCap', 'capacitance C', 0, 1000, 1, xl(FL.C, 1e-6, 20), eng(FL.C, 'F')) + row('cpV', 'charging voltage', 0, 1000, 1, xl(FL.V0, 1, 3000), eng(FL.V0, 'V')) + row('cpRf', 'resistance of the load', 0, 1000, 1, xl(FL.Rf, 0.05, 200), eng(FL.Rf, '\u03a9'));
+    h2 = btns('cpPre', FPRE.map(function(q){ return q[0]; }), FL.preset) + '<p class="' + cls('cp_note') + '">Each preset sets C, the voltage, the charging resistance and the load. A real camera flash charges in a few seconds and fires in about 1 ms.</p>'; t2 = 'Devices'; }
+  if (t === 1){ h1 = row('cpSC', 'smoothing capacitor C', 0, 1000, 1, SM.C < 1e-7 ? 0 : xl(SM.C, 10e-6, 10000e-6), SM.C < 1e-7 ? 'none' : eng(SM.C, 'F')) + row('cpSR', 'load resistance', 0, 1000, 1, xl(SM.R, 10, 1000), eng(SM.R, '\u03a9'));
+    h2 = btns('cpRect', ['Full-wave (bridge)', 'Half-wave (one diode)'], SM.full ? 0 : 1) + '<p class="' + cls('cp_note') + '">Phone chargers, computers and LED lamps all smooth rectified AC this way. Slide C to the far left to remove it.</p>'; t2 = 'Rectifier'; }
+  if (t === 2){ h1 = row('cpR2', 'resistor R\u2082', 0, 1000, 1, xl(TM.R2, 1e3, 1e6), eng(TM.R2, '\u03a9')) + row('cpTC', 'capacitor C', 0, 1000, 1, xl(TM.C, 0.1e-6, 1000e-6), eng(TM.C, 'F')) + row('cpVcc', 'supply voltage', 5, 15, 1, TM.Vcc, TM.Vcc + ' V') + '<p class="' + cls('cp_note') + '">R\u2081 is fixed at 1 k\u03a9.</p>';
+    h2 = btns('cpTP', ['Slow blink (\u2248 1 s)', 'Turn signal', 'Fast flicker', 'Audio tone (beeper)'], -1) + '<p class="' + cls('cp_note') + '">Very fast or slow settings are drawn slowed down or sped up so you can follow them; the real period is in the readout.</p>'; t2 = 'Uses'; }
+  if (t === 3){ h1 = btns('cpFM', ['Block DC (coupling)', 'Tweeter (high-pass)', 'Woofer (low-pass)'], ['dc', 'tweet', 'woof'].indexOf(FI.mode)) + row('cpFC', 'capacitor C', 0, 1000, 1, xl(FI.C, 0.1e-6, 1000e-6), eng(FI.C, 'F')) + row('cpFR', 'resistance R (speaker or next stage)', 0, 1000, 1, xl(FI.R, 2, 100e3), eng(FI.R, '\u03a9'));
+    h2 = '<p class="' + cls('cp_note') + '">A coupling capacitor lets audio pass from one amplifier stage to the next without the steady voltages. Speaker crossovers send treble to the tweeter and bass to the woofer.</p>'; t1 = 'The filter'; t2 = 'Where it is used'; }
+  if (t === 4){ h1 = btns('cpSM', ['Keyboard key (gap)', 'Liquid level (dielectric)'], SE.mode === 'key' ? 0 : 1) + (SE.mode === 'key' ? row('cpPr', 'press the key', 0, 1, 0.01, SE.press, f(SE.press*100, 0) + ' %') : row('cpLv', 'fill level', 0, 1, 0.01, SE.level, f(SE.level*100, 0) + ' %') + btns('cpLq', LIQ.map(function(q){ return q[0]; }), SE.liq));
+    h2 = '<p class="' + cls('cp_note') + '">Other capacitive sensors: phone touch screens, condenser microphones, the accelerometer that turns your screen, humidity sensors, stud finders.</p>'; t1 = 'The sensor'; t2 = 'Elsewhere'; }
+  if (t === 5){ h1 = row('cpTe', 'chip temperature', 25, 95, 5, DR.temp, DR.temp + ' \u00b0C') + '<p class="' + cls('cp_note') + '">Leak time here: 2 s at 25 \u00b0C, halving for every 10 \u00b0C (real cells: tenths of a second to seconds).</p>';
+    h2 = '<p class="' + cls('cp_note') + '">A 16 GB memory module has about 1.4\u00d710\u00b9\u00b9 of these cells. Each one is read and rewritten every 64 ms, even when the computer is idle.</p>'; t1 = 'The chip'; t2 = 'Scale'; }
+  el('cpCtl1').innerHTML = h1; el('cpCtl2').innerHTML = h2; el('cpPT1').textContent = t1; el('cpPT2').textContent = t2;
+  sl('cpCap', function(v){ FL.C = lg(v, 1e-6, 20); }, function(v){ return eng(lg(v, 1e-6, 20), 'F'); }); sl('cpV', function(v){ FL.V0 = +lg(v, 1, 3000).toPrecision(3); FL.V = Math.min(FL.V, FL.V0); }, function(v){ return eng(lg(v, 1, 3000), 'V'); }); sl('cpRf', function(v){ FL.Rf = lg(v, 0.05, 200); }, function(v){ return eng(lg(v, 0.05, 200), '\u03a9'); });
+  grp('cpPre', function(i){ var q = FPRE[i]; FL.preset = i; FL.C = q[1]; FL.V0 = q[2]; FL.Rch = q[3]; FL.Rf = q[4]; FL.V = 0; FL.charging = false; setAct(); });
+  sl('cpSC', function(v){ SM.C = v === 0 ? 0 : lg(v, 10e-6, 10000e-6); }, function(v){ return v === 0 ? 'none' : eng(lg(v, 10e-6, 10000e-6), 'F'); }); sl('cpSR', function(v){ SM.R = lg(v, 10, 1000); }, function(v){ return eng(lg(v, 10, 1000), '\u03a9'); });
+  grp('cpRect', function(i){ SM.full = i === 0; });
+  sl('cpR2', function(v){ TM.R2 = lg(v, 1e3, 1e6); }, function(v){ return eng(lg(v, 1e3, 1e6), '\u03a9'); }); sl('cpTC', function(v){ TM.C = lg(v, 0.1e-6, 1000e-6); }, function(v){ return eng(lg(v, 0.1e-6, 1000e-6), 'F'); }); sl('cpVcc', function(v){ var r = TM.Vc/TM.Vcc; TM.Vcc = v; TM.Vc = r*v; }, function(v){ return v + ' V'; });
+  grp('cpTP', function(i){ var P = [[68e3, 10e-6], [47e3, 10e-6], [10e3, 4.7e-6], [6.8e3, 0.1e-6]][i]; TM.R2 = P[0]; TM.C = P[1]; });
+  grp('cpFM', function(i){ FI.mode = ['dc', 'tweet', 'woof'][i]; if (i === 0){ FI.R = 10e3; FI.C = 10e-6; } else if (i === 1){ FI.R = 8; FI.C = 10e-6; } else { FI.R = 8; FI.C = 100e-6; } });
+  sl('cpFC', function(v){ FI.C = lg(v, 0.1e-6, 1000e-6); }, function(v){ return eng(lg(v, 0.1e-6, 1000e-6), 'F'); }); sl('cpFR', function(v){ FI.R = lg(v, 2, 100e3); }, function(v){ return eng(lg(v, 2, 100e3), '\u03a9'); });
+  grp('cpSM', function(i){ SE.mode = i ? 'lev' : 'key'; }); sl('cpPr', function(v){ SE.press = v; }, function(v){ return f(v*100, 0) + ' %'; }); sl('cpLv', function(v){ SE.level = v; }, function(v){ return f(v*100, 0) + ' %'; }); grp('cpLq', function(i){ SE.liq = i; });
+  sl('cpTe', function(v){ DR.temp = v; }, function(v){ return v + ' \u00b0C'; }); }
+/* ══════════ physics panel (Describe) ══════════ */
+var PHON = false;
+function showPhys(){ el('cpPhys').hidden = !PHON; el('cpDsc').setAttribute('aria-pressed', PHON ? 'true' : 'false'); if (!PHON) return; el('cpPhysT').textContent = 'The physics: ' + TABN[U.tab].toLowerCase(); var b = el('cpPhysB'); b.innerHTML = '<p>' + PHYS[0] + '</p><p>' + PHYS[U.tab + 1] + '</p>';
+  if (window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([b]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, b]); } }
+function plain(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent.split(String.fromCharCode(96)).join('').replace(/\s+/g, ' ').trim(); }
+on('cpPhysX', 'click', function(){ PHON = false; showPhys(); el('cpDsc').focus(); });
+var SCN = ['A battery charges a capacitor through a resistor; a switch then connects it to a flash tube. A bar shows the stored energy. Graphs: the slow charging over the last 12 seconds, and the fast discharge.', 'A transformer and rectifier feed a capacitor and a lamp. Graph: the rectified input (dashed) and the smoothed output over three cycles of the mains.', 'A battery, two resistors and a capacitor connected to a 555 timer chip that drives a red LED. Graph: the capacitor voltage rising and falling between one third and two thirds of the supply.', 'An amplifier feeding a load through a capacitor filter, with a small frequency-response graph. Bottom graph: the input signal and the filtered output over 20 milliseconds.', SE.mode === 'key' ? 'A keyboard key above two metal plates; pressing it brings the plates closer. Graph: capacitance against how far the key is pressed.' : 'A tank with two vertical plates, partly filled with liquid. Graph: capacitance against the fill level for three liquids.', 'Eight memory cells, each a transistor and a capacitor, holding one letter. Graph: the voltage of each cell over the last 4 seconds.'];
+on('cpDsc', 'click', function(){ PHON = true; showPhys(); say(SCN[U.tab] + ' ' + info() + ' The physics: ' + plain(PHYS[U.tab + 1])); });
+/* ══════════ tabs, theme, loop ══════════ */
+var INTRO = ['Energy burst: charge the capacitor slowly, then fire it all at once.', 'Smoothing: a capacitor turns pulsing DC into steady DC. Try removing it.', 'Timing: the time to charge a capacitor through a resistor sets the blink rate.', 'Filters: a capacitor blocks steady voltages and passes high frequencies more easily than low ones.', 'Sensors: change the gap or the material between the plates, and the capacitance changes.', 'Memory: every bit in a computer\u2019s RAM is a tiny leaking capacitor.'];
+function tab(i){ U.tab = i; U.ev = {}; for (var k=0; k<6; k++) el('cpT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); el('cpLab').textContent = NAMES[i]; build(); setAct(); buildQ(); info(); say(INTRO[i]); showPhys(); }
+function theme(k){ th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false;
+  ROOT.classList.toggle(cls('cp_hc'), th.hc); ROOT.classList.toggle(cls('cp_lm'), th.lm);
+  [['hc', 'cpBtnHC'], ['lm', 'cpBtnLM'], ['cb', 'cpBtnCB'], ['nr', 'cpBtnNR']].forEach(function(q){ var b = el(q[1]); b.classList.toggle(cls('cp_a11yon'), th[q[0]]); b.setAttribute('aria-pressed', th[q[0]] ? 'true' : 'false'); });
+  el('cpBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('cpNar').style.display = th.nr ? '' : 'none';
+  if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative blue; graphs use sky blue, orange and pink.'); }
+function toggleDesc(){ var b = el('cpDescBtn'), d = el('cpDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+  if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } }
+function setPlay(v){ U.run = v; el('cpPlay').innerHTML = v ? '\u2759\u2759 Pause' : '\u25B6 Play'; el('cpPlay').classList.toggle(cls('cp_btnon'), v); }
+on('cpPlay', 'click', function(){ setPlay(!U.run); }); on('cpChg', 'change', function(){ U.chg = this.checked; }); on('cpLbl', 'change', function(){ U.lbl = this.checked; });
+cv.addEventListener('keydown', function(e){ if (e.key === 'p' || e.key === 'P'){ setPlay(!U.run); e.preventDefault(); } else if (U.tab === 0 && (e.key === 'f' || e.key === 'F')){ flFire(); e.preventDefault(); } });
+function advance(dt){ var t = U.tab; if (t === 0) flStep(dt); else if (t === 1) SM.t += dt; else if (t === 2) tmStep(dt); else if (t === 3) FI.t += dt; else if (t === 5) drStep(dt); }
+function draw(){ var p = pal(); g.fillStyle = p.bg; g.fillRect(0, 0, W, H); [drawFL, drawSM, drawTM, drawFI, drawSE, drawDR][U.tab](p); }
+var last = 0, tick = 0;
+function loop(ts){ var dt = last ? Math.min(0.05, (ts - last)/1000) : 0; last = ts; if (U.run && dt > 0){ var n = U.tab === 5 ? 4 : 1; for (var i=0; i<n; i++) advance(dt/n); } draw(); if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+drWrite('01000011'); setPlay(true); tab(0); requestAnimationFrame(loop);
+return { tab:tab, theme:theme, toggleDesc:toggleDesc, _adv:advance, _FL:FL, _SM:SM, _TM:TM, _FI:FI, _SE:SE, _DR:DR, _sm:smGet, _fire:flFire, _period:tmPeriod, _fiH:fiH, _seC:seC, _QS:QS };
+})();
+</script>
+
+</body>
+</html>

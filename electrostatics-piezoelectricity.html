@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piezoelectricity</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, piezoelectricity, piezoelectric effect, converse piezoelectric effect, quartz, PZT, gas lighter, quartz watch, 32768 Hz, ultrasound, pulse echo, acoustic impedance, energy harvesting, simulation">
+<meta name="description" content="The piezoelectric effect (ions, dipoles, Q = dF, V = Q/C, leakage, converse effect) and its applications: the gas lighter, the quartz watch, pulse-echo ultrasound and energy harvesting, with data tables for d and the speed of sound.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>MATERIAL</code>, <code>MEDIUM</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$material</code>, <code>$medium</code>. Presets: <a href="?tab=0&amp;material=quartz">quartz</a> &middot; <a href="?tab=0&amp;material=pzt">PZT</a> &middot; <a href="?tab=1">gas lighter</a> &middot; <a href="?tab=2">quartz watch</a> &middot; <a href="?tab=3&amp;medium=tissue">ultrasound in tissue</a> &middot; <a href="?tab=3&amp;medium=steel">flaw detection in steel</a> &middot; <a href="?tab=4">energy harvesting</a>. Companions: <a href="emeasurement-sensors.html">sensors</a> &middot; <a href="electrostatics-inkjet-printer.html">ink-jet printers</a>.</div><div id="pzRoot" class="pz_root" role="region" aria-label="Piezoelectricity and its applications">
+<div class="pz_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="pz_a11ybtn" id="pzBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="pz_a11ybtn" id="pzBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="pz_a11ybtn" id="pzBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="pz_a11ybtn" id="pzBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="pz_a11ybtn pz_a11yon" id="pzBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="pz_header"><p class="pz_h1">Piezoelectricity</p><p class="pz_sub">squeeze a crystal, get a voltage &middot; apply a voltage, it changes shape</p></div>
+<div class="pz_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="pz_tab" id="pzT0" aria-selected="true">1. How it works</button>
+<button type="button" role="tab" class="pz_tab" id="pzT1" aria-selected="false">2. Gas lighter</button>
+<button type="button" role="tab" class="pz_tab" id="pzT2" aria-selected="false">3. Quartz watch</button>
+<button type="button" role="tab" class="pz_tab" id="pzT3" aria-selected="false">4. Ultrasound</button>
+<button type="button" role="tab" class="pz_tab" id="pzT4" aria-selected="false">5. Energy harvesting</button>
+</div>
+<div class="pz_diag"><div class="pz_dlabel"><b id="pzLab"></b><span id="pzHint"></span></div>
+<canvas id="pzCv" width="780" height="480" role="img" aria-label="The selected part of the simulation: a piezoelectric crystal with its lattice and a voltmeter, a gas lighter, a quartz watch, a pulse-echo ultrasound setup, or a floor tile harvesting energy from footsteps. The status line, the readout and the narration describe it." aria-describedby="pzStatus"></canvas></div>
+<div class="pz_status" id="pzStatus" role="status" aria-live="polite"></div>
+<div class="pz_bbar">
+<button type="button" class="pz_btn pz_kick" id="pzPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="pz_btn" id="pzRst">Restart</button>
+<label>speed <input type="range" id="pzSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="pzSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="pzLbl" checked> labels</label>
+<button type="button" class="pz_btn" id="pzDsc">Describe</button>
+</div>
+<div class="pz_panels"><div class="pz_panel"><div class="pz_ptitle" id="pzCtlT">Controls</div><div class="pz_pbody" id="pzCtl"></div></div>
+<div class="pz_panel"><div class="pz_ptitle" id="pzCtl2T">More</div><div class="pz_pbody" id="pzCtl2"></div></div></div>
+<div class="pz_read" id="pzRead" aria-label="Readout"></div>
+<div class="pz_lab" id="pzLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="pz_ptitle" id="pzLabT">Data</div>
+<div class="pz_labbody">
+<div class="pz_brow"><button type="button" class="pz_btn pz_kick" id="pzRec" aria-pressed="true">Record this measurement</button><button type="button" class="pz_btn" id="pzUndo">Delete the last</button><button type="button" class="pz_btn" id="pzClr">Clear all</button></div>
+<p class="pz_note" id="pzLabNote"></p>
+<div class="pz_labgrid"><div class="pz_tbl" id="pzTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="pz_gr" id="pzGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="pz_fit" id="pzFit" aria-live="polite"></div>
+<div class="pz_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="pz_btn" id="pzSSlope">slope &plusmn; uncertainty</button><button type="button" class="pz_btn" id="pzSInt">intercept &plusmn; uncertainty</button><button type="button" class="pz_btn" id="pzSAvg">average &plusmn; std. deviation</button><button type="button" class="pz_btn" id="pzSData">the data</button></div>
+<div class="pz_msg" id="pzLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="pz_eqs" id="pzEq"></div>
+<div id="pzNar" class="pz_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="pz_descwrap">
+<button type="button" class="pz_descbtn" id="pzDescBtn" aria-expanded="false" aria-controls="pzDesc">&#9656; SIM DESCRIPTION</button>
+<div class="pz_desc" id="pzDesc" role="region" aria-labelledby="pzDescBtn" style="display:none">
+<p>Some crystals, ceramics and polymers are <b>piezoelectric</b> (from the Greek for "press"): squeeze them and a voltage appears across them; apply a voltage and they change shape. Pierre and Jacques Curie discovered the effect in 1880. Today it is in gas lighters, quartz watches, ultrasound scanners, sonar, buzzers, microphones, inkjet print heads, car knock sensors and much more.</p>
+<p><b>1. How it works.</b> In a piezoelectric crystal the positive and negative ions are arranged so that, at rest, the centres of positive and negative charge in each cell coincide. A force distorts the cell and moves these centres apart: each cell becomes a small electric dipole. Inside the crystal neighbouring dipoles cancel, but at the two faces they leave a bound surface charge, which draws a charge `Q = d F` onto the electrodes, where `d` is the charge coefficient (about 2 pC/N for quartz, several hundred pC/N for PZT ceramics). The electrodes and the crystal form a capacitor `C = epsilon_0 epsilon_r A // t`, so the voltage is `V = Q//C = d F t // (epsilon_0 epsilon_r A)`. Any voltmeter lets the charge leak away with the time constant `RC`, so a steady force gives a voltage that dies away: piezo sensors measure <i>changing</i> forces (vibration, impacts, sound). In the <b>converse effect</b> an applied voltage pushes the ions and changes the thickness by `Delta t = d V`, only nanometres, but with enormous force and speed. The data table records the force and the charge: the slope is `d`, and the average with its standard deviation is also available.</p>
+<p><b>2. The gas lighter.</b> A spring-loaded hammer strikes a small PZT cylinder. The large, sudden force gives a charge of a fraction of a microcoulomb on a capacitance of a few picofarads: thousands of volts, enough to make a spark across a gap of a few millimetres (air breaks down at about 3 kV per mm) and light the gas, with no battery.</p>
+<p><b>3. The quartz watch.</b> A tiny quartz tuning fork is kept vibrating by an electronic circuit through the converse effect, while its vibration feeds a voltage back through the direct effect: the crystal's mechanical resonance sets the frequency extremely precisely. Watch crystals are cut to `2^15 = 32 768` Hz, so fifteen divide-by-two stages give exactly 1 Hz for the stepping motor. A prong vibrates at `f prop t//L^2`, so it is trimmed by laser to the right frequency, and the frequency drifts with temperature as `Delta f//f approx -0.034 "ppm"//"°C"^2 (T - 25^@"C")^2`. One part per million is about 0.09 s per day.</p>
+<p><b>4. Ultrasound.</b> A voltage pulse makes a piezo transducer ring at megahertz frequencies; the sound pulse travels through the body, the water or the steel, reflects at boundaries and returns, squeezing the same crystal to make a small voltage. The echo time gives the depth: `d = v t //2`. The fraction of the intensity reflected at a boundary is `R = ((Z_2 - Z_1)//(Z_2 + Z_1))^2`, where `Z = rho v` is the acoustic impedance; this is why a gel is used between the probe and the skin. Students record the echo time for several depths: the slope of `t` against `d` is `2//v`, giving the speed of sound with its uncertainty.</p>
+<p><b>5. Energy harvesting.</b> Footsteps on a tile with piezo discs produce electrical energy `E = Q^2//(2C)` per disc per step. The numbers are sobering: microjoules per step, enough for a wireless switch or a sensor reading, far from charging a phone. Sharing the force between more discs lowers the total, since `E_"total" = (d F)^2 // (2 N C)`.</p>
+<p>Material values are typical; the deformations and the lattice are drawn enormously exaggerated.</p>
+
+</div></div>
+</div><!-- #pzRoot -->
+<style>
+#pzRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#pzRoot * { box-sizing:border-box; }
+#pzRoot.pz_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#pzRoot.pz_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#pzRoot .pz_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#pzRoot .pz_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#pzRoot .pz_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#pzRoot .pz_header { text-align:center; }
+#pzRoot .pz_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#pzRoot .pz_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#pzRoot .pz_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#pzRoot .pz_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#pzRoot .pz_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#pzRoot .pz_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#pzRoot .pz_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#pzRoot .pz_dlabel b { color:var(--c-accent); }
+#pzRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#pzRoot .pz_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#pzRoot .pz_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#pzRoot .pz_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#pzRoot .pz_btn:hover { border-color:var(--c-accent); }
+#pzRoot .pz_btn[aria-pressed="true"], #pzRoot .pz_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#pzRoot .pz_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#pzRoot .pz_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#pzRoot .pz_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#pzRoot .pz_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#pzRoot .pz_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#pzRoot .pz_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#pzRoot .pz_ctrl { display:flex; flex-direction:column; gap:3px; }
+#pzRoot .pz_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#pzRoot .pz_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#pzRoot .pz_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#pzRoot .pz_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#pzRoot .pz_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#pzRoot .pz_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#pzRoot .pz_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#pzRoot .pz_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#pzRoot .pz_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#pzRoot .pz_series div.pz_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#pzRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#pzRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#pzRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#pzRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#pzRoot .pz_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#pzRoot .pz_read > div { min-width:0; }
+#pzRoot .pz_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#pzRoot .pz_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#pzRoot .pz_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#pzRoot .pz_eqs b { color:var(--c-val); }
+#pzRoot .pz_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#pzRoot .pz_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#pzRoot .pz_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#pzRoot .pz_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#pzRoot .pz_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#pzRoot .pz_desc p { margin:0 0 9px; }
+#pzRoot button:focus-visible, #pzRoot input:focus-visible, #pzRoot select:focus-visible, #pzRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #pzRoot .pz_panels { grid-template-columns:minmax(0,1fr); } #pzRoot .pz_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #pzRoot .pz_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #pzRoot input[type=range] { height:8px; } #pzRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #pzRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #pzRoot .pz_a11ybtn { min-height:40px; } #pzRoot input[type=checkbox] { width:22px; height:22px; } #pzRoot .pz_btn { min-height:42px; } }
+#pzRoot.pz_fs1 { zoom:1.12; } #pzRoot.pz_fs2 { zoom:1.25; }
+#pzRoot .pz_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#pzRoot .pz_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#pzRoot .pz_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#pzRoot .pz_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#pzRoot .pz_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#pzRoot .pz_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#pzRoot .pz_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#pzRoot .pz_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#pzRoot .pz_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#pzRoot .pz_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#pzRoot .pz_fit b { color:var(--c-val); }
+#pzRoot .pz_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#pzRoot .pz_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #pzRoot .pz_labgrid { grid-template-columns:minmax(0,1fr); } }
+</style>
+<script>
+var pzSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB:      the part shown first: 0 (how it works), 1 (gas lighter), 2 (quartz watch), 3 (ultrasound), 4 (energy harvesting)
+   MATERIAL: the crystal in part 1: 'quartz', 'pzt' or 'pvdf'
+   MEDIUM:   the medium in part 4: 'water', 'tissue', 'steel' or 'air'
+   In MOM, the variables $tab, $material and $medium, when set, replace these defaults.
+   Parts 1 and 4 each keep their own data table; the buttons of both send to the answer boxes below.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, MATERIAL = 'pzt', MEDIUM = 'water';
+var MOM = { tab:'', material:'', medium:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('pzRoot'), cv = el('pzCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('pzNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('pz_flabel') + '">' + a + '</div><div class="' + cls('pz_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('pz_ctrl') + '"><div class="' + cls('pz_ctrlhdr') + '"><label class="' + cls('pz_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('pz_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('pz_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('pz_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('pz_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('pz_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('pz_ctrl') + '"><label class="' + cls('pz_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('pz_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('pzLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('pzTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('pzTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('pzFit').innerHTML = t; el('pzSSlope').disabled = el('pzSInt').disabled = F.m === undefined; el('pzSAvg').disabled = S.n < 2; el('pzSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('pzGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('pzRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('pzUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('pzClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('pzSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('pzSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('pzSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('pzSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'pzSSlope'], ['intercept', 'pzSInt'], ['mean', 'pzSAvg'], ['data', 'pzSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'pzSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); MATERIAL = setting('material', MATERIAL, MOM.material); MEDIUM = setting('medium', MEDIUM, MOM.medium);
+/* ══════════ materials (typical values) ══════════
+   d: piezoelectric charge coefficient (C/N), er: relative permittivity, Y: Young's modulus (Pa). For quartz the d11 coefficient is used. */
+var MATS = { quartz:{ name:'Quartz', d:2.3e-12, er:4.5, Y:80e9, col:'#cfe3f0' }, pzt:{ name:'PZT ceramic', d:374e-12, er:1700, Y:60e9, col:'#d9c9a0' }, pvdf:{ name:'PVDF polymer film', d:33e-12, er:12, Y:3e9, col:'#e6d6ec' } };
+if (!MATS[MATERIAL]) MATERIAL = 'pzt';
+var MEDIA = { water:{ name:'Water', v:1480, Z:1.48 }, tissue:{ name:'Soft tissue', v:1540, Z:1.63 }, steel:{ name:'Steel', v:5900, Z:46 }, air:{ name:'Air', v:343, Z:0.0004 } };
+if (!MEDIA[MEDIUM]) MEDIUM = 'water';
+/* ══════════ tab 1: how it works ══════════
+   A plate of area A = 1 cm^2 and thickness t = 1 mm between electrodes: capacitance C = eps0 er A/t. A force F frees a charge Q = d F on the electrodes;
+   the voltmeter (resistance R) lets it leak away: dQ/dt = d dF/dt - V/R, V = Q/C. Converse effect: a voltage V changes the thickness by d V. */
+var PZ = { mat:MATERIAL, F:0, Fp:0, Q:0, R:Infinity, mode:'direct', Vapp:0, hist:[], t:0, tap:0 };
+var AREA = 1e-4, THK = 1e-3;
+function pzC(){ return EPS0*MATS[PZ.mat].er*AREA/THK; }
+function pzStep(dt){ var M = MATS[PZ.mat], C = pzC(), i; if (PZ.tap > 0){ PZ.tap -= dt; } var F = PZ.F + (PZ.tap > 0 ? 50*Math.sin(Math.PI*clamp(1 - PZ.tap/0.3, 0, 1)) : 0);
+  if (PZ.mode === 'direct'){ var n = 20, h = dt/n; for (i=0; i<n; i++){ PZ.Q += M.d*(F - PZ.Fp)/n; PZ.Fp += (F - PZ.Fp)/n*0 ; if (isFinite(PZ.R)) PZ.Q -= PZ.Q/C/PZ.R*h; } PZ.Fp = F; PZ.Feff = F; }
+  else { PZ.Q = C*PZ.Vapp; PZ.Feff = 0; }
+  PZ.t += dt; PZ.hist.push([PZ.t, PZ.Q/C]); while (PZ.hist.length && PZ.hist[0][0] < PZ.t - 10) PZ.hist.shift(); }
+function pzReset(){ PZ.Q = 0; PZ.Fp = PZ.F; PZ.hist = []; PZ.t = 0; }
+function drawPZ(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var M = MATS[PZ.mat], C = pzC(), V = PZ.Q/C, F = PZ.Feff || 0, i, j;
+  var strain = PZ.mode === 'direct' ? -F/(AREA*M.Y) : M.d*PZ.Vapp/THK, ex = clamp(strain*2.5e5, -0.25, 0.25);   /* the drawing exaggerates the strain enormously */
+  var bx = 90, bw = 300, by0 = 120, bh0 = 220, bh = bh0*(1 + ex), by = by0 + (bh0 - bh)/2;
+  txt(PZ.mode === 'direct' ? 'Direct effect: squeeze the crystal, get a voltage' : 'Converse effect: apply a voltage, the crystal changes shape', 12, 20, p.txt, 12, 'left', true);
+  /* force arrows */ if (PZ.mode === 'direct' && Math.abs(F) > 0.5){ var L = clamp(Math.abs(F)*0.5, 10, 60), cx = bx + bw/2; if (F > 0){ arrow(cx, by - 18 - L, cx, by - 18, p.hi, 4, 10); arrow(cx, by + bh + 18 + L, cx, by + bh + 18, p.hi, 4, 10); } else { arrow(cx, by - 18, cx, by - 18 - L, p.hi, 4, 10); arrow(cx, by + bh + 18, cx, by + bh + 18 + L, p.hi, 4, 10); } lbl((F > 0 ? 'squeeze ' : 'stretch ') + f(Math.abs(F), 0) + ' N', cx + 14, by - 24 - L/2, p, 'left'); }
+  /* the crystal with its lattice */ g.fillStyle = th.lm ? M.col : 'rgba(200,220,235,0.12)'; g.fillRect(bx, by, bw, bh); g.strokeStyle = p.dim; g.strokeRect(bx, by, bw, bh);
+  var pol = PZ.mode === 'direct' ? clamp(F/100, -1, 1) : clamp(PZ.Vapp/200, -1, 1)*(-1), sh = 7*pol;   /* the + ions move up and the - ions down (or the reverse) */
+  for (j=0; j<2; j++) for (i=0; i<3; i++){ var hx = bx + 55 + i*95, hy = by + bh*(0.28 + 0.44*j), r = 30; var pts = []; for (var k=0; k<6; k++){ var a = -Math.PI/2 + k*Math.PI/3, plus = k % 2 === 0; pts.push([hx + r*Math.cos(a)*(1 - ex*0.3), hy + r*Math.sin(a)*(1 + ex) + (plus ? -sh : sh), plus]); }
+    g.strokeStyle = p.grid; g.lineWidth = 1.5; g.beginPath(); pts.forEach(function(q, k){ if (k) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); g.stroke(); pts.forEach(function(q){ sgnDot(q[0], q[1], q[2] ? 1 : -1, 6, p); });
+    if (Math.abs(sh) > 0.5){ arrow(hx, hy + (pol > 0 ? 9 : -9), hx, hy + (pol > 0 ? -9 : 9), p.hi, 2, 6); } }
+  /* electrodes and surface charge */ g.fillStyle = '#d4af37'; g.fillRect(bx - 6, by - 8, bw + 12, 8); g.fillRect(bx - 6, by + bh, bw + 12, 8); var ns = Math.round(clamp(Math.abs(V)/(Math.abs(V) + (PZ.mat === 'quartz' ? 0.5 : 5))*12, 0, 12)), sg = V >= 0 ? 1 : -1;
+  for (i=0; i<ns; i++){ sgnDot(bx + 15 + i*24, by - 16, sg, 5, p); sgnDot(bx + 15 + i*24, by + bh + 16, -sg, 5, p); }
+  /* wires and meter */ g.strokeStyle = p.dim; g.lineWidth = 2; g.beginPath(); g.moveTo(bx + bw + 6, by - 4); g.lineTo(470, by - 4); g.lineTo(470, 200); g.moveTo(bx + bw + 6, by + bh + 4); g.lineTo(470, by + bh + 4); g.lineTo(470, 280); g.stroke();
+  g.fillStyle = p.dark; g.fillRect(430, 200, 80, 80); g.strokeStyle = p.metal; g.strokeRect(430, 200, 80, 80); txt(PZ.mode === 'direct' ? 'VOLTMETER' : 'SUPPLY', 470, 216, p.dim, 9, 'center', true); txt((Math.abs(V) >= 1000 ? f(V/1000, 2) + ' kV' : (Math.abs(V) >= 10 ? f(V, 1) : f(V, 3)) + ' V'), 470, 248, p.hi, 15, 'center', true); txt(PZ.mode === 'direct' ? (isFinite(PZ.R) ? 'R = ' + sig(PZ.R, 2) + ' Ω' : 'ideal (R = ∞)') : 'applied', 470, 268, p.dim, 9, 'center');
+  /* V(t) */ var gx = 540, gy = 70, gw = 220, gh = 150; plotBox(gx, gy, gw, gh, 'voltage against time (last 10 s)', p); var vm = 0.001; PZ.hist.forEach(function(h){ vm = Math.max(vm, Math.abs(h[1])); }); var vs = Math.pow(10, Math.ceil(Math.log10(vm*1.1)));
+  g.strokeStyle = p.grid; g.beginPath(); g.moveTo(gx, gy + gh/2); g.lineTo(gx + gw, gy + gh/2); g.stroke(); txt('+' + sig(vs, 2) + ' V', gx - 3, gy + 8, p.dim, 9, 'right'); txt('−' + sig(vs, 2) + ' V', gx - 3, gy + gh, p.dim, 9, 'right');
+  g.strokeStyle = p.field; g.lineWidth = 2; g.beginPath(); PZ.hist.forEach(function(h, k){ var x = gx + (h[0] - PZ.t + 10)/10*gw, y = gy + gh/2 - h[1]/vs*gh/2; if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+  /* thickness change */ var dt0 = PZ.mode === 'direct' ? strain*THK : M.d*PZ.Vapp; txt('thickness change: ' + sig(dt0*1e9, 3) + ' nm (drawn ~250 000× larger)', bx, by0 + bh0 + 60, p.dim, 10);
+  g.fillStyle = p.panel; g.fillRect(540, 250, 220, 180); g.strokeStyle = p.grid; g.strokeRect(540, 250, 220, 180); txt('One cell, magnified', 548, 266, p.txt, 11, 'left', true);
+  var cx2 = 650, cy2 = 345, r2 = 55, cp = [0, 0], cm = [0, 0]; for (var k2=0; k2<6; k2++){ var a2 = -Math.PI/2 + k2*Math.PI/3, pl = k2 % 2 === 0, x2 = cx2 + r2*Math.cos(a2)*(1 - ex*0.3), y2 = cy2 + r2*Math.sin(a2)*(1 + ex) + (pl ? -sh*1.8 : sh*1.8); if (pl){ cp[0] += x2/3; cp[1] += y2/3; } else { cm[0] += x2/3; cm[1] += y2/3; } sgnDot(x2, y2, pl ? 1 : -1, 8, p); }
+  g.strokeStyle = p.pos; g.lineWidth = 2; g.beginPath(); g.moveTo(cp[0] - 6, cp[1]); g.lineTo(cp[0] + 6, cp[1]); g.moveTo(cp[0], cp[1] - 6); g.lineTo(cp[0], cp[1] + 6); g.stroke(); g.strokeStyle = p.neg; g.beginPath(); g.arc(cm[0], cm[1], 5, 0, TAU); g.stroke();
+  txt(Math.abs(sh) > 0.5 ? 'centres of + and − charge separate: a dipole' : 'centres of + (cross) and − (circle) coincide', 650, 422, p.dim, 9.5, 'center'); }
+function pzInfo(){ var M = MATS[PZ.mat], C = pzC(), V = PZ.Q/C;
+  var cells = [['material', M.name], ['charge coefficient d', sig(M.d*1e12, 3) + ' pC/N'], ['capacitance C', sig(C*1e12, 3) + ' pF'], ['force', PZ.mode === 'direct' ? f(PZ.Feff || 0, 1) + ' N' : '—'], ['charge Q', sig(PZ.Q*1e12, 3) + ' pC'], ['voltage V = Q/C', sig(V, 3) + ' V'], ['time constant RC', isFinite(PZ.R) ? sig(PZ.R*C, 3) + ' s' : '∞'], ['applied voltage', PZ.mode === 'converse' ? f(PZ.Vapp, 0) + ' V' : '—']];
+  var st = PZ.mode === 'converse' ? 'An applied voltage pulls the + ions one way and the − ions the other: the crystal gets thinner or thicker by d·V, a few nanometres. Alternate the voltage and it vibrates: buzzers, ultrasound, quartz clocks.' : (Math.abs(PZ.Feff || 0) < 0.5 && Math.abs(V) < 1e-6 ? 'Move the force slider, or tap the crystal. Watch the ions, the electrode charges and the voltmeter.' : 'The force shifts the + ions relative to the − ions, so each cell becomes a small dipole. Inside, neighbouring dipoles cancel; at the surfaces they leave bound charge, which draws charge onto the electrodes.');
+  if (isFinite(PZ.R) && PZ.mode === 'direct') st += ' The voltmeter lets the charge leak away (time constant RC): a steady force gives a voltage that dies out. Piezo sensors measure changing forces.';
+  var eq = '<b>Q = d F</b>, <b>C = ε₀εr A/t</b>, <b>V = Q/C = d F t/(ε₀εr A)</b>. Converse effect: thickness change <b>Δt = d V</b>. Here A = 1 cm², t = 1 mm.';
+  return [cells, st, eq]; }
+var LAB1 = { title:'Data: charge against force', note:'Each measurement records the force and the charge on the electrodes (Q = CV, read to about 1%). With an ideal meter the slope is the charge coefficient d (pC/N). Try it with a leaky meter too.',
+  xh:'F (N)', yh:'Q (pC)', fx:function(v){ return f(v, 1); }, fy:function(v){ return sig(v, 4); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'F', Xu:'N', Yn:'Q', Yu:'pC', su:'pC/N', iu:'pC', an:'Q', au:'pC', avg:function(r){ return r.y; } };
+var M0 = { label:'HOW IT WORKS', runLabel:'Run', init:pzReset, reset:pzReset, step:pzStep, draw:drawPZ, info:pzInfo, autoRun:true, lab:LAB1, labKey:'force',
+  hint:function(){ return MATS[PZ.mat].name.toLowerCase() + ' · ' + (PZ.mode === 'direct' ? 'direct effect' : 'converse effect'); },
+  enter:function(){ return 'Piezoelectricity: squeeze certain crystals and a voltage appears across them; apply a voltage and they change shape. Move the force slider.'; },
+  describe:function(){ return 'A crystal slab between two gold electrodes, with a lattice of hexagonal cells of positive and negative ions inside, wired to a voltmeter. Arrows show the force. On the right, a graph of voltage against time and one magnified cell with the centres of positive and negative charge.'; },
+  record:function(){ if (PZ.mode !== 'direct') return 'Switch to the direct effect to measure charge against force.'; return { x:+(PZ.Feff || 0).toFixed(1), y:+(PZ.Q*1e12*(1 + 0.01*gauss())).toPrecision(4) }; },
+  build:function(){ return ['The crystal', sel('pzM', 'material', Object.keys(MATS).map(function(k){ return [k, MATS[k].name]; }), PZ.mat) + sel('pzMo', 'effect', [['direct', 'Direct: force → voltage'], ['converse', 'Converse: voltage → shape change']], PZ.mode)
+      + (PZ.mode === 'direct' ? row('pzF', 'force (negative = stretch)', -100, 100, 1, PZ.F, f(PZ.F, 0) + ' N') + brow(btn('pzTap', 'Tap it') + btn('pz0', 'Release (F = 0)')) : row('pzVa', 'applied voltage', -200, 200, 5, PZ.Vapp, f(PZ.Vapp, 0) + ' V')),
+    'The meter', sel('pzR', 'voltmeter resistance', [['Infinity', 'ideal electrometer (∞)'], ['1e12', '1 TΩ'], ['1e10', '10 GΩ'], ['1e7', '10 MΩ (ordinary multimeter)']], String(PZ.R)) + note('Real piezo sensors use a charge amplifier, which behaves like the ideal meter for a while, then slowly drifts.')]; },
+  wire:function(){ on('pzM', 'change', function(){ PZ.mat = this.value; pzReset(); }); on('pzMo', 'change', function(){ PZ.mode = this.value; pzReset(); build(); });
+    slide('pzF', PZ, 'F', function(v){ return f(v, 0) + ' N'; }); slide('pzVa', PZ, 'Vapp', function(v){ return f(v, 0) + ' V'; }); on('pzTap', 'click', function(){ PZ.tap = 0.3; if (!U.run) setRun(true); }); on('pz0', 'click', function(){ PZ.F = 0; el('pzF').value = 0; el('pzFv').textContent = '0 N'; });
+    on('pzR', 'change', function(){ PZ.R = +this.value; }); } };
+/* ══════════ tab 2: the gas lighter ══════════
+   A spring-loaded hammer hits a small PZT cylinder (diameter 2.5 mm). Peak voltage V = d F t/(eps0 er A); it sparks if V exceeds the breakdown voltage of the gap
+   (about 3 kV per mm of air). */
+var LT = { F:600, len:6, gap:4, gas:true, ph:-1, t:0, Vpk:0, spark:false, flame:0, n:0 };
+var LA = Math.PI*Math.pow(1.25e-3, 2);
+function ltC(){ return EPS0*1700*LA/(LT.len*1e-3); } function ltV(){ return 374e-12*LT.F/ltC(); }
+function ltStep(dt){ LT.t += dt; if (LT.ph >= 0){ LT.ph += dt; if (LT.ph > 0.55 && !LT.done){ LT.done = 1; LT.Vpk = ltV(); LT.spark = LT.Vpk > LT.gap*3000; LT.n++; if (LT.spark && LT.gas) LT.flame = 6; say(LT.spark ? 'Click! The hammer hits the crystal: about ' + f(LT.Vpk/1000, 1) + ' kV, enough to jump a ' + LT.gap + ' mm gap.' + (LT.gas ? ' The gas lights.' : ' Turn the gas on.') : 'Click, but no spark: ' + f(LT.Vpk/1000, 1) + ' kV is not enough to break down a ' + LT.gap + ' mm air gap (needs about ' + f(LT.gap*3, 0) + ' kV).'); } if (LT.ph > 1.6) LT.ph = -1; } if (LT.flame > 0 && !LT.gas) LT.flame = 0; }
+function drawLT(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var ph = LT.ph, i;
+  txt('Inside a piezo gas lighter (cross-section)', 12, 20, p.txt, 12, 'left', true);
+  var press = ph < 0 ? 0 : clamp(ph/0.5, 0, 1), hit = ph >= 0.5 && ph < 0.6, ham = ph < 0.5 ? press*40 : 66;
+  g.fillStyle = p.dark; g.fillRect(80, 40, 160, 400); g.strokeStyle = p.metal; g.strokeRect(80, 40, 160, 400);
+  g.fillStyle = th.cb ? '#e69f00' : '#d9534f'; g.fillRect(110, 50 + press*45, 100, 30); lbl('push button', 160, 46 + press*45, p);
+  g.strokeStyle = p.metal; g.lineWidth = 2; g.beginPath(); for (i=0; i<=12; i++){ var yy = 85 + press*45 + i*(90 - press*45)/12; g.lineTo(i % 2 ? 140 : 180, yy); } g.stroke(); lbl('spring', 196, 130, p, 'left');
+  g.fillStyle = '#8a8f98'; g.fillRect(125, 178 + ham, 70, 26); lbl('hammer', 160, 196 + ham, p);
+  var cy = 270; g.fillStyle = MATS.pzt.col; g.fillRect(140, cy, 40, 20 + LT.len*10); g.fillStyle = '#d4af37'; g.fillRect(136, cy - 4, 48, 5); g.fillRect(136, cy + 20 + LT.len*10, 48, 5); lbl('PZT crystal', 200, cy + 30, p, 'left');
+  if (hit){ g.strokeStyle = p.hi; g.lineWidth = 3; for (i=0; i<6; i++){ var a = i*Math.PI/3; g.beginPath(); g.moveTo(160 + 20*Math.cos(a), cy - 4 + 12*Math.sin(a)); g.lineTo(160 + 34*Math.cos(a), cy - 4 + 20*Math.sin(a)); g.stroke(); } }
+  /* wires to the gap */ var gx = 470, gy = 150; g.strokeStyle = p.dim; g.lineWidth = 2; g.beginPath(); g.moveTo(184, cy - 2); g.lineTo(320, cy - 2); g.lineTo(320, gy - 30); g.lineTo(gx, gy - 30); g.lineTo(gx, gy - LT.gap*4); g.moveTo(184, cy + 22 + LT.len*10); g.lineTo(560, cy + 22 + LT.len*10); g.lineTo(560, gy + 40); g.lineTo(gx + 20, gy + 40); g.lineTo(gx + 20, gy + LT.gap*4); g.stroke();
+  g.fillStyle = p.metal; g.beginPath(); g.moveTo(gx - 5, gy - LT.gap*4 - 6); g.lineTo(gx + 5, gy - LT.gap*4 - 6); g.lineTo(gx, gy - LT.gap*4); g.fill(); g.beginPath(); g.moveTo(gx + 15, gy + LT.gap*4 + 6); g.lineTo(gx + 25, gy + LT.gap*4 + 6); g.lineTo(gx + 20, gy + LT.gap*4); g.fill(); lbl('spark gap ' + LT.gap + ' mm', gx + 34, gy + 4, p, 'left');
+  if (hit && LT.spark){ g.strokeStyle = '#e8f0ff'; g.lineWidth = 2.5; g.shadowColor = p.glow; g.shadowBlur = 14; g.beginPath(); g.moveTo(gx, gy - LT.gap*4); for (i=1; i<6; i++) g.lineTo(gx + i*20/6 + rnd(-5, 5), gy - LT.gap*4 + i*LT.gap*8/6); g.lineTo(gx + 20, gy + LT.gap*4); g.stroke(); g.shadowBlur = 0; }
+  /* gas nozzle and flame */ g.fillStyle = p.metal; g.fillRect(gx - 40, gy + 70, 12, 50); lbl(LT.gas ? 'butane flowing' : 'gas off', gx - 34, gy + 136, p);
+  if (LT.gas){ for (i=0; i<6; i++){ var pr = (perf()/800 + i/6) % 1; g.fillStyle = 'rgba(200,220,255,' + (0.25*(1 - pr)).toFixed(2) + ')'; g.beginPath(); g.arc(gx - 34 + pr*40, gy + 66 - pr*70, 4 + pr*8, 0, TAU); g.fill(); } }
+  if (LT.flame > 0 && LT.gas){ var fl = 1 + 0.08*Math.sin(perf()/50); var grd = g.createRadialGradient(gx + 10, gy - 20, 4, gx + 10, gy - 10, 60*fl); grd.addColorStop(0, 'rgba(120,170,255,0.95)'); grd.addColorStop(0.4, 'rgba(255,170,40,0.8)'); grd.addColorStop(1, 'rgba(255,90,0,0)'); g.fillStyle = grd; g.beginPath(); g.ellipse(gx + 10, gy - 25, 24*fl, 60*fl, 0, 0, TAU); g.fill(); lbl('flame', gx + 46, gy - 60, p, 'left'); }
+  /* the voltage pulse */ var px = 560, py = 300, pw = 200, phh = 120; plotBox(px, py, pw, phh, 'crystal voltage during the impact', p); var vs = Math.max(30000, LT.Vpk*1.2), Vb = LT.gap*3000;
+  g.strokeStyle = p.bad; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(px, py + phh - Vb/vs*phh); g.lineTo(px + pw, py + phh - Vb/vs*phh); g.stroke(); g.setLineDash([]); txt('breakdown ' + f(Vb/1000, 0) + ' kV', px + pw - 2, py + phh - Vb/vs*phh - 3, p.bad, 9, 'right');
+  if (LT.done && ph >= 0.5 || (LT.Vpk && ph < 0)){ g.strokeStyle = p.hi; g.lineWidth = 2; g.beginPath(); for (i=0; i<=60; i++){ var u = i/60, v = u < 0.3 ? LT.Vpk*Math.sin(u/0.3*Math.PI/2) : (LT.spark ? LT.Vpk*Math.exp(-(u - 0.3)*40) : LT.Vpk*Math.exp(-(u - 0.3)*3)); if (i) g.lineTo(px + u*pw, py + phh - v/vs*phh); else g.moveTo(px, py + phh); } g.stroke(); }
+  txt('time: about 0.1 ms', px + pw/2, py + phh + 12, p.dim, 9, 'center'); txt(f(vs/1000, 0) + ' kV', px - 3, py + 8, p.dim, 9, 'right'); }
+function ltInfo(){ var C = ltC(), V = ltV(), Q = 374e-12*LT.F;
+  var cells = [['hammer force', LT.F + ' N'], ['crystal', '2.5 mm Ø, ' + LT.len + ' mm long'], ['charge Q = dF', sig(Q*1e6, 3) + ' µC'], ['capacitance', sig(C*1e12, 3) + ' pF'], ['peak voltage', f(V/1000, 1) + ' kV'], ['gap breakdown', f(LT.gap*3, 0) + ' kV'], ['spark energy ½CV²', sig(0.5*C*V*V*1000, 3) + ' mJ'], ['clicks', String(LT.n)]];
+  var st = LT.ph >= 0 ? 'Pressing the button compresses a spring until it releases the hammer, which strikes the crystal in a fraction of a millisecond.' : 'Press Click. A sharp blow on a tiny PZT cylinder gives thousands of volts: enough for a spark, with no battery.';
+  var eq = 'Peak voltage <b>V = Q/C = d F t/(ε₀εr A)</b>: a longer, thinner crystal gives a higher voltage. The same principle fires gas stoves, barbecues and some engine igniters.';
+  return [cells, st, eq]; }
+var M1 = { label:'GAS LIGHTER', runLabel:'Run', init:function(){}, reset:function(){ LT.n = 0; LT.flame = 0; LT.Vpk = 0; }, step:ltStep, draw:drawLT, info:ltInfo, autoRun:true,
+  hint:function(){ return 'a spark with no battery'; }, enter:function(){ return 'The piezo gas lighter. Press Click and watch the hammer strike the crystal.'; },
+  describe:function(){ return 'Cross-section of a lighter: a push button on a spring, a hammer, and a small crystal between gold contacts, wired to a spark gap next to a gas nozzle. A graph shows the voltage pulse and the breakdown voltage of the gap.'; },
+  build:function(){ return ['The lighter', brow(btn('ltGo', 'Click!')) + row('ltF', 'hammer force', 100, 1500, 50, LT.F, LT.F + ' N') + row('ltL', 'crystal length', 2, 10, 1, LT.len, LT.len + ' mm'), 'The gap and the gas', row('ltG', 'spark gap', 1, 8, 0.5, LT.gap, LT.gap + ' mm') + chk('ltGas', 'gas on', LT.gas) + brow(btn('ltOff', 'Put the flame out'))]; },
+  wire:function(){ on('ltGo', 'click', function(){ if (LT.ph < 0){ LT.ph = 0; LT.done = 0; } if (!U.run) setRun(true); }); slide('ltF', LT, 'F', function(v){ return v + ' N'; }); slide('ltL', LT, 'len', function(v){ return v + ' mm'; }); slide('ltG', LT, 'gap', function(v){ return v + ' mm'; }); on('ltGas', 'change', function(){ LT.gas = this.checked; }); on('ltOff', 'click', function(){ LT.flame = 0; }); } };
+/* ══════════ tab 3: the quartz watch ══════════
+   A quartz tuning fork, kept vibrating by the converse effect, rings at f = 32 768 Hz = 2^15 Hz; fifteen divide-by-two stages give 1 Hz. f scales as 1/L^2 with
+   the prong length, and drifts with temperature: df/f = -0.034 ppm/K^2 (T - 25 C)^2. */
+var QW = { T:25, dL:0, t:0, sec:0 };
+function qwF(){ return 32768*Math.pow(1 + QW.dL/100, -2)*(1 - 0.034e-6*Math.pow(QW.T - 25, 2)); }
+function qwStep(dt){ QW.t += dt; }
+function drawQW(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var i, fq = qwF(), t = QW.t;
+  txt('Inside a quartz watch', 12, 20, p.txt, 12, 'left', true);
+  /* the tuning fork */ var fx = 110, fy = 70, amp = 6*Math.sin(t*TAU*3); g.fillStyle = MATS.quartz.col; g.fillRect(fx - 22, fy + 200, 64, 50); var Lp = 190*(1 + QW.dL/100);
+  [[fx - 22, -1], [fx + 22, 1]].forEach(function(q){ g.save(); g.translate(q[0] + 10, fy + 200); g.rotate(q[1]*amp*0.004); g.fillStyle = MATS.quartz.col; g.fillRect(-10, -Lp, 20, Lp); g.fillStyle = '#d4af37'; g.fillRect(-10, -Lp*0.8, 4, Lp*0.7); g.fillRect(6, -Lp*0.8, 4, Lp*0.7); g.restore(); });
+  lbl('quartz tuning fork (about 4 mm long)', fx + 10, fy + 270, p); lbl('electrodes', fx + 60, fy + 80, p, 'left'); txt('drawn vibrating ~10 000× slower', fx + 10, fy + 286, p.dim, 9, 'center');
+  /* the divider chain */ var dx = 260, dy = 70; txt('oscillator → 15 divide-by-2 stages', dx, dy - 10, p.txt, 11, 'left', true);
+  for (i=0; i<=15; i++){ var fr = fq/Math.pow(2, i), x = dx + (i % 4)*70, y = dy + Math.floor(i/4)*52, lit = fr < 8 ? Math.floor(t*fr*2) % 2 === 0 : (Math.floor(t*30 + i) % 2 === 0); g.fillStyle = lit ? (i === 15 ? p.good : p.hi) : p.dark; g.beginPath(); g.arc(x + 10, y + 12, 8, 0, TAU); g.fill(); g.strokeStyle = p.dim; g.lineWidth = 1; g.stroke(); txt(fr >= 1000 ? f(fr/1000, fr >= 10000 ? 2 : 3) + ' kHz' : (fr >= 1 ? f(fr, fr < 10 ? 4 : 2) + ' Hz' : f(fr, 5) + ' Hz'), x + 10, y + 36, i === 15 ? p.good : p.dim, 9, 'center'); }
+  txt('the last stage drives the stepping motor once a second', dx, dy + 222, p.dim, 10);
+  /* the watch face */ var wx = 650, wy = 160, wr = 90; g.fillStyle = th.lm ? '#fff' : '#1c222b'; g.beginPath(); g.arc(wx, wy, wr, 0, TAU); g.fill(); g.strokeStyle = p.metal; g.lineWidth = 6; g.stroke();
+  for (i=0; i<60; i++){ var a = i*TAU/60; g.strokeStyle = p.dim; g.lineWidth = i % 5 ? 1 : 3; g.beginPath(); g.moveTo(wx + (wr - (i % 5 ? 6 : 12))*Math.sin(a), wy - (wr - (i % 5 ? 6 : 12))*Math.cos(a)); g.lineTo(wx + (wr - 2)*Math.sin(a), wy - (wr - 2)*Math.cos(a)); g.stroke(); }
+  var now = new Date(), s = now.getSeconds(), m = now.getMinutes() + s/60, h = (now.getHours() % 12) + m/60; [[h/12, 45, 5, p.txt], [m/60, 70, 3, p.txt], [s/60, 80, 1.5, p.bad]].forEach(function(q){ var a = q[0]*TAU; g.strokeStyle = q[3]; g.lineWidth = q[2]; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + q[1]*Math.sin(a), wy - q[1]*Math.cos(a)); g.stroke(); });
+  /* the error */ var ppm = (fq/32768 - 1)*1e6; txt('frequency error: ' + f(ppm, 2) + ' ppm → ' + (ppm >= 0 ? 'gains ' : 'loses ') + f(Math.abs(ppm*86400e-6), 2) + ' s per day', wx, wy + wr + 30, Math.abs(ppm) < 1 ? p.good : p.bad, 11, 'center', true);
+  /* temperature curve */ var gx = 540, gy = 320, gw = 220, gh = 120; plotBox(gx, gy, gw, gh, 'error (s/day) against temperature', p); g.strokeStyle = p.hi; g.lineWidth = 2; g.beginPath(); for (i=0; i<=60; i++){ var T = -10 + i*70/60, e = -0.034*Math.pow(T - 25, 2)*0.0864; if (i) g.lineTo(gx + i/60*gw, gy - e/4*gh); else g.moveTo(gx, gy - e/4*gh); } g.stroke();
+  g.fillStyle = p.field; g.beginPath(); g.arc(gx + (QW.T + 10)/70*gw, gy - (-0.034*Math.pow(QW.T - 25, 2)*0.0864)/4*gh, 4, 0, TAU); g.fill(); txt('−10 °C', gx, gy + gh + 12, p.dim, 9, 'center'); txt('25', gx + 35/70*gw, gy + gh + 12, p.dim, 9, 'center'); txt('60 °C', gx + gw, gy + gh + 12, p.dim, 9, 'center'); txt('0', gx - 3, gy + 4, p.dim, 9, 'right'); txt('−4', gx - 3, gy + gh, p.dim, 9, 'right');
+  txt('A watch on the wrist stays near 30 °C, close to the 25 °C turning point.', 260, 330, p.dim, 10); txt('Why 32 768 Hz? It is 2¹⁵: fifteen halvings give exactly 1 Hz,', 260, 350, p.dim, 10); txt('and it is above the range of human hearing.', 260, 366, p.dim, 10); }
+function qwInfo(){ var fq = qwF(), ppm = (fq/32768 - 1)*1e6;
+  var cells = [['frequency', f(fq, 3) + ' Hz'], ['nominal', '32 768 Hz = 2¹⁵'], ['temperature', QW.T + ' °C'], ['prong length change', f(QW.dL, 2) + '%'], ['error', f(ppm, 2) + ' ppm'], ['per day', f(ppm*0.0864, 2) + ' s'], ['per year', f(ppm*31.536, 1) + ' s'], ['period of one vibration', f(1e6/fq, 3) + ' µs']];
+  var st = 'The circuit drives the fork with the converse effect, and the fork’s vibration generates a voltage back by the direct effect: the crystal controls the frequency very precisely.';
+  var eq = 'A cantilever prong vibrates at <b>f ∝ t/L² · √(Y/ρ)</b>, so a 1% longer prong lowers f by about 2%. Makers trim the prongs with a laser. Temperature: <b>Δf/f ≈ −0.034 ppm/°C² · (T − 25 °C)²</b>.';
+  return [cells, st, eq]; }
+var M2 = { label:'QUARTZ WATCH', runLabel:'Run', init:function(){}, reset:function(){ QW.t = 0; }, step:qwStep, draw:drawQW, info:qwInfo, autoRun:true,
+  hint:function(){ return '32 768 Hz'; }, enter:function(){ return 'The quartz watch: a tiny quartz tuning fork vibrates 32 768 times a second, kept going by the piezoelectric effect.'; },
+  describe:function(){ return 'A tuning fork with electrodes on the left, a chain of 16 lights showing the frequency halving from 32 768 Hz to 1 Hz, a watch face showing the time, and a graph of the timekeeping error against temperature.'; },
+  build:function(){ return ['The crystal', row('qwL', 'prong length change (trimming)', -1, 1, 0.01, QW.dL, f(QW.dL, 2) + '%'), 'The environment', row('qwT', 'temperature', -10, 60, 1, QW.T, QW.T + ' °C')]; },
+  wire:function(){ slide('qwL', QW, 'dL', function(v){ return f(v, 2) + '%'; }); slide('qwT', QW, 'T', function(v){ return v + ' °C'; }); } };
+/* ══════════ tab 4: ultrasound ══════════
+   A piezo transducer sends a short pulse (converse effect) and receives the echo (direct effect). Echo time t = 2d/v. Reflected fraction of the intensity
+   R = ((Z2 - Z1)/(Z2 + Z1))^2 with the acoustic impedances Z. */
+var US = { med:MEDIUM, d:8, refl:'steel', t:0, T:3, cursor:0 };
+var REFL = { steel:{ name:'steel plate', Z:46 }, bone:{ name:'bone', Z:7.8 }, air:{ name:'air bubble', Z:0.0004 }, fat:{ name:'fat', Z:1.38 } };
+function usT(){ return 2*US.d/100/MEDIA[US.med].v; } function usR(){ var z1 = MEDIA[US.med].Z, z2 = REFL[US.refl].Z; return Math.pow((z2 - z1)/(z2 + z1), 2); }
+function usStep(dt){ US.t += dt; if (US.t > US.T) US.t -= US.T; }
+function drawUS(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var M = MEDIA[US.med], i, tf = usT(), R = usR();
+  txt('Pulse-echo ultrasound (side view)', 12, 20, p.txt, 12, 'left', true);
+  var tx = 60, ty = 60, tw = 660, th0 = 150, sc = (tw - 60)/25, rx = tx + 50 + US.d*sc;   /* 25 cm across */
+  g.fillStyle = US.med === 'steel' ? (th.lm ? '#c4cad1' : '#4a525c') : US.med === 'air' ? 'rgba(200,220,255,0.06)' : (US.med === 'tissue' ? 'rgba(230,150,140,0.25)' : 'rgba(80,160,230,0.25)'); g.fillRect(tx + 40, ty, tw - 40, th0); g.strokeStyle = p.grid; g.strokeRect(tx + 40, ty, tw - 40, th0); lbl(M.name, tx + tw - 10, ty + 16, p, 'right');
+  g.fillStyle = MATS.pzt.col; g.fillRect(tx + 18, ty + 35, 22, 80); g.fillStyle = p.dark; g.fillRect(tx, ty + 30, 18, 90); lbl('piezo transducer', tx + 30, ty + th0 + 18, p);
+  g.fillStyle = { steel:'#9aa3ad', bone:'#efe8d8', air:'rgba(255,255,255,0.7)', fat:'#f1d36b' }[US.refl]; if (US.refl === 'air'){ g.beginPath(); g.arc(rx + 6, ty + 75, 14, 0, TAU); g.fill(); } else g.fillRect(rx, ty + 30, 12, 90); lbl(REFL[US.refl].name, rx + 6, ty + 22, p);
+  /* the pulse: the animation shows one round trip in 2 s */ var ph = US.t/2, cyc = ph <= 1; if (cyc){ var dist = ph <= 0.5 ? ph*2 : 2 - ph*2, xp = tx + 50 + dist*US.d*sc, out = ph <= 0.5, amp = out ? 1 : Math.sqrt(R); for (i=0; i<7; i++){ var x = xp + (out ? -1 : 1)*i*5; g.strokeStyle = 'rgba(232,160,32,' + (amp*(1 - i/7)).toFixed(2) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(x - (out ? 30 : -30), ty + 75, 30, -0.6, 0.6, !out); g.stroke(); } if (!out && R < 0.999){ var xt = tx + 50 + (2 - dist)*US.d*sc; if (US.refl !== 'air' && xt < tx + tw){ g.strokeStyle = 'rgba(232,160,32,' + (0.5*(1 - R)).toFixed(2) + ')'; g.beginPath(); g.arc(xt - 30, ty + 75, 30, -0.6, 0.6); g.stroke(); } } }
+  /* scale */ for (i=0; i<=25; i += 5){ var xs = tx + 50 + i*sc; g.strokeStyle = p.dim; g.beginPath(); g.moveTo(xs, ty + th0); g.lineTo(xs, ty + th0 + 6); g.stroke(); txt(i + ' cm', xs, ty + th0 + 32, p.dim, 9, 'center'); }
+  /* the A-scan */ var ax = 60, ay = 270, aw = 660, ah = 150, tmax = Math.max(1.3*tf, 1e-5); plotBox(ax, ay, aw, ah, 'transducer voltage against time (A-scan)', p); var mid = ay + ah/2;
+  g.strokeStyle = p.grid; g.beginPath(); g.moveTo(ax, mid); g.lineTo(ax + aw, mid); g.stroke();
+  var shown = US.t/2 >= 1 || US.t < 0.02 ? 1 : US.t/2; g.strokeStyle = p.field; g.lineWidth = 1.5; g.beginPath(); for (i=0; i<=600; i++){ var tt = i/600*tmax; if (tt/tf > shown*1.0 && shown < 1 && tt > 0.05*tmax) break; var v = Math.exp(-Math.pow(tt/(0.012*tmax), 2))*Math.sin(tt/(0.004*tmax)*TAU) + Math.sqrt(R)*0.8*Math.exp(-Math.pow((tt - tf)/(0.012*tmax), 2))*Math.sin((tt - tf)/(0.004*tmax)*TAU) + 0.02*gauss(); var y = mid - v*ah*0.42; if (i) g.lineTo(ax + i/600*aw, y); else g.moveTo(ax, y); } g.stroke();
+  for (i=0; i<=5; i++){ var tv = i*tmax/5; txt(f(tv*1e6, 0) + ' µs', ax + i*aw/5, ay + ah + 12, p.dim, 9, 'center'); }
+  lbl('transmitted pulse', ax + 50, ay + 18, p, 'left'); if (shown >= 1) lbl('echo', ax + tf/tmax*aw, ay + 18, p); }
+function usInfo(){ var M = MEDIA[US.med], tf = usT(), R = usR();
+  var cells = [['medium', M.name], ['speed of sound', M.v + ' m/s'], ['reflector depth', f(US.d, 1) + ' cm'], ['echo time 2d/v', f(tf*1e6, 1) + ' µs'], ['reflected intensity', f(100*R, 1) + '%'], ['acoustic impedance (medium)', sig(M.Z, 3) + ' MRayl'], ['reflector', REFL[US.refl].name + ', ' + sig(REFL[US.refl].Z, 3) + ' MRayl'], ['typical frequency', US.med === 'steel' ? '5 MHz' : '3.5 MHz']];
+  var st = 'The voltage pulse makes the crystal ring (converse effect); the returning echo squeezes it and makes a small voltage (direct effect). The time between them gives the depth.' + (R < 0.01 ? ' Very little is reflected: the reflector’s impedance is close to the medium’s.' : '') + (US.med === 'air' ? ' (In practice, air is avoided: that is why ultrasound scans use gel.)' : '');
+  var eq = 'Depth <b>d = v t/2</b>. Reflected fraction <b>R = ((Z₂ − Z₁)/(Z₂ + Z₁))²</b>, Z = ρv. Used for medical imaging, sonar, flaw detection in welds, car parking sensors (in air, at 40 kHz).';
+  return [cells, st, eq]; }
+var LAB4 = { title:'Data: echo time against depth', note:'Each measurement records the reflector depth and the echo time read from the A-scan (to about ±0.5 µs). The slope is 2/v, in µs per cm, so v = 2/slope × 10⁴ m/s.',
+  xh:'d (cm)', yh:'t (µs)', fx:function(v){ return f(v, 1); }, fy:function(v){ return f(v, 1); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'d', Xu:'cm', Yn:'t', Yu:'µs', su:'µs/cm', iu:'µs', an:'t', au:'µs', avg:function(r){ return r.y; } };
+var M3 = { label:'ULTRASOUND', runLabel:'Run', init:function(){}, reset:function(){ US.t = 0; }, step:usStep, draw:drawUS, info:usInfo, autoRun:true, lab:LAB4, labKey:'echo',
+  hint:function(){ return MEDIA[US.med].name.toLowerCase(); }, enter:function(){ return 'Pulse-echo ultrasound: one piezo crystal both sends the pulse and hears the echo. Move the reflector and measure the echo time.'; },
+  describe:function(){ return 'A tank of ' + MEDIA[US.med].name.toLowerCase() + ' with a transducer on the left and a reflector at ' + f(US.d, 1) + ' cm; a pulse travels out and back. Below, the A-scan: the transducer voltage against time with the transmitted pulse and the echo.'; },
+  record:function(){ return { x:US.d, y:+(usT()*1e6 + gauss()*0.5).toFixed(1) }; },
+  build:function(){ return ['The setup', sel('usM', 'medium', Object.keys(MEDIA).map(function(k){ return [k, MEDIA[k].name]; }), US.med) + row('usD', 'reflector depth', 1, 22, 0.5, US.d, f(US.d, 1) + ' cm'), 'The reflector', sel('usR', 'reflector', Object.keys(REFL).map(function(k){ return [k, REFL[k].name]; }), US.refl)]; },
+  wire:function(){ on('usM', 'change', function(){ US.med = this.value; }); slide('usD', US, 'd', function(v){ return f(v, 1) + ' cm'; }); on('usR', 'change', function(){ US.refl = this.value; }); } };
+/* ══════════ tab 5: energy harvesting ══════════
+   Footsteps on a floor tile with N PZT discs (20 mm diameter, 1 mm thick). Each step (force F shared by the discs) gives each disc the energy Q^2/(2C).
+   About half of it reaches the storage capacitor through the rectifier. */
+var EH = { N:20, F:700, rate:1.5, store:0, steps:0, phase:0, led:0 };
+var DA = Math.PI*1e-4, DC0 = EPS0*1700*DA/1e-3;
+function ehE(){ var Fd = EH.F/EH.N, Q = 374e-12*Fd; return EH.N*0.5*Q*Q/DC0*0.5; }   /* joules per step reaching storage */
+function ehStep(dt){ var prev = EH.phase; EH.phase += dt*EH.rate; if (Math.floor(EH.phase) > Math.floor(prev)){ EH.steps++; EH.store += ehE(); } if (EH.store >= 1e-3){ EH.store -= 1e-3; EH.led = 0.3; } if (EH.led > 0) EH.led -= dt; }
+function drawEHv(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var i, ph = EH.phase % 1, down = ph < 0.3;
+  txt('Harvesting energy from footsteps', 12, 20, p.txt, 12, 'left', true);
+  g.fillStyle = th.lm ? '#b9a17d' : '#4a3f30'; g.fillRect(0, 330, W, 150); g.fillStyle = '#5b6470'; g.fillRect(180, 318, 220, 16); for (i=0; i<Math.min(EH.N, 20); i++){ g.fillStyle = MATS.pzt.col; g.fillRect(186 + i*10.5, 322 + (down ? 2 : 0), 8, 8); } lbl('floor tile with ' + EH.N + ' piezo discs', 290, 356, p);
+  /* walker */ var wx = 290, wy = 160 + (down ? 6 : 0), leg = Math.sin(EH.phase*Math.PI)*24; g.strokeStyle = p.txt; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(wx, wy - 40, 18, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(wx, wy - 22); g.lineTo(wx, wy + 60); g.moveTo(wx, wy); g.lineTo(wx - 26, wy + 30); g.moveTo(wx, wy); g.lineTo(wx + 26, wy + 26); g.moveTo(wx, wy + 60); g.lineTo(wx - leg, wy + 150); g.moveTo(wx, wy + 60); g.lineTo(wx + leg, wy + 150); g.stroke(); g.lineCap = 'butt';
+  if (down) arrow(wx + 50, 250, wx + 50, 310, p.hi, 3, 9); if (down) lbl(EH.F + ' N', wx + 60, 280, p, 'left');
+  /* circuit: rectifier, capacitor, LED */ g.strokeStyle = p.dim; g.lineWidth = 2; g.beginPath(); g.moveTo(400, 326); g.lineTo(470, 326); g.lineTo(470, 250); g.lineTo(500, 250); g.stroke(); g.fillStyle = p.dark; g.fillRect(500, 230, 60, 40); txt('rectifier', 530, 254, p.dim, 10, 'center');
+  g.beginPath(); g.moveTo(560, 250); g.lineTo(600, 250); g.stroke(); var fill = EH.store/1e-3; g.strokeStyle = p.metal; g.strokeRect(600, 200, 40, 100); g.fillStyle = p.field; g.fillRect(602, 298 - 96*fill, 36, 96*fill); txt('storage', 620, 316, p.dim, 10, 'center'); txt(f(EH.store*1e6, 1) + ' µJ', 620, 330, p.hi, 11, 'center', true);
+  g.strokeStyle = p.dim; g.beginPath(); g.moveTo(640, 250); g.lineTo(690, 250); g.stroke(); g.fillStyle = EH.led > 0 ? '#ff3030' : '#552222'; g.beginPath(); g.arc(700, 250, 12, 0, TAU); g.fill(); if (EH.led > 0){ g.fillStyle = 'rgba(255,60,60,0.3)'; g.beginPath(); g.arc(700, 250, 30, 0, TAU); g.fill(); } txt('LED flash (needs 1 mJ)', 700, 280, p.dim, 10, 'center');
+  /* comparison bars */ var e = ehE(), bx = 470, by = 380; txt('Energy per step: ' + sig(e*1e6, 3) + ' µJ. How many steps for...', bx - 20, by, p.txt, 11, 'left', true);
+  [['one LED flash (1 mJ)', 1e-3], ['a wireless sensor reading (50 µJ)', 50e-6], ['a phone charge (40 kJ)', 4e4]].forEach(function(q, k){ txt(q[0] + ': ' + sig(Math.ceil(q[1]/e), 3) + ' steps', bx - 20, by + 20 + k*18, p.dim, 11); }); }
+function ehInfo(){ var e = ehE(), P = e*EH.rate;
+  var cells = [['discs in the tile', String(EH.N)], ['force per step', EH.F + ' N'], ['force per disc', f(EH.F/EH.N, 1) + ' N'], ['energy per step (stored)', sig(e*1e6, 3) + ' µJ'], ['steps per second', f(EH.rate, 1)], ['average power', sig(P*1e6, 3) + ' µW'], ['steps so far', String(EH.steps)], ['LED flashes so far', String(Math.floor(EH.steps*e/1e-3))]];
+  var st = 'Each step squeezes the discs: the charge produced is rectified and stored. The energy is tiny, a few microjoules, but enough to power a low-energy sensor or a radio switch with no battery.';
+  var eq = 'Energy per disc <b>E = Q²/(2C) = (dF)²/(2C)</b>. Sharing the force between more discs gives less charge per disc but more discs: the total energy per step is <b>N (dF/N)²/(2C) = (dF)²/(2NC)</b>, so fewer, thicker elements work better. Real harvesters use bending beams to get larger strains.';
+  return [cells, st, eq]; }
+var M4 = { label:'ENERGY HARVESTING', runLabel:'Walk', init:function(){}, reset:function(){ EH.store = 0; EH.steps = 0; EH.phase = 0; }, step:ehStep, draw:drawEHv, info:ehInfo,
+  hint:function(){ return 'power from footsteps'; }, enter:function(){ return 'Energy harvesting: can footsteps on piezo tiles power anything? Press Walk, and compare the energy with what devices need.'; },
+  describe:function(){ return 'A stick figure walks on a floor tile containing piezo discs, wired through a rectifier to a storage capacitor and an LED. Text lists how many steps are needed for an LED flash, a sensor reading and a phone charge.'; },
+  build:function(){ return ['The tile', row('ehN', 'number of discs', 1, 50, 1, EH.N, String(EH.N)) + row('ehF', 'force of a step', 300, 1000, 50, EH.F, EH.F + ' N'), 'The walker', row('ehR', 'steps per second', 0.5, 3, 0.1, EH.rate, f(EH.rate, 1))]; },
+  wire:function(){ slide('ehN', EH, 'N', function(v){ return String(v); }); slide('ehF', EH, 'F', function(v){ return v + ' N'; }); slide('ehR', EH, 'rate', function(v){ return f(v, 1); }); } };
+var MODS = [M0, M1, M2, M3, M4];
+function saveExtra(){ return null; }
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('pzPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('pzCtlT').textContent = b[0]; el('pzCtl').innerHTML = b[1]; el('pzCtl2T').textContent = b[2]; el('pzCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('pzLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('pzLabT').textContent = LAB.title; el('pzLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('pzRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('pzStatus').textContent = r[1]; el('pzEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('pzT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('pzLab').textContent = M.label; cv.style.touchAction = M.touch ? 'none' : ''; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('pzT' + i, 'click', function(){ tab(i); }); })(k0);
+on('pzPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('pzRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('pzSpd', 'input', function(){ U.spd = +this.value; el('pzSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('pzLbl', 'change', function(){ U.lbl = this.checked; });
+on('pzDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('pz_hc'), th.hc); ROOT.classList.toggle(cls('pz_lm'), th.lm); ROOT.classList.toggle(cls('pz_fs1'), th.fs === 1); ROOT.classList.toggle(cls('pz_fs2'), th.fs === 2);
+  [['hc', 'pzBtnHC'], ['lm', 'pzBtnLM'], ['cb', 'pzBtnCB'], ['nr', 'pzBtnNR'], ['fs', 'pzBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('pz_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('pzBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('pzBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('pzNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'pzBtnHC'], ['lm', 'pzBtnLM'], ['cb', 'pzBtnCB'], ['nr', 'pzBtnNR'], ['fs', 'pzBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('pzDescBtn', 'click', function(){ var d = el('pzDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('pzHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('pzRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>
