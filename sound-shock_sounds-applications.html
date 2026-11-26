@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Sound: Shock Waves, Sonic Boom</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, shock wave, sonic boom, Mach cone, Mach number, N-wave, supersonic, bullet crack, muzzle blast, boat wake, Kelvin wake, shallow water waves, Cherenkov radiation, data collection">
+<meta name="description" content="Shock waves: hear the sonic boom when the Mach cone passes the listener, the crack and bang of a supersonic bullet, compare boat wakes in shallow and deep water (Kelvin angle), and see the Cherenkov light cone. With sound, data collection and questions.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>MACH</code>, <code>TEMP</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$mach</code>, <code>$temp</code>. Presets: <a href="?tab=0&amp;mach=1.6">sonic boom, Mach 1.6</a> &middot; <a href="?tab=0&amp;mach=0.8">subsonic, Mach 0.8</a> &middot; <a href="?tab=0&amp;temp=-50">at −50 °C</a> &middot; <a href="?tab=1">bullet crack</a> &middot; <a href="?tab=2">boat wake</a> &middot; <a href="?tab=3">Cherenkov light</a>. Companions: <a href="sound-doppler-pitch-loudness.html">the Doppler effect</a> &middot; <a href="sound-doppler-applications.html">Doppler applications</a>.</div><div id="swRoot" class="sw_root" role="region" aria-label="Shock waves: the sonic boom, a bullet’s crack, a boat’s wake and Cherenkov light">
+<div class="sw_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="sw_a11ybtn" id="swBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="sw_a11ybtn" id="swBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="sw_a11ybtn" id="swBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="sw_a11ybtn" id="swBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="sw_a11ybtn sw_a11yon" id="swBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="sw_header"><p class="sw_h1">Shock Waves &mdash; Sonic Boom</p><p class="sw_sub">sonic booms &middot; a bullet’s crack &middot; boat wakes &middot; Cherenkov light</p></div>
+<div class="sw_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="sw_tab" id="swT0" aria-selected="true">1. Sonic boom</button>
+<button type="button" role="tab" class="sw_tab" id="swT1" aria-selected="false">2. Bullet crack</button>
+<button type="button" role="tab" class="sw_tab" id="swT2" aria-selected="false">3. Boat wake</button>
+<button type="button" role="tab" class="sw_tab" id="swT3" aria-selected="false">4. Cherenkov light</button>
+</div>
+<div class="sw_diag"><div class="sw_dlabel"><b id="swLab"></b><span id="swHint"></span></div>
+<canvas id="swCv" width="780" height="480" role="img" aria-label="The selected part: a supersonic plane and its shock cone over a listener; a rifle range with the bullet’s shock cone and the muzzle blast; a speedboat and its wake; or an electron and its Cherenkov cone. The status line, the readout and the narration describe it." aria-describedby="swStatus"></canvas></div>
+<div class="sw_status" id="swStatus" role="status" aria-live="polite"></div>
+<div class="sw_bbar">
+<button type="button" class="sw_btn sw_kick" id="swPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="sw_btn" id="swRst">Restart</button>
+<label>speed <input type="range" id="swSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="swSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="swLbl" checked> labels</label>
+<button type="button" class="sw_btn" id="swDsc">Describe</button>
+</div>
+<div class="sw_panels"><div class="sw_panel"><div class="sw_ptitle" id="swCtlT">Controls</div><div class="sw_pbody" id="swCtl"></div></div>
+<div class="sw_panel"><div class="sw_ptitle" id="swCtl2T">More</div><div class="sw_pbody" id="swCtl2"></div></div></div>
+<div class="sw_read" id="swRead" aria-label="Readout"></div>
+<div class="sw_lab" id="swLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="sw_ptitle" id="swLabT">Data</div>
+<div class="sw_labbody">
+<div class="sw_brow"><button type="button" class="sw_btn sw_kick" id="swRec" aria-pressed="true">Record this measurement</button><button type="button" class="sw_btn" id="swUndo">Delete the last</button><button type="button" class="sw_btn" id="swClr">Clear all</button></div>
+<p class="sw_note" id="swLabNote"></p>
+<div class="sw_labgrid"><div class="sw_tbl" id="swTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="sw_gr" id="swGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="sw_fit" id="swFit" aria-live="polite"></div>
+<div class="sw_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="sw_btn" id="swSSlope">slope &plusmn; uncertainty</button><button type="button" class="sw_btn" id="swSInt">intercept &plusmn; uncertainty</button><button type="button" class="sw_btn" id="swSAvg">average &plusmn; std. deviation</button><button type="button" class="sw_btn" id="swSData">the data</button></div>
+<div class="sw_msg" id="swLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="sw_eqs" id="swEq"></div>
+<div class="sw_qwrap" id="swQBox" role="region" aria-labelledby="swQh" style="display:none"><div class="sw_qhead"><b id="swQh">Explore: questions to investigate</b></div><p class="sw_note">Predict first, then use the simulation to check. The questions for the part you are in are highlighted. Open a hint only after you have tried.</p><div id="swQ"></div></div>
+<div id="swNar" class="sw_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="sw_descwrap">
+<button type="button" class="sw_descbtn" id="swDescBtn" aria-expanded="false" aria-controls="swDesc">&#9656; SIM DESCRIPTION</button>
+<div class="sw_desc" id="swDesc" role="region" aria-labelledby="swDescBtn" style="display:none">
+<p>When a source moves faster than the waves it makes, every new wavefront starts outside the earlier ones. The wavefronts pile up along a cone (in two dimensions, a V): a <b>shock wave</b>. The cone is narrower the faster the source:</p>
+<p style="text-align:center">`sin theta = v_w/v_s = 1/M`,</p>
+<p>where `theta` is the half-angle of the cone, `v_w` the wave speed, `v_s` the source speed and `M = v_s//v_w` the Mach number. The triangle drawn on a reference wavefront shows where the relation comes from: in the time `t` the wavefront grows by `v_w t`, the source travels `v_s t`, and the cone touches the wavefront at a right angle.</p>
+<p><b>1. Sonic boom.</b> A supersonic plane trails its cone all the way, not only at the moment it &ldquo;breaks the sound barrier&rdquo;. On the ground nothing is heard at all until the cone sweeps past, when the plane is already `h // tan theta` beyond you. Then comes the boom: an N-shaped pressure wave, a sudden rise, a fall and a sudden return, heard as a double &ldquo;ba-boom&rdquo; (about 0.1 s apart for a fighter, 0.3 s for Concorde). Only after the boom do you hear the engines. With sound on, the simulation plays both. Below Mach 1 the wavefronts never overlap and the sound simply grows and fades. Data: the cone angle at several speeds gives the speed of sound, `1//sin theta = v_s // v_w`, which depends on the temperature, `v_w ~~ 331 sqrt(1 + T//273)` m/s.</p>
+<p><b>2. Bullet crack.</b> A rifle bullet at about 850 m/s outruns the sound of the shot. Down-range you first hear the sharp <i>crack</i> of the bullet's own shock wave, then the <i>bang</i> of the muzzle blast. The gap grows with distance, `Delta t ~~ d (1//v_w - 1//v_b)`, which lets you estimate how far away the shooter is. A subsonic bullet makes no crack. Data: the gap against the distance gives the speed of sound.</p>
+<p><b>3. Boat wake.</b> In <i>shallow</i> water every wave travels at `v_w = sqrt(g h)`, whatever its wavelength, just like sound, so a boat faster than that leaves a true shock V with `sin theta = sqrt(g h) // v_s`. In <i>deep</i> water the waves are dispersive (long waves travel faster than short ones), and the wake keeps the same half-angle, `theta = 19.47°` (`sin theta = 1//3`, Lord Kelvin, 1887), at every speed; only its wavelength, `lambda = 2 pi v_s^2 // g`, changes. Data: `sin theta` against `1//v_s` gives the depth in shallow water, and a flat line in deep water.</p>
+<p><b>4. Cherenkov light.</b> Nothing travels faster than light in a vacuum, but in water light travels at only `c//n = 0.75c`. A fast electron (from a reactor, or made by a cosmic ray or a neutrino) can outrun it, and the light it shakes out of the atoms piles up on a cone: the blue glow of reactor pools. The rule is the same, `sin theta = (c//n)//v = 1//(n beta)`; the light leaves at `cos theta_c = 1//(n beta)` to the path. Detectors such as Super-Kamiokande measure the particle's speed from that angle. Data: `cos theta_c` against `1//beta` gives the refractive index.</p>
+<p><b>Accessibility.</b> Every picture is described by the status line, the readout, the Describe button and narration; colours always come with labels; high-contrast, light, colour-blind and font-size modes are available. Sound is optional and off at the start; the boom, crack and bang are also shown as pressure graphs.</p>
+
+</div></div>
+</div><!-- #swRoot -->
+<style>
+#swRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#swRoot * { box-sizing:border-box; }
+#swRoot.sw_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#swRoot.sw_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#swRoot .sw_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#swRoot .sw_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#swRoot .sw_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#swRoot .sw_header { text-align:center; }
+#swRoot .sw_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#swRoot .sw_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#swRoot .sw_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#swRoot .sw_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#swRoot .sw_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#swRoot .sw_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#swRoot .sw_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#swRoot .sw_dlabel b { color:var(--c-accent); }
+#swRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#swRoot .sw_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#swRoot .sw_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#swRoot .sw_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#swRoot .sw_btn:hover { border-color:var(--c-accent); }
+#swRoot .sw_btn[aria-pressed="true"], #swRoot .sw_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#swRoot .sw_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#swRoot .sw_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#swRoot .sw_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#swRoot .sw_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#swRoot .sw_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#swRoot .sw_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#swRoot .sw_ctrl { display:flex; flex-direction:column; gap:3px; }
+#swRoot .sw_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#swRoot .sw_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#swRoot .sw_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#swRoot .sw_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#swRoot .sw_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#swRoot .sw_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#swRoot .sw_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#swRoot .sw_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#swRoot .sw_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#swRoot .sw_series div.sw_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#swRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#swRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#swRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#swRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#swRoot .sw_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#swRoot .sw_read > div { min-width:0; }
+#swRoot .sw_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#swRoot .sw_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#swRoot .sw_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#swRoot .sw_eqs b { color:var(--c-val); }
+#swRoot .sw_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#swRoot .sw_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#swRoot .sw_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#swRoot .sw_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#swRoot .sw_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#swRoot .sw_desc p { margin:0 0 9px; }
+#swRoot button:focus-visible, #swRoot input:focus-visible, #swRoot select:focus-visible, #swRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #swRoot .sw_panels { grid-template-columns:minmax(0,1fr); } #swRoot .sw_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #swRoot .sw_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #swRoot input[type=range] { height:8px; } #swRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #swRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #swRoot .sw_a11ybtn { min-height:40px; } #swRoot input[type=checkbox] { width:22px; height:22px; } #swRoot .sw_btn { min-height:42px; } }
+#swRoot.sw_fs1 { zoom:1.12; } #swRoot.sw_fs2 { zoom:1.25; }
+#swRoot .sw_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#swRoot .sw_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#swRoot .sw_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#swRoot .sw_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#swRoot .sw_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#swRoot .sw_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#swRoot .sw_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#swRoot .sw_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#swRoot .sw_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#swRoot .sw_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#swRoot .sw_fit b { color:var(--c-val); }
+#swRoot .sw_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#swRoot .sw_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #swRoot .sw_labgrid { grid-template-columns:minmax(0,1fr); } }
+#swRoot .sw_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#swRoot .sw_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#swRoot .sw_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#swRoot .sw_qgrp.sw_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#swRoot .sw_qgrp.sw_qcur h4 { color:var(--c-accent); }
+#swRoot ol.sw_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#swRoot ol.sw_ql li { font-size:.86rem; line-height:1.45; }
+#swRoot ol.sw_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#swRoot ol.sw_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+</style>
+<script>
+var swSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB:  the part shown first: 0 (sonic boom), 1 (bullet crack), 2 (boat wake), 3 (Cherenkov light)
+   MACH: the plane's Mach number at the start (0.5 to 3)
+   TEMP: the air temperature in °C (-60 to 40), which sets the speed of sound; give each student a different value
+   In MOM, the variables $tab, $mach and $temp, when set, replace these defaults.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, MACH = 1.6, TEMP = 15;
+var MOM = { tab:'', mach:'', temp:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('swRoot'), cv = el('swCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('swNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('sw_flabel') + '"' + (/[\u0370-\u03ff\u2080-\u209f\u0300-\u036f]/.test(a) ? ' style="text-transform:none"' : '') + '>' + a + '</div><div class="' + cls('sw_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('sw_ctrl') + '"><div class="' + cls('sw_ctrlhdr') + '"><label class="' + cls('sw_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('sw_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('sw_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('sw_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('sw_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('sw_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('sw_ctrl') + '"><label class="' + cls('sw_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('sw_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('swLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('swTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('swTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('swFit').innerHTML = t; el('swSSlope').disabled = el('swSInt').disabled = F.m === undefined; el('swSAvg').disabled = S.n < 2; el('swSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('swGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('swRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('swUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('swClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('swSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('swSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('swSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('swSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'swSSlope'], ['intercept', 'swSInt'], ['mean', 'swSAvg'], ['data', 'swSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'swSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); MACH = setting('mach', MACH, MOM.mach); TEMP = setting('temp', TEMP, MOM.temp);
+/* ══════════ shared pieces ══════════ */
+var TC = clamp(TEMP, -60, 40);
+function rng(seed){ var s = seed >>> 0; return function(){ s = (s*1664525 + 1013904223) % 4294967296; return s/4294967296; }; }
+function cAir(){ return 331.3*Math.sqrt(1 + TC/273.15); }
+function panel(x, y, w, h, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.45)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); }
+function lineGraph(x, y, w, h, title, series, x0, x1, y0, y1, xu, yu, p, mark){ plotBox(x, y, w, h, title, p); g.strokeStyle = p.grid; g.lineWidth = 1;
+  for (var i=0; i<=4; i++){ var v = y0 + (y1 - y0)*i/4, yy = y + h - i*h/4; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); txt(sig(v, 3), x - 3, yy + 3, p.dim, 9, 'right'); }
+  txt(sig(x0, 3), x, y + h + 11, p.dim, 9, 'center'); txt(sig(x1, 3) + ' ' + xu, x + w, y + h + 11, p.dim, 9, 'right'); txt(yu, x + 4, y + 10, p.dim, 9);
+  series.forEach(function(S){ g.strokeStyle = S.col; g.lineWidth = S.w || 2; g.setLineDash(S.dash || []); g.beginPath(); var st = false; S.d.forEach(function(q){ if (q[1] === null || !isFinite(q[1]) || q[0] < x0 || q[0] > x1){ st = false; return; } var xx = x + (q[0] - x0)/(x1 - x0)*w, yy = y + h - (clamp(q[1], y0, y1) - y0)/(y1 - y0)*h; if (st) g.lineTo(xx, yy); else { g.moveTo(xx, yy); st = true; } }); g.stroke(); g.setLineDash([]); });
+  if (mark !== undefined && mark >= x0 && mark <= x1){ g.strokeStyle = p.hi; g.lineWidth = 1; g.beginPath(); g.moveTo(x + (mark - x0)/(x1 - x0)*w, y); g.lineTo(x + (mark - x0)/(x1 - x0)*w, y + h); g.stroke(); } }
+/* the time of the first sound: the smallest te + |O - P(te)|/c over the emission times; a minimum inside the range means a shock */
+function firstSound(P, O, c, t0, t1){ var best = 1e9, bt = t0, n = 1200; for (var i=0; i<=n; i++){ var te = t0 + (t1 - t0)*i/n, q = P(te), a = te + Math.hypot(O[0] - q[0], O[1] - q[1])/c; if (a < best){ best = a; bt = te; } }
+  var a0 = Math.max(t0, bt - (t1 - t0)/n), b0 = Math.min(t1, bt + (t1 - t0)/n); for (var k=0; k<40; k++){ var m1 = a0 + (b0 - a0)/3, m2 = b0 - (b0 - a0)/3, q1 = P(m1), q2 = P(m2); if (m1 + Math.hypot(O[0] - q1[0], O[1] - q1[1])/c < m2 + Math.hypot(O[0] - q2[0], O[1] - q2[1])/c) b0 = m2; else a0 = m1; }
+  var te = (a0 + b0)/2, q = P(te); return { t:te + Math.hypot(O[0] - q[0], O[1] - q[1])/c, te:te, shock:te > t0 + 1e-3 }; }
+/* ══════════ sound: N-waves (booms, cracks), muzzle blasts and engine roar, all synthesised ══════════ */
+var AU = { on:false, ctx:null };
+function auInit(){ try { if (!AU.ctx){ var AC = window.AudioContext || window.webkitAudioContext; var A = AU.ctx = new AC(); AU.mg = A.createGain(); AU.mg.gain.value = 0.9; AU.mg.connect(A.destination);
+      var n = A.sampleRate*2, b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0); for (var i=0; i<n; i++) d[i] = Math.random()*2 - 1;
+      AU.eng = A.createBufferSource(); AU.eng.buffer = b; AU.eng.loop = true; AU.elp = A.createBiquadFilter(); AU.elp.type = 'lowpass'; AU.elp.frequency.value = 500; AU.eg = A.createGain(); AU.eg.gain.value = 0; AU.eng.connect(AU.elp); AU.elp.connect(AU.eg); AU.eg.connect(AU.mg); AU.eng.start(); }
+    if (AU.ctx.state === 'suspended') AU.ctx.resume(); } catch(e){} }
+/* an N-wave lasting dur seconds (sharp rise, straight fall, sharp return), with a short rumble; lp: low-pass frequency; delay: seconds from now */
+function nwave(dur, amp, lp, delay, tail){ if (!AU.on || !AU.ctx) return; try { var A = AU.ctx, sr = A.sampleRate, T = dur + (tail || 0.5), n = Math.floor(T*sr), b = A.createBuffer(1, n, sr), d = b.getChannelData(0);
+    for (var i=0; i<n; i++){ var t = i/sr, v = t < dur ? 1 - 2*t/dur : 0; v += 0.3*(Math.random()*2 - 1)*Math.exp(-t/((tail || 0.5)/3)); d[i] = clamp(v*amp, -1, 1); }
+    var s = A.createBufferSource(); s.buffer = b; var f1 = A.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.value = lp; s.connect(f1); f1.connect(AU.mg); s.start(A.currentTime + (delay || 0)); } catch(e){} }
+function blast(amp, lp, delay){ if (!AU.on || !AU.ctx) return; try { var A = AU.ctx, sr = A.sampleRate, n = Math.floor(0.7*sr), b = A.createBuffer(1, n, sr), d = b.getChannelData(0);
+    for (var i=0; i<n; i++){ var t = i/sr; d[i] = clamp(amp*((Math.random()*2 - 1)*Math.exp(-t/0.09) + (t < 0.004 ? 1 : 0)), -1, 1); }
+    var s = A.createBufferSource(); s.buffer = b; var f1 = A.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.value = lp; s.connect(f1); f1.connect(AU.mg); s.start(A.currentTime + (delay || 0)); } catch(e){} }
+function engine(level){ if (!AU.ctx) return; AU.eg.gain.setTargetAtTime(AU.on ? clamp(level, 0, 0.4) : 0, AU.ctx.currentTime, 0.08); }
+function sndCtl(what){ return chk('aSnd', 'sound on (' + what + ')', AU.on); }
+function sndWire(){ on('aSnd', 'change', function(){ AU.on = this.checked; if (AU.on) auInit(); else engine(0); say(AU.on ? 'Sound on.' : 'Sound off.'); }); }
+function tempRow(id){ return row(id, 'air temperature', -60, 40, 1, TC, TC + ' °C (v<sub>w</sub> = ' + f(cAir(), 0) + ' m/s)'); }
+function tempWire(id, after){ on(id, 'input', function(){ TC = +this.value; el(id + 'v').innerHTML = TC + ' °C (v<sub>w</sub> = ' + f(cAir(), 0) + ' m/s)'; if (after) after(); }); }
+
+/* ══════════ tab 1: the sonic boom ══════════
+   A plane flies level at height h and speed v_s = M v_w. Every point it passes sends out a spherical wavefront. When v_s > v_w the
+   wavefronts pile up on a cone of half-angle theta, sin(theta) = v_w/v_s = 1/M. On the ground nothing is heard until the cone sweeps
+   past: then the sudden N-wave of the boom, and only after it the roar of the engines. The boom is not made only when the plane
+   "breaks the sound barrier": the cone trails it all the way (the boom carpet). Real time on screen; 1 km = 95 px. */
+var SB = { M:clamp(MACH, 0.5, 3), h:1.6, ac:0, t:0, tri:false, ref:6, boomAt:null, heard:false, flash:0 };
+var ACS = [['fighter jet (15 m long)', 15, 0.10], ['Concorde (62 m long)', 62, 0.30]];
+var SBS = 0.095;
+function SBX(x){ return 10 + (x + 1000)*SBS; } function SBY(y){ return 262 - y*SBS; }
+function sbV(){ return SB.M*cAir(); }
+function sbP(te){ return [-800 + sbV()*te, SB.h*1000]; }
+var SBO = [4000, 0];
+function sbTheta(){ return SB.M > 1 ? Math.asin(1/SB.M) : null; }
+function sbDp(){ if (SB.M <= 1) return 0; var A = ACS[SB.ac]; return 95*Math.pow(SB.M*SB.M - 1, 0.125)*Math.pow(SB.h/1.6, -0.75)*Math.pow(A[1]/15, 0.75); }
+function sbDur(){ var A = ACS[SB.ac]; return A[2]*Math.pow((SB.M*SB.M - 1 > 0 ? SB.M*SB.M - 1 : 1), 0.125)*Math.pow(SB.h/1.6, 0.25); }
+function sbReset(){ SB.t = 0; SB.heard = false; SB.flash = 0; var r = firstSound(sbP, SBO, cAir(), -20, 40); SB.boomAt = r.shock ? r.t : null; }
+function sbStep(dt){ var t0 = SB.t; SB.t += dt; if (SB.boomAt !== null && t0 < SB.boomAt && SB.t >= SB.boomAt){ SB.heard = true; SB.flash = 1.2; nwave(sbDur(), 0.9, 900, 0, 0.8); say('BOOM! The shock cone has just swept over the listener, ' + f(SB.boomAt, 1) + ' s after the start, when the plane was already ' + f((sbP(SB.t)[0] - SBO[0])/1000, 1) + ' km past.'); }
+  SB.flash = Math.max(0, SB.flash - dt); if (sbP(SB.t)[0] > 7800 && (SB.boomAt === null || SB.t > SB.boomAt + 2)){ setRun(false); say('The plane has flown out of view. Press Restart, change the speed and try again.'); } }
+function sbHeardEngine(){ /* the engine is heard once the first sound has arrived: always if subsonic, after the boom if supersonic */ if (SB.boomAt !== null && SB.t < SB.boomAt) return 0; var q = sbP(SB.t); return 1/(1 + Math.hypot(q[0] - SBO[0], q[1])/700); }
+function jet(x, y, p){ g.save(); g.translate(x, y); g.fillStyle = th.lm ? '#333' : '#dfe6ee'; g.beginPath(); g.moveTo(18, 0); g.lineTo(6, -3); g.lineTo(-4, -3); g.lineTo(-10, -11); g.lineTo(-13, -11); g.lineTo(-10, -3); g.lineTo(-16, -3); g.lineTo(-19, -7); g.lineTo(-21, -7); g.lineTo(-19, 0); g.lineTo(-19, 2); g.lineTo(6, 3); g.closePath(); g.fill(); g.restore(); }
+function walker(x, y, col){ g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(x, y - 16, 3.5, 0, TAU); g.fill(); g.beginPath(); g.moveTo(x, y - 12); g.lineTo(x, y - 5); g.lineTo(x - 3, y); g.moveTo(x, y - 5); g.lineTo(x + 3, y); g.moveTo(x - 5, y - 9); g.lineTo(x + 5, y - 9); g.stroke(); }
+function drawSB(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var t = SB.t, c = cAir(), q = sbP(t), th0 = sbTheta();
+  var sk = g.createLinearGradient(0, 26, 0, 262); sk.addColorStop(0, th.lm ? '#8ec5ff' : '#0b1a33'); sk.addColorStop(1, th.lm ? '#d6ecff' : '#1d3557'); g.fillStyle = sk; g.fillRect(0, 26, W, 236); g.fillStyle = th.lm ? '#9ccf7a' : '#2c4a22'; g.fillRect(0, 262, W, 16);
+  txt('A plane at Mach ' + f(SB.M, 2) + ', ' + f(SB.h, 1) + ' km up (real time; 1 km = 95 px)', 10, 18, p.txt, 12, 'left', true);
+  g.save(); g.beginPath(); g.rect(0, 26, W, 236); g.clip(); g.lineWidth = 1;
+  for (var te = Math.ceil(-12/0.5)*0.5; te <= t; te += 0.5){ var e = sbP(te), R = c*(t - te)*SBS; if (R < 0.5) continue; g.strokeStyle = th.lm ? 'rgba(30,50,90,0.35)' : 'rgba(170,200,255,0.35)'; g.beginPath(); g.arc(SBX(e[0]), SBY(e[1]), R, 0, TAU); g.stroke(); }
+  if (th0){ var L = sbV()*(t + 12)*Math.cos(th0); g.strokeStyle = p.bad; g.lineWidth = 2.5; g.beginPath(); g.moveTo(SBX(q[0]), SBY(q[1])); g.lineTo(SBX(q[0] - L*Math.cos(th0)), SBY(q[1] + L*Math.sin(th0))); g.moveTo(SBX(q[0]), SBY(q[1])); g.lineTo(SBX(q[0] - L*Math.cos(th0)), SBY(q[1] - L*Math.sin(th0))); g.stroke();
+    var xg = q[0] - q[1]/Math.tan(th0); if (xg > -1000){ g.fillStyle = p.bad; g.fillRect(SBX(xg) - 3, 256, 6, 8); lbl('boom heard here now', SBX(xg), 250, p, 'center', true, 9); } }
+  /* the triangle on a reference wavefront */
+  if (SB.tri && th0 && t > SB.ref){ var E = sbP(t - SB.ref), r = c*SB.ref, Tp = [E[0] + r*Math.sin(th0), E[1] - r*Math.cos(th0)]; g.strokeStyle = p.hi; g.lineWidth = 2.5; g.beginPath(); g.arc(SBX(E[0]), SBY(E[1]), r*SBS, 0, TAU); g.stroke();
+    g.strokeStyle = '#ffe14a'; g.lineWidth = 2; g.beginPath(); g.moveTo(SBX(E[0]), SBY(E[1])); g.lineTo(SBX(q[0]), SBY(q[1])); g.lineTo(SBX(Tp[0]), SBY(Tp[1])); g.closePath(); g.stroke();
+    lbl('source: vₛt = ' + f(sbV()*SB.ref/1000, 2) + ' km', (SBX(E[0]) + SBX(q[0]))/2, SBY(E[1]) - 8, p, 'center', true, 10); lbl('wave: v_w t = ' + f(r/1000, 2) + ' km', (SBX(E[0]) + SBX(Tp[0]))/2 - 8, (SBY(E[1]) + SBY(Tp[1]))/2, p, 'right', true, 10); lbl('θ', SBX(q[0]) - 34, SBY(q[1]) + 12, p, 'center', true, 12); g.strokeStyle = '#ffe14a'; g.lineWidth = 1.5; g.strokeRect(SBX(Tp[0]) - 4, SBY(Tp[1]) - 4, 8, 8); }
+  g.restore();
+  jet(SBX(q[0]), SBY(q[1]), p); walker(SBX(SBO[0]), 262, SB.flash > 0 ? p.bad : (th.lm ? '#000' : '#fff')); lbl(SB.flash > 0 ? 'BOOM!' : 'listener', SBX(SBO[0]), 240, p, 'center', true, SB.flash > 0 ? 14 : 10);
+  /* the pressure at the listener */
+  var tm = Math.max(20, SB.boomAt ? SB.boomAt + 4 : 20), dp = sbDp(), dur = sbDur(), pts = [[0, 0]];
+  if (SB.boomAt !== null){ pts.push([SB.boomAt, 0], [SB.boomAt, dp], [SB.boomAt + dur, -dp], [SB.boomAt + dur, 0], [tm, 0]); } else pts.push([tm, 0]);
+  var shown = pts.filter(function(a){ return a[0] <= t; }), u = SB.boomAt !== null ? t - SB.boomAt : -1; shown.push([t, u >= 0 && u <= dur ? dp*(1 - 2*u/dur) : 0]);
+  lineGraph(50, 300, 320, 150, 'extra air pressure at the listener (Pa) against time', [{ d:shown, col:p.bad }], 0, tm, -Math.max(dp, 50)*1.3, Math.max(dp, 50)*1.3, 's', 'Pa', p, t);
+  var zx = 430, zw = 320; if (SB.boomAt !== null){ var zs = -0.05, ze = dur + 0.05, zp = [[zs, 0], [0, 0], [0, dp], [dur, -dp], [dur, 0], [ze, 0]]; lineGraph(zx, 300, zw, 150, 'zoom on the boom: the N-wave (time in ms)', [{ d:SB.t >= SB.boomAt ? zp.map(function(a){ return [a[0]*1000, a[1]]; }) : [], col:p.bad, w:2.5 }], zs*1000, ze*1000, -dp*1.3, dp*1.3, 'ms', 'Pa', p);
+    txt(SB.t >= SB.boomAt ? 'two sudden jumps, ' + f(dur*1000, 0) + ' ms apart: “ba-boom”' : 'not heard yet', zx + 6, 314, p.txt, 10, 'left', true); }
+  else { panel(zx, 300, zw, 150, p); txt('Subsonic: no shock wave, no boom.', zx + 12, 330, p.txt, 12, 'left', true); txt('The sound of the engines reaches the listener', zx + 12, 356, p.dim, 10); txt('before the plane does, and grows gradually.', zx + 12, 372, p.dim, 10); }
+  engine(U.run ? 0.35*sbHeardEngine() : 0); }
+function sbInfo(){ var th0 = sbTheta(), q = sbP(SB.t);
+  var cells = [['speed of sound', f(cAir(), 0) + ' m/s (' + TC + ' °C)'], ['plane speed', f(sbV(), 0) + ' m/s (Mach ' + f(SB.M, 2) + ')'], ['cone half-angle', th0 ? f(th0/DEG, 1) + '°' : 'no cone'], ['height', f(SB.h, 1) + ' km'], ['boom reaches the listener', SB.boomAt !== null ? 't = ' + f(SB.boomAt, 2) + ' s' : 'never'], ['plane ahead of the listener when heard', SB.boomAt !== null ? f(SB.h/Math.tan(th0), 2) + ' km past' : '—'], ['peak overpressure (estimate)', SB.boomAt !== null ? f(sbDp(), 0) + ' Pa' : '—'], ['N-wave duration', SB.boomAt !== null ? f(sbDur()*1000, 0) + ' ms' : '—']];
+  var st = SB.M <= 1 ? 'Below the speed of sound the wavefronts never overlap: the sound runs ahead of the plane and the listener hears it come and go gradually. No boom.' : (SB.t < (SB.boomAt || 0) ? 'The listener hears nothing at all yet, even though the plane may already have passed overhead: the sound is all on the cone behind it.' : 'The cone has swept past: the listener heard the boom, and now hears the engines. The boom is not a one-off event: the cone drags along the ground the whole flight (the boom carpet).');
+  var eq = 'Cone half-angle: <b>sin θ = v<sub>w</sub>/v<sub>s</sub> = 1/M</b> (in the time a wavefront grows by v<sub>w</sub>t, the plane moves v<sub>s</sub>t). The boom arrives when the plane is <b>h/tan θ</b> past the listener. Data: 1/sin θ against v<sub>s</sub> has slope 1/v<sub>w</sub>.';
+  return [cells, st, eq]; }
+var LABB = { title:'Data: the cone angle against the plane’s speed', note:'Choose a supersonic speed, run, pause, and measure the cone half-angle θ (the record reads it with a protractor, ±0.3°). Keep the temperature the same. Plotted as 1/sin θ against v<sub>s</sub>, the points lie on a line through the origin of slope 1/v<sub>w</sub>: work out the speed of sound. The average is v<sub>w</sub> = v<sub>s</sub> sin θ from each record.',
+  xh:'v_s (m/s)', yh:'θ (°)', fx:function(v){ return f(v, 0); }, fy:function(v){ return f(v, 1); }, Xh:'v_s (m/s)', Yh:'1/sin θ', X:function(r){ return r.x; }, Y:function(r){ return 1/Math.sin(r.y*DEG); }, Xn:'v_s', Xu:'m/s', Yn:'1/sin θ', Yu:'', su:'s/m', iu:'', an:'v_w = v_s sin θ', au:'m/s', avg:function(r){ return r.x*Math.sin(r.y*DEG); } };
+var M0 = { label:'SONIC BOOM', runLabel:'Fly', init:sbReset, reset:sbReset, step:sbStep, draw:drawSB, info:sbInfo, lab:LABB, labKey:'boom',
+  beforeRun:function(){ if (sbP(SB.t)[0] > 7700) sbReset(); },
+  hint:function(){ return 'side view · one wavefront drawn every 0.5 s'; },
+  enter:function(){ return 'A plane flies past a listener on the ground. Supersonic: no sound at all, then a sudden boom, then the engines. Tick “sound on” and press Fly.'; },
+  describe:function(){ return 'Side view: a plane flies from left to right at Mach ' + f(SB.M, 2) + ', ' + f(SB.h, 1) + ' km above the ground, leaving circular wavefronts behind it' + (SB.M > 1 ? ', which pile up on a red cone trailing the plane. Where the cone meets the ground a red mark shows where the boom is heard. ' : '. ') + 'A listener stands on the ground. Below, the extra air pressure at the listener against time, and a zoom on the N-shaped boom.'; },
+  record:function(){ if (SB.M <= 1) return 'There is no cone below Mach 1: choose a supersonic speed.'; return { x:+sbV().toFixed(1), y:+(sbTheta()/DEG + 0.3*gauss()).toFixed(1) }; },
+  build:function(){ return ['The plane', row('bM', 'speed (Mach number)', 0.5, 3, 0.05, SB.M, 'Mach ' + f(SB.M, 2)) + row('bH', 'height', 0.4, 2.2, 0.1, SB.h, f(SB.h, 1) + ' km') + sel('bA', 'aircraft', ACS.map(function(a, k){ return [k, a[0]]; }), SB.ac) + tempRow('bT'),
+    'The cone', chk('bR', 'show the triangle on a reference wavefront', SB.tri) + row('bW', 'reference wavefront sent', 2, 12, 1, SB.ref, SB.ref + ' s ago') + sndCtl('the boom, then the engines')]; },
+  wire:function(){ slide('bM', SB, 'M', function(v){ return 'Mach ' + f(v, 2); }, sbReset); slide('bH', SB, 'h', function(v){ return f(v, 1) + ' km'; }, sbReset); on('bA', 'change', function(){ SB.ac = +this.value; }); tempWire('bT', sbReset);
+    on('bR', 'change', function(){ SB.tri = this.checked; }); slide('bW', SB, 'ref', function(v){ return v + ' s ago'; }); sndWire(); } };
+
+/* ══════════ tab 2: a bullet's crack and the muzzle bang ══════════
+   A rifle bullet leaves at about 850 m/s (Mach 2.5). Someone down-range first hears the CRACK of the bullet's own shock cone, then the
+   BANG of the muzzle blast, which travels at v_w from the rifle. A subsonic bullet makes no crack. Slow motion on screen. */
+var BU = { vb:850, d:250, yo:10, t:0, slow:25, tC:null, tM:0, c1:false, c2:false, fl:0 };
+var BUS = 1.15;
+function BUX(x){ return 34 + x*BUS; } function BUY(y){ return 175 - y*BUS; }
+function buP(te){ return [BU.vb*Math.max(te, 0), 0]; }
+function buReset(){ BU.t = 0; BU.c1 = false; BU.c2 = false; var c = cAir(), O = [BU.d, BU.yo], r = firstSound(buP, O, c, 0, 2*BU.d/BU.vb + 0.5); BU.tM = Math.hypot(BU.d, BU.yo)/c; BU.tC = BU.vb > c && r.shock && r.t < BU.tM - 1e-5 ? r.t : null; }
+function buStep(dt){ var t0 = BU.t; BU.t += dt/BU.slow;
+  if (BU.tC !== null && t0 < BU.tC && BU.t >= BU.tC){ BU.c1 = true; nwave(0.0004, 0.9, 9000, 0, 0.12); say('CRACK: the bullet’s shock wave.'); }
+  if (t0 < BU.tM && BU.t >= BU.tM){ BU.c2 = true; blast(0.8, 1800, 0); say('BANG: the muzzle blast, ' + (BU.tC !== null ? f((BU.tM - BU.tC)*1000, 0) + ' ms after the crack.' : 'the only sound, since the bullet is subsonic.')); }
+  if (BU.t > BU.tM + 0.12){ setRun(false); } }
+function drawBU(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var t = BU.t, c = cAir(), b = buP(t);
+  g.fillStyle = th.lm ? '#d9e6c8' : '#1b2616'; g.fillRect(0, 26, W, 252); txt('Top view of a firing range: the bullet’s crack and the muzzle bang (slow motion ×' + BU.slow + ')', 10, 18, p.txt, 12, 'left', true);
+  g.save(); g.beginPath(); g.rect(0, 26, W, 252); g.clip();
+  for (var te = 0; te <= t; te += 0.01){ var e = buP(te), R = c*(t - te)*BUS; if (R < 0.5) continue; g.strokeStyle = th.lm ? 'rgba(40,60,40,0.3)' : 'rgba(200,230,200,0.28)'; g.lineWidth = 1; g.beginPath(); g.arc(BUX(e[0]), BUY(e[1]), R, 0, TAU); g.stroke(); }
+  g.strokeStyle = '#ff9a3c'; g.lineWidth = 3.5; g.beginPath(); g.arc(BUX(0), BUY(0), Math.max(0.5, c*t*BUS), 0, TAU); g.stroke();
+  if (BU.vb > c && t > 0){ var th0 = Math.asin(c/BU.vb), L = BU.vb*t*Math.cos(th0); g.strokeStyle = p.bad; g.lineWidth = 2.5; [-1, 1].forEach(function(sg){ g.beginPath(); g.moveTo(BUX(b[0]), BUY(0)); g.lineTo(BUX(b[0] - L*Math.cos(th0)), BUY(sg*L*Math.sin(th0))); g.stroke(); }); }
+  g.restore();
+  g.fillStyle = '#6b4a2a'; g.fillRect(BUX(0) - 30, BUY(0) - 3, 26, 6); g.fillStyle = '#444'; g.fillRect(BUX(0) - 6, BUY(0) - 2, 8, 4); lbl('rifle', BUX(0) - 14, BUY(0) + 20, p, 'center', true, 10);
+  if (b[0] < 700) { g.fillStyle = '#ffd27a'; g.beginPath(); g.ellipse(BUX(b[0]), BUY(0), 4, 1.8, 0, 0, TAU); g.fill(); }
+  walker(BUX(BU.d), BUY(BU.yo) + 8, BU.c1 || BU.c2 ? p.hi : (th.lm ? '#000' : '#fff')); lbl(BU.c2 ? 'BANG!' : BU.c1 ? 'CRACK!' : 'listener', BUX(BU.d), BUY(BU.yo) - 16, p, 'center', true, BU.c1 || BU.c2 ? 13 : 10);
+  txt('orange: the muzzle blast · red: the bullet’s shock cone', 10, 270, p.dim, 10);
+  /* what the listener hears, against time */
+  var tm = (BU.tM + 0.06)*1000, Ap = [], i; for (i = 0; i <= 400; i++){ var tt = tm*i/400/1000, v = 0; if (BU.tC !== null && tt >= BU.tC && tt < BU.tC + 0.004) v = 1 - 2*(tt - BU.tC)/0.004; if (tt >= BU.tM) v += 0.8*Math.exp(-(tt - BU.tM)/0.02)*Math.cos(TAU*(tt - BU.tM)*90); Ap.push([tt*1000, tt <= t ? v : null]); }
+  lineGraph(50, 300, 470, 150, 'pressure at the listener against time (ms)', [{ d:Ap, col:p.hi, w:1.6 }], 0, tm, -1.2, 1.2, 'ms', '', p, t*1000);
+  if (BU.tC !== null) txt('crack', 50 + BU.tC*1000/tm*470, 316, p.bad, 10, 'center', true); txt('bang', 50 + BU.tM*1000/tm*470 - 18, 316, '#ff9a3c', 10, 'center', true);
+  panel(540, 290, 230, 172, p); txt('crack heard at', 550, 310, p.dim, 10); txt(BU.tC !== null ? f(BU.tC*1000, 1) + ' ms' : 'no crack (subsonic)', 760, 310, p.txt, 12, 'right', true); txt('bang heard at', 550, 334, p.dim, 10); txt(f(BU.tM*1000, 1) + ' ms', 760, 334, p.txt, 12, 'right', true);
+  txt('gap, bang − crack', 550, 358, p.dim, 10); txt(BU.tC !== null ? f((BU.tM - BU.tC)*1000, 1) + ' ms' : '—', 760, 358, p.hi, 14, 'right', true); txt('the bullet flew past ' + f(BU.d/BU.vb*1000, 0) + ' ms after firing', 550, 386, p.dim, 10); txt('speed of sound ' + f(c, 0) + ' m/s', 550, 404, p.dim, 10); txt('“Hear it in real time” plays the', 550, 428, p.dim, 9.5); txt('crack and bang with the true gap.', 550, 442, p.dim, 9.5); }
+function buInfo(){ var c = cAir();
+  var cells = [['bullet speed', BU.vb + ' m/s (Mach ' + f(BU.vb/c, 2) + ')'], ['listener down-range', BU.d + ' m'], ['to the side', BU.yo + ' m'], ['crack heard at', BU.tC !== null ? f(BU.tC*1000, 1) + ' ms' : 'no crack'], ['bang heard at', f(BU.tM*1000, 1) + ' ms'], ['gap', BU.tC !== null ? f((BU.tM - BU.tC)*1000, 1) + ' ms' : '—'], ['cone half-angle', BU.vb > c ? f(Math.asin(c/BU.vb)/DEG, 1) + '°' : '—']];
+  var st = BU.vb > c ? 'The bullet outruns its own sound: its shock cone reaches the listener first, as a sharp crack, and the bang of the muzzle blast arrives later. The farther down-range, the longer the gap, which is used to estimate the distance to the shooter.' : 'The bullet is slower than sound: no shock cone, no crack. The listener hears only the bang (which is why subsonic ammunition is used with silencers).';
+  var eq = 'Bang: <b>t<sub>bang</sub> = r/v<sub>w</sub></b>. Crack (listener close to the line of fire): <b>t<sub>crack</sub> ≈ d/v<sub>b</sub></b>. Gap: <b>Δt ≈ d (1/v<sub>w</sub> − 1/v<sub>b</sub>)</b>. Data: Δt against d has slope 1/v<sub>w</sub> − 1/v<sub>b</sub>.';
+  return [cells, st, eq]; }
+var LABU = { title:'Data: the crack–bang gap against the distance', note:'Keep the bullet speed and the sideways distance small (2 m) and the same and move the listener down-range. Record the gap between crack and bang (±0.3 ms). The slope of Δt against d is 1/v<sub>w</sub> − 1/v<sub>b</sub> (in ms per m). The average is the speed of sound worked out from each record: v<sub>w</sub> = 1/(Δt/d + 1/v<sub>b</sub>).',
+  xh:'d (m)', yh:'Δt (ms)', fx:function(v){ return f(v, 0); }, fy:function(v){ return f(v, 1); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'d', Xu:'m', Yn:'Δt', Yu:'ms', su:'ms per m', iu:'ms', an:'speed of sound', au:'m/s', avg:function(r){ return 1/(r.y/1000/r.x + 1/r.vb); } };
+var M1 = { label:'BULLET CRACK', runLabel:'Fire', init:buReset, reset:buReset, step:buStep, draw:drawBU, info:buInfo, lab:LABU, labKey:'bullet',
+  beforeRun:function(){ if (BU.t > 0) buReset(); },
+  hint:function(){ return 'top view · 100 m = 115 px'; },
+  enter:function(){ return 'A supersonic bullet: down-range you hear its crack before the bang of the shot. Press Fire.'; },
+  describe:function(){ return 'Top view of a range: a rifle on the left fires to the right. An orange circle, the muzzle blast, spreads from the rifle; the bullet drags a red shock cone that runs ahead of it. A listener stands ' + BU.d + ' m down-range and ' + BU.yo + ' m to the side. Below, the pressure at the listener against time, with the crack and the bang, and their times.'; },
+  record:function(){ if (BU.tC === null) return 'No crack: make the bullet supersonic.'; return { x:BU.d, y:+((BU.tM - BU.tC)*1000 + 0.3*gauss()).toFixed(1), vb:BU.vb }; },
+  build:function(){ return ['The shot', row('uV', 'bullet speed', 250, 1000, 10, BU.vb, BU.vb + ' m/s') + row('uD', 'listener down-range', 30, 560, 10, BU.d, BU.d + ' m') + row('uY', 'listener to the side', 2, 60, 1, BU.yo, BU.yo + ' m') + tempRow('uT'),
+    'Listening', sndCtl('the crack and the bang') + brow(btn('uP', 'Hear it in real time')) + note('In slow motion the sounds play when they reach the listener; “Hear it in real time” plays them with the true gap.')]; },
+  wire:function(){ slide('uV', BU, 'vb', function(v){ return v + ' m/s'; }, buReset); slide('uD', BU, 'd', function(v){ return v + ' m'; }, buReset); slide('uY', BU, 'yo', function(v){ return v + ' m'; }, buReset); tempWire('uT', buReset); sndWire();
+    on('uP', 'click', function(){ if (!AU.on){ AU.on = true; el('aSnd').checked = true; } auInit(); if (BU.tC !== null) nwave(0.0004, 0.9, 9000, 0.05, 0.12); blast(0.8, 1800, 0.05 + BU.tM - (BU.tC !== null ? BU.tC : BU.tM)); say(BU.tC !== null ? 'Crack, then bang ' + f((BU.tM - BU.tC)*1000, 0) + ' ms later.' : 'Only the bang.'); }); } };
+
+/* ══════════ tab 3: the wake of a boat ══════════
+   Shallow water (depth h): waves travel at sqrt(g h) whatever their wavelength, like sound, so a boat faster than that leaves a
+   Mach-like V with sin(theta) = sqrt(g h)/v_s. Deep water: waves are dispersive (long waves are faster), and the wake keeps the same
+   half-angle, 19.47 deg (Kelvin), at every speed; only its wavelength, 2 pi v^2/g, changes. Crests: x = -a cos t (1 + sin^2 t),
+   y = a cos^2 t sin t, a = n lambda. */
+var WK = { v:8, deep:true, h:2, t:0 }, GR = 9.81;
+function wkC(){ return Math.sqrt(GR*WK.h); }
+function wkTheta(){ if (WK.deep) return Math.asin(1/3); return WK.v > wkC() ? Math.asin(wkC()/WK.v) : null; }
+function wkScale(){ if (WK.deep){ var lam = TAU*WK.v*WK.v/GR; return clamp(95/lam, 0.25, 8); } return 2.2; }
+function wkStep(dt){ WK.t += dt; }
+function drawWK(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var t = WK.t, s = wkScale(), bx = 640, by = 152, th0 = wkTheta();
+  g.fillStyle = th.lm ? '#7fb8d8' : '#0b3550'; g.fillRect(0, 26, W, 252); txt('Top view: the wake of a speedboat in ' + (WK.deep ? 'deep water' : 'shallow water, ' + WK.h + ' m deep'), 10, 18, p.txt, 12, 'left', true);
+  g.save(); g.beginPath(); g.rect(0, 26, W, 252); g.clip();
+  /* drifting flecks show the water moving past the boat */
+  var r = rng(4); g.fillStyle = 'rgba(255,255,255,0.18)'; for (var i=0; i<70; i++){ var xx = ((r()*W*2 - t*WK.v*s) % W + W) % W; g.fillRect(xx, 26 + r()*252, 6, 1); }
+  if (WK.deep){ var lam = TAU*WK.v*WK.v/GR; for (var n = 1; n <= 9; n++){ var a = n*lam*s; if (a > 900) break; g.strokeStyle = 'rgba(230,245,255,' + clamp(0.85 - n*0.07, 0.2, 0.85) + ')'; g.lineWidth = 2; g.beginPath(); for (var k = -60; k <= 60; k++){ var tt = k/60*Math.PI/2, X = bx - a*Math.cos(tt)*(1 + Math.pow(Math.sin(tt), 2)), Y = by + a*Math.pow(Math.cos(tt), 2)*Math.sin(tt); if (k === -60) g.moveTo(X, Y); else g.lineTo(X, Y); } g.stroke(); } }
+  else { var c = wkC(); for (var te = 0; te < 60; te += 0.5){ var age = (t % 0.5) + te, R = c*age*s, X0 = bx - WK.v*age*s; if (X0 + R < 0) break; g.strokeStyle = 'rgba(230,245,255,' + clamp(0.8 - age/40, 0.12, 0.8) + ')'; g.lineWidth = 1.3; g.beginPath(); g.arc(X0, by, R, 0, TAU); g.stroke(); } }
+  if (th0){ var L = 700; g.strokeStyle = p.hi; g.setLineDash([6, 5]); g.lineWidth = 1.5; [-1, 1].forEach(function(sg){ g.beginPath(); g.moveTo(bx, by); g.lineTo(bx - L*Math.cos(th0), by + sg*L*Math.sin(th0)); g.stroke(); }); g.setLineDash([]);
+    g.strokeStyle = p.hi; g.beginPath(); g.arc(bx, by, 90, Math.PI - th0, Math.PI); g.stroke(); lbl('θ = ' + f(th0/DEG, 1) + '°', bx - 104, by - 18, p, 'right', true, 11); }
+  g.restore();
+  g.save(); g.translate(bx, by); g.fillStyle = '#f4f4f4'; g.beginPath(); g.moveTo(16, 0); g.lineTo(4, -6); g.lineTo(-14, -6); g.lineTo(-14, 6); g.lineTo(4, 6); g.closePath(); g.fill(); g.fillStyle = '#d02020'; g.fillRect(-6, -3, 6, 6); g.restore(); arrow(bx + 22, by - 18, bx + 52, by - 18, '#fff', 2, 6); lbl(WK.v + ' m/s', bx + 36, by - 26, p, 'center', true, 10);
+  var sbar = s*(WK.deep ? Math.pow(10, Math.floor(Math.log10(120/s))) : 50); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(W - 20 - sbar, 268); g.lineTo(W - 20, 268); g.stroke(); txt((WK.deep ? Math.pow(10, Math.floor(Math.log10(120/s))) : 50) + ' m', W - 20 - sbar/2, 262, '#fff', 9, 'center');
+  /* the wake angle against speed */
+  var cur = [], mach = [], kel = []; for (var v = 0.5; v <= 20; v += 0.25){ kel.push([v, 19.47]); var cc = wkC(); mach.push([v, v > cc ? Math.asin(cc/v)/DEG : null]); }
+  lineGraph(50, 300, 400, 150, 'wake half-angle θ (°) against boat speed', [{ d:kel, col:p.field, w:2, dash:WK.deep ? [] : [4, 4] }, { d:mach, col:p.hi, w:2, dash:WK.deep ? [4, 4] : [] }], 0, 20, 0, 90, 'm/s', '°', p, WK.v);
+  txt('blue: deep water (Kelvin, 19.5° always)', 56, 316, p.field, 10, 'left', true); txt('orange: shallow water, ' + WK.h + ' m: sin θ = √(gh)/v', 56, 330, p.hi, 10, 'left', true);
+  panel(470, 290, 300, 172, p); txt(WK.deep ? 'Deep water' : 'Shallow water', 480, 310, p.txt, 12, 'left', true); txt('wave speed ' + (WK.deep ? 'depends on wavelength' : '√(gh) = ' + f(wkC(), 2) + ' m/s'), 480, 330, p.dim, 10);
+  txt('wake half-angle: ' + (th0 ? f(th0/DEG, 1) + '°' : 'no V (boat slower than the waves)'), 480, 352, p.txt, 11, 'left', true); if (WK.deep) txt('wavelength of the waves behind: ' + f(TAU*WK.v*WK.v/GR, 1) + ' m', 480, 372, p.dim, 10);
+  txt(WK.deep ? 'Faster boat: longer waves, same angle.' : 'Faster boat: narrower V, like a Mach cone.', 480, 400, p.dim, 10); txt(WK.deep ? 'Unlike sound, deep-water waves are dispersive.' : 'Shallow-water waves all travel at the same speed,', 480, 416, p.dim, 10); txt(WK.deep ? 'Their crests make the Kelvin pattern.' : 'just like sound: a true “shock” wake.', 480, 432, p.dim, 10); }
+function wkInfo(){ var th0 = wkTheta();
+  var cells = [['boat speed', WK.v + ' m/s (' + f(WK.v*1.944, 1) + ' knots)'], ['water', WK.deep ? 'deep' : WK.h + ' m deep'], ['wave speed', WK.deep ? 'g/ω: depends on the wavelength' : f(wkC(), 2) + ' m/s'], ['wake half-angle', th0 ? f(th0/DEG, 1) + '°' : 'no V'], ['transverse wavelength', WK.deep ? f(TAU*WK.v*WK.v/GR, 1) + ' m' : '—'], ['Froude number v/√(gh)', WK.deep ? '—' : f(WK.v/wkC(), 2)]];
+  var st = WK.deep ? 'In deep water the wake looks like a shock cone, but its half-angle stays at 19.5° whatever the speed: deep-water waves are dispersive, so the simple Mach construction does not apply. The boat’s speed only sets the wavelength.' : (th0 ? 'In shallow water every wave travels at √(gh), so the boat outruns its own waves just as a supersonic plane outruns its sound: a V of half-angle sin θ = √(gh)/v.' : 'The boat is slower than the shallow-water waves (√(gh) = ' + f(wkC(), 2) + ' m/s): they run ahead of it, and no V forms.');
+  var eq = 'Shallow water: wave speed <b>v<sub>w</sub> = √(g h)</b>, wake <b>sin θ = v<sub>w</sub>/v<sub>s</sub></b>. Deep water: <b>sin θ = 1/3, θ = 19.47°</b> (Kelvin), wavelength <b>λ = 2π v<sub>s</sub>²/g</b>. Data: sin θ against 1/v<sub>s</sub> has slope √(gh) in shallow water, and slope 0 in deep water.';
+  return [cells, st, eq]; }
+var LABW = { title:'Data: the wake angle against the boat’s speed', note:'Measure the wake half-angle (±0.3°) for several speeds. In shallow water, sin θ against 1/v<sub>s</sub> is a line through the origin of slope √(gh): work out the depth. In deep water the points stay at sin θ = 1/3 whatever the speed. The average is the wave speed v<sub>s</sub> sin θ of each record.',
+  xh:'v_s (m/s)', yh:'θ (°)', fx:function(v){ return f(v, 2); }, fy:function(v){ return f(v, 1); }, Xh:'1/v_s (s/m)', Yh:'sin θ', X:function(r){ return 1/r.x; }, Y:function(r){ return Math.sin(r.y*DEG); }, Xn:'1/v_s', Xu:'s/m', Yn:'sin θ', Yu:'', su:'m/s', iu:'', an:'v_s sin θ', au:'m/s', avg:function(r){ return r.x*Math.sin(r.y*DEG); } };
+var M2 = { label:'BOAT WAKE', runLabel:'Run', init:function(){}, reset:function(){ WK.t = 0; }, step:wkStep, draw:drawWK, info:wkInfo, lab:LABW, labKey:'wake', autoRun:true,
+  hint:function(){ return 'top view from above the boat · the water moves past'; },
+  enter:function(){ return 'A boat’s wake looks like a shock cone. In shallow water it is one; in deep water its angle never changes. Compare the two.'; },
+  describe:function(){ var th0 = wkTheta(); return 'Top view of water with a speedboat on the right heading right at ' + WK.v + ' m/s. Behind it, ' + (WK.deep ? 'the feathered Kelvin wake pattern of curved crests' : 'circular waves spreading from where the boat has been') + (th0 ? ', inside a V with dashed edges at ' + f(th0/DEG, 1) + ' degrees.' : ', with no V.') + ' Below, a graph of the wake half-angle against speed for deep and shallow water.'; },
+  record:function(){ var th0 = wkTheta(); if (!th0) return 'There is no V to measure: make the boat faster than the waves.'; return { x:WK.v, y:+(th0/DEG + 0.3*gauss()).toFixed(1) }; },
+  build:function(){ return ['The boat and the water', row('wV', 'boat speed', 1, 20, 0.5, WK.v, WK.v + ' m/s') + chk('wD', 'deep water', WK.deep) + row('wH', 'depth (shallow water)', 0.3, 5, 0.1, WK.h, WK.h + ' m'),
+    'Notes', note('Shallow means much shallower than the wavelength, like a lake edge or a canal. A real boat in water of moderate depth gives something in between.')]; },
+  wire:function(){ slide('wV', WK, 'v', function(v){ return v + ' m/s'; }); on('wD', 'change', function(){ WK.deep = this.checked; }); slide('wH', WK, 'h', function(v){ return v + ' m'; }); } };
+
+/* ══════════ tab 4: Cherenkov light ══════════
+   In water, light travels at c/n (n = 1.33). An electron from a reactor or a cosmic ray can move faster than that (but never faster
+   than c). Its electromagnetic "wake" piles up on a cone: the blue Cherenkov glow. Light leaves at angle theta_c to the particle's
+   path with cos(theta_c) = 1/(n beta); the cone's half-angle is 90 deg - theta_c. Only above beta = 1/n. On screen c/n = 120 px/s. */
+var CK = { b:0.9, med:0, t:0 }, MED = [['water', 1.33], ['glass', 1.5], ['diamond', 2.42], ['air', 1.0003]];
+function ckN(){ return MED[CK.med][1]; }
+function ckP(te){ return [40 + CK.b*ckN()*120*te, 152]; }
+function ckStep(dt){ CK.t += dt; if (ckP(CK.t)[0] > 740){ CK.t = 0; } }
+function drawCK(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var t = CK.t, n = ckN(), q = ckP(t), bn = CK.b*n;
+  g.fillStyle = th.lm ? '#20304a' : '#030812'; g.fillRect(0, 26, W, 252); txt('An electron at ' + f(CK.b, 4) + 'c in ' + MED[CK.med][0] + ' (n = ' + n + '): light in it travels at c/n', 10, 18, p.txt, 12, 'left', true);
+  g.save(); g.beginPath(); g.rect(0, 26, W, 252); g.clip();
+  for (var te = 0; te <= t; te += 0.12){ var e = ckP(te), R = 120*(t - te); g.strokeStyle = 'rgba(120,170,255,' + clamp(0.6 - R/900, 0.1, 0.6) + ')'; g.lineWidth = 1; g.beginPath(); g.arc(e[0], e[1], Math.max(R, 0.5), 0, TAU); g.stroke(); }
+  if (bn > 1){ var al = Math.asin(1/bn), L = (q[0] - 40)*Math.cos(al); [-1, 1].forEach(function(sg){ var x2 = q[0] - L*Math.cos(al), y2 = q[1] + sg*L*Math.sin(al), gr = g.createLinearGradient(q[0], q[1], x2, y2); gr.addColorStop(0, 'rgba(120,200,255,0.95)'); gr.addColorStop(1, 'rgba(60,120,255,0.2)'); g.strokeStyle = gr; g.lineWidth = 5; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(x2, y2); g.stroke();
+      for (var k = 1; k <= 3; k++){ var mx = q[0] - L*k/4*Math.cos(al), my = q[1] + sg*L*k/4*Math.sin(al), tc = Math.PI/2 - al; arrow(mx, my, mx + 26*Math.cos(tc), my + sg*26*Math.sin(tc), '#9fd0ff', 1.5, 5); } });
+    lbl('light leaves at θc = ' + f(Math.acos(1/bn)/DEG, 1) + '° to the path', q[0] - 160, 52, p, 'center', true, 10); }
+  g.restore();
+  var gl = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], 10); gl.addColorStop(0, '#fff'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.beginPath(); g.arc(q[0], q[1], 10, 0, TAU); g.fill(); arrow(q[0] + 8, q[1], q[0] + 30, q[1], '#fff', 1.5, 5); lbl('e⁻', q[0], q[1] - 14, p, 'center', true, 11);
+  /* the angle against speed */
+  var cv1 = []; for (var b = 0.3; b <= 1; b += 0.005){ cv1.push([b, b*n > 1 ? Math.acos(1/(b*n))/DEG : null]); }
+  lineGraph(50, 300, 400, 150, 'emission angle θc (°) against β = v/c, in ' + MED[CK.med][0], [{ d:cv1, col:'#7fb8ff' }], 0.3, 1, 0, 70, '', '°', p, CK.b); txt('threshold β = 1/n = ' + f(1/n, 4), 56, 316, p.dim, 10);
+  var gam = 1/Math.sqrt(1 - CK.b*CK.b), gth = 1/Math.sqrt(1 - 1/(n*n)); panel(470, 290, 300, 172, p); txt(bn > 1 ? 'Cherenkov light!' : 'No light: slower than c/n', 480, 310, bn > 1 ? '#7fb8ff' : p.dim, 13, 'left', true);
+  txt('speed of light in ' + MED[CK.med][0] + ': ' + f(1/n, 3) + 'c', 480, 334, p.dim, 10); txt('electron: ' + f(CK.b, 4) + 'c', 480, 352, p.dim, 10); txt('its kinetic energy: ' + sig(0.511*(gam - 1), 3) + ' MeV', 480, 370, p.dim, 10); txt('needed for the glow: ' + sig(0.511*(gth - 1), 3) + ' MeV', 480, 388, p.dim, 10);
+  txt('cos θc = 1/(nβ)  ·  cone half-angle = 90° − θc', 480, 414, p.txt, 10, 'left', true); txt('The blue glow of reactor pools; neutrino and', 480, 436, p.dim, 9.5); txt('cosmic-ray detectors measure β from θc.', 480, 450, p.dim, 9.5); }
+function ckInfo(){ var n = ckN(), bn = CK.b*n;
+  var cells = [['medium', MED[CK.med][0] + ' (n = ' + n + ')'], ['speed of light in it', f(1/n, 4) + 'c'], ['electron speed', f(CK.b, 4) + 'c'], ['threshold', 'β > ' + f(1/n, 4)], ['emission angle θc', bn > 1 ? f(Math.acos(1/bn)/DEG, 1) + '°' : 'none'], ['cone half-angle', bn > 1 ? f(Math.asin(1/bn)/DEG, 1) + '°' : '—']];
+  var st = bn > 1 ? 'Nothing goes faster than light in a vacuum, but the electron is faster than light in ' + MED[CK.med][0] + '. The light it shakes out of the atoms piles up on a cone, like a sonic boom made of light: the blue Cherenkov glow.' : 'The electron is slower than light in ' + MED[CK.med][0] + ': the wavefronts never overlap and cancel out. No glow.';
+  var eq = 'Light in the medium: <b>v<sub>w</sub> = c/n</b>. Cone: <b>sin(half-angle) = v<sub>w</sub>/v = 1/(nβ)</b>, the same rule as for sound; light leaves at <b>cos θ<sub>c</sub> = 1/(nβ)</b>. Data: cos θ<sub>c</sub> against 1/β has slope 1/n.';
+  return [cells, st, eq]; }
+var LABC = { title:'Data: the Cherenkov angle against the speed', note:'Keep the medium the same. For several speeds above the threshold, record the emission angle θ<sub>c</sub> measured by the detector (±0.3°). cos θ<sub>c</sub> against 1/β is a line through the origin of slope 1/n: work out the refractive index. The average is n = 1/(β cos θ<sub>c</sub>) from each record.',
+  xh:'β', yh:'θc (°)', fx:function(v){ return f(v, 4); }, fy:function(v){ return f(v, 1); }, Xh:'1/β', Yh:'cos θc', X:function(r){ return 1/r.x; }, Y:function(r){ return Math.cos(r.y*DEG); }, Xn:'1/β', Xu:'', Yn:'cos θc', Yu:'', su:'', iu:'', an:'n = 1/(β cos θc)', au:'', avg:function(r){ return 1/(r.x*Math.cos(r.y*DEG)); } };
+var M3 = { label:'CHERENKOV LIGHT', runLabel:'Run', init:function(){}, reset:function(){ CK.t = 0; }, step:ckStep, draw:drawCK, info:ckInfo, lab:LABC, labKey:'cherenkov', autoRun:true,
+  hint:function(){ return 'side view · light slowed to 120 px/s on screen'; },
+  enter:function(){ return 'A shock wave of light: an electron faster than light in water gives off the blue Cherenkov glow on a cone.'; },
+  describe:function(){ var bn = CK.b*ckN(); return 'An electron moves from left to right through ' + MED[CK.med][0] + ', leaving circular light wavefronts behind it' + (bn > 1 ? ', which pile up on a glowing blue cone, with small arrows showing the direction the light leaves.' : ' that never overlap: no cone.') + ' Below, a graph of the emission angle against the speed, and a panel of numbers.'; },
+  record:function(){ var bn = CK.b*ckN(); if (bn <= 1) return 'No Cherenkov light: make the electron faster than c/n.'; return { x:CK.b, y:+(Math.acos(1/bn)/DEG + 0.3*gauss()).toFixed(1) }; },
+  build:function(){ return ['The electron', row('cB', 'speed β = v/c', 0.3, 0.9999, 0.0001, CK.b, f(CK.b, 4) + 'c') + sel('cM', 'medium', MED.map(function(m, k){ return [k, m[0] + ' (n = ' + m[1] + ')']; }), CK.med), 'Notes', note('In air (n = 1.0003) the electron must reach 0.9997c: Cherenkov light in air is faint and very narrow, used by gamma-ray telescopes.')]; },
+  wire:function(){ slide('cB', CK, 'b', function(v){ return f(v, 4) + 'c'; }, function(){ CK.t = 0; }); on('cM', 'change', function(){ CK.med = +this.value; CK.t = 0; }); } };
+var MODS = [M0, M1, M2, M3];
+function saveExtra(){ return null; }
+var QS = [
+ [0, 'Sonic boom', [['Fly at Mach 1.6 with sound on. When does the listener hear the plane? Where is the plane at that moment?', 'Watch the red mark where the cone meets the ground.'],
+   ['Many people think the boom happens only once, when the plane “breaks the sound barrier”. Use the simulation to explain why that is wrong.', 'The cone trails the plane for as long as it is supersonic.'],
+   ['Show the triangle on a reference wavefront. Use it to prove that sin θ = v<sub>w</sub>/v<sub>s</sub>.', 'Right angle where the cone touches the wavefront.'],
+   ['Fly at Mach 0.9. Is there a boom? Describe what the listener hears instead.', 'The wavefronts never overlap.'],
+   ['Record the cone angle for at least six speeds and find the speed of sound. Repeat at −50 °C (the temperature at cruising altitude). What changes?', 'v<sub>w</sub> = 331√(1 + T/273) m/s.']]],
+ [1, 'Bullet crack', [['Fire with the listener 250 m down-range. Which sound arrives first, and why?', 'Compare the bullet’s speed with the speed of sound.'],
+   ['Lower the bullet speed below 340 m/s. What happens to the crack? Why do silenced rifles use subsonic bullets?', 'No shock cone below v<sub>w</sub>.'],
+   ['Record the crack–bang gap for at least six distances. Use the slope to find the speed of sound.', 'Δt = d (1/v<sub>w</sub> − 1/v<sub>b</sub>).'],
+   ['Soldiers estimate the distance to a hidden shooter from the crack–bang gap. Explain how, and estimate the distance for a gap of 0.5 s.', 'd = Δt/(1/v<sub>w</sub> − 1/v<sub>b</sub>).']]],
+ [2, 'Boat wake', [['Untick deep water (2 m deep). Increase the boat’s speed from 3 to 15 m/s. How does the V change? Compare with the sonic boom.', 'sin θ = √(gh)/v.'],
+   ['Now tick deep water and repeat. What stays the same, and what changes?', 'Watch the wavelength and the dashed lines.'],
+   ['Record the wake angle at several speeds in shallow water and find the depth from the slope.', 'slope = √(gh).'],
+   ['Why does the simple Mach construction work for sound and shallow water, but not for deep water?', 'In deep water, long waves travel faster than short ones (dispersion).']]],
+ [3, 'Cherenkov light', [['Nothing can travel faster than light. How can an electron give off a “light boom”?', 'Compare the electron’s speed with c/n, not c.'],
+   ['Find the threshold speed in water, glass and diamond. Which medium glows most easily?', 'β > 1/n.'],
+   ['Record the emission angle for at least six speeds in one medium and use the slope to find its refractive index.', 'cos θc = 1/(nβ).'],
+   ['The half-angle of the Cherenkov cone obeys the same rule as the sonic boom. Write both rules side by side and identify v<sub>w</sub> and v<sub>s</sub> in each.', 'For light in the medium, v<sub>w</sub> = c/n.']]]];
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('swPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('swCtlT').textContent = b[0]; el('swCtl').innerHTML = b[1]; el('swCtl2T').textContent = b[2]; el('swCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('swLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('swLabT').textContent = LAB.title; el('swLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('swRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('swStatus').textContent = r[1]; el('swEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('swT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('swLab').textContent = M.label; cv.style.touchAction = M.touch ? 'none' : ''; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); if (typeof hiQ === 'function') hiQ(); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('swT' + i, 'click', function(){ tab(i); }); })(k0);
+on('swPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('swRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('swSpd', 'input', function(){ U.spd = +this.value; el('swSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('swLbl', 'change', function(){ U.lbl = this.checked; });
+on('swDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('sw_hc'), th.hc); ROOT.classList.toggle(cls('sw_lm'), th.lm); ROOT.classList.toggle(cls('sw_fs1'), th.fs === 1); ROOT.classList.toggle(cls('sw_fs2'), th.fs === 2);
+  [['hc', 'swBtnHC'], ['lm', 'swBtnLM'], ['cb', 'swBtnCB'], ['nr', 'swBtnNR'], ['fs', 'swBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('sw_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('swBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('swBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('swNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'swBtnHC'], ['lm', 'swBtnLM'], ['cb', 'swBtnCB'], ['nr', 'swBtnNR'], ['fs', 'swBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('swDescBtn', 'click', function(){ var d = el('swDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('swHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+if (typeof QS !== 'undefined'){ var qh = '', qcnt = 0; QS.forEach(function(G){ var st = qcnt + 1; qcnt += G[2].length; qh += '<div class="' + cls('sw_qgrp') + '" data-tab="' + G[0] + '"><h4>' + G[1] + '</h4><ol class="' + cls('sw_ql') + '" start="' + st + '">' + G[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('swQ').innerHTML = qh; el('swQBox').style.display = ''; }
+function hiQ(){ if (typeof QS === 'undefined') return; [].forEach.call(el('swQ').querySelectorAll('[data-tab]'), function(d){ d.classList.toggle(cls('sw_qcur'), +d.getAttribute('data-tab') === U.tab); }); }
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('swRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

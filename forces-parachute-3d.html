@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Forces: The Parachute Jump</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, parachute, skydiving, free fall, air resistance, drag, terminal speed, terminal velocity, free-body diagram, Newton's laws, 3D, data collection">
+<meta name="description" content="A 3D parachute jump: balanced forces in the plane, free fall, terminal speed, opening the parachute, landing; free-body diagram, graphs and data collection.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div id="pcRoot" class="pc_root" role="region" aria-label="Parachute jump in 3D: forces, free-body diagram, air resistance, terminal speed, opening the parachute and landing">
+<div class="pc_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="pc_a11ybtn" id="pcBtnHC" onclick="pcSim.theme('hc')" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="pc_a11ybtn" id="pcBtnLM" onclick="pcSim.theme('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="pc_a11ybtn" id="pcBtnCB" onclick="pcSim.theme('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="pc_a11ybtn pc_a11yon" id="pcBtnNR" onclick="pcSim.theme('nr')" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="pc_header"><p class="pc_h1">The Parachute Jump</p><p class="pc_sub">weight &middot; air resistance &middot; terminal speed &middot; opening the parachute &middot; landing</p></div>
+<div class="pc_diag"><div class="pc_dlabel"><b id="pcLab">IN THE PLANE</b><span id="pcHint"></span></div>
+<canvas id="pcCv" width="780" height="440" tabindex="0" role="img" aria-label="A three-dimensional view of the parachutist: in the plane, falling, under the open parachute and landing, with force arrows, an altimeter on the right and streaks of air showing the speed. Drag, or use the arrow keys, to turn the view; plus and minus zoom; J jumps, O opens the parachute, P pauses." aria-describedby="pcStatus"></canvas></div>
+<div class="pc_status" id="pcStatus"></div>
+<div class="pc_phys" id="pcPhys" role="region" aria-label="The physics of this part of the jump" hidden><div class="pc_physhdr"><b id="pcPhysT">The physics</b><button type="button" class="pc_btn" id="pcPhysX">Hide</button></div><div id="pcPhysB"></div></div>
+<div class="pc_bbar">
+<button type="button" class="pc_btn" id="pcStand">1. Stand at the door</button>
+<button type="button" class="pc_btn pc_main" id="pcJump">2. Jump!</button>
+<button type="button" class="pc_btn pc_main" id="pcOpen">3. Open the parachute</button>
+<button type="button" class="pc_btn" id="pcReset">Start again</button>
+</div>
+<div class="pc_bbar">
+<button type="button" class="pc_btn pc_btnon" id="pcPlay">&#10073;&#10073; Pause</button>
+<label>time speed <input type="range" id="pcSpd" min="0.1" max="20" step="0.1" value="2" style="width:110px"> <span id="pcSpdV">2.0&times;</span></label>
+<label><input type="checkbox" id="pcFor" checked> force arrows</label>
+<button type="button" class="pc_btn" id="pcVStd">Standard view</button>
+<button type="button" class="pc_btn" id="pcVSide">Side view</button>
+<button type="button" class="pc_btn" id="pcZin" aria-label="Zoom in">+</button>
+<button type="button" class="pc_btn" id="pcZout" aria-label="Zoom out">&minus;</button>
+<button type="button" class="pc_btn" id="pcDsc" aria-pressed="false">Describe &amp; explain</button>
+</div>
+<div class="pc_two">
+<div class="pc_panel"><div class="pc_ptitle">Free-body diagram</div><canvas id="pcFbd" width="300" height="300" role="img" aria-label="Free-body diagram of the parachutist: the weight, the air resistance, the normal force when supported, the net force, and the velocity. The values are listed in the readout."></canvas></div>
+<div class="pc_panel"><div class="pc_ptitle pc_gtitle"><span>Graph against time</span><span class="pc_gbtns" id="pcGB" role="group" aria-label="Quantity to graph"><button type="button" data-g="y" aria-pressed="true">height</button><button type="button" data-g="v" aria-pressed="false">velocity</button><button type="button" data-g="a" aria-pressed="false">acceleration</button></span></div><canvas id="pcGr" width="470" height="300" role="img" aria-label="Graph against time of the height, the vertical velocity or the vertical acceleration of the parachutist, with the parts of the jump coloured along the bottom and the recorded measurements as dots."></canvas></div>
+</div>
+<div class="pc_read" id="pcRead" aria-label="Readout"></div>
+<div class="pc_panels"><div class="pc_panel"><div class="pc_ptitle">The parachutist</div><div class="pc_pbody" id="pcCtl1"></div></div>
+<div class="pc_panel"><div class="pc_ptitle">The jump and the air</div><div class="pc_pbody" id="pcCtl2"></div></div></div>
+<div class="pc_eqs" id="pcEq"></div>
+<div id="pcNar" class="pc_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="pc_lab" role="region" aria-label="Data collection">
+<div class="pc_ptitle">Data collection</div>
+<div class="pc_labbody">
+<div class="pc_brow pc_dsb" id="pcDS" role="group" aria-label="Data set"><b>Data set:</b><button type="button" class="pc_btn" data-ds="run" aria-pressed="true">1. During the jump</button><button type="button" class="pc_btn" data-ds="sum" aria-pressed="false">2. Summary of each jump</button></div>
+<div class="pc_brow" id="pcRunCtl"><label class="pc_chk"><input type="checkbox" id="pcAuto" checked> record during the jump, every</label><select class="pc_sel pc_selsm" id="pcAutoDt" aria-label="Time between measurements"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="2">2 s</option><option value="5">5 s</option></select></div>
+<div class="pc_brow"><button type="button" class="pc_btn" id="pcUndo">Delete the last row</button><button type="button" class="pc_btn" id="pcClr">Clear this data set</button><button type="button" class="pc_btn" id="pcCsv">&#11015; Download as CSV</button></div>
+<p class="pc_note" id="pcDSnote"></p>
+<div class="pc_brow"><label class="pc_ctrlname" for="pcYsel">graph</label><select class="pc_sel pc_selsm" id="pcYsel" aria-label="Quantity on the vertical axis"></select><span class="pc_ctrlname">against</span><select class="pc_sel pc_selsm" id="pcX" aria-label="Quantity on the horizontal axis"></select></div>
+<div class="pc_brow"><label class="pc_chk"><input type="checkbox" id="pcFitOn"> show the linear fit</label><span id="pcFitRng" class="pc_brow"><span class="pc_ctrlname">fit only where the horizontal value is from</span><input type="number" class="pc_num" id="pcFx1" aria-label="Fit from" placeholder="start"><span class="pc_ctrlname">to</span><input type="number" class="pc_num" id="pcFx2" aria-label="Fit to" placeholder="end"><span class="pc_note">(empty = all rows)</span></span></div>
+<div class="pc_labgrid"><div class="pc_tbl" id="pcTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="pc_lgr" id="pcLg" width="400" height="250" role="img" aria-label="Graph of the recorded data as points; with the fit on, the best-fit line, solid over the fitted data and dashed where it is extended across the whole graph, and points outside the fit range hollow"></canvas></div>
+<div class="pc_fit" id="pcFit" aria-live="polite"></div>
+<div class="pc_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="pc_btn" id="pcSSlope">slope &plusmn; uncertainty</button><button type="button" class="pc_btn" id="pcSInt">intercept &plusmn; uncertainty</button><button type="button" class="pc_btn" id="pcSAvg">average &plusmn; std. deviation</button><button type="button" class="pc_btn" id="pcSData">the data</button></div>
+<div class="pc_msg" id="pcLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="pc_qwrap" role="region" aria-labelledby="pcQh">
+<div class="pc_qhead"><b id="pcQh">Explore: questions to investigate</b></div>
+<p class="pc_note">Use the simulation to answer each question. The questions for the part of the jump you are in are highlighted. Open a hint only after you have tried.</p>
+<div id="pcQ"></div>
+</div>
+<div class="pc_descwrap">
+<button type="button" class="pc_descbtn" id="pcDescBtn" aria-expanded="false" aria-controls="pcDesc" onclick="pcSim.toggleDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="pc_desc" id="pcDesc" role="region" aria-labelledby="pcDescBtn" style="display:none">
+<p>Two forces act on a parachutist in the air: the <b>weight</b> `W = m g`, straight down, and the <b>air resistance</b> (drag), opposite to the velocity relative to the air. At the speeds of a jump the drag grows with the square of the speed:</p>
+<p class="pc_eq">`F_D = 1/2 rho C A v^2`,</p>
+<p>where `rho` is the density of the air, `A` the area facing the airflow and `C` the drag coefficient (about 0.7 for a body falling belly down, about 1.3 for a round parachute). Newton's second law for the vertical motion, taking down as positive, is `m a = m g - F_D`.</p>
+<p><b>1. In the plane.</b> Sitting on the bench or standing at the door, the parachutist moves with the plane at a constant velocity. The acceleration is zero, so the forces are balanced: the bench or the floor pushes up with a normal force equal to the weight (Newton's first law).</p>
+<p><b>2. Free fall, speeding up.</b> Just after the jump the speed is small, so the drag is small and the acceleration is nearly `g` = 9.8 m/s&sup2;. As the speed grows the drag grows, the net force shrinks and the acceleration decreases. The forward speed inherited from the plane is quickly removed by the horizontal part of the drag.</p>
+<p><b>3. Terminal speed.</b> When the drag equals the weight the net force is zero and the speed stays constant: the terminal speed, `v_t = sqrt((2 m g)/(rho C A))`. Belly down this is about 50 m/s (180 km/h); diving head down, with a smaller `C A`, about 75 m/s. A heavier person or thinner air gives a higher terminal speed.</p>
+<p><b>4. Opening the parachute: slowing down.</b> The canopy multiplies `C A` by about 100. The drag becomes much larger than the weight: the net force and the acceleration point up while the parachutist still moves down, so the speed decreases. The canopy inflates over a few seconds; opening instantly at 50 m/s would give a force of about 100 times the weight.</p>
+<p><b>5. Terminal speed under the canopy.</b> As the speed drops the drag drops, until it again equals the weight, now at about 5 m/s. The parachutist comes down at a steady speed: balanced forces again. A larger canopy gives a lower landing speed, `v_t prop 1//D`. Wind carries the parachutist sideways but hardly changes the time to reach the ground.</p>
+<p><b>6. Hitting the ground.</b> The ground stops the parachutist over the short distance `s` that the legs bend (about 0.5 m). The normal force is then `N = m (g + v^2//(2 s))`, about 3 to 4 times the weight at 5 m/s; landing at free-fall speed would be fatal. Once standing, `N = W` again.</p>
+<p><b>Data.</b> Data set 1 records the motion at regular intervals during the jump, like a GPS altimeter worn by the parachutist; each jump starts a new set. Data set 2 adds one row per completed jump: the settings, when and at what speed the first terminal speed was reached, the opening height, the terminal speed under the canopy, the landing speed and the largest forces. All measured values include random &ldquo;experimental&rdquo; errors (height about &plusmn;(0.5 m + 0.2%), velocity &plusmn;(0.2 m/s + 1%), acceleration &plusmn;(0.1 m/s&sup2; + 3%), times &plusmn;0.1 s for the summary), so repeated jumps give slightly different results and fits have real uncertainties. The settings themselves (mass, diameter, density) are exact. Either data set can be downloaded as a CSV file for a spreadsheet.</p>
+<p>Values: plane speed 40 m/s; body area `A = 0.7` m&sup2; (times the size squared), with `C` from 0.18 (upright) to 0.7 (belly down); canopy `C` = 1.3, inflating over about 3.5 s; with automatic opening on, the parachute opens at the chosen height. With the option on, the air density falls with height as `rho = rho_0 e^(-h//8500 "m")`. The simulation stops once the parachutist has landed and the canopy has settled on the ground. The data and the theme are kept when the page is reloaded or the MOM question is submitted.</p>
+</div></div>
+</div><!-- #pcRoot -->
+<style>
+#pcRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#pcRoot * { box-sizing:border-box; }
+#pcRoot [hidden] { display:none !important; }
+#pcRoot.pc_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#pcRoot.pc_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#pcRoot .pc_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#pcRoot .pc_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#pcRoot .pc_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#pcRoot .pc_header { text-align:center; }
+#pcRoot .pc_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--c-accent); }
+#pcRoot .pc_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#pcRoot .pc_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#pcRoot .pc_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#pcRoot .pc_dlabel b { color:var(--c-accent); }
+#pcRoot canvas { display:block; width:100%; height:auto; }
+#pcRoot #pcCv { touch-action:none; cursor:grab; }
+#pcRoot .pc_bbar { display:flex; flex-wrap:wrap; gap:6px 10px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#pcRoot .pc_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#pcRoot .pc_btn { padding:7px 11px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#pcRoot .pc_btn:hover { border-color:var(--c-accent); }
+#pcRoot .pc_btn:disabled { opacity:.4; cursor:not-allowed; }
+#pcRoot .pc_btnon, #pcRoot .pc_btn[aria-pressed="true"] { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#pcRoot .pc_main { border-color:var(--c-accent); }
+#pcRoot .pc_two { display:grid; grid-template-columns:minmax(0,0.9fr) minmax(0,1.45fr); gap:10px; align-items:start; }
+#pcRoot .pc_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#pcRoot .pc_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#pcRoot .pc_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--c-dim); }
+#pcRoot .pc_gtitle { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; padding:4px 8px 4px 12px; }
+#pcRoot .pc_gbtns { display:flex; gap:3px; }
+#pcRoot .pc_gbtns button { padding:3px 7px; font-family:monospace; font-size:.62rem; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:26px; }
+#pcRoot .pc_gbtns button[aria-pressed="true"] { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#pcRoot .pc_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#pcRoot .pc_ctrl { display:flex; flex-direction:column; gap:3px; }
+#pcRoot .pc_ctrl.pc_off { opacity:.4; }
+#pcRoot .pc_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#pcRoot .pc_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#pcRoot .pc_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#pcRoot .pc_brow { display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; }
+#pcRoot .pc_brow button { padding:5px 8px; }
+#pcRoot .pc_dsb b { font-size:.78rem; }
+#pcRoot .pc_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#pcRoot .pc_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#pcRoot .pc_sel { min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#pcRoot .pc_selsm { width:auto; }
+#pcRoot .pc_num { width:80px; min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:3px 5px; font-size:.8rem; }
+#pcRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#pcRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#pcRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#pcRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#pcRoot .pc_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#pcRoot .pc_read > div { min-width:0; }
+#pcRoot .pc_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#pcRoot .pc_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#pcRoot .pc_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#pcRoot .pc_eqs b { color:var(--c-val); }
+#pcRoot .pc_status { padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#pcRoot .pc_phys, #pcRoot .pc_desc { background:#fbfbf7; color:#1d232a; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:10px 14px; font-size:.9rem; line-height:1.55; }
+#pcRoot .pc_phys p, #pcRoot .pc_desc p { margin:0 0 8px; }
+#pcRoot .pc_physhdr { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+#pcRoot .pc_physhdr b { color:#8a4a00; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+#pcRoot .pc_physhdr .pc_btn { color:#1d232a; background:#eef1f4; min-height:28px; padding:4px 10px; }
+#pcRoot .pc_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#pcRoot .pc_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#pcRoot .pc_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#pcRoot .pc_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:10px; align-items:start; }
+#pcRoot .pc_tbl { max-height:250px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#pcRoot .pc_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.72rem; }
+#pcRoot .pc_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 5px; white-space:nowrap; }
+#pcRoot .pc_tbl td { text-align:right; padding:2px 5px; color:var(--c-val); border-top:1px solid var(--c-bd); white-space:nowrap; }
+#pcRoot .pc_tbl button { min-height:22px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#pcRoot .pc_lgr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#pcRoot .pc_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#pcRoot .pc_fit b { color:var(--c-val); }
+#pcRoot .pc_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#pcRoot .pc_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#pcRoot .pc_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#pcRoot .pc_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#pcRoot .pc_qgrp.pc_qcur h4 { color:var(--c-accent); }
+#pcRoot .pc_qgrp.pc_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#pcRoot ol.pc_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#pcRoot ol.pc_ql li { font-size:.86rem; line-height:1.45; }
+#pcRoot ol.pc_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#pcRoot ol.pc_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+#pcRoot .pc_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#pcRoot .pc_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#pcRoot .pc_desc { width:100%; }
+#pcRoot .pc_eq { text-align:center; font-size:1rem; }
+#pcRoot button:focus-visible, #pcRoot input:focus-visible, #pcRoot select:focus-visible, #pcRoot summary:focus-visible, #pcRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #pcRoot .pc_panels, #pcRoot .pc_two, #pcRoot .pc_labgrid { grid-template-columns:minmax(0,1fr); } #pcRoot .pc_read { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@media (pointer:coarse) { #pcRoot input[type=range] { height:8px; } #pcRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #pcRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #pcRoot .pc_a11ybtn, #pcRoot .pc_btn { min-height:42px; } #pcRoot input[type=checkbox] { width:22px; height:22px; } }
+</style>
+<!-- ════════ SIMULATION ════════
+Units SI, y up. The plane flies along +x at VP = 40 m/s; the wind blows along +z. The body point p is the pelvis.
+Falling: m a = m g + D, D = -1/2 rho CA |v - w| (v - w). Body CA = 0.7 (0.25 + 0.75 |sin lay|) x 0.7 size^2 (lay = 0 upright, 90 belly down,
+165 head down); canopy CA = 1.3 pi (Dc/2)^2 f, f = 0 while the lines stretch (0.8 s), then ((tau - 0.8)/2.7)^2 up to 1.
+Ground contact when the feet reach y = 0: the legs stop the body over s = 0.5 m (0.1 m if not upright) with constant force N = m (g + v^2/(2 s)).
+Optional air density rho = rho0 exp(-y/8500). Optional automatic opening at the chosen height.
+The run stops when the parachutist has landed and the canopy has settled on the ground (or at once if it never opened).
+Data set 1: samples every dt of time since the jump, with Gaussian errors (y: 0.5 m + 0.2 %, v: 0.2 m/s + 1 %, a: 0.1 m/s^2 + 3 %, F_D: 2 %).
+Data set 2: one row per completed jump. First terminal speed: first time |a_y| < 0.1 m/s^2 in free fall (after 2 s); under the canopy:
+|a_y| < 0.05 m/s^2 after full inflation. Errors: times 0.1 s, speeds 1.5 %, heights 2 m, forces 3 %. No dollar signs or backticks in the code.
+SETTINGS: the answer-box numbers for the data buttons ('001' is [AB1]); an empty string hides that button.
+-->
+<script>
+var pcSim = (function(){
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('pcRoot'), cv = el('pcCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var fb = el('pcFbd'), gf = fb.getContext('2d'), FW = fb.width, FH = fb.height; fb.width = FW*DPR; fb.height = FH*DPR; gf.scale(DPR, DPR);
+var gr = el('pcGr'), gg = gr.getContext('2d'), GW = gr.width, GH = gr.height; gr.width = GW*DPR; gr.height = GH*DPR; gg.scale(DPR, DPR);
+var DEG = Math.PI/180, TAU = 2*Math.PI, GA = 9.8, VP = 40, CDC = 1.3;
+/* ══════════ vectors ══════════ */
+function add(a, b){ return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; } function sub(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function mul(a, k){ return [a[0]*k, a[1]*k, a[2]*k]; } function dot(a, b){ return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+function cross(a, b){ return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]; }
+function len(a){ return Math.sqrt(dot(a, a)); } function nrm(a){ var l = len(a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }
+function perp(a){ var t = Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]; return nrm(cross(a, t)); }
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function f(v, k){ if (v === null || v === undefined || !isFinite(v)) return '\u2014'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '\u2014'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '\u00d710^').replace('+', ''); return String(+v.toPrecision(n)); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function rnd(v, k){ return +(+v).toFixed(k); }
+/* ══════════ parameters and state ══════════ */
+var P = { m:80, size:1, Dc:7, rho:1.2, wind:0, H0:2000, hOpen:900, altRho:false, dive:false, autoOpen:true };
+var U = { play:true, spd:2, yaw:-40, pitch:22, zoom:1, forces:true, gmode:'y', ev:{}, auto:true, autoDt:1, ds:'run', fit:false };
+var th = { hc:false, lm:false, cb:false, nr:true };
+var S;
+function fresh(){ return { t:0, ph:'plane', seat:'sit', p:[0, P.H0 - 0.9 + 0.45*P.size, -0.7], v:[VP, 0, 0], a:[0, 0, 0], planeX:0, tOpen:-1, f:0, lay:0, crouch:0,
+  imp:null, landV:0, peakA:0, peakN:0, xExit:0, zExit:0, D:[0, 0, 0], N:P.m*GA, hist:[], ht:0, tJump:-1, tLand:-1, tStill:-1, done:false, canopyDrop:0, air:mkAir(),
+  tT1:null, vT1:null, hT1:null, tT2:null, vT2:null, hOpened:null, vOpen:null, nextRec:0, mJ:P.m, DcJ:P.Dc, sizeJ:P.size, rhoJ:P.rho, windJ:P.wind, diveJ:false }; }
+function mkAir(){ var a = [], i; for (i=0; i<70; i++) a.push([Math.random()*30, Math.random()*30, Math.random()*30]); return a; }
+function rhoAt(y){ return P.rho*(P.altRho ? Math.exp(-Math.max(0, y)/8500) : 1); }
+function bodyCA(lay){ return 0.7*(0.25 + 0.75*Math.abs(Math.sin(lay*DEG)))*0.7*P.size*P.size; }
+function canopyCA(fr){ return CDC*Math.PI*P.Dc*P.Dc/4*fr; }
+function CAnow(){ return bodyCA(S.lay) + (S.tOpen >= 0 ? canopyCA(S.f) : 0); }
+function vtFor(CA, y){ return Math.sqrt(2*P.m*GA/(rhoAt(y)*CA)); }
+function vtClosed(){ return vtFor(bodyCA(P.dive ? 165 : 90), S.p[1]); }
+function vtOpen(){ return vtFor(bodyCA(0) + canopyCA(1), S.p[1]); }
+function footOff(){ return 0.88*P.size*Math.max(0, Math.cos(S.lay*DEG))*(1 - 0.4*S.crouch) + 0.12*P.size*Math.abs(Math.sin(S.lay*DEG)); }
+function relV(){ return sub(S.v, [0, 0, P.wind]); }
+function tj(){ return S.tJump >= 0 ? S.t - S.tJump : 0; }
+function hNow(){ return Math.max(0, S.p[1] - footOff()); }
+S = fresh();
+/* ══════════ the physics ══════════ */
+function step(dt){ var s = S;
+  s.air.forEach(function(q){ q[2] += P.wind*dt; });
+  if (s.ph === 'plane'){ s.planeX += VP*dt; s.p = [s.planeX - 1.2, P.H0 - 0.9 + (s.seat === 'sit' ? 0.45 : 0.88)*P.size, s.seat === 'sit' ? -0.7 : -1.15]; s.v = [VP, 0, 0]; s.a = [0, 0, 0]; s.D = [0, 0, 0]; s.N = P.m*GA; s.t += dt; return; }
+  s.planeX += VP*dt;
+  var layT = s.ph === 'fall' ? (P.dive ? 165 : 90) : 0, rate = s.ph === 'fall' ? 70 : 45; s.lay += clamp(layT - s.lay, -rate*dt, rate*dt);
+  if (s.ph === 'fall' || s.ph === 'open'){
+    if (s.ph === 'fall' && P.autoOpen && hNow() <= P.hOpen) openChute(true);
+    if (s.ph === 'open'){ var tau = s.t - s.tOpen; s.f = tau < 0.8 ? 0 : Math.min(1, Math.pow((tau - 0.8)/2.7, 2)); }
+    var rv = relV(), sp = len(rv), CA = CAnow(), rho = rhoAt(s.p[1]);
+    s.D = mul(rv, -0.5*rho*CA*sp); s.N = 0;
+    s.a = add(mul(s.D, 1/P.m), [0, -GA, 0]); s.v = add(s.v, mul(s.a, dt)); s.p = add(s.p, mul(s.v, dt));
+    if (s.ph === 'open') s.peakA = Math.max(s.peakA, s.a[1]);
+    if (s.ph === 'fall' && s.tT1 === null && tj() > 2 && Math.abs(s.a[1]) < 0.1){ s.tT1 = tj(); s.vT1 = -s.v[1]; s.hT1 = hNow(); }
+    if (s.ph === 'open' && s.f >= 1 && s.tT2 === null && Math.abs(s.a[1]) < 0.05){ s.tT2 = tj(); s.vT2 = -s.v[1]; }
+    if (s.p[1] - footOff() <= 0){ var v0 = -s.v[1], up = s.lay < 45, sd = up ? 0.5 : 0.1, ai = v0*v0/(2*sd); s.p[1] = footOff(); s.imp = { v0:v0, s:sd, a:ai, d:0 }; s.landV = v0; s.ph = 'impact'; s.v = [0, -v0, 0]; s.tLand = s.t;
+      say(v0 > 9 ? 'Hitting the ground at ' + f(v0, 1) + ' m/s: far too fast. The ground must stop the body over a very short distance, with an enormous force. This landing would be fatal.' : 'Touchdown at ' + f(v0, 1) + ' m/s. The legs bend over about 0.5 m while the ground pushes up much harder than the weight, about ' + f(1 + ai/GA, 1) + ' times the weight, to stop the fall. Shown in slow motion.'); } }
+  else if (s.ph === 'impact'){ var I = s.imp; s.v[1] += I.a*dt; I.d -= s.v[1]*dt; s.a = [0, I.a, 0]; s.D = [0, 0, 0]; s.N = P.m*(GA + I.a); s.peakN = Math.max(s.peakN, s.N);
+    if (s.lay < 45){ s.crouch = clamp(I.d/I.s, 0, 1); s.p[1] = footOff(); }
+    if (s.v[1] >= 0){ s.v = [0, 0, 0]; s.a = [0, 0, 0]; s.ph = 'landed'; s.tStill = s.t; s.N = P.m*GA; say('Stopped. Standing on the ground the forces are balanced again: the ground pushes up with a normal force equal to the weight.'); } }
+  else if (s.ph === 'landed'){ s.v = [0, 0, 0]; s.a = [0, 0, 0]; s.D = [0, 0, 0]; s.N = P.m*GA; s.crouch = Math.max(0, s.crouch - dt*0.6); s.p[1] = footOff(); s.canopyDrop = Math.min(1, s.canopyDrop + dt*0.5); }
+  s.t += dt;
+  if (s.ph === 'fall'){ var r = len(relV())/vtClosed(); if (r > 0.97 && !U.ev.vt){ U.ev.vt = 1; say('Terminal speed: about ' + f(vtClosed(), 0) + ' m/s (' + f(vtClosed()*3.6, 0) + ' km/h). The air resistance now equals the weight, the net force is zero, and the speed stays constant.'); } }
+  if (s.ph === 'open' && s.f >= 1 && len(relV()) < 1.04*vtOpen() && !U.ev.vto){ U.ev.vto = 1; say('Terminal speed under the parachute: about ' + f(vtOpen(), 1) + ' m/s. The forces are balanced again, now at a much lower speed.'); } }
+function jump(){ if (S.ph !== 'plane' || S.done) return; S.ph = 'fall'; S.tJump = S.t; S.v = [VP, 0, -1.5]; S.xExit = S.p[0]; S.zExit = S.p[2]; S.nextRec = 0; S.mJ = P.m; S.DcJ = P.Dc; S.sizeJ = P.size; S.rhoJ = P.rho; S.windJ = P.wind; S.diveJ = P.dive; S.autoJ = P.autoOpen; S.H0J = P.H0;
+  U.ev = {}; if (!U.play) setPlay(true); sync();
+  if (U.auto){ RUN = []; labRender(); save(); }
+  say('Jump! Out of the plane only two forces act: the weight, and the air resistance, which is still small. The body keeps the plane\u2019s forward speed for a moment, but the air soon takes it away.' + (P.autoOpen ? '' : ' Automatic opening is OFF: you must open the parachute yourself.')); }
+function openChute(auto){ if (S.ph !== 'fall') return; S.ph = 'open'; S.tOpen = S.t; S.peakA = 0; S.hOpened = hNow(); S.vOpen = len(S.v); S.tOpenJ = tj(); sync();
+  say((auto ? 'At ' + f(hNow(), 0) + ' m the parachute opens automatically. ' : 'The parachute opens at ' + f(hNow(), 0) + ' m. ') + 'As the canopy fills, the air resistance becomes much larger than the weight: the net force points UP while the body still moves down, so it slows down.'); }
+/* ══════════ end of a run ══════════ */
+function finishRun(){ var s = S; if (s.done) return; s.done = true; setPlay(false); sync();
+  var e1 = function(v, sd){ return v === null ? null : v + sd*gauss(); }, ttot = s.tLand - s.tJump;
+  var r = { n:SUM.length + 1, m:s.mJ, Dc:s.DcJ, rho:s.rhoJ, H0:s.H0J, auto:s.autoJ ? 1 : 0, dive:s.diveJ ? 1 : 0,
+    tT1:s.tT1 === null ? null : rnd(e1(s.tT1, 0.1), 1), vT1:s.vT1 === null ? null : rnd(s.vT1*(1 + 0.015*gauss()), 1), hT1:s.hT1 === null ? null : rnd(e1(s.hT1, 2), 0),
+    hOp:s.hOpened === null ? null : rnd(e1(s.hOpened, 2), 0), tOp:s.tOpenJ === undefined || s.hOpened === null ? null : rnd(e1(s.tOpenJ, 0.1), 1), aMax:s.hOpened === null ? null : rnd(s.peakA/GA*(1 + 0.03*gauss()), 2),
+    vT2:s.vT2 === null ? null : rnd(s.vT2*(1 + 0.015*gauss()), 2), vL:rnd(s.landV*(1 + 0.015*gauss()), 2), NW:rnd(s.peakN/(s.mJ*GA)*(1 + 0.03*gauss()), 1), tt:rnd(e1(ttot, 0.1), 1), drift:rnd(Math.abs(Math.hypot(s.p[0] - s.xExit, s.p[2] - s.zExit) + 2*gauss()), 0) };
+  r.v1sq = r.vT1 === null ? null : rnd(r.vT1*r.vT1, 0); r.v2sq = r.vT2 === null ? null : rnd(r.vT2*r.vT2, 2);
+  SUM.push(r); labRender(); save();
+  say('Landed: the jump is complete and the simulation has stopped. Summary of jump ' + r.n + ': first terminal speed ' + f(r.vT1, 1) + ' m/s reached ' + f(r.tT1, 1) + ' s after the jump; parachute opened at ' + (r.hOp === null ? 'NO height (never opened)' : f(r.hOp, 0) + ' m') + '; landing speed ' + f(r.vL, 1) + ' m/s; total time ' + f(r.tt, 0) + ' s. The row was added to data set 2. Press Start again for another jump.'); }
+/* ══════════ the 3D renderer ══════════ */
+var polys = [], labels = [], cam = {}, PA = 1;
+function camBase(){ var s = S; if (s.ph === 'plane') return 20; if (s.ph === 'fall') return 42; if (s.ph === 'open') return s.f < 0.2 ? 24 : 15; return 26; }
+var camS = 20, camT = [0, 0, 0], camOff = 0;
+function setCam(){ var a = U.yaw*DEG, e = U.pitch*DEG, s = S, offT = s.ph === 'open' ? 3.5*Math.min(1, s.f*2 + 0.3) : (s.ph === 'impact' || s.ph === 'landed' ? 0.6 : 0);
+  camOff += (offT - camOff)*0.06; camS += (camBase()*U.zoom - camS)*0.08; camT = s.ph === 'plane' ? [s.planeX - 1, P.H0, 0] : add(s.p, [0, camOff, 0]);
+  cam = { ca:Math.cos(a), sa:Math.sin(a), ce:Math.cos(e), se:Math.sin(e), s:camS, D:60, T:camT }; }
+function view(p){ var x0 = p[0] - cam.T[0], y0 = p[1] - cam.T[1], z0 = p[2] - cam.T[2], x1 = x0*cam.ca + z0*cam.sa, z1 = -x0*cam.sa + z0*cam.ca; return [x1, y0*cam.ce - z1*cam.se, y0*cam.se + z1*cam.ce]; }
+function proj(v){ var k = cam.D/Math.max(1, cam.D - v[2]); return [W/2 + v[0]*cam.s*k, H*0.5 - v[1]*cam.s*k]; }
+function poly(pts, col){ polys.push({ p:pts, c:col, a:PA }); }
+var LIGHT = nrm([-0.35, 0.65, 0.68]), HALF = nrm(add(LIGHT, [0, 0, 1]));
+function flush(){
+  var list = polys.map(function(q){ var v = q.p.map(view), z = 0; v.forEach(function(t){ z += t[2]; }); return { v:v, z:z/v.length, c:q.c, a:q.a }; });
+  list.sort(function(A, B2){ return A.z - B2.z; });
+  list.forEach(function(q){
+    if (q.v.some(function(t){ return cam.D - t[2] < 1; })) return;
+    var n = q.v.length > 2 ? nrm(cross(sub(q.v[1], q.v[0]), sub(q.v[2], q.v[0]))) : [0, 0, 1]; if (n[2] < 0) n = mul(n, -1);
+    var k = 0.4 + 0.6*Math.max(0, dot(n, LIGHT)), spec = Math.pow(Math.max(0, dot(n, HALF)), 24)*0.22;
+    var r = Math.min(255, Math.round(q.c[0]*k + 255*spec)), gq = Math.min(255, Math.round(q.c[1]*k + 255*spec)), b = Math.min(255, Math.round(q.c[2]*k + 255*spec));
+    g.fillStyle = 'rgba(' + r + ',' + gq + ',' + b + ',' + q.a + ')'; g.strokeStyle = g.fillStyle; g.lineWidth = 0.6;
+    g.beginPath(); q.v.forEach(function(t, i){ var s2 = proj(t); if (i) g.lineTo(s2[0], s2[1]); else g.moveTo(s2[0], s2[1]); }); g.closePath(); g.fill(); if (q.a >= 1) g.stroke(); });
+  polys = []; }
+function ellipsoid(c, A, B2, C, col, nu, nv){
+  function Pt(u, v){ return add(add(add(c, mul(A, Math.sin(v)*Math.cos(u))), mul(B2, Math.cos(v))), mul(C, Math.sin(v)*Math.sin(u))); }
+  for (var j=0; j<nv; j++) for (var i=0; i<nu; i++){ var u0 = TAU*i/nu, u1 = TAU*(i + 1)/nu, v0 = Math.PI*j/nv, v1 = Math.PI*(j + 1)/nv; poly([Pt(u0, v0), Pt(u1, v0), Pt(u1, v1), Pt(u0, v1)], col); } }
+function tube(p0, p1, r0, r1, col, n){
+  var ax = nrm(sub(p1, p0)), u = perp(ax), v = cross(ax, u);
+  function Rp(p, r, a){ return add(p, add(mul(u, r*Math.cos(a)), mul(v, r*Math.sin(a)))); }
+  for (var i=0; i<n; i++){ var a0 = TAU*i/n, a1 = TAU*(i + 1)/n; poly([Rp(p0, r0, a0), Rp(p0, r0, a1), Rp(p1, r1, a1), Rp(p1, r1, a0)], col); } }
+function cone(b, tip, r, col, n){ var ax = nrm(sub(tip, b)), u = perp(ax), v = cross(ax, u);
+  for (var i=0; i<n; i++){ var a0 = TAU*i/n, a1 = TAU*(i + 1)/n, q0 = add(b, add(mul(u, r*Math.cos(a0)), mul(v, r*Math.sin(a0)))), q1 = add(b, add(mul(u, r*Math.cos(a1)), mul(v, r*Math.sin(a1)))); poly([q0, q1, tip], col); poly([q0, q1, b], col); } }
+function arrow3(o, d, L, col, label, w){ if (L < 0.05) return; w = w || 1; var u = nrm(d), hl = Math.min(0.45*w, 0.5*L), tip = add(o, mul(u, L)), neck = add(o, mul(u, L - hl));
+  tube(o, neck, 0.06*w, 0.06*w, col, 8); cone(neck, tip, 0.17*w, col, 10); if (label) labels.push({ p:add(o, mul(u, L + 0.45*w)), t:label, c:col }); }
+function box(c, hx, hy, hz, col){ var v = [], i; for (i=0; i<8; i++) v.push([c[0] + (i & 1 ? hx : -hx), c[1] + (i & 2 ? hy : -hy), c[2] + (i & 4 ? hz : -hz)]);
+  [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]].forEach(function(fc){ poly(fc.map(function(k){ return v[k]; }), col); }); }
+/* ══════════ colours ══════════ */
+function pal(){ var cb = th.cb, hc = th.hc, lm = th.lm;
+  return { txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.13)' : 'rgba(120,140,170,0.2)'), panel:hc ? '#000' : (lm ? '#ffffff' : '#0f1520'),
+    plane:[225, 228, 235], stripe:cb ? [0, 114, 178] : [200, 50, 50], suit:cb ? [230, 159, 0] : [40, 120, 220], suit2:[40, 44, 52], skin:[236, 192, 160], helmet:cb ? [86, 180, 233] : [250, 210, 40], pack:[60, 64, 70],
+    can1:cb ? [0, 114, 178] : [230, 60, 50], can2:cb ? [240, 228, 66] : [250, 250, 245], grass:lm ? [150, 200, 120] : [60, 110, 60], tree:[45, 120, 60], trunk:[110, 80, 50],
+    W:cb ? [213, 94, 0] : [255, 120, 70], D:cb ? [0, 158, 115] : [60, 215, 120], N:cb ? [86, 180, 233] : [90, 165, 255], net:cb ? [204, 121, 167] : [200, 140, 255], vel:[200, 200, 210] }; }
+function rgb(c, a){ return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a === undefined ? 1 : a) + ')'; }
+/* ══════════ scene ══════════ */
+function hash(i, j){ var x = Math.sin(i*127.1 + j*311.7)*43758.5453; return x - Math.floor(x); }
+function line3(a, b){ var va = view(a), vb = view(b); if (cam.D - va[2] < 1 || cam.D - vb[2] < 1) return; var A = proj(va), B2 = proj(vb); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B2[0], B2[1]); g.stroke(); }
+function skyBg(){ var h = clamp(cam.T[1]/4000, 0, 1), lm = th.lm, gr2 = g.createLinearGradient(0, 0, 0, H);
+  if (th.hc){ g.fillStyle = '#000'; g.fillRect(0, 0, W, H); return; }
+  gr2.addColorStop(0, lm ? 'rgb(' + Math.round(150 - 60*h) + ',' + Math.round(195 - 50*h) + ',240)' : 'rgb(' + Math.round(20 - 10*h) + ',' + Math.round(45 - 20*h) + ',' + Math.round(85 - 20*h) + ')');
+  gr2.addColorStop(1, lm ? 'rgb(215,232,248)' : 'rgb(40,62,95)'); g.fillStyle = gr2; g.fillRect(0, 0, W, H); }
+function drawGround(p){ var T = cam.T; if (T[1] > 260) return; var SP = 10, cx = Math.round(T[0]/SP)*SP, cz = Math.round(T[2]/SP)*SP, i, j;
+  for (i=-14; i<14; i++) for (j=-14; j<14; j++) poly([[cx + i*SP, 0, cz + j*SP], [cx + (i + 1)*SP, 0, cz + j*SP], [cx + (i + 1)*SP, 0, cz + (j + 1)*SP], [cx + i*SP, 0, cz + (j + 1)*SP]], (i + j) % 2 ? p.grass : [p.grass[0] - 8, p.grass[1] - 6, p.grass[2] - 8]);
+  flush(); g.strokeStyle = p.grid; g.lineWidth = 1; for (i=-14; i<=14; i++) for (j=-14; j<14; j++){ line3([cx + i*SP, 0.02, cz + j*SP], [cx + i*SP, 0.02, cz + (j + 1)*SP]); line3([cx + j*SP, 0.02, cz + i*SP], [cx + (j + 1)*SP, 0.02, cz + i*SP]); }
+  if (T[1] < 140){ var TS2 = 30, gx = Math.round(T[0]/TS2), gz = Math.round(T[2]/TS2);
+    for (var a = -3; a <= 3; a++) for (var b = -3; b <= 3; b++){ var I = gx + a, J = gz + b; if (hash(I, J) < 0.45) continue; var x = I*TS2 + (hash(I + 3, J) - 0.5)*18, z = J*TS2 + (hash(J, I + 5) - 0.5)*18, hh = 5 + 4*hash(I + 7, J); if (Math.abs(x - S.p[0]) < 12 && Math.abs(z - S.p[2]) < 12) continue;
+      tube([x, 0, z], [x, hh*0.35, z], 0.3, 0.25, p.trunk, 6); cone([x, hh*0.3, z], [x, hh, z], 2.2, p.tree, 8); } } }
+var CLOUDS = (function(){ var a = [], i; for (i=0; i<90; i++) a.push([i*37 % 900 - 150 + 60*hash(i, 2), 1250 + 260*hash(i, 5), (hash(i, 9) - 0.5)*500, 25 + 30*hash(i, 3)]); return a; })();
+function drawClouds(){ var T = cam.T; CLOUDS.forEach(function(c){ if (Math.abs(c[1] - T[1]) > 160) return; var v = view([c[0], c[1], c[2]]); if (cam.D - v[2] < 2) return; var s2 = proj(v), r = c[3]*cam.s*cam.D/(cam.D - v[2]); if (r > 3000) return;
+  var gq = g.createRadialGradient(s2[0], s2[1], 0, s2[0], s2[1], r); gq.addColorStop(0, th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(225,232,245,0.55)'); gq.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gq; g.beginPath(); g.arc(s2[0], s2[1], r, 0, TAU); g.fill(); }); }
+function inCloud(){ var T = S.p, d = 0; CLOUDS.forEach(function(c){ var q = Math.hypot(c[0] - T[0], c[1] - T[1], c[2] - T[2]); if (q < c[3]) d = Math.max(d, 1 - q/c[3]); }); return d; }
+function drawAir(){ var T = cam.T, rv = sub([0, 0, P.wind], S.v), k = 0.05; if (S.ph === 'plane' || S.ph === 'landed') return;
+  g.strokeStyle = th.lm ? 'rgba(60,80,120,0.45)' : 'rgba(220,230,255,0.45)'; g.lineWidth = 1.2;
+  S.air.forEach(function(q){ var w = [T[0] + ((q[0] - T[0]) % 30 + 45) % 30 - 15, T[1] + ((q[1] - T[1]) % 30 + 45) % 30 - 15, T[2] + ((q[2] - T[2]) % 30 + 45) % 30 - 15]; if (w[1] < 0.5) return; line3(w, add(w, mul(rv, k))); }); }
+function drawPlane(p){ var s = S, X0 = [s.planeX, P.H0, 0]; if (Math.abs(s.planeX - cam.T[0]) > 600 || Math.abs(P.H0 - cam.T[1]) > 300) return;
+  PA = s.ph === 'plane' ? 0.38 : 1;
+  ellipsoid(X0, [6.5, 0, 0], [0, 1.15, 0], [0, 0, 1.15], p.plane, 16, 8);
+  PA = 1; poly([add(X0, [1, -0.3, -1]), add(X0, [3, -0.3, -1]), add(X0, [2.2, -0.3, -7.5]), add(X0, [0.8, -0.3, -7.5])], p.plane); poly([add(X0, [1, -0.3, 1]), add(X0, [3, -0.3, 1]), add(X0, [2.2, -0.3, 7.5]), add(X0, [0.8, -0.3, 7.5])], p.plane);
+  poly([add(X0, [-5.6, 0.4, 0]), add(X0, [-6.6, 0.4, 0]), add(X0, [-7.2, 2.6, 0]), add(X0, [-6.3, 2.6, 0])], p.stripe); poly([add(X0, [-5.8, 0.4, -0.1]), add(X0, [-6.8, 0.4, -2.6]), add(X0, [-7.2, 0.4, -2.6]), add(X0, [-6.6, 0.4, -0.1])], p.plane); poly([add(X0, [-5.8, 0.4, 0.1]), add(X0, [-6.8, 0.4, 2.6]), add(X0, [-7.2, 0.4, 2.6]), add(X0, [-6.6, 0.4, 0.1])], p.plane);
+  [-4.2, 4.2].forEach(function(z){ var e = add(X0, [2.4, -0.4, z]); tube(e, add(e, [1.2, 0, 0]), 0.35, 0.3, p.stripe, 8); var pr = add(e, [1.3, 0, 0]), a = s.t*40; poly([add(pr, [0, 1.1*Math.cos(a), 1.1*Math.sin(a)]), add(pr, [0, 0.1*Math.sin(a), -0.1*Math.cos(a)]), add(pr, [0, -1.1*Math.cos(a), -1.1*Math.sin(a)]), add(pr, [0, -0.1*Math.sin(a), 0.1*Math.cos(a)])], [60, 60, 66]); });
+  if (s.ph === 'plane'){ poly([add(X0, [-3, -0.9, -1]), add(X0, [1.5, -0.9, -1]), add(X0, [1.5, -0.9, 1]), add(X0, [-3, -0.9, 1])], [120, 125, 135]); box(add(X0, [-1.2, -0.68, -0.75]), 1.6, 0.2, 0.25, [90, 70, 60]); labels.push({ p:add(X0, [-1.2, 1.6, -1.6]), t:'open door', c:[255, 210, 63] }); } }
+function bodyR(lay){ var a = lay*DEG, c = Math.cos(a), s2 = Math.sin(a); return function(v){ var x = v[0], y = v[1]*c - v[2]*s2, z = v[1]*s2 + v[2]*c; return [z, y, -x]; }; }
+function drawDiver(p){ var s = S, sz = P.size, R = bodyR(s.lay), P0 = s.p;
+  function X(v){ return add(P0, R(mul(v, sz))); }
+  var sit = s.ph === 'plane' && s.seat === 'sit', ff = s.ph === 'fall' ? clamp(Math.abs(Math.sin(s.lay*DEG))*1.2, 0, 1) : 0, op = s.ph !== 'plane' && s.tOpen >= 0 && s.ph !== 'fall', cr = s.crouch;
+  function mix(a, b, k){ return [a[0] + (b[0] - a[0])*k, a[1] + (b[1] - a[1])*k, a[2] + (b[2] - a[2])*k]; }
+  ellipsoid(X([0, 0.3, 0]), R([0.19*sz, 0, 0]), R([0, 0.32*sz, 0]), R([0, 0, 0.13*sz]), p.suit, 12, 7);
+  poly([X([-0.16, 0.08, -0.15]), X([0.16, 0.08, -0.15]), X([0.16, 0.58, -0.15]), X([-0.16, 0.58, -0.15])], p.pack); poly([X([-0.16, 0.08, -0.27]), X([0.16, 0.08, -0.27]), X([0.16, 0.58, -0.27]), X([-0.16, 0.58, -0.27])], p.pack);
+  ellipsoid(X([0, 0.76, 0]), R([0.12*sz, 0, 0]), R([0, 0.13*sz, 0]), R([0, 0, 0.12*sz]), p.helmet, 10, 6);
+  [-1, 1].forEach(function(sd){ var sh = [0.21*sd, 0.55, 0], hip = [0.1*sd, 0.02, 0];
+    var elN = [0.3*sd, 0.3, 0.02], haN = [0.33*sd, 0.05, 0.08], elF = [0.5*sd, 0.66, 0.02], haF = [0.56*sd, 0.92, 0.08], elO = [0.32*sd, 0.85, 0], haO = [0.3*sd, 1.12, 0.02];
+    var el2 = op ? elO : mix(elN, elF, ff), ha = op ? haO : mix(haN, haF, ff); if (sit){ el2 = [0.24*sd, 0.28, 0.18]; ha = [0.2*sd, 0.12, 0.38]; }
+    var kn = mix([0.11*sd, -0.42, 0.02], [0.2*sd, -0.36, -0.08], ff), ft = mix([0.12*sd, -0.85, 0], [0.22*sd, -0.6, -0.4], ff);
+    if (sit){ kn = [0.12*sd, -0.02, 0.44]; ft = [0.12*sd, -0.44, 0.5]; } if (cr > 0){ kn = [0.12*sd, -0.42 + 0.22*cr, 0.28*cr]; ft = [0.13*sd, -0.85 + 0.35*cr, 0]; }
+    tube(X(sh), X(el2), 0.055*sz, 0.05*sz, p.suit, 6); tube(X(el2), X(ha), 0.05*sz, 0.04*sz, p.suit, 6); ellipsoid(X(ha), R([0.04*sz, 0, 0]), R([0, 0.05*sz, 0]), R([0, 0, 0.04*sz]), p.skin, 6, 4);
+    tube(X(hip), X(kn), 0.08*sz, 0.065*sz, p.suit2, 6); tube(X(kn), X(ft), 0.065*sz, 0.05*sz, p.suit2, 6); ellipsoid(X(ft), R([0.05*sz, 0, 0]), R([0, 0.04*sz, 0]), R([0, 0, 0.1*sz]), [30, 30, 34], 6, 4); }); }
+function canopyGeom(){ var s = S; if (s.tOpen < 0) return null; var tau = s.t - s.tOpen, lines = Math.min(1, tau/0.8), Rr = P.Dc/2, fr = s.f, dr = s.canopyDrop;
+  var r = Rr*(0.1 + 0.9*Math.pow(fr, 0.6)), hgt = Rr*(0.42 + 0.9*(1 - fr))*Math.min(1, 0.25 + fr*3), L = (0.9*P.Dc + 0.5)*lines;
+  var base = add(s.p, [0, 0.55*P.size + L, 0]); if (dr > 0){ base = add(base, [0, -L*dr*0.95, 0]); base[2] += 4*dr; r *= 1 - 0.5*dr; hgt *= 1 - 0.85*dr; }
+  return { base:base, r:r, h:hgt, lines:lines, fr:fr }; }
+function drawCanopy(p){ var C = canopyGeom(); if (!C) return; var s = S, n = 14, i, j, nv = 5, sh = [add(s.p, [0, 0.58*P.size, -0.05]), add(s.p, [0, 0.58*P.size, 0.05])];
+  if (C.lines < 1 && C.fr === 0){ var bag = add(s.p, [0, 0.55*P.size + (0.9*P.Dc + 0.5)*C.lines, 0]); ellipsoid(bag, [0.25, 0, 0], [0, 0.6, 0], [0, 0, 0.25], p.can1, 8, 5); g.strokeStyle = th.lm ? '#444' : '#ddd'; g.lineWidth = 1; flush(); line3(sh[0], bag); return; }
+  function Pt(u, k){ var ph = (Math.PI/2)*k/nv; return add(C.base, [C.r*Math.sin(ph)*Math.cos(u), C.h*Math.cos(ph), C.r*Math.sin(ph)*Math.sin(u)]); }
+  for (i=0; i<n; i++) for (j=0; j<nv; j++){ var u0 = TAU*i/n, u1 = TAU*(i + 1)/n; PA = 0.97; poly([Pt(u0, j), Pt(u1, j), Pt(u1, j + 1), Pt(u0, j + 1)], i % 2 ? p.can1 : p.can2); } PA = 1;
+  flush(); g.strokeStyle = th.lm ? 'rgba(40,40,40,0.7)' : 'rgba(230,230,230,0.7)'; g.lineWidth = 1;
+  for (i=0; i<n; i++) line3(Pt(TAU*i/n, nv), sh[i % 2]); }
+function drawForces(p){ if (!U.forces) return; var s = S, c = s.p, Wn = P.m*GA, k = 1.4/Wn, Lmax = 7;
+  function L(v){ return Math.min(Lmax, v*k); }
+  arrow3(add(c, [0.45, 0.2, 0]), [0, -1, 0], L(Wn), p.W, 'W', 1);
+  var Dm = len(s.D); if (Dm > 0.02*Wn) arrow3(add(c, [-0.45, 0.2, 0]), s.D, L(Dm), p.D, Dm*k > Lmax ? 'F_D (shortened)' : 'F_D', 1);
+  if (s.ph === 'plane' || s.ph === 'impact' || s.ph === 'landed'){ var base = add(c, [0, -0.85*P.size*(s.seat === 'sit' && s.ph === 'plane' ? 0.5 : 1), 0.3]); arrow3(base, [0, 1, 0], L(s.N), p.N, s.N*k > Lmax ? 'N (shortened)' : 'N', 1); } }
+function drawLabels(){ labels.forEach(function(l){ var v = view(l.p); if (cam.D - v[2] < 1) return; var s2 = proj(v); g.font = 'bold 13px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(l.t, s2[0], s2[1]); g.fillStyle = rgb(l.c); g.fillText(l.t, s2[0], s2[1]); }); labels = []; g.textBaseline = 'alphabetic'; }
+function txt(c, t, x, y, col, size, al, bold){ c.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; c.textAlign = al || 'left'; c.fillStyle = col; c.fillText(t, x, y); }
+function drawAltimeter(p){ var x = W - 54, y0 = 34, y1 = H - 30, hmax = P.H0*1.04, i;
+  g.fillStyle = th.lm ? 'rgba(255,255,255,0.75)' : 'rgba(0,0,0,0.45)'; g.fillRect(x - 34, y0 - 22, 84, y1 - y0 + 40); g.strokeStyle = p.grid; g.strokeRect(x - 34, y0 - 22, 84, y1 - y0 + 40);
+  function Y(h){ return y1 - h/hmax*(y1 - y0); } txt(g, 'altitude', x + 8, y0 - 8, p.dim, 10, 'center', true);
+  g.strokeStyle = p.dim; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke();
+  var stp = hmax > 2500 ? 1000 : 500; for (i=0; i<=hmax; i += stp){ g.beginPath(); g.moveTo(x - 4, Y(i)); g.lineTo(x + 4, Y(i)); g.stroke(); txt(g, i + ' m', x - 7, Y(i) + 3, p.dim, 9, 'right'); }
+  if (P.autoOpen){ g.strokeStyle = rgb(p.can1); g.setLineDash([3, 2]); g.beginPath(); g.moveTo(x - 10, Y(P.hOpen)); g.lineTo(x + 12, Y(P.hOpen)); g.stroke(); g.setLineDash([]); txt(g, 'auto', x + 14, Y(P.hOpen) + 3, rgb(p.can1), 9); }
+  var hy = hNow(); g.fillStyle = p.txt; g.beginPath(); g.moveTo(x + 5, Y(hy)); g.lineTo(x + 15, Y(hy) - 6); g.lineTo(x + 15, Y(hy) + 6); g.closePath(); g.fill();
+  txt(g, f(hy, 0) + ' m', x + 8, y1 + 14, p.txt, 11, 'center', true); }
+function drawBanner(p){ var s = S, ph = phaseIdx(); g.fillStyle = th.lm ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.5)'; g.fillRect(8, 8, 300, 46); g.fillStyle = PCOL[ph]; g.fillRect(8, 8, 6, 46);
+  txt(g, PHN[ph], 22, 26, p.txt, 13, 'left', true); txt(g, s.ph === 'plane' ? 'moving with the plane at ' + VP + ' m/s' : 'speed ' + f(len(s.v), 1) + ' m/s (' + f(len(s.v)*3.6, 0) + ' km/h) \u00b7 t = ' + f(tj(), 1) + ' s', 22, 44, p.dim, 11);
+  if (s.ph === 'impact') txt(g, 'SLOW MOTION', W/2 - 40, H - 18, '#ffd23f', 16, 'center', true);
+  if (s.done){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.6)'; g.fillRect(W/2 - 190, H - 52, 300, 36); txt(g, 'Landed \u2014 press Start again', W/2 - 40, H - 29, '#ffd23f', 14, 'center', true); }
+  if (!P.autoOpen && s.ph === 'fall') txt(g, 'automatic opening OFF', 22, 72, '#ff8a7a', 12, 'left', true); }
+function draw(){ var p = pal(); setCam(); skyBg(); drawClouds(); drawGround(p); flush(); drawPlane(p); flush();
+  var C = canopyGeom(); if (!(C && C.base[1] < S.p[1])){ drawCanopy(p); drawDiver(p); drawForces(p); flush(); } else { drawDiver(p); drawForces(p); flush(); drawCanopy(p); }
+  drawLabels(); drawAir(); var fog = inCloud(); if (fog > 0){ g.fillStyle = 'rgba(235,240,248,' + (0.65*fog) + ')'; g.fillRect(0, 0, W, H); }
+  drawAltimeter(p); drawBanner(p);
+  el('pcHint').textContent = S.done ? 'stopped: landed' : 'time speed ' + f(effSpd(), 2) + '\u00d7 \u00b7 drag to turn the view'; }
+/* ══════════ phases ══════════ */
+var PHN = ['In the plane', 'Free fall: speeding up', 'Free fall: terminal speed', 'Parachute open: slowing down', 'Parachute open: terminal speed', 'Hitting the ground', 'Standing on the ground'];
+var PCOL = ['#8a94a3', '#ff7a45', '#e8a020', '#c58cff', '#4fa8ff', '#ff4a4a', '#3ad08f'];
+function phaseIdx(){ var s = S; if (s.ph === 'plane') return 0; if (s.ph === 'fall') return len(relV()) < 0.97*vtClosed() ? 1 : 2; if (s.ph === 'open') return (s.f < 1 || len(relV()) > 1.04*vtOpen()) ? 3 : 4; if (s.ph === 'impact') return 5; return 6; }
+/* ══════════ free-body diagram ══════════ */
+function arrow2(c, x1, y1, x2, y2, col, w, dash){ var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 3) return; var ux = dx/L, uy = dy/L; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w || 3; c.setLineDash(dash || []);
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - ux*9, y2 - uy*9); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - ux*12 - uy*6, y2 - uy*12 + ux*6); c.lineTo(x2 - ux*12 + uy*6, y2 - uy*12 - ux*6); c.closePath(); c.fill(); }
+function drawFBD(){ var p = pal(), c = gf, s = S, Wn = P.m*GA, cx = FW/2, cy = FH/2 + 6, k = 55/Wn, Lm = 115, ph = phaseIdx();
+  c.fillStyle = p.panel; c.fillRect(0, 0, FW, FH);
+  txt(c, PHN[ph], cx, 18, PCOL[ph], 12, 'center', true);
+  var rv = s.ph === 'plane' ? [VP, 0, 0] : relV(), hu = Math.hypot(rv[0], rv[2]) > 0.3 ? nrm([rv[0], 0, rv[2]]) : [1, 0, 0];
+  function h2(v){ return v[0]*hu[0] + v[2]*hu[2]; }
+  function A(fx, fy, col, lab, val2){ var L = Math.hypot(fx, fy)*k, sc = L > Lm ? Lm/L : 1, ex = cx + fx*k*sc, ey = cy - fy*k*sc; arrow2(c, cx, cy, ex, ey, col, 3.5); var ox = fx === 0 ? 10 : (fx > 0 ? 6 : -6), oy = fy > 0 ? -6 : 14;
+    txt(c, lab + (sc < 1 ? '\u2009(\u2702)' : ''), ex + ox, ey + oy, col, 12, fx < 0 ? 'right' : 'left', true); txt(c, f(val2, 0) + ' N', ex + ox, ey + oy + 13, p.dim, 10, fx < 0 ? 'right' : 'left'); }
+  c.fillStyle = th.lm ? '#ccd3db' : '#3a4250'; c.beginPath(); c.arc(cx, cy, 13, 0, TAU); c.fill(); c.strokeStyle = p.dim; c.lineWidth = 1; c.stroke();
+  A(0, -Wn, rgb(p.W), 'W', Wn);
+  if (len(s.D) > 1) A(h2(s.D), s.D[1], rgb(p.D), 'F_D', len(s.D));
+  if (s.N > 1) A(0, s.N, rgb(p.N), 'N', s.N);
+  var net = [s.D[0], s.D[1] + s.N - Wn, s.D[2]], nh = h2(net), nm = Math.hypot(nh, net[1]);
+  if (nm > 0.03*Wn){ var L2 = Math.min(Lm, nm*k), ux = nh/nm, uy = net[1]/nm, x0 = 50, y0 = FH - 56; arrow2(c, x0, y0, x0 + ux*Math.min(40, L2), y0 - uy*Math.min(40, L2), rgb(p.net), 3, [5, 3]); txt(c, 'net force ' + f(nm, 0) + ' N', 14, FH - 14, rgb(p.net), 11, 'left', true); txt(c, (net[1] > 0 ? 'upward' : 'downward') + (Math.abs(nh) > 0.2*Math.abs(net[1]) ? ' and sideways' : ''), 14, FH - 2, p.dim, 10); }
+  else txt(c, 'forces balanced: net force \u2248 0', 14, FH - 10, rgb(p.net), 11, 'left', true);
+  var vv = s.ph === 'plane' ? [VP, 0, 0] : s.v, vs = len(vv); if (vs > 0.2){ var vx = h2(vv), vl = Math.min(36, 8 + vs*0.6), ux2 = vx/vs, uy2 = vv[1]/vs, bx = FW - 46, by = FH - 52; arrow2(c, bx, by, bx + ux2*vl, by - uy2*vl, rgb(p.vel), 2); txt(c, 'v ' + f(vs, 1) + ' m/s', FW - 8, FH - 6, p.dim, 10, 'right'); }
+  txt(c, '(\u2702 = arrow shortened)', FW - 8, 34, p.dim, 9, 'right'); }
+/* ══════════ graph against time ══════════ */
+function drawGraph(){ var p = pal(), c = gg, s = S, Hh = s.hist, L = 52, R = GW - 12, T = 14, B = GH - 34, i;
+  c.fillStyle = p.panel; c.fillRect(0, 0, GW, GH);
+  var tmax = Math.max(30, s.tJump >= 0 ? tj() + 5 : 30); tmax = Math.ceil(tmax/10)*10; var md = U.gmode, lo, hi, lab, idx;
+  if (md === 'y'){ lo = 0; hi = P.H0*1.05; lab = 'height y (m)'; idx = 1; } else if (md === 'v'){ lo = -Math.max(60, vtFor(bodyCA(165), 0)*1.05); hi = 5; lab = 'vertical velocity v_y (m/s)'; idx = 2; } else { var am = 15; Hh.forEach(function(q){ am = Math.max(am, q[3] + 2); }); lo = -12; hi = Math.min(am, 80); lab = 'vertical acceleration a_y (m/s\u00b2)'; idx = 3; }
+  function X(t){ return L + t/tmax*(R - L); } function Y(v){ return B - (v - lo)/(hi - lo)*(B - T); }
+  c.strokeStyle = p.grid; c.lineWidth = 1; c.font = '10px Arial'; c.fillStyle = p.dim;
+  var tst = tmax > 200 ? 50 : tmax > 80 ? 20 : 10; for (i=0; i<=tmax; i += tst){ c.beginPath(); c.moveTo(X(i), T); c.lineTo(X(i), B); c.stroke(); c.textAlign = 'center'; c.fillText(i + ' s', X(i), B + 12); }
+  for (i=0; i<=5; i++){ var v = lo + (hi - lo)*i/5; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(R, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(f(v, Math.abs(hi - lo) < 50 ? 1 : 0), L - 4, Y(v) + 3); }
+  if (lo < 0 && hi > 0){ c.strokeStyle = p.dim; c.beginPath(); c.moveTo(L, Y(0)); c.lineTo(R, Y(0)); c.stroke(); }
+  if (md === 'a'){ c.setLineDash([4, 3]); c.strokeStyle = rgb(p.W); c.beginPath(); c.moveTo(L, Y(-GA)); c.lineTo(R, Y(-GA)); c.stroke(); c.setLineDash([]); c.fillStyle = rgb(p.W); c.textAlign = 'right'; c.fillText('\u2212g', R - 2, Y(-GA) - 3); }
+  c.save(); c.translate(12, (T + B)/2); c.rotate(-Math.PI/2); c.fillStyle = p.txt; c.textAlign = 'center'; c.font = 'bold 10px Arial'; c.fillText(lab, 0, 0); c.restore(); c.textAlign = 'center'; c.fillStyle = p.dim; c.fillText('time since the jump (s)', (L + R)/2, GH - 4);
+  for (i=1; i<Hh.length; i++){ c.fillStyle = PCOL[Hh[i][4]]; c.fillRect(X(Hh[i - 1][0]), B + 15, Math.max(1, X(Hh[i][0]) - X(Hh[i - 1][0]) + 0.5), 5); }
+  c.save(); c.beginPath(); c.rect(L, T - 2, R - L, B - T + 4); c.clip(); c.lineWidth = 2.2; c.strokeStyle = th.cb ? '#56b4e9' : '#3ad08f'; c.beginPath();
+  for (i=0; i<Hh.length; i++){ var xx = X(Hh[i][0]), yy = Y(clamp(Hh[i][idx], lo - 5, hi + 5)); if (i) c.lineTo(xx, yy); else c.moveTo(xx, yy); } c.stroke();
+  RUN.forEach(function(r){ var v2 = md === 'y' ? r.y : md === 'v' ? r.vy : r.a; c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(X(r.tj), Y(v2), 3, 0, TAU); c.fill(); });
+  if (s.tJump >= 0 && Hh.length){ var q = Hh[Hh.length - 1]; c.fillStyle = p.txt; c.beginPath(); c.arc(X(q[0]), Y(clamp(q[idx], lo, hi)), 4.5, 0, TAU); c.fill(); }
+  c.restore(); if (s.tJump < 0){ c.fillStyle = p.dim; c.textAlign = 'center'; c.font = '12px Arial'; c.fillText('The graph starts when you jump.', (L + R)/2, (T + B)/2); } }
+/* ══════════ readout ══════════ */
+function card(a, b){ return '<div><div class="' + cls('pc_flabel') + '">' + a + '</div><div class="' + cls('pc_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function info(){ var s = S, Wn = P.m*GA, ph = phaseIdx(), hy = hNow(), Dm = len(s.D), net = s.D[1] + s.N - Wn, rho = rhoAt(s.p[1]), CA = CAnow(), st, eq;
+  var vtn = s.ph === 'open' ? vtOpen() : vtFor(bodyCA(s.ph === 'fall' ? (P.dive ? 165 : 90) : 90), s.p[1]);
+  var cells = [['height', f(hy, hy < 10 ? 2 : 0) + ' m'], ['vertical velocity v_y', f(s.v[1], 1) + ' m/s'], ['acceleration a_y', f(s.a[1], 2) + ' m/s\u00b2 (' + f(s.a[1]/GA, 2) + ' g)'], ['weight W = mg', f(Wn, 0) + ' N'],
+    ['air resistance F_D', f(Dm, 0) + ' N'], [s.N > 0 ? 'normal force N' : 'net force (up +)', s.N > 0 ? f(s.N, 0) + ' N (' + f(s.N/Wn, 2) + ' W)' : f(net, 0) + ' N'], ['terminal speed now', s.ph === 'plane' || s.ph === 'landed' || s.ph === 'impact' ? (s.landV ? 'landed at ' + f(s.landV, 1) + ' m/s' : f(vtClosed(), 1) + ' m/s (belly)') : f(vtn, 1) + ' m/s'], ['time since jump', s.tJump >= 0 ? f(tj(), 1) + ' s' : '\u2014']];
+  st = ['The parachutist moves with the plane at a constant velocity: zero acceleration, so the forces are balanced. The ' + (s.seat === 'sit' ? 'bench' : 'floor') + ' pushes up with N = W.',
+    'Speeding up: the air resistance is smaller than the weight, so the net force points down, along the velocity. As the speed grows, the air resistance grows and the acceleration shrinks.',
+    'Terminal speed: the air resistance equals the weight. Zero net force, so the speed stays constant at ' + f(vtn, 0) + ' m/s, even though the parachutist is still falling.' + (!P.autoOpen ? ' Automatic opening is off: open the parachute yourself!' : ''),
+    'Slowing down: the canopy makes the air resistance much larger than the weight. The net force points up, opposite to the velocity, so the speed decreases.' + (s.peakA > 0 ? ' Largest deceleration so far: ' + f(s.peakA/GA, 1) + ' g.' : ''),
+    'Terminal speed under the canopy: the air resistance again equals the weight, now at only ' + f(vtn, 1) + ' m/s. Balanced forces, constant velocity.',
+    'Hitting the ground: the ground pushes up with N = ' + f(s.N, 0) + ' N, ' + f(s.N/Wn, 1) + ' times the weight, to stop the fall over the ' + (s.imp ? f(s.imp.s, 1) : '0.5') + ' m that the legs bend.',
+    'Standing on the ground: balanced forces, N = W. Landing speed ' + f(s.landV, 1) + ' m/s, largest normal force ' + f(s.peakN/Wn, 1) + ' W' + (s.tLand > 0 ? ', total time ' + f(s.tLand - s.tJump, 0) + ' s, drift ' + f(Math.hypot(s.p[0] - s.xExit, s.p[2] - s.zExit), 0) + ' m from the exit point.' : '.') + (s.done ? ' The simulation has stopped; the jump summary is in data set 2.' : '')][ph];
+  if (ph >= 1 && ph <= 4) eq = 'm a = m g \u2212 F_D (down +), <b>F_D = \u00bd\u03c1CAv\u00b2</b> = \u00bd \u00d7 ' + f(rho, 3) + ' \u00d7 ' + f(CA, 2) + ' m\u00b2 \u00d7 (' + f(len(relV()), 1) + ' m/s)\u00b2 = <b>' + f(Dm, 0) + ' N</b>. Terminal speed <b>v_t = \u221a(2mg/(\u03c1CA))</b> = ' + f(vtn, 1) + ' m/s.' + (P.wind > 0 ? ' Wind ' + P.wind + ' m/s: drift so far ' + f(s.p[2] - s.zExit, 0) + ' m.' : '');
+  else if (ph >= 5) eq = 'Stopping over s: <b>N = m(g + v\u00b2/2s)</b> = ' + P.m + ' \u00d7 (9.8 + ' + f(s.landV, 1) + '\u00b2/(2 \u00d7 ' + (s.imp ? f(s.imp.s, 1) : '0.5') + ')) = <b>' + f(P.m*(GA + s.landV*s.landV/(2*(s.imp ? s.imp.s : 0.5))), 0) + ' N</b>.';
+  else eq = 'Constant velocity \u21d2 <b>a = 0</b> \u21d2 <b>N \u2212 W = 0</b>, N = W = mg = ' + P.m + ' \u00d7 9.8 = <b>' + f(Wn, 0) + ' N</b>. Predicted terminal speeds: belly down ' + f(vtClosed(), 1) + ' m/s, under the canopy ' + f(vtOpen(), 1) + ' m/s.';
+  el('pcRead').innerHTML = cells.map(function(q){ return card(q[0], q[1]); }).join(''); el('pcStatus').textContent = st; el('pcEq').innerHTML = eq; el('pcLab').textContent = PHN[ph].toUpperCase(); hiQ(ph); return st; }
+function say(m){ if (th.nr && m) el('pcNar').textContent = m; }
+/* ══════════ data collection ══════════ */
+var CR = { tj:['t (s)', 'time since the jump t', 's', 1], y:['y (m)', 'height y', 'm', 1], vy:['v_y (m/s)', 'vertical velocity v_y', 'm/s', 2], v:['|v| (m/s)', 'speed |v|', 'm/s', 2], v2:['v\u00b2', 'speed squared v\u00b2', 'm\u00b2/s\u00b2', 0],
+  a:['a_y (m/s\u00b2)', 'acceleration a_y', 'm/s\u00b2', 2], FD:['F_D (N)', 'air resistance F_D', 'N', 0], m:['m (kg)', 'mass m', 'kg', 0], Dc:['D (m)', 'canopy diameter D', 'm', 1], rho:['\u03c1', 'air density \u03c1', 'kg/m\u00b3', 3] };
+var CS = { n:['jump', 'jump number', '', 0], m:['m (kg)', 'mass m', 'kg', 0], Dc:['D (m)', 'canopy diameter D', 'm', 1], rho:['\u03c1', 'air density \u03c1', 'kg/m\u00b3', 2], H0:['H (m)', 'jump height H', 'm', 0],
+  tT1:['t_t1 (s)', 'time to the first terminal speed', 's', 1], vT1:['v_t1 (m/s)', 'first terminal speed', 'm/s', 1], v1sq:['v_t1\u00b2', 'first terminal speed squared', 'm\u00b2/s\u00b2', 0], hT1:['h_t1 (m)', 'height when the first terminal speed was reached', 'm', 0],
+  hOp:['h_open (m)', 'height of opening', 'm', 0], tOp:['t_open (s)', 'time of opening', 's', 1], aMax:['a_max (g)', 'largest deceleration on opening', 'g', 2], vT2:['v_t2 (m/s)', 'terminal speed under the canopy', 'm/s', 2], v2sq:['v_t2\u00b2', 'canopy terminal speed squared', 'm\u00b2/s\u00b2', 1],
+  vL:['v_land (m/s)', 'landing speed', 'm/s', 2], NW:['N_max/W', 'largest landing force / weight', '', 1], tt:['t_total (s)', 'total time of the jump', 's', 1], drift:['drift (m)', 'drift from the exit point', 'm', 0] };
+var TR = ['tj', 'y', 'vy', 'a', 'FD'], TS = ['n', 'm', 'Dc', 'tT1', 'vT1', 'hOp', 'aMax', 'vT2', 'vL', 'NW', 'tt', 'drift'];
+var CSVR = ['tj', 'y', 'vy', 'v', 'a', 'FD', 'm', 'Dc', 'rho'], CSVS = ['n', 'm', 'Dc', 'rho', 'H0', 'auto', 'dive', 'tT1', 'vT1', 'hT1', 'hOp', 'tOp', 'aMax', 'vT2', 'vL', 'NW', 'tt', 'drift'];
+var RUN = [], SUM = [], KEY = 'pcSaved3', AX = { run:['tj', 'y'], sum:['m', 'v1sq'] }, FR = { run:['', ''], sum:['', ''] };
+function cur(){ return U.ds === 'run' ? RUN : SUM; } function COLS(){ return U.ds === 'run' ? CR : CS; }
+function record(){ var s = S, y = hNow(), vy = s.v[1], hv = Math.hypot(s.v[0], s.v[2]);
+  var yN = Math.max(0, y + gauss()*(0.5 + 0.002*y)), vyN = vy + gauss()*(0.2 + 0.01*Math.abs(vy)), aN = s.a[1] + gauss()*(0.1 + 0.03*Math.abs(s.a[1])), spN = Math.hypot(vyN, hv*(1 + 0.01*gauss()));
+  return { tj:rnd(tj(), 2), y:rnd(yN, 1), vy:rnd(vyN, 2), v:rnd(spN, 2), v2:rnd(spN*spN, 0), a:rnd(aN, 2), FD:rnd(len(s.D)*(1 + 0.02*gauss()), 0), m:P.m, Dc:P.Dc, rho:+rhoAt(s.p[1]).toFixed(3), ph:phaseIdx() }; }
+function val(r, k){ var v = r[k]; return v === null || v === undefined ? NaN : +v; }
+function inRange(x){ var F = FR[U.ds], a = F[0] === '' ? -Infinity : +F[0], b = F[1] === '' ? Infinity : +F[1]; return x >= Math.min(a, b) && x <= Math.max(a, b); }
+function pts(all){ var A = AX[U.ds]; return cur().map(function(r){ return [val(r, A[0]), val(r, A[1])]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]) && (all || inRange(q[0])); }); }
+function labFit(){ var Pp = pts(false), n = Pp.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; Pp.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; Pp.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(Math.max(0, s2)/Sxx), sb:Math.sqrt(Math.max(0, s2)*sxx/(n*Sxx)) }; }
+function labStats(){ var v = pts(false).map(function(q){ return q[1]; }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function putBox(num, v){ var box = document.getElementById('qn' + num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('pcLabMsg').textContent = t; say(t); }
+function unitOf(k){ return COLS()[k][2]; }
+function selOpts(){ var C = COLS(), A = AX[U.ds], o = Object.keys(C).map(function(k){ return '<option value="' + k + '">' + C[k][1] + '</option>'; }).join(''); el('pcX').innerHTML = o; el('pcYsel').innerHTML = o; el('pcX').value = A[0]; el('pcYsel').value = A[1]; el('pcFx1').value = FR[U.ds][0]; el('pcFx2').value = FR[U.ds][1]; }
+function labRender(){ var C = COLS(), T = U.ds === 'run' ? TR : TS, D = cur(), A = AX[U.ds], Ft = labFit(), St = labStats();
+  [].forEach.call(el('pcDS').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-ds') === U.ds ? 'true' : 'false'); });
+  el('pcRunCtl').hidden = U.ds !== 'run'; el('pcFitRng').hidden = !U.fit; el('pcFitOn').checked = U.fit;
+  el('pcDSnote').textContent = U.ds === 'run' ? 'Recorded automatically at regular times during the jump (like a GPS altimeter). Each new jump starts a new set. Values include random measurement errors.' : 'One row is added automatically each time a jump is completed. Change one setting between jumps (for example the mass) to study its effect. \u2014 means it did not happen (for example the parachute was opened before terminal speed was reached).';
+  var h = '<table><thead><tr><th>#</th>' + T.map(function(k){ return '<th>' + C[k][0] + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+  D.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td>' + T.map(function(k){ return '<td>' + f(r[k], C[k][3]) + '</td>'; }).join('') + '<td><button type="button" data-del="' + i + '" aria-label="Delete row ' + (i + 1) + '">\u00d7</button></td></tr>'; });
+  if (!D.length) h += '<tr><td colspan="' + (T.length + 2) + '" style="text-align:center;color:var(--c-dim)">' + (U.ds === 'run' ? 'no data yet: jump with recording on' : 'no completed jumps yet') + '</td></tr>'; el('pcTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('pcTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ cur().splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var su = (unitOf(A[1]) || '1') + '/' + (unitOf(A[0]) || '1'), t = D.length + ' row(s). ';
+  if (U.fit) t += Ft.m !== undefined ? 'Linear fit (' + Ft.n + ' points) of ' + C[A[1]][1] + ' against ' + C[A[0]][1] + ': <b>slope = ' + sig(Ft.m, 4) + ' \u00b1 ' + sig(Ft.sm, 2) + '</b> ' + su + ', <b>intercept = ' + sig(Ft.b, 4) + ' \u00b1 ' + sig(Ft.sb, 2) + '</b> ' + unitOf(A[1]) + '. ' : (D.length ? 'The fit needs at least 3 points in range. ' : '');
+  else if (D.length >= 3) t += 'Tick \u201cshow the linear fit\u201d to fit a straight line. ';
+  t += St.n ? 'Average of ' + C[A[1]][1] + (U.fit && (FR[U.ds][0] !== '' || FR[U.ds][1] !== '') ? ' (in the fit range)' : '') + ': <b>' + sig(St.mean, 4) + (St.n > 1 ? ' \u00b1 ' + sig(St.sd, 2) : '') + '</b> ' + unitOf(A[1]) + (St.n > 1 ? ' (mean \u00b1 standard deviation, n = ' + St.n + ')' : '') + '.' : '';
+  el('pcFit').innerHTML = t; el('pcSSlope').disabled = el('pcSInt').disabled = !U.fit || Ft.m === undefined; el('pcSAvg').disabled = St.n < 2; el('pcSData').disabled = !D.length; el('pcCsv').disabled = !D.length; labGraph(Ft); }
+function labGraph(Ft){ var c = el('pcLg'), w = 400, h = 250, x = c.getContext('2d'), p = pal(), C = COLS(), A = AX[U.ds]; c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var Pp = pts(true), x0 = 58, y0 = 14, gw = w - 72, gh = h - 52;
+  var FtL = U.fit && Ft && Ft.m !== undefined, xs = Pp.map(function(q){ return q[0]; }).concat([0]), ys = Pp.map(function(q){ return q[1]; }).concat([0]).concat(FtL ? [Ft.b] : []), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-9) xmx = xmn + 1; if (ymx - ymn < 1e-9) ymx = ymn + 1; var px = (xmx - xmn)*0.06, py = (ymx - ymn)*0.08; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(C[A[0]][1] + (unitOf(A[0]) ? ' (' + unitOf(A[0]) + ')' : ''), x0 + gw/2, h - 6); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(C[A[1]][1] + (unitOf(A[1]) ? ' (' + unitOf(A[1]) + ')' : ''), 0, 0); x.restore();
+  if (U.fit && Ft && Ft.m !== undefined){ var F = Pp.filter(function(q){ return inRange(q[0]); }).map(function(q){ return q[0]; }), fa = Math.min.apply(null, F), fb2 = Math.max.apply(null, F); x.save(); x.beginPath(); x.rect(x0, y0, gw, gh); x.clip(); x.strokeStyle = '#e8a020'; x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(X(xmn), Y(Ft.m*xmn + Ft.b)); x.lineTo(X(xmx), Y(Ft.m*xmx + Ft.b)); x.stroke(); x.setLineDash([]); x.lineWidth = 2.4; x.beginPath(); x.moveTo(X(fa), Y(Ft.m*fa + Ft.b)); x.lineTo(X(fb2), Y(Ft.m*fb2 + Ft.b)); x.stroke(); x.restore(); }
+  cur().forEach(function(r){ var q = [val(r, A[0]), val(r, A[1])]; if (!isFinite(q[0]) || !isFinite(q[1])) return; var inr = !U.fit || inRange(q[0]), col = U.ds === 'run' ? PCOL[r.ph || 0] : '#ffd23f'; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 3.6, 0, TAU); if (inr){ x.fillStyle = col; x.fill(); } x.strokeStyle = inr ? p.txt : col; x.lineWidth = inr ? 1 : 1.5; x.stroke(); });
+  if (!Pp.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('No data yet', x0 + gw/2, y0 + gh/2); } }
+function csv(){ var D = cur(); if (!D.length) return; var C = COLS(), K = U.ds === 'run' ? CSVR : CSVS, head = K.map(function(k){ var c = C[k]; return c ? '"' + c[1] + (c[2] ? ' (' + c[2] + ')' : '') + '"' : (k === 'auto' ? '"automatic opening (1 = on)"' : '"head-down dive (1 = yes)"'); }).join(',');
+  var body = D.map(function(r){ return K.map(function(k){ var v = r[k]; return v === null || v === undefined ? '' : String(v); }).join(','); }).join('\r\n');
+  var name = (U.ds === 'run' ? 'parachute-jump-data' : 'parachute-jump-summary') + '.csv', blob = new Blob(['\ufeff' + head + '\r\n' + body + '\r\n'], { type:'text/csv;charset=utf-8' });
+  try { if (window.navigator && window.navigator.msSaveOrOpenBlob){ window.navigator.msSaveOrOpenBlob(blob, name); } else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); } labMsg('Downloaded ' + D.length + ' rows as ' + name + '.'); }
+  catch(e){ labMsg('The download did not start in this browser.'); } }
+function labWire(){
+  [].forEach.call(el('pcDS').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ U.ds = b.getAttribute('data-ds'); selOpts(); labRender(); save(); }); });
+  on('pcX', 'change', function(){ AX[U.ds][0] = this.value; labRender(); save(); }); on('pcYsel', 'change', function(){ AX[U.ds][1] = this.value; labRender(); save(); });
+  on('pcFitOn', 'change', function(){ U.fit = this.checked; labRender(); save(); });
+  on('pcFx1', 'input', function(){ FR[U.ds][0] = this.value; labRender(); }); on('pcFx2', 'input', function(){ FR[U.ds][1] = this.value; labRender(); });
+  on('pcAuto', 'change', function(){ U.auto = this.checked; if (U.auto && S.tJump >= 0) S.nextRec = Math.ceil(tj()/U.autoDt)*U.autoDt; labMsg(U.auto ? 'Recording every ' + U.autoDt + ' s of the jump.' : 'Recording during the jump is off.'); });
+  on('pcAutoDt', 'change', function(){ U.autoDt = +this.value; if (S.tJump >= 0) S.nextRec = Math.ceil(tj()/U.autoDt)*U.autoDt; });
+  on('pcUndo', 'click', function(){ if (cur().length){ cur().pop(); labRender(); save(); labMsg('Deleted the last row.'); } });
+  on('pcClr', 'click', function(){ if (!cur().length) return; if (U.ds === 'run') RUN = []; else SUM = []; labRender(); save(); labMsg('Data set cleared.'); });
+  on('pcCsv', 'click', csv);
+  on('pcSSlope', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.slope, p4(Ft.m)) & putBox(AB.slopeUnc, p4(Ft.sm)); labMsg(ok ? 'Sent the slope, ' + p4(Ft.m) + ' \u00b1 ' + p4(Ft.sm) + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('pcSInt', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.intercept, p4(Ft.b)) & putBox(AB.interceptUnc, p4(Ft.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(Ft.b) + ' \u00b1 ' + p4(Ft.sb) + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('pcSAvg', 'click', function(){ var St = labStats(); if (St.n < 2) return; var ok = putBox(AB.mean, p4(St.mean)) & putBox(AB.sd, p4(St.sd)); labMsg(ok ? 'Sent the average, ' + p4(St.mean) + ' \u00b1 ' + p4(St.sd) + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('pcSData', 'click', function(){ var Pp = pts(false); if (!Pp.length) return; var A = AX[U.ds], ok = putBox(AB.data, Pp.map(function(q){ return p4(q[0]) + ',' + p4(q[1]); }).join('\n')); labMsg(ok ? 'Sent ' + Pp.length + ' pairs (' + COLS()[A[0]][1] + ', ' + COLS()[A[1]][1] + '), one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'pcSSlope'], ['intercept', 'pcSInt'], ['mean', 'pcSAvg'], ['data', 'pcSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, run:RUN, sum:SUM, ax:AX, ds:U.ds, fit:U.fit })); } catch(e){} }
+/* ══════════ questions (16) ══════════ */
+var QS = [
+ [0, 'In the plane', [['Sitting in the plane at a steady 40 m/s, which forces act on you? Why is the net force zero even though you are moving fast?', 'Look at the free-body diagram. A constant velocity means zero acceleration (Newton\u2019s first law).'],
+  ['Stand up at the door. Does the normal force change? What would make it change?', 'N = W whenever the vertical acceleration is zero. In a climbing or bumpy plane it would not be.']]],
+ [1, 'Free fall: speeding up', [['Right after the jump, what is your acceleration? Why does it shrink a few seconds later?', 'Use the acceleration graph. Compare a_y with \u2212g; the air resistance grows with v\u00b2.'],
+  ['Just after the jump you still move forward with the plane\u2019s speed. What happens to that forward motion, and which force causes it?', 'Watch the slanted air resistance arrow in the free-body diagram and the drag direction in the 3D view.'],
+  ['Describe the shape of the height\u2013time graph during the first 15 s. Why does it become a straight line?', 'The slope of the height\u2013time graph is the velocity.']]],
+ [2, 'Free fall: terminal speed', [['At terminal speed, the net force is zero, yet you are falling at about 50 m/s. How can that be?', 'Newton\u2019s first law: zero net force means constant velocity, not zero velocity.'],
+  ['In data set 1, graph y against t, turn on the linear fit and set the fit range to the straight part of the free fall. Compare the slope with the predicted v_t = \u221a(2mg/(\u03c1CA)). Is the difference within the uncertainty?', 'The slope is \u2212v_t. Use the times where the acceleration is close to zero.'],
+  ['Predict the terminal speed for twice the mass, then test it. Then try the head-down dive. Explain both results.', 'v_t \u221d \u221a(m/(CA)): doubling m multiplies v_t by \u221a2; diving makes CA smaller.'],
+  ['Lower the air density (a high drop zone or a hot day). How does the terminal speed change?', 'v_t \u221d 1/\u221a\u03c1.']]],
+ [3, 'Parachute open: slowing down', [['Just after the parachute opens you are still moving down. Which way do the net force and the acceleration point? Which way does the speed change?', 'Compare the net force arrow and the velocity arrow in the free-body diagram.'],
+  ['Turn automatic opening off and open the parachute yourself at different heights. Does the opening height change the largest deceleration (a_max in data set 2)? Why do real parachutes open gradually?', 'The air resistance \u00bd\u03c1CAv\u00b2 at 50 m/s with the full canopy area would be about 100 times the weight.']]],
+ [4, 'Parachute open: terminal speed', [['Make jumps with several canopy diameters. In data set 2, graph v_t2 against D. What relationship do you find? Download the data as CSV and test v_t2 \u221d 1/D in a spreadsheet.', 'A \u221d D\u00b2, so v_t \u221d 1/D: graph v_t2 against 1/D.'],
+  ['Turn on the wind. Does it change the total time of the jump? How far do you drift?', 'Compare t_total with and without wind in data set 2; the drift is about the wind speed times the time under the canopy.']]],
+ [5, 'Hitting the ground', [['Use N = m(g + v\u00b2/2s) with s = 0.5 m to check N_max/W in data set 2. Why do parachutists bend their knees? What happens with automatic opening off if you never open the parachute?', 'A longer stopping distance s means a smaller force. At 50 m/s the body stops in about 0.1 m.']]],
+ [6, 'Using the data', [['Complete five jumps with different masses (same canopy, same air). In data set 2, graph v_t1\u00b2 against m with the linear fit. What does the slope tell you? Is the intercept zero within its uncertainty?', 'v\u00b2 = (2g/(\u03c1CA)) m: the slope gives the drag area CA.']]]];
+function buildQ(){ var h = '', n = 0; QS.forEach(function(G){ var start = n + 1; n += G[2].length; h += '<div class="' + cls('pc_qgrp') + '" data-ph="' + G[0] + '"><h4>' + G[1] + '</h4><ol class="' + cls('pc_ql') + '" start="' + start + '">' + G[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('pcQ').innerHTML = h; }
+var lastQ = -1; function hiQ(ph){ if (ph === lastQ) return; lastQ = ph; [].forEach.call(el('pcQ').querySelectorAll('[data-ph]'), function(d){ d.classList.toggle(cls('pc_qcur'), +d.getAttribute('data-ph') === ph); }); }
+/* ══════════ physics panel ══════════ */
+var DESC = [].map.call(el('pcDesc').querySelectorAll('p'), function(q){ return q.innerHTML; });
+var PHON = false;
+function showPhys(){ var b = el('pcPhysB'); el('pcPhys').hidden = !PHON; el('pcDsc').setAttribute('aria-pressed', PHON ? 'true' : 'false'); if (!PHON) return; var ph = phaseIdx(), k = [3, 4, 5, 6, 7, 8, 8][ph];
+  el('pcPhysT').textContent = 'The physics: ' + PHN[ph].toLowerCase(); b.innerHTML = '<p>' + DESC[0] + '</p><p class="' + cls('pc_eq') + '">' + DESC[1] + '</p><p>' + DESC[k] + '</p>';
+  if (window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([b]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, b]); } }
+function plain(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent.split(String.fromCharCode(96)).join('').replace(/\s+/g, ' ').trim(); }
+function describe(){ var s = S, ph = phaseIdx(), d = ['A light aircraft flying level; the cabin is drawn see-through. The parachutist, in a blue jumpsuit and yellow helmet, ' + (s.seat === 'sit' ? 'sits on a bench' : 'stands at the open door') + '. ',
+  'The parachutist falls belly down, arms and legs spread, with streaks of air rushing past. ', 'The parachutist falls belly down at a steady speed, air streaks rushing past. ', 'Above the parachutist a red and white canopy is inflating, its lines stretched to the harness. ', 'The parachutist hangs upright under a fully open red and white round canopy. ', 'The parachutist touches down on a grassy field, knees bending. ', 'The parachutist stands on the grass; the canopy lies on the ground beside them. '][ph];
+  PHON = true; showPhys(); say(d + (U.forces ? 'Arrows: orange W, the weight, down; green F_D, the air resistance, against the motion through the air; blue N, the normal force, when supported. ' : '') + 'An altimeter on the right shows the height. ' + info() + ' The physics: ' + plain(DESC[[3, 4, 5, 6, 7, 8, 8][ph]])); }
+/* ══════════ controls ══════════ */
+function row(id, label, min, max, step, val2, t2){ return '<div class="' + cls('pc_ctrl') + '" id="' + id + 'w"><div class="' + cls('pc_ctrlhdr') + '"><label class="' + cls('pc_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('pc_sval') + '" id="' + id + 'v">' + t2 + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val2 + '"></div>'; }
+function on(id, ev, fn){ var e = el(id); if (e) e.addEventListener(ev, fn); }
+var lt = null; function later(){ clearTimeout(lt); lt = setTimeout(function(){ say(info()); }, 600); }
+function syncAuto(){ var w = el('pcHow'), i = el('pcHo'); if (w) w.classList.toggle(cls('pc_off'), !P.autoOpen); if (i) i.disabled = !P.autoOpen; }
+function build(){
+  el('pcCtl1').innerHTML = row('pcM', 'mass m (with gear)', 50, 130, 1, P.m, P.m + ' kg') + row('pcSz', 'body size (area \u221d size\u00b2)', 0.8, 1.2, 0.01, P.size, f(P.size, 2) + '\u00d7 (A = ' + f(0.7*P.size*P.size, 2) + ' m\u00b2)')
+    + '<label class="' + cls('pc_chk') + '"><input type="checkbox" id="pcDive"' + (P.dive ? ' checked' : '') + '> dive head down (smaller drag area)</label>'
+    + '<p class="' + cls('pc_note') + '">Mass, size and position can be changed during the jump. Data set 2 uses the values at the moment of the jump.</p>';
+  el('pcCtl2').innerHTML = row('pcH0', 'jump height (applies on Start again)', 600, 4000, 50, P.H0, P.H0 + ' m')
+    + '<label class="' + cls('pc_chk') + '"><input type="checkbox" id="pcAO"' + (P.autoOpen ? ' checked' : '') + '> open the parachute automatically</label>'
+    + row('pcHo', 'automatic opening at', 300, 2000, 50, P.hOpen, P.hOpen + ' m')
+    + row('pcDc', 'canopy diameter D', 4, 10, 0.1, P.Dc, f(P.Dc, 1) + ' m') + row('pcRho', 'air density \u03c1 (near the ground)', 0.6, 1.4, 0.01, P.rho, f(P.rho, 2) + ' kg/m\u00b3') + row('pcWind', 'wind speed (sideways)', 0, 15, 0.5, P.wind, f(P.wind, 1) + ' m/s')
+    + '<label class="' + cls('pc_chk') + '"><input type="checkbox" id="pcAlt"' + (P.altRho ? ' checked' : '') + '> thinner air higher up</label>';
+  function hk(id, k, fmt, after){ on(id, 'input', function(){ P[k] = +this.value; el(id + 'v').textContent = fmt(P[k]); if (after) after(); later(); }); }
+  function capOpen(){ if (P.hOpen > P.H0 - 200){ P.hOpen = P.H0 - 200; el('pcHo').value = P.hOpen; el('pcHov').textContent = P.hOpen + ' m'; } }
+  hk('pcM', 'm', function(v){ return v + ' kg'; }); hk('pcSz', 'size', function(v){ return f(v, 2) + '\u00d7 (A = ' + f(0.7*v*v, 2) + ' m\u00b2)'; });
+  hk('pcH0', 'H0', function(v){ return v + ' m'; }, function(){ capOpen(); if (S.ph === 'plane' && S.tJump < 0) S = fresh(); });
+  hk('pcHo', 'hOpen', function(v){ return v + ' m'; }, capOpen);
+  hk('pcDc', 'Dc', function(v){ return f(v, 1) + ' m'; }); hk('pcRho', 'rho', function(v){ return f(v, 2) + ' kg/m\u00b3'; }); hk('pcWind', 'wind', function(v){ return f(v, 1) + ' m/s'; });
+  on('pcAO', 'change', function(){ P.autoOpen = this.checked; syncAuto(); say(P.autoOpen ? 'Automatic opening on: the parachute opens by itself at ' + P.hOpen + ' m.' : 'Automatic opening OFF: you must press Open the parachute yourself. If you never do, the landing is at free-fall speed.'); });
+  on('pcDive', 'change', function(){ P.dive = this.checked; say(P.dive ? 'Head-down dive: a much smaller area faces the air, so the terminal speed rises to about ' + f(vtFor(bodyCA(165), S.p[1]), 0) + ' m/s.' : 'Back to belly down: more area, more air resistance, a lower terminal speed.'); U.ev.vt = 0; });
+  on('pcAlt', 'change', function(){ P.altRho = this.checked; say(P.altRho ? 'The air is now thinner higher up: at ' + f(S.p[1], 0) + ' m the density is ' + f(rhoAt(S.p[1]), 3) + ' kg/m\u00b3.' : 'Uniform air density.'); });
+  syncAuto(); }
+function sync(){ el('pcStand').disabled = S.ph !== 'plane'; el('pcStand').textContent = S.seat === 'sit' ? '1. Stand at the door' : '1. Sit down'; el('pcJump').disabled = S.ph !== 'plane'; el('pcOpen').disabled = S.ph !== 'fall'; el('pcPlay').disabled = S.done; }
+function setPlay(v){ if (S.done) v = false; U.play = v; el('pcPlay').innerHTML = v ? '\u2759\u2759 Pause' : '\u25B6 Play'; el('pcPlay').classList.toggle(cls('pc_btnon'), v); }
+function reset(){ S = fresh(); U.ev = {}; camS = 20; sync(); setPlay(true); say('Back in the plane at ' + P.H0 + ' m. Stand at the door, then jump.'); }
+on('pcStand', 'click', function(){ if (S.ph !== 'plane') return; S.seat = S.seat === 'sit' ? 'stand' : 'sit'; sync(); say(S.seat === 'stand' ? 'Standing at the open door. The floor now pushes up with N = W: still balanced, still moving with the plane.' : 'Sitting on the bench: N = W from the bench.'); });
+on('pcJump', 'click', jump); on('pcOpen', 'click', function(){ openChute(false); }); on('pcReset', 'click', reset);
+on('pcPlay', 'click', function(){ setPlay(!U.play); });
+on('pcSpd', 'input', function(){ U.spd = +this.value; el('pcSpdV').textContent = U.spd.toFixed(1) + '\u00d7'; });
+on('pcFor', 'change', function(){ U.forces = this.checked; });
+on('pcVStd', 'click', function(){ U.yaw = -40; U.pitch = 22; U.zoom = 1; }); on('pcVSide', 'click', function(){ U.yaw = 0; U.pitch = 3; });
+on('pcZin', 'click', function(){ U.zoom = Math.min(4, U.zoom*1.25); }); on('pcZout', 'click', function(){ U.zoom = Math.max(0.15, U.zoom/1.25); });
+on('pcDsc', 'click', describe); on('pcPhysX', 'click', function(){ PHON = false; showPhys(); el('pcDsc').focus(); });
+[].forEach.call(el('pcGB').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ U.gmode = b.getAttribute('data-g'); [].forEach.call(el('pcGB').querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }); });
+var drag = null;
+cv.addEventListener('pointerdown', function(e){ drag = { x:e.clientX, y:e.clientY, yaw:U.yaw, pitch:U.pitch }; try { cv.setPointerCapture(e.pointerId); } catch (err) {} cv.style.cursor = 'grabbing'; });
+cv.addEventListener('pointermove', function(e){ if (!drag) return; var r = cv.getBoundingClientRect(), k = W/r.width; U.yaw = drag.yaw + (e.clientX - drag.x)*k*0.45; U.pitch = clamp(drag.pitch + (e.clientY - drag.y)*k*0.35, -30, 85); });
+function endDrag(){ drag = null; cv.style.cursor = 'grab'; } cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('wheel', function(e){ e.preventDefault(); U.zoom = clamp(U.zoom*(e.deltaY < 0 ? 1.1 : 1/1.1), 0.15, 4); }, { passive:false });
+cv.addEventListener('keydown', function(e){ var k = e.key;
+  if (k === 'ArrowLeft') U.yaw -= 5; else if (k === 'ArrowRight') U.yaw += 5; else if (k === 'ArrowUp') U.pitch = clamp(U.pitch + 5, -30, 85); else if (k === 'ArrowDown') U.pitch = clamp(U.pitch - 5, -30, 85);
+  else if (k === '+' || k === '=') U.zoom = Math.min(4, U.zoom*1.25); else if (k === '-') U.zoom = Math.max(0.15, U.zoom/1.25);
+  else if (k === 'j' || k === 'J') jump(); else if (k === 'o' || k === 'O') openChute(false); else if (k === 'p' || k === 'P') setPlay(!U.play); else return; e.preventDefault(); });
+function theme(k){ th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); labRender();
+  if (k === 'cb' && th.cb) say('Colour-blind safe colours: weight vermillion, air resistance bluish green, normal force sky blue, net force pink; every arrow is also labelled.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('pc_hc'), th.hc); ROOT.classList.toggle(cls('pc_lm'), th.lm);
+  [['hc', 'pcBtnHC'], ['lm', 'pcBtnLM'], ['cb', 'pcBtnCB'], ['nr', 'pcBtnNR']].forEach(function(q){ var b = el(q[1]); b.classList.toggle(cls('pc_a11yon'), th[q[0]]); b.setAttribute('aria-pressed', th[q[0]] ? 'true' : 'false'); });
+  el('pcBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('pcNar').style.display = th.nr ? '' : 'none'; }
+function toggleDesc(){ var b = el('pcDescBtn'), d = el('pcDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+  if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } }
+/* ══════════ the loop ══════════ */
+function effSpd(){ var s = S; if (s.ph === 'impact') return 0.05; if (s.ph === 'landed') return Math.min(U.spd, 1); if (s.ph === 'open' && hNow() < 6) return Math.min(U.spd, 0.4); if (s.ph === 'open' && s.f < 1) return Math.min(U.spd, 1); if (s.ph === 'fall' && tj() < 3) return Math.min(U.spd, 1); return U.spd; }
+function settled(){ return S.ph === 'landed' && (S.tOpen < 0 || S.canopyDrop >= 1); }
+function advance(T){ var dt0 = S.ph === 'impact' ? 0.0005 : 0.004, n = Math.max(1, Math.ceil(T/dt0)), dt = T/n, i;
+  for (i=0; i<n; i++){ if (S.done) return; step(dt);
+    if (S.tJump >= 0 && S.ph !== 'plane'){ var t2 = tj(); if (t2 - S.ht >= 0.1 || S.ph === 'impact'){ S.ht = t2; S.hist.push([t2, hNow(), S.v[1], S.a[1], phaseIdx()]); }
+      if (U.auto && S.ph !== 'landed' && t2 >= S.nextRec){ var r = record(); r.tj = rnd(S.nextRec, 2); RUN.push(r); S.nextRec += U.autoDt; RECD = true; } }
+    if (settled()){ finishRun(); return; } } }
+var RECD = false, last = 0, tick = 0, prevPh = 0;
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t;
+  if (U.play && rdt > 0){ advance(rdt*effSpd()); }
+  var ph = phaseIdx(); if (ph !== prevPh){ prevPh = ph; sync(); if (PHON) showPhys(); }
+  draw(); drawFBD(); if (tick % 2 === 0) drawGraph(); if (++tick % 8 === 0){ info(); if (RECD){ RECD = false; if (U.ds === 'run') labRender(); } }
+  if (tick % 120 === 0 && RUN.length) save();
+  requestAnimationFrame(loop); }
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.run) RUN = sv.run; if (sv.sum) SUM = sv.sum; if (sv.ax){ if (sv.ax.run && CR[sv.ax.run[0]] && CR[sv.ax.run[1]]) AX.run = sv.ax.run; if (sv.ax.sum && CS[sv.ax.sum[0]] && CS[sv.ax.sum[1]]) AX.sum = sv.ax.sum; } if (sv.ds) U.ds = sv.ds; if (sv.fit) U.fit = true; } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+build(); buildQ(); labWire(); selOpts(); applyTheme(); labRender(); setPlay(true); sync(); info();
+say('Ready: the parachutist sits in the plane at ' + P.H0 + ' m. Look at the free-body diagram, then stand at the door and jump.');
+requestAnimationFrame(loop);
+return { theme:theme, toggleDesc:toggleDesc, describe:describe, jump:jump, open:function(){ openChute(false); }, reset:reset, _S:function(){ return S; }, _P:P, _U:U, _adv:advance, _vtC:vtClosed, _vtO:vtOpen, _run:function(){ return RUN; }, _sum:function(){ return SUM; }, _fit:labFit };
+})();
+</script>
+
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

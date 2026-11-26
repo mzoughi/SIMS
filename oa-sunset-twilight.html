@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+// Configure MathJax to load the AsciiMath input component
+window.MathJax = {
+ loader: { load: ['input/asciimath', 'output/chtml'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Optics: Sunset, Sunrise and Twilight</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha, Mzoughi, learning, teaching, optics, twilight, sunrise, sunset, civil twilight, nautical twilight, astronomical twilight, Earth shadow, Belt of Venus, blue hour, ozone, Chappuis band, atmospheric refraction, simulation">
+<meta name="description" content="Interactive simulation of the Sun at sunset and sunrise: civil, nautical and astronomical twilight, the Earth's shadow, the Belt of Venus, the blue hour and ozone, and atmospheric refraction, with data collection.">
+<style>
+body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; }
+.page { width:860px; max-width:100%; margin:0 auto; overflow-x:auto; }
+@media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }
+</style>
+<link rel="shortcut icon" href=mzy.ico>  </head>
+<body style=margin:25px>
+<main class="page">
+<div id="twRoot" class="tw_root" role="region" aria-label="The Sun at sunset and sunrise: twilight, Earth's shadow, the Belt of Venus, the blue hour and atmospheric refraction">
+<div class="tw_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="tw_a11ybtn" id="twBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="tw_a11ybtn" id="twBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="tw_a11ybtn" id="twBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="tw_a11ybtn tw_a11yon" id="twBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="tw_header"><p class="tw_h1">Sunset, Sunrise and Twilight</p><p class="tw_sub">after the sun goes down &middot; before it comes up &middot; earth&rsquo;s shadow &middot; the blue hour &middot; refraction</p></div>
+<div class="tw_tabs" role="tablist" aria-label="Steps">
+<button type="button" role="tab" class="tw_tab" id="twTab0" aria-selected="true">1. Twilight at dusk</button>
+<button type="button" role="tab" class="tw_tab" id="twTab1" aria-selected="false" tabindex="-1">2. Earth&rsquo;s shadow</button>
+<button type="button" role="tab" class="tw_tab" id="twTab2" aria-selected="false" tabindex="-1">3. Blue hour and ozone</button>
+<button type="button" role="tab" class="tw_tab" id="twTab3" aria-selected="false" tabindex="-1">4. Sunrise (dawn)</button>
+<button type="button" role="tab" class="tw_tab" id="twTab4" aria-selected="false" tabindex="-1">5. Refraction</button>
+</div>
+<div class="tw_diag"><div class="tw_dlabel"><b id="twTitle">SCENE</b><span id="twHint"></span></div><canvas id="twScene" width="780" height="462" tabindex="0" role="img" aria-label="Two panoramas of the sky at dusk or dawn, toward the Sun and away from it, with stars; a side view of the Earth, its shadow and the sunlit air above you; a grid of sky colours through twilight; and a diagram of the light from the low Sun bending through layers of air. Arrow keys change the Sun elevation; Enter runs." aria-describedby="twStatus"></canvas></div>
+<div class="tw_bbar"><button type="button" class="tw_btn tw_btnon" id="twPlay">&#9654; Run</button><select class="tw_sel" id="twDir" aria-label="Direction of the run"><option value="set">dusk (setting)</option><option value="rise">dawn (rising)</option></select><button type="button" class="tw_btn" id="twStep">Step &#9656;</button><button type="button" class="tw_btn" id="twReset">Start again</button><label>speed <input type="range" id="twSpd" min="0.05" max="1" step="0.05" value="0.5" style="width:100px"> <span id="twSpdV">0.50&times;</span></label><button type="button" class="tw_btn" id="twDsc" aria-pressed="false">Describe &amp; explain</button></div>
+<div class="tw_bbar" id="twPresets" role="group" aria-label="Presets"><b style="font-size:.74rem">Presets:</b><button type="button" class="tw_btn" data-q="gold">golden hour (+3&deg;)</button><button type="button" class="tw_btn" data-q="sunset">sunset / sunrise</button><button type="button" class="tw_btn" data-q="civil">civil (&minus;3&deg;)</button><button type="button" class="tw_btn" data-q="endc">civil limit (&minus;6&deg;)</button><button type="button" class="tw_btn" data-q="naut">nautical (&minus;9&deg;)</button><button type="button" class="tw_btn" data-q="astro">astronomical (&minus;15&deg;)</button><button type="button" class="tw_btn" data-q="night">night (&minus;19&deg;)</button><button type="button" class="tw_btn" data-q="volc">volcanic aerosol</button></div>
+<div class="tw_status" id="twStatus" role="status" aria-live="polite"></div>
+<div class="tw_phys" id="twPhys" role="region" aria-label="The physics of this step" hidden><div class="tw_physhdr"><b id="twPhysT">The physics</b><button type="button" class="tw_btn" id="twPhysX">Hide</button></div><div id="twPhysB"></div></div>
+<div class="tw_diag"><div class="tw_dlabel"><b id="twGTitle">GRAPH</b><span id="twGHint"></span></div><canvas id="twGraph" width="780" height="250" role="img" aria-label="A graph for this step: sky brightness against Sun elevation or against time before sunrise on a logarithmic scale with the twilight phases, the height of the Earth's shadow, the spectrum of the sky overhead with and without ozone, or refraction against elevation."></canvas></div>
+<div class="tw_panels"><div class="tw_panel"><div class="tw_ptitle">Settings</div><div class="tw_pbody" id="twCtl"></div></div>
+<div class="tw_panel"><div class="tw_ptitle">Readout</div><div class="tw_pbody" id="twRead"></div></div></div>
+<div class="tw_eqs" id="twEq"></div>
+<div id="twNar" class="tw_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="tw_lab" role="region" aria-label="Data collection">
+<div class="tw_ptitle">Data collection</div>
+<div class="tw_labbody">
+<div class="tw_brow tw_dsb" id="twDS" role="group" aria-label="Data set"><b>Data set:</b><button type="button" class="tw_btn" data-ds="run" aria-pressed="true">1. During the run</button><button type="button" class="tw_btn" data-ds="snap" aria-pressed="false">2. Snapshots</button></div>
+<div class="tw_brow" id="twRecCtl"><label class="tw_chk"><input type="checkbox" id="twAuto" checked> record during the run, every</label><select class="tw_sel" id="twAutoDt" aria-label="Time between measurements"><option value="1">1 min</option><option value="2" selected>2 min</option><option value="5">5 min</option></select><button type="button" class="tw_btn tw_btnon" id="twSnap">Record this moment</button></div>
+<div class="tw_brow"><button type="button" class="tw_btn" id="twUndo">Delete the last row</button><button type="button" class="tw_btn" id="twClr">Clear this data set</button><button type="button" class="tw_btn" id="twCsv">&#11015; Download as CSV</button></div>
+<p class="tw_note" id="twDSnote"></p>
+<div class="tw_brow"><label class="tw_ctrlname" for="twYsel">graph</label><select class="tw_sel" id="twYsel" aria-label="Quantity on the vertical axis"></select><span class="tw_ctrlname">against</span><select class="tw_sel" id="twX" aria-label="Quantity on the horizontal axis"></select></div>
+<div class="tw_brow"><label class="tw_chk"><input type="checkbox" id="twFitOn"> show the linear fit</label><span id="twFitRng" class="tw_brow"><span class="tw_ctrlname">fit only where the horizontal value is from</span><input type="number" class="tw_num" id="twFx1" aria-label="Fit from" placeholder="start"><span class="tw_ctrlname">to</span><input type="number" class="tw_num" id="twFx2" aria-label="Fit to" placeholder="end"><span class="tw_note">(empty = all rows)</span></span></div>
+<div class="tw_labgrid"><div class="tw_tbl" id="twTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="tw_lgr" id="twLg" width="400" height="250" role="img" aria-label="Graph of the recorded data as points; with the fit on, the best-fit line, solid over the fitted data and dashed where it is extended across the whole graph; points outside the fit range are hollow."></canvas></div>
+<div class="tw_fit" id="twFit" aria-live="polite"></div>
+<div class="tw_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="tw_btn" id="twSSlope">slope &plusmn; uncertainty</button><button type="button" class="tw_btn" id="twSInt">intercept &plusmn; uncertainty</button><button type="button" class="tw_btn" id="twSAvg">average &plusmn; std. deviation</button><button type="button" class="tw_btn" id="twSData">the data</button></div>
+<div class="tw_msg" id="twLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="tw_qwrap" role="region" aria-labelledby="twQh">
+<div class="tw_qhead"><b id="twQh">Explore: questions to investigate</b></div>
+<p class="tw_note">Use the simulation to answer each question. The questions for the tab you are on are highlighted. Predict first, and open a hint only after you have tried.</p>
+<div id="twQ"></div>
+</div>
+<div class="tw_descwrap">
+<button type="button" class="tw_descbtn" id="twDescBtn" aria-expanded="false" aria-controls="twDesc">&#9656; SIM DESCRIPTION</button>
+<div class="tw_desc" id="twDesc" role="region" aria-labelledby="twDescBtn" style="display:none">
+<p><b>The set-up.</b> After the Sun sets, the ground where you stand is in the Earth&rsquo;s shadow, but the air high above you is still in sunlight. That sunlit air scatters some light down to you, so the sky stays lit for a while: this is <b>twilight</b>. The same happens in reverse before sunrise. Twilight is divided by how far the centre of the Sun is <i>below</i> the horizon, its depression `d`: <b>civil twilight</b> for `0&deg; &lt; d &lt; 6&deg;`, <b>nautical</b> for `6&deg; &lt; d &lt; 12&deg;`, <b>astronomical</b> for `12&deg; &lt; d &lt; 18&deg;`, and night beyond. Sunset and sunrise themselves are at `d = 0.83&deg;`, because refraction lifts the image of the Sun (step 5). Near the equinox the Sun moves at about `0.25&deg; cos phi` per minute at latitude `phi`, so civil twilight lasts about 25 minutes in Atlanta and much longer far north.</p>
+<p><b>1. Twilight at dusk.</b> Just after sunset the western sky glows yellow and orange along the horizon: sunlight reaching the air there has crossed a long path and lost its blue, exactly as for a setting Sun. A few degrees later a pinkish &ldquo;purple light&rdquo; can appear higher up. Looking east, away from the Sun, you see a dark blue-grey band rising from the horizon: the <b>Earth&rsquo;s shadow</b> cast on the atmosphere. Above it is a pink band, the <b>Belt of Venus</b>: air still lit by reddened sunlight that is scattered back toward you. The overhead sky dims by roughly a factor of ten for every few degrees the Sun sinks, about a billion times from midday to full night. Bright stars appear near the end of civil twilight, and the faintest ones at the end of astronomical twilight. Your eyes adapt over this huge range, which is why the sky seems to stay coloured longer than a camera with a fixed exposure shows.</p>
+<p><b>2. Earth&rsquo;s shadow.</b> Sunlight that just grazes the Earth defines the edge of its shadow. Directly above you that edge is at a height `h = R(1/cos d - 1)`, where `R = 6371 " km"` is the radius of the Earth. For `d = 6&deg;` this gives about 35 km, for 12&deg; about 143 km, and for 18&deg; about 330 km. The density of the air falls by a factor `e` for every 8 km of height, and 99% of the air is below about 30 km, so by `d ~~ 18&deg;` there is too little sunlit air above you to light the sky: astronomical twilight ends. The sunlight that does get to the high air has itself crossed hundreds of kilometres near the ground, so it is reddened.</p>
+<p><b>3. The blue hour and ozone.</b> Since the light that illuminates the twilight sky is reddened, you might expect the sky overhead to turn yellow or orange. It stays a deep blue instead. The reason is the <b>ozone layer</b>, about 20&ndash;30 km up: on its long sideways path through the atmosphere the sunlight crosses a great deal of ozone, which absorbs in the <b>Chappuis band</b> (roughly 500&ndash;700 nm, strongest near 600 nm). Ozone removes orange and yellow light, and the scattered light that is left is blue. This is the <b>blue hour</b>. Volcanic aerosol high in the air adds extra scattering and can make twilights unusually vivid and purple.</p>
+<p><b>4. Sunrise: twilight at dawn.</b> Dawn is dusk in reverse. Astronomical twilight begins when the Sun climbs to 18&deg; below the horizon: the very thin air hundreds of kilometres above you is lit again, and the faintest stars begin to fade. During nautical dawn a glow grows along the eastern horizon and the horizon at sea becomes visible. During civil dawn there is enough light to see outdoors; in the <i>west</i> the Earth&rsquo;s shadow sinks toward the horizon with the pink Belt of Venus above it, the mirror image of what is seen in the east at dusk. Sunrise is the moment the top edge of the Sun appears, when its centre is still 0.83&deg; below the horizon. In this model the air is the same morning and evening; in reality the morning air is usually cooler, calmer and less hazy, which is why sunrises are often paler than sunsets.</p>
+<p><b>5. Refraction at sunset and sunrise.</b> The air is densest near the ground and gets thinner with height. Denser air is <i>optically denser</i>: its refractive index is slightly larger (about 1.0003 at sea level), and light travels slightly slower in it. Light from a low Sun enters the atmosphere at a grazing angle and crosses many layers of increasing density; at each layer it bends toward the denser air, so its path curves downward and reaches your eye from a direction that is <b>higher</b> than the true direction of the Sun. You see the Sun along the straight line in which the light finally enters your eye. At the horizon the lift is about 34&prime; (0.57&deg;), more than the angular diameter of the Sun (about 32&prime;). So when the top edge of the Sun appears to touch the horizon, the Sun is really entirely below it, with its centre at `16&prime; + 34&prime; ~~ 50&prime; = 0.83&deg;` below the horizon. Refraction grows rapidly as the elevation gets smaller, so the bottom edge is lifted more than the top edge and the low Sun looks <b>flattened</b>. Refraction makes each day a few minutes longer: it delays sunset and advances sunrise by about `0.57&deg;` divided by the rate at which the Sun moves, a little more than 2 minutes each at mid latitudes. In the diagram all angles are exaggerated 12 times.</p>
+<p><b>Data.</b> Data set 1 records, at regular times during a run, the time after sunset (or before sunrise), the Sun elevation, the brightness of the sky overhead, toward the Sun and away from it (as `log_10` of the brightness compared with the midday sky overhead), the blue-to-red ratio overhead, the height of the Earth&rsquo;s shadow and the refraction. Graph `log_10 B` against the Sun elevation: in nautical twilight the points lie close to a straight line whose slope is the number of powers of ten per degree. Data set 2 records single moments with the settings, for example with ozone on and off. Model limits: a spherical atmosphere with single scattering along each line of sight, plus a rough allowance for multiple scattering and for the faint glow of the night sky; the bending of the grazing sunlight that lights the high air is not included; refraction of the Sun&rsquo;s image uses Saemundsson&rsquo;s formula for standard air, scaled with density; no clouds. Colours are approximate.</p>
+</div></div>
+</div><!-- #twRoot -->
+<style>
+#twRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#twRoot * { box-sizing:border-box; }
+#twRoot [hidden] { display:none !important; }
+#twRoot.tw_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#twRoot.tw_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#twRoot .tw_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#twRoot .tw_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#twRoot .tw_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#twRoot .tw_header { text-align:center; }
+#twRoot .tw_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#twRoot .tw_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#twRoot .tw_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#twRoot .tw_tab { flex:1 1 90px; padding:8px 6px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; min-height:38px; }
+#twRoot .tw_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#twRoot .tw_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#twRoot .tw_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#twRoot .tw_dlabel b { color:var(--c-accent); }
+#twRoot canvas { display:block; width:100%; height:auto; }
+#twRoot #twScene { touch-action:none; cursor:crosshair; }
+#twRoot .tw_bbar { display:flex; flex-wrap:wrap; gap:6px 10px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#twRoot .tw_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#twRoot .tw_btn { padding:7px 11px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#twRoot .tw_btn:hover { border-color:var(--c-accent); }
+#twRoot .tw_btn:disabled { opacity:.4; cursor:not-allowed; }
+#twRoot .tw_btnon, #twRoot .tw_btn[aria-pressed="true"] { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#twRoot select, #twRoot .tw_sel { min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.8rem; }
+#twRoot .tw_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#twRoot .tw_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#twRoot .tw_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#twRoot .tw_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#twRoot .tw_ctrl { display:flex; flex-direction:column; gap:3px; }
+#twRoot .tw_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#twRoot .tw_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#twRoot .tw_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#twRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#twRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#twRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#twRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#twRoot .tw_chk { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--c-text); cursor:pointer; }
+#twRoot .tw_rrow { display:flex; justify-content:space-between; gap:6px; padding:4px 7px; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:3px; font-family:monospace; font-size:.72rem; }
+#twRoot .tw_rkey { color:var(--c-dim); }
+#twRoot .tw_rval { color:var(--c-val); font-weight:bold; text-align:right; }
+#twRoot .tw_sw { display:inline-block; width:1.1em; height:1.1em; border:1px solid var(--c-bd2); vertical-align:middle; border-radius:3px; margin-right:4px; }
+#twRoot .tw_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#twRoot .tw_eqs b { color:var(--c-val); }
+#twRoot .tw_status { padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#twRoot .tw_phys, #twRoot .tw_desc { background:#fbfbf7; color:#1d232a; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:10px 14px; font-size:.9rem; line-height:1.55; }
+#twRoot .tw_phys p, #twRoot .tw_desc p { margin:0 0 8px; }
+#twRoot .tw_physhdr { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+#twRoot .tw_physhdr b { color:#8a4a00; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+#twRoot .tw_physhdr .tw_btn { color:#1d232a; background:#eef1f4; min-height:28px; padding:4px 10px; }
+#twRoot .tw_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#twRoot .tw_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#twRoot .tw_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#twRoot .tw_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:10px; align-items:start; }
+#twRoot .tw_brow { display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; }
+#twRoot .tw_brow button { padding:5px 8px; }
+#twRoot .tw_dsb b { font-size:.78rem; }
+#twRoot .tw_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#twRoot .tw_num { width:80px; min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:3px 5px; font-size:.8rem; }
+#twRoot .tw_tbl { max-height:250px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#twRoot .tw_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.72rem; }
+#twRoot .tw_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 5px; white-space:nowrap; }
+#twRoot .tw_tbl td { text-align:right; padding:2px 5px; color:var(--c-val); border-top:1px solid var(--c-bd); white-space:nowrap; }
+#twRoot .tw_tbl button { min-height:22px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#twRoot .tw_lgr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#twRoot .tw_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#twRoot .tw_fit b { color:var(--c-val); }
+#twRoot .tw_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#twRoot .tw_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#twRoot .tw_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#twRoot .tw_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#twRoot .tw_qgrp.tw_qcur h4 { color:var(--c-accent); }
+#twRoot .tw_qgrp.tw_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#twRoot ol.tw_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#twRoot ol.tw_ql li { font-size:.86rem; line-height:1.45; }
+#twRoot ol.tw_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#twRoot ol.tw_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+#twRoot .tw_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#twRoot .tw_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#twRoot .tw_desc { width:100%; }
+#twRoot button:focus-visible, #twRoot input:focus-visible, #twRoot select:focus-visible, #twRoot summary:focus-visible, #twRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #twRoot .tw_panels, #twRoot .tw_labgrid { grid-template-columns:minmax(0,1fr); } #twRoot .tw_tab { font-size:.66rem; padding:8px 3px; } }
+@media (pointer:coarse) { #twRoot input[type=range] { height:8px; } #twRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #twRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #twRoot .tw_a11ybtn, #twRoot .tw_btn { min-height:42px; } #twRoot input[type=checkbox] { width:22px; height:22px; } }
+</style>
+<!-- ════════ SIMULATION ════════
+Twilight. Spherical atmosphere, Earth radius 6371 km, top 400 km. Molecules: US Standard Atmosphere density profile; haze exp(-z/1.2 km); ozone Gaussian at 25 km (sigma 8 km).
+Optical depths: Rayleigh 0.0088 (lambda/1 um)^-4.05, haze 0.6 h (lambda/550)^-1.3, ozone (Chappuis) 0.035 exp(-((lambda-600)/80)^2).
+Single scattering along each line of sight (18 steps); the sunlight reaching each point is attenuated along its own path (10-18 steps) and is zero inside the Earth's shadow.
+Multiple scattering approximated by 0.5 x (average sky radiance) x (1 - exp(-tau_view)); night-sky glow 5e-8 of the midday zenith.
+Eleven wavelengths 395-715 nm; colours from CIE functions, sunlight white. Shadow height above the observer h = R(1/cos d - 1).
+Refraction (Saemundsson): R = 1.02/tan(h + 10.3/(h + 5.11)) arcmin x density, h = true elevation in degrees; in the diagram angles are multiplied by 12.
+SETTINGS: the answer-box numbers for the data buttons ('001' is [AB1]) are in AB near the top of the kit; an empty string hides that button. No dollar signs or backticks in the code.
+-->
+<script>
+var twSim = (function(){
+var PF = 'tw', QQ = '';
+/* ══════════ kit: helpers ══════════ */
+function el(id){ return document.getElementById(PF + id + QQ); }
+function cls(n){ return PF + n + QQ; }
+var ROOT = el('Root'), DPR = window.devicePixelRatio || 1, DEG = Math.PI/180, TAU = 2*Math.PI;
+function hi(id){ var c = el(id), g = c.getContext('2d'), w = c.width, h = c.height; c.width = w*DPR; c.height = h*DPR; g.scale(DPR, DPR); return { c:c, g:g, W:w, H:h }; }
+var th = { hc:false, lm:false, cb:false, nr:true }, TAB = 0, DIRTY = true;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function f2(v, k){ k = k === undefined ? 2 : k; var x = +v; if (!isFinite(x)) return '\u2014'; if (Math.abs(x) < 0.5*Math.pow(10, -k)) x = 0; return x.toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '\u2014'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '\u00d710^').replace('+', ''); return String(+v.toPrecision(n)); }
+function fm(v, k){ if (v === null || v === undefined) return '\u2014'; if (typeof v === 'string') return v; if (!isFinite(v)) return '\u2014'; if (k === 's') return sig(v, 4); return f2(v, k); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function rnd(v, k){ return +(+v).toPrecision(k); }
+function Tx(g, t, x, y, col, al, font){ g.fillStyle = col; g.font = font || '12px Arial, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y); }
+function Lb(g, t, x, y, al, font, col){ g.font = font || 'bold 12px Arial, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.78)'; g.strokeText(t, x, y); g.fillStyle = col || (th.hc ? '#ffff00' : '#ffffff'); g.fillText(t, x, y); }
+function seg(g, x1, y1, x2, y2, col, w, dash){ g.strokeStyle = col; g.lineWidth = w || 1.5; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arrow(g, x, y, dx, dy, col, w, label){ var L = Math.hypot(dx, dy); if (L < 2) return; seg(g, x, y, x + dx, y + dy, col, w || 3); var a = Math.atan2(dy, dx), h = 9; g.fillStyle = col; g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx - h*Math.cos(a - 0.4), y + dy - h*Math.sin(a - 0.4)); g.lineTo(x + dx - h*Math.cos(a + 0.4), y + dy - h*Math.sin(a + 0.4)); g.fill(); if (label) Tx(g, label, x + dx + (dx >= 0 ? 6 : -6), y + dy, col, dx >= 0 ? 'left' : 'right', 'bold 11px Arial'); }
+function rrow(k, v){ return '<div class="' + cls('_rrow') + '"><span class="' + cls('_rkey') + '">' + k + '</span><span class="' + cls('_rval') + '">' + v + '</span></div>'; }
+function swatch(c){ return '<span class="' + cls('_sw') + '" style="background:' + c + '"></span>'; }
+function say(m){ if (th.nr && m) el('Nar').textContent = m; }
+function pal(){ var p = { bg:'#ffffff', text:'#1d2a36', dim:'#5b6876', grid:'rgba(0,0,0,0.1)', s:['#1f5fd6', '#e07a10', '#c0392b', '#12805a', '#7d3cc8', '#555555'], mark:'#1d2a36', ink:'#1d2a36' };
+  if (th.cb) p.s = ['#0072b2', '#e69f00', '#d55e00', '#009e73', '#cc79a7', '#555555'];
+  if (th.hc){ p.bg = '#000000'; p.text = '#ffffff'; p.dim = '#dddddd'; p.grid = 'rgba(255,255,255,0.25)'; p.s = ['#55aaff', '#ffaa00', '#ff5555', '#00ff88', '#ff66ff', '#ffffff']; p.mark = '#ffff00'; p.ink = '#ffffff'; }
+  return p; }
+/* ══════════ kit: light and colour ══════════ */
+var LAM = []; for (var l0 = 380; l0 <= 720; l0 += 10) LAM.push(l0);
+function gss(l, m, s1, s2){ var s = l < m ? s1 : s2, t = (l - m)/s; return Math.exp(-0.5*t*t); }
+function cmf(l){ return [1.056*gss(l, 599.8, 37.9, 31) + 0.362*gss(l, 442, 16, 26.7) - 0.065*gss(l, 501.1, 20.4, 26.2), 0.821*gss(l, 568.8, 46.9, 40.5) + 0.286*gss(l, 530.9, 16.3, 31.1), 1.217*gss(l, 437, 11.8, 36) + 0.681*gss(l, 459, 26, 13.8)]; }
+function planck(l, T){ var x = l*1e-9; return 1/(Math.pow(x, 5)*(Math.exp(1.4388e-2/(x*T)) - 1)); }
+var XYZ2RGB = [[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.204, 1.057]];
+function mkW(lams){ var sun = lams.map(function(l){ return planck(l, 5778); }), mx = Math.max.apply(null, sun), w = [[], [], [], []], s = [0, 0, 0, 0];
+  lams.forEach(function(l, i){ var c = cmf(l), sv = sun[i]/mx; for (var k=0; k<3; k++){ var v = (XYZ2RGB[k][0]*c[0] + XYZ2RGB[k][1]*c[1] + XYZ2RGB[k][2]*c[2])*sv; w[k][i] = v; s[k] += v; } w[3][i] = c[1]*sv; s[3] += c[1]*sv; });
+  for (var k=0; k<4; k++) w[k] = w[k].map(function(v){ return v/s[k]; }); return { w:w, sun:sun.map(function(v){ return v/mx; }), lam:lams }; }
+var WL = mkW(LAM), SUN = WL.sun;
+/* f[i] = fraction of the sunlight (above the air) at each wavelength. Returns linear [R, G, B, Y]; sunlight in space = [1, 1, 1, 1]. */
+function spec2rgb(f, Wt){ Wt = Wt || WL; var o = [0, 0, 0, 0], n = f.length; for (var k=0; k<4; k++){ var s = 0; for (var i=0; i<n; i++) s += Wt.w[k][i]*f[i]; o[k] = Math.max(0, s); } return o; }
+function gam(v){ v = Math.min(1, Math.max(0, v)); return v <= 0.0031308 ? 12.92*v : 1.055*Math.pow(v, 1/2.4) - 0.055; }
+function tone(v, E){ return 1 - Math.exp(-E*Math.max(0, v)); }
+function css(rgb){ return 'rgb(' + Math.round(255*gam(rgb[0])) + ',' + Math.round(255*gam(rgb[1])) + ',' + Math.round(255*gam(rgb[2])) + ')'; }
+function hue(rgb, b){ var m = Math.max(rgb[0], rgb[1], rgb[2], 1e-30); b = b === undefined ? 0.92 : b; return css([rgb[0]/m*b, rgb[1]/m*b, rgb[2]/m*b]); }
+function lamRGB(l){ var R = 0, G = 0, B = 0; if (l < 440){ R = -(l - 440)/60; B = 1; } else if (l < 490){ G = (l - 440)/50; B = 1; } else if (l < 510){ G = 1; B = -(l - 510)/20; } else if (l < 580){ R = (l - 510)/70; G = 1; } else if (l < 645){ R = 1; G = -(l - 645)/65; } else R = 1;
+  var f = l < 420 ? 0.3 + 0.7*(l - 380)/40 : l > 700 ? 0.3 + 0.7*(780 - l)/80 : 1; return 'rgb(' + [R, G, B].map(function(v){ return Math.round(255*Math.pow(Math.max(0, v*f), 0.8)); }).join(',') + ')'; }
+function cname(c){ var m = Math.max(c[0], c[1], c[2]); if (m < 1e-12) return 'black'; var R = c[0]/m, G = c[1]/m, B = c[2]/m;
+  if (B >= R && B >= G){ if (R > 0.8 && G > 0.8) return 'white'; if (R > 0.62) return 'pale blue'; if (R > 0.4 && R > G*0.95) return 'violet-blue'; return 'blue'; }
+  if (R >= G && R >= B){ if (G > 0.9 && B > 0.8) return 'white'; if (B > R*0.8 && G < 0.75) return 'pink'; if (G > 0.85) return B > 0.55 ? 'yellowish white' : 'pale yellow'; if (G > 0.65) return 'yellow-orange'; if (G > 0.42) return 'orange'; if (G > 0.22) return 'red-orange'; return 'deep red'; }
+  if (B > R) return 'blue-green'; return 'yellow-green'; }
+var GAS = { air:{ k:1, name:'Earth air (N\u2082 + O\u2082)' }, n2:{ k:1.06, name:'pure nitrogen' }, co2:{ k:2.45, name:'pure carbon dioxide' }, ar:{ k:0.9, name:'pure argon' }, he:{ k:0.015, name:'pure helium' } };
+/* vertical optical depths [Rayleigh, haze, ozone] at wavelength l (nm) */
+function taus(A, l){ var tR = 0.0088*Math.pow(l/1000, -4.05)*A.dens*GAS[A.gas].k, tA = A.haze*0.6*Math.pow(l/550, -1.3), tO = A.oz ? 0.035*Math.exp(-Math.pow((l - 600)/80, 2))*Math.min(A.dens, 3) : 0; return [tR, tA, tO]; }
+/* Kasten and Young relative air mass, h = apparent elevation in degrees */
+function airmass(h){ h = Math.max(h, -1.2); return 1/(Math.sin(h*DEG) + 0.50572*Math.pow(h + 6.07995, -1.6364)); }
+function pR(c){ return 0.75*(1 + c*c); }
+function pHG(c, gg){ return (1 - gg*gg)/Math.pow(1 + gg*gg - 2*gg*c, 1.5); }
+/* plane-parallel single scattering: sky radiance (fraction of sunlight) for sun air mass ms, view air mass mv, scattering angle cosine cT */
+function skySpec(A, ms, mv, cT){ return LAM.map(function(l){ var t = taus(A, l), ts = t[0] + t[1], te = ts + t[2]; if (ts < 1e-12) return 0;
+  var P = (t[0]*pR(cT) + t[1]*pHG(cT, 0.7))/ts, d = mv - ms, F = Math.abs(d) < 1e-6 ? mv*te*Math.exp(-te*ms) : mv*Math.exp(-te*ms)*(1 - Math.exp(-te*d))/d; return P*F*ts/te; }); }
+function transSpec(A, m){ return LAM.map(function(l){ var t = taus(A, l); return Math.exp(-(t[0] + t[1] + t[2])*m); }); }
+/* Saemundsson refraction (degrees) for a true elevation h (degrees), scaled with air density */
+function refrDeg(h, dens){ h = Math.max(h, -1.9); return dens*1.02/Math.tan((h + 10.3/(h + 5.11))*DEG)/60; }
+/* ══════════ kit: graph ══════════ */
+var CG;
+function nice(span){ var e = Math.pow(10, Math.floor(Math.log(span/5)/Math.LN10)), m = span/5/e; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10)*e; }
+var SUPN = { '-':'\u207b', '0':'\u2070', '1':'\u00b9', '2':'\u00b2', '3':'\u00b3', '4':'\u2074', '5':'\u2075', '6':'\u2076', '7':'\u2077', '8':'\u2078', '9':'\u2079' };
+function pow10(n){ return '10' + String(n).split('').map(function(c){ return SUPN[c] || c; }).join(''); }
+function plotXY(o){ var g = CG.g, W = CG.W, H = CG.H, p = pal(), LW = o.legendW === undefined ? 180 : o.legendW, X0 = 62, X1 = W - LW, Y0 = H - (o.strip ? 50 : 34), Y1 = 14;
+  var x0 = o.x0, x1 = o.x1, y0 = o.y0, y1 = o.y1;
+  if (y0 === undefined || y1 === undefined){ var mn = Infinity, mx = -Infinity; o.series.forEach(function(s){ s.pts.forEach(function(q){ if (isFinite(q[1])){ mn = Math.min(mn, q[1]); mx = Math.max(mx, q[1]); } }); }); if (!isFinite(mn)){ mn = 0; mx = 1; }
+    if (y0 === undefined) y0 = Math.min(0, mn); if (y1 === undefined) y1 = mx + (mx - y0)*0.08; }
+  if (y1 - y0 < 1e-12) y1 = y0 + 1;
+  function X(v){ return X0 + (v - x0)/(x1 - x0)*(X1 - X0); } function Y(v){ return Y0 - (v - y0)/(y1 - y0)*(Y0 - Y1); }
+  g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
+  (o.bands || []).forEach(function(b){ var a = clamp(X(b.a), X0, X1), c = clamp(X(b.b), X0, X1); g.fillStyle = b.col; g.fillRect(Math.min(a, c), Y1, Math.abs(c - a), Y0 - Y1); if (b.label) Tx(g, b.label, (a + c)/2, Y1 + 9, p.dim, 'center', 'bold 10px Arial'); });
+  var lo = Math.min(x0, x1), hi2 = Math.max(x0, x1), xs = o.xstep || nice(hi2 - lo);
+  for (var t = Math.ceil(lo/xs - 1e-9)*xs; t <= hi2 + 1e-9; t += xs){ seg(g, X(t), Y0, X(t), Y1, p.grid, 1); Tx(g, (o.xfmt ? o.xfmt(t) : sig(+t.toFixed(8), 3)), X(t), Y0 + (o.strip ? 27 : 11), p.dim, 'center', '10px Arial'); }
+  var ys = o.ylog ? 1 : (o.ystep || nice(y1 - y0));
+  for (var v = Math.ceil(y0/ys - 1e-9)*ys; v <= y1 + 1e-9; v += ys){ seg(g, X0, Y(v), X1, Y(v), p.grid, 1); Tx(g, o.ylog ? pow10(Math.round(v)) : sig(+v.toFixed(8), 3), X0 - 5, Y(v), p.dim, 'right', '10px Arial'); }
+  seg(g, X0, Y0, X1, Y0, p.text, 1); seg(g, X0, Y0, X0, Y1, p.text, 1);
+  if (o.strip){ for (var l = Math.max(380, lo); l < Math.min(720, hi2); l += 2){ g.fillStyle = lamRGB(l); g.fillRect(Math.min(X(l), X(l + 2)), Y0 + 2, Math.abs(X(l + 2) - X(l)) + 0.6, 12); } }
+  g.save(); g.beginPath(); g.rect(X0, Y1 - 2, X1 - X0, Y0 - Y1 + 4); g.clip();
+  (o.hlines || []).forEach(function(q){ seg(g, X0, Y(q.y), X1, Y(q.y), q.col || p.dim, 1, [4, 4]); if (q.label) Tx(g, q.label, X0 + 6, Y(q.y) - 8, q.col || p.dim, 'left', '10px Arial'); });
+  o.series.forEach(function(s){ g.strokeStyle = s.col; g.lineWidth = s.w || 2.4; g.setLineDash(s.dash || []); g.beginPath(); var on = false;
+    s.pts.forEach(function(q){ if (!isFinite(q[1])){ on = false; return; } var x = X(q[0]), y = Y(clamp(q[1], y0 - (y1 - y0), y1 + (y1 - y0))); if (on) g.lineTo(x, y); else { g.moveTo(x, y); on = true; } }); g.stroke(); g.setLineDash([]); });
+  (o.vlines || []).forEach(function(q){ seg(g, X(q.x), Y0, X(q.x), Y1, q.col || p.mark, 1.5, [4, 3]); if (q.label) Tx(g, q.label, X(q.x) + 4, Y1 + 22, q.col || p.mark, 'left', 'bold 10px Arial'); });
+  (o.marks || []).forEach(function(q){ if (!isFinite(q.y)) return; g.fillStyle = q.col || p.mark; g.beginPath(); g.arc(X(q.x), Y(q.y), 5, 0, TAU); g.fill(); g.strokeStyle = p.bg; g.lineWidth = 1.5; g.stroke(); });
+  g.restore();
+  var ly = Y1 + 8; o.series.forEach(function(s){ if (!s.label) return; seg(g, X1 + 10, ly, X1 + 28, ly, s.col, s.w || 2.4, s.dash || []); Tx(g, s.label, X1 + 32, ly, s.col, 'left', 'bold 10px Arial'); ly += 17; });
+  (o.notes || []).forEach(function(n){ Tx(g, n, X1 + 10, ly + 4, p.dim, 'left', '10px Arial'); ly += 15; });
+  Tx(g, o.xlab || '', (X0 + X1)/2, H - 8, p.text, 'center', '11px Arial'); g.save(); g.translate(13, (Y0 + Y1)/2); g.rotate(-Math.PI/2); Tx(g, o.ylab || '', 0, 0, p.text, 'center', '11px Arial'); g.restore();
+  if (o.msg) Tx(g, o.msg, (X0 + X1)/2, (Y0 + Y1)/2, p.dim, 'center', '13px Arial');
+  return { X:X, Y:Y }; }
+/* ══════════ kit: data collection ══════════ */
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var DATA = {}, AX = {}, FR = {}, LAB, KEY = PF + 'Saved1' + QQ;
+function labInit(cfg){ LAB = cfg; cfg.sets.forEach(function(k){ DATA[k] = []; AX[k] = cfg.ax[k].slice(); FR[k] = ['', '']; }); U.ds = cfg.sets[0]; }
+function cur(){ return DATA[U.ds]; } function COLS(){ return LAB.cols[U.ds]; }
+function addRow(set, r){ if (DATA[set].length >= 3000) return; DATA[set].push(r); if (set === U.ds) LABDIRTY = true; }
+var LABDIRTY = false;
+function val(r, k){ var v = r[k]; return v === null || v === undefined || typeof v === 'string' ? NaN : +v; }
+function inRange(x){ var F = FR[U.ds], a = F[0] === '' ? -Infinity : +F[0], b = F[1] === '' ? Infinity : +F[1]; return x >= Math.min(a, b) && x <= Math.max(a, b); }
+function pts(all){ var A = AX[U.ds]; return cur().map(function(r){ return [val(r, A[0]), val(r, A[1])]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]) && (all || inRange(q[0])); }); }
+function labFit(){ var Pp = pts(false), n = Pp.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; Pp.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; Pp.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(Math.max(0, s2)/Sxx), sb:Math.sqrt(Math.max(0, s2)*sxx/(n*Sxx)) }; }
+function labStats(){ var v = pts(false).map(function(q){ return q[1]; }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function putBox(num, v){ var box = document.getElementById('qn' + num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('LabMsg').textContent = t; say(t); }
+function unitOf(k){ return COLS()[k][2]; }
+function selOpts(){ var C = COLS(), A = AX[U.ds], o = Object.keys(C).filter(function(k){ return !LAB.nonnum[k]; }).map(function(k){ return '<option value="' + k + '">' + C[k][1] + '</option>'; }).join(''); el('X').innerHTML = o; el('Ysel').innerHTML = o; el('X').value = A[0]; el('Ysel').value = A[1]; el('Fx1').value = FR[U.ds][0]; el('Fx2').value = FR[U.ds][1]; }
+function labRender(){ LABDIRTY = false; var C = COLS(), T = LAB.tbl[U.ds], D = cur(), A = AX[U.ds], Ft = labFit(), St = labStats();
+  [].forEach.call(el('DS').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-ds') === U.ds ? 'true' : 'false'); });
+  el('FitRng').hidden = !U.fit; el('FitOn').checked = U.fit; el('DSnote').textContent = LAB.note[U.ds]; if (LAB.onSet) LAB.onSet(U.ds);
+  var h = '<table><thead><tr><th>#</th>' + T.map(function(k){ return '<th>' + C[k][0] + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+  D.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td>' + T.map(function(k){ return '<td>' + fm(r[k], C[k][3]) + '</td>'; }).join('') + '<td><button type="button" data-del="' + i + '" aria-label="Delete row ' + (i + 1) + '">\u00d7</button></td></tr>'; });
+  if (!D.length) h += '<tr><td colspan="' + (T.length + 2) + '" style="text-align:center;color:var(--c-dim)">' + LAB.empty[U.ds] + '</td></tr>'; el('Tbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('Tbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ cur().splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var su = unitOf(A[0]) ? (unitOf(A[1]) || '1') + '/' + unitOf(A[0]) : unitOf(A[1]), t = D.length + ' row(s). ';
+  if (U.fit) t += Ft.m !== undefined ? 'Linear fit (' + Ft.n + ' points) of ' + C[A[1]][1] + ' against ' + C[A[0]][1] + ': <b>slope = ' + sig(Ft.m, 4) + ' \u00b1 ' + sig(Ft.sm, 2) + '</b> ' + su + ', <b>intercept = ' + sig(Ft.b, 4) + ' \u00b1 ' + sig(Ft.sb, 2) + '</b> ' + unitOf(A[1]) + '. ' : (D.length ? 'The fit needs at least 3 points in range. ' : '');
+  else if (D.length >= 3) t += 'Tick \u201cshow the linear fit\u201d to fit a straight line. ';
+  t += St.n ? 'Average of ' + C[A[1]][1] + ': <b>' + sig(St.mean, 4) + (St.n > 1 ? ' \u00b1 ' + sig(St.sd, 2) : '') + '</b> ' + unitOf(A[1]) + (St.n > 1 ? ' (mean \u00b1 standard deviation, n = ' + St.n + ')' : '') + '.' : '';
+  el('Fit').innerHTML = t; el('SSlope').disabled = el('SInt').disabled = !U.fit || Ft.m === undefined; el('SAvg').disabled = St.n < 2; el('SData').disabled = !D.length; el('Csv').disabled = !D.length; labGraph(Ft); }
+function labGraph(Ft){ var c = el('Lg'), w = 400, h = 250, x = c.getContext('2d'), C = COLS(), A = AX[U.ds], dark = !th.lm && !th.hc; c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var bg = th.hc ? '#000' : (th.lm ? '#fff' : '#0f1520'), tx = th.hc || dark ? '#e6ecf2' : '#1d232a', dm = th.hc || dark ? '#9aa6b5' : '#556070', gr = th.hc || dark ? 'rgba(160,180,200,0.25)' : 'rgba(0,0,0,0.13)';
+  x.fillStyle = bg; x.fillRect(0, 0, w, h);
+  var Pp = pts(true), x0 = 58, y0 = 14, gw = w - 72, gh = h - 52, FtL = U.fit && Ft && Ft.m !== undefined;
+  var xs = Pp.map(function(q){ return q[0]; }), ys = Pp.map(function(q){ return q[1]; }).concat(FtL ? [Ft.b] : []);
+  if (LAB.zero){ xs.push(0); ys.push(0); }
+  var xmn = Math.min.apply(null, xs.length ? xs : [0]), xmx = Math.max.apply(null, xs.length ? xs : [1]), ymn = Math.min.apply(null, ys.length ? ys : [0]), ymx = Math.max.apply(null, ys.length ? ys : [1]);
+  if (xmx - xmn < 1e-12){ xmx += 0.5*Math.abs(xmx || 1); xmn -= 0.5*Math.abs(xmn || 1); } if (ymx - ymn < 1e-12){ ymx += 0.5*Math.abs(ymx || 1); ymn -= 0.5*Math.abs(ymn || 1); }
+  var px = (xmx - xmn)*0.06, py = (ymx - ymn)*0.08; xmx += px; ymx += py; xmn -= px; ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = gr; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = dm; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  if (ymn < 0 && ymx > 0){ x.strokeStyle = dm; x.beginPath(); x.moveTo(x0, Y(0)); x.lineTo(x0 + gw, Y(0)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = tx; x.font = 'bold 11px Arial'; x.fillText(C[A[0]][1] + (unitOf(A[0]) ? ' (' + unitOf(A[0]) + ')' : ''), x0 + gw/2, h - 6); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(C[A[1]][1] + (unitOf(A[1]) ? ' (' + unitOf(A[1]) + ')' : ''), 0, 0); x.restore();
+  if (FtL){ var F = Pp.filter(function(q){ return inRange(q[0]); }).map(function(q){ return q[0]; }), fa = Math.min.apply(null, F), fb = Math.max.apply(null, F); x.save(); x.beginPath(); x.rect(x0, y0, gw, gh); x.clip(); x.strokeStyle = '#e8a020'; x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(X(xmn), Y(Ft.m*xmn + Ft.b)); x.lineTo(X(xmx), Y(Ft.m*xmx + Ft.b)); x.stroke(); x.setLineDash([]); x.lineWidth = 2.4; x.beginPath(); x.moveTo(X(fa), Y(Ft.m*fa + Ft.b)); x.lineTo(X(fb), Y(Ft.m*fb + Ft.b)); x.stroke(); x.restore(); }
+  cur().forEach(function(r){ var q = [val(r, A[0]), val(r, A[1])]; if (!isFinite(q[0]) || !isFinite(q[1])) return; var inr = !U.fit || inRange(q[0]), col = LAB.ptcol ? LAB.ptcol(U.ds, r) : '#3ad08f'; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 3.6, 0, TAU); if (inr){ x.fillStyle = col; x.fill(); } x.strokeStyle = inr ? tx : col; x.lineWidth = inr ? 1 : 1.5; x.stroke(); });
+  if (LAB.legend && LAB.legend[U.ds]){ x.textAlign = 'left'; x.font = '9px Arial'; x.fillStyle = dm; x.fillText(LAB.legend[U.ds], x0 + 4, y0 + 10); }
+  if (!Pp.length){ x.fillStyle = dm; x.font = '12px Arial'; x.textAlign = 'center'; x.fillText('No data yet', x0 + gw/2, y0 + gh/2); } }
+function csv(){ var D = cur(); if (!D.length) return; var C = COLS(), K = LAB.csv[U.ds], head = K.map(function(k){ var c = C[k]; return '"' + c[1] + (c[2] ? ' (' + c[2] + ')' : '') + '"'; }).join(',');
+  var body = D.map(function(r){ return K.map(function(k){ var v = r[k]; return v === null || v === undefined ? '' : String(v); }).join(','); }).join('\r\n');
+  var name = LAB.file[U.ds] + '.csv', blob = new Blob(['\ufeff' + head + '\r\n' + body + '\r\n'], { type:'text/csv;charset=utf-8' });
+  try { if (window.navigator && window.navigator.msSaveOrOpenBlob){ window.navigator.msSaveOrOpenBlob(blob, name); } else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); } labMsg('Downloaded ' + D.length + ' rows as ' + name + '.'); }
+  catch(e){ labMsg('The download did not start in this browser.'); } }
+function on(id, ev, fn){ var e = el(id); if (e) e.addEventListener(ev, fn); }
+function labWire(){
+  [].forEach.call(el('DS').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ U.ds = b.getAttribute('data-ds'); selOpts(); labRender(); save(); }); });
+  on('X', 'change', function(){ AX[U.ds][0] = this.value; labRender(); save(); }); on('Ysel', 'change', function(){ AX[U.ds][1] = this.value; labRender(); save(); });
+  on('FitOn', 'change', function(){ U.fit = this.checked; labRender(); save(); });
+  on('Fx1', 'input', function(){ FR[U.ds][0] = this.value; labRender(); }); on('Fx2', 'input', function(){ FR[U.ds][1] = this.value; labRender(); });
+  on('Undo', 'click', function(){ if (cur().length){ cur().pop(); labRender(); save(); labMsg('Deleted the last row.'); } });
+  on('Clr', 'click', function(){ if (!cur().length) return; DATA[U.ds] = []; labRender(); save(); labMsg('Data set cleared.'); });
+  on('Csv', 'click', csv);
+  on('SSlope', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.slope, p4(Ft.m)) & putBox(AB.slopeUnc, p4(Ft.sm)); labMsg(ok ? 'Sent the slope, ' + p4(Ft.m) + ' \u00b1 ' + p4(Ft.sm) + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('SInt', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.intercept, p4(Ft.b)) & putBox(AB.interceptUnc, p4(Ft.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(Ft.b) + ' \u00b1 ' + p4(Ft.sb) + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('SAvg', 'click', function(){ var St = labStats(); if (St.n < 2) return; var ok = putBox(AB.mean, p4(St.mean)) & putBox(AB.sd, p4(St.sd)); labMsg(ok ? 'Sent the average, ' + p4(St.mean) + ' \u00b1 ' + p4(St.sd) + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('SData', 'click', function(){ var Pp = pts(false); if (!Pp.length) return; var A = AX[U.ds], ok = putBox(AB.data, Pp.map(function(q){ return p4(q[0]) + ',' + p4(q[1]); }).join('\n')); labMsg(ok ? 'Sent ' + Pp.length + ' pairs (' + COLS()[A[0]][1] + ', ' + COLS()[A[1]][1] + '), one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'SSlope'], ['intercept', 'SInt'], ['mean', 'SAvg'], ['data', 'SData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATA, ax:AX, ds:U.ds, fit:U.fit })); } catch(e){} }
+function load(){ try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!sv) return; if (sv.th) th = sv.th;
+  LAB.sets.forEach(function(k){ if (sv.data && sv.data[k]) DATA[k] = sv.data[k]; if (sv.ax && sv.ax[k] && LAB.cols[k][sv.ax[k][0]] && LAB.cols[k][sv.ax[k][1]]) AX[k] = sv.ax[k]; });
+  if (sv.ds && DATA[sv.ds]) U.ds = sv.ds; if (sv.fit) U.fit = true; } catch(e){} }
+/* ══════════ kit: questions, description, theme, controls ══════════ */
+function buildQ(QS){ var h = '', n = 0; QS.forEach(function(Gq){ var st = n + 1; n += Gq[2].length; h += '<div class="' + cls('_qgrp') + '" data-tab="' + Gq[0] + '"><h4>' + Gq[1] + '</h4><ol class="' + cls('_ql') + '" start="' + st + '">' + Gq[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('Q').innerHTML = h; }
+var lastQ = -9; function hiQ(k){ if (k === lastQ) return; lastQ = k; [].forEach.call(el('Q').querySelectorAll('[data-tab]'), function(d){ d.classList.toggle(cls('_qcur'), +d.getAttribute('data-tab') === k); }); }
+var DESC = [].map.call(el('Desc').querySelectorAll('p'), function(q){ return q.innerHTML; }), PHON = false;
+function mj(b){ if (window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([b]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, b]); } }
+function showPhys(){ var b = el('PhysB'); el('Phys').hidden = !PHON; el('Dsc').setAttribute('aria-pressed', PHON ? 'true' : 'false'); if (!PHON) return;
+  el('PhysT').textContent = 'The physics: ' + TABN[TAB]; b.innerHTML = '<p>' + DESC[0] + '</p><p>' + DESC[PK[TAB]] + '</p>'; mj(b); }
+function plain(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent.split(String.fromCharCode(96)).join('').replace(/\s+/g, ' ').trim(); }
+function describe(){ PHON = true; showPhys(); var tmp = document.createElement('div'); tmp.innerHTML = el('Status').innerHTML; say(sceneDesc() + ' ' + tmp.textContent + ' The physics: ' + plain(DESC[PK[TAB]])); }
+function toggleDesc(){ var b = el('DescBtn'), d = el('Desc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION'; if (open) mj(d); }
+function theme(k){ th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); labRender(); DIRTY = true;
+  if (k === 'cb' && th.cb) say('Colour-blind safe colours are used for the graphs and markers; every curve is also labelled. The sky colours themselves are the physical colours.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('_hc'), th.hc); ROOT.classList.toggle(cls('_lm'), th.lm);
+  [['hc', 'BtnHC'], ['lm', 'BtnLM'], ['cb', 'BtnCB'], ['nr', 'BtnNR']].forEach(function(q){ var b = el(q[1]); b.classList.toggle(cls('_a11yon'), th[q[0]]); b.setAttribute('aria-pressed', th[q[0]] ? 'true' : 'false'); });
+  el('BtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('Nar').style.display = th.nr ? '' : 'none'; }
+function row(id, label, min, max, step, v, txt){ return '<div class="' + cls('_ctrl') + '"><div class="' + cls('_ctrlhdr') + '"><label class="' + cls('_ctrlname') + '" for="' + PF + id + QQ + '">' + label + '</label><span class="' + cls('_sval') + '" id="' + PF + id + 'v' + QQ + '">' + txt + '</span></div><input type="range" id="' + PF + id + QQ + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('_chk') + '"><input type="checkbox" id="' + PF + id + QQ + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function selc(id, label, opts, v){ return '<div class="' + cls('_ctrl') + '"><label class="' + cls('_ctrlname') + '" for="' + PF + id + QQ + '">' + label + '</label><select id="' + PF + id + QQ + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function setRange(id, v, txt){ var e = el(id); if (e) e.value = v; var t = el(id + 'v'); if (t) t.textContent = txt; }
+var lastStatus = ''; function setStatus(h){ if (h !== lastStatus){ lastStatus = h; el('Status').innerHTML = h; } }
+function wireTabs(n){ for (var i=0; i<n; i++) (function(i){ var b = el('Tab' + i); b.addEventListener('click', function(){ tab(i); });
+  b.addEventListener('keydown', function(e){ var j = null; if (e.key === 'ArrowRight') j = (i + 1)%n; if (e.key === 'ArrowLeft') j = (i - 1 + n)%n; if (e.key === 'Home') j = 0; if (e.key === 'End') j = n - 1; if (j !== null){ e.preventDefault(); el('Tab' + j).focus(); tab(j); } }); })(i); }
+function tab(k){ TAB = k; for (var i=0; i<TABN.length; i++){ var b = el('Tab' + i); b.setAttribute('aria-selected', i === k ? 'true' : 'false'); b.tabIndex = i === k ? 0 : -1; } if (PHON) showPhys(); if (typeof onTab === 'function') onTab(k); DIRTY = true; drawAll(); info(); say(TABSAY[k]); }
+function wireCommon(){ on('BtnHC', 'click', function(){ theme('hc'); }); on('BtnLM', 'click', function(){ theme('lm'); }); on('BtnCB', 'click', function(){ theme('cb'); }); on('BtnNR', 'click', function(){ theme('nr'); });
+  on('DescBtn', 'click', toggleDesc); on('Dsc', 'click', describe); on('PhysX', 'click', function(){ PHON = false; showPhys(); el('Dsc').focus(); });
+  on('Spd', 'input', function(){ U.spd = +this.value; el('SpdV').textContent = f2(U.spd, 2) + '\u00d7'; }); }
+var lastT = 0, tick = 0;
+function loop(t){ var rdt = lastT ? Math.min(0.05, (t - lastT)/1000) : 0; lastT = t;
+  if (U.play && rdt > 0) advance(rdt*U.spd);
+  if (DIRTY || U.play){ DIRTY = false; drawAll(); }
+  if (++tick % 6 === 0){ info(); if (LABDIRTY) labRender(); }
+  if (tick % 120 === 0) save();
+  requestAnimationFrame(loop); }
+
+/* ══════════ twilight: state ══════════ */
+var P = { h:3, dens:1, haze:0.05, oz:true, lat:34, auto:true, ev:2.5, stars:true, labels:true, dir:'set', refr:true };
+var DEF = JSON.parse(JSON.stringify(P));
+var U = { play:false, spd:0.5, ds:'run', fit:false, auto:true, autoDt:2 };
+var S = { t:0, next:0, started:false };
+var TABN = ['the twilight sky at dusk', 'Earth\u2019s shadow', 'the blue hour and ozone', 'sunrise: twilight at dawn', 'refraction at sunset and sunrise'], PK = [1, 2, 3, 4, 5];
+var TABSAY = ['Step 1: the whole sky at dusk: toward the Sun (west) on top, away from the Sun (east) below. Press Run and watch the colours, the Earth\u2019s shadow and the stars.', 'Step 2: a side view. Sunlight still reaches the air high above you after sunset; the Earth\u2019s shadow rises as the Sun goes down.', 'Step 3: why the sky overhead stays deep blue during twilight: ozone absorbs orange and yellow light.', 'Step 4: dawn. The same sky in reverse: the Sun rises in the east (top panel) and the Earth\u2019s shadow sinks in the west (bottom panel). Press Run.', 'Step 5: refraction. The air bends the light of the low Sun, so you see it higher than it really is, and flattened. Angles are exaggerated 12 times.'];
+var CS = hi('Scene'); CG = hi('Graph');
+function A(oz){ return { dens:P.dens, gas:'air', haze:P.haze, oz:oz === undefined ? P.oz : oz }; }
+function rate(){ return 0.25*Math.cos(P.lat*DEG); }
+var RSUN = 16/60;
+function lift(h){ return P.refr && P.dens > 0 ? refrDeg(h, P.dens) : 0; }
+function app(h){ return h + lift(h); }
+function hSet(){ if (!(P.refr && P.dens > 0)) return -RSUN; var lo = -3, hi2 = 1; for (var i=0; i<50; i++){ var m = (lo + hi2)/2; if (app(m + RSUN) > 0) hi2 = m; else lo = m; } return hi2; }
+function phase(h){ if (Math.abs(h + 0.833) < 0.02) return TAB === 3 ? 'sunrise' : 'sunset'; if (h > 6) return 'day'; if (h >= -0.833) return 'Sun above the horizon'; if (h > -6) return 'civil twilight'; if (h > -12) return 'nautical twilight'; if (h > -18) return 'astronomical twilight'; return 'night'; }
+function tss(h){ return (-0.833 - h)/rate(); }
+function hShadow(h){ return h >= 0 ? 0 : RE*(1/Math.cos(h*DEG) - 1); }
+/* ══════════ spherical single-scattering sky ══════════ */
+var RE = 6371, HT = 400, HAs = 1.2, ZO = 25, SO = 8, NO3 = SO*Math.sqrt(2*Math.PI), MS = 0.5;
+/* molecular density relative to sea level (US Standard Atmosphere), tabulated every 1 km up to 400 km */
+var NTAB = (function(){ var z = [0, 10, 20, 30, 40, 50, 80, 100, 150, 200, 300, 400], ln = [0, -1.09, -2.62, -4.19, -5.74, -7.06, -11.1, -14.6, -20.2, -22.3, -24.9, -26.8], t = [], j = 0;
+  for (var a=0; a<=401; a++){ while (j < z.length - 2 && a > z[j + 1]) j++; var f = clamp((a - z[j])/(z[j + 1] - z[j]), 0, 1.2); t.push(Math.exp(ln[j] + f*(ln[j + 1] - ln[j]))); } return t; })();
+function nmol(alt){ if (alt >= 400) return NTAB[400]; var i = Math.floor(alt), f = alt - i; return NTAB[i]*(1 - f) + NTAB[i + 1]*f; }
+var HRs = (function(){ var s = 0; for (var a=0; a<400; a++) s += 0.5*(NTAB[a] + NTAB[a + 1]); return s; })();
+var L12 = []; for (var lq = 395; lq <= 715; lq += 32) L12.push(lq); var W12 = mkW(L12), NL = L12.length;
+function coef(oz){ var a = A(oz); return { R:L12.map(function(l){ return taus(a, l)[0]/HRs; }), A:L12.map(function(l){ return taus(a, l)[1]/HAs; }), O:L12.map(function(l){ return taus(a, l)[2]/NO3; }) }; }
+var SC = [0, 0, 0];
+function sunCol(x, y, z, sv){ var rs = x*sv[0] + y*sv[1] + z*sv[2], rr2 = x*x + y*y + z*z; if (rs < 0 && rr2 - rs*rs < RE*RE) return false;
+  var Rt = RE + HT, L = -rs + Math.sqrt(Math.max(0, rs*rs - rr2 + Rt*Rt)), M = rs < 0 ? 18 : 10, c0 = 0, c1 = 0, c2 = 0;
+  for (var j=0; j<M; j++){ var s0, s1; if (rs < 0){ s0 = L*j/M; s1 = L*(j + 1)/M; } else { var u0 = j/M, u1 = (j + 1)/M; s0 = L*u0*u0; s1 = L*u1*u1; }
+    var sm = 0.5*(s0 + s1), ds = s1 - s0, px = x + sv[0]*sm, py = y + sv[1]*sm, pz = z + sv[2]*sm, alt = Math.max(0, Math.sqrt(px*px + py*py + pz*pz) - RE), dz = (alt - ZO)/SO;
+    c0 += nmol(alt)*ds; c1 += Math.exp(-alt/HAs)*ds; c2 += Math.exp(-0.5*dz*dz)*ds; }
+  SC[0] = c0; SC[1] = c1; SC[2] = c2; return true; }
+var TV = new Array(12);
+function radiance(e, a, sv, B, N){ var ce = Math.cos(e*DEG), d0 = ce*Math.cos(a*DEG), d1 = ce*Math.sin(a*DEG), d2 = Math.sin(e*DEG), z0 = RE + 0.001, Rt = RE + HT, b = z0*d2, L = -b + Math.sqrt(b*b - z0*z0 + Rt*Rt);
+  var cT = d0*sv[0] + d1*sv[1] + d2*sv[2], pr = pR(cT), pa = pHG(cT, 0.75), out = new Array(NL), k, c0 = 0, c1 = 0, c2 = 0; for (k=0; k<NL; k++) out[k] = 0;
+  for (var i=0; i<N; i++){ var u0 = i/N, u1 = (i + 1)/N, s0 = L*u0*u0, s1 = L*u1*u1, sm = 0.5*(s0 + s1), ds = s1 - s0, x = d0*sm, y = d1*sm, z = z0 + d2*sm, alt = Math.max(0, Math.sqrt(x*x + y*y + z*z) - RE), dz = (alt - ZO)/SO;
+    var nR = nmol(alt), nA = Math.exp(-alt/HAs), nO = Math.exp(-0.5*dz*dz), m0 = c0 + 0.5*nR*ds, m1 = c1 + 0.5*nA*ds, m2 = c2 + 0.5*nO*ds;
+    if (sunCol(x, y, z, sv)){ for (k=0; k<NL; k++){ var tt = B.R[k]*(m0 + SC[0]) + B.A[k]*(m1 + SC[1]) + B.O[k]*(m2 + SC[2]); out[k] += Math.exp(-tt)*(B.R[k]*nR*pr + B.A[k]*nA*pa)*ds; } }
+    c0 += nR*ds; c1 += nA*ds; c2 += nO*ds; }
+  for (k=0; k<NL; k++) TV[k] = B.R[k]*c0 + B.A[k]*c1; return out; }
+function svOf(h){ return [Math.cos(h*DEG), 0, Math.sin(h*DEG)]; }
+function skyState(h, B){ var sv = svOf(h), dirs = [[90, 0], [12, 0], [12, 90], [12, 180], [12, -90], [40, 0], [40, 180]], avg = new Array(NL); for (var k=0; k<NL; k++) avg[k] = 0;
+  dirs.forEach(function(q){ var r = radiance(q[0], q[1], sv, B, 16); for (var k=0; k<NL; k++) avg[k] += r[k]/dirs.length; }); return { sv:sv, avg:avg, B:B }; }
+var FLOOR = 0;
+function rad(e, a, st, N){ var r = radiance(e, a, st.sv, st.B, N || 18); for (var k=0; k<NL; k++) r[k] += MS*st.avg[k]*(1 - Math.exp(-TV[k])) + FLOOR*(1 - Math.exp(-TV[k]*3)); return r; }
+function rgb12(r){ return spec2rgb(r, W12); }
+/* ══════════ precomputed curves ══════════ */
+var YREF = 1, curKey = '', CUR = null;
+function curves(){ var k = [P.dens, P.haze, P.oz].join('|'); if (k === curKey) return CUR; curKey = k; var B = coef(), Bn = coef(false), c = { h:[], z:[], w:[], e:[], br:[], tl:[] };
+  for (var h = 10; h >= -20.001; h -= 0.5){ var st = skyState(h, B), z = rgb12(rad(90, 0, st)), w = rgb12(rad(10, 0, st)), e = rgb12(rad(10, 180, st)); c.h.push(h); c.z.push(z[3]); c.w.push(w[3]); c.e.push(e[3]); c.br.push(z[0] > 0 ? z[2]/z[0] : NaN); }
+  for (var h2 = 6; h2 >= -18; h2 -= 1){ var s1 = skyState(h2, B), s2 = skyState(h2, Bn); c.tl.push({ h:h2, z:rgb12(rad(90, 0, s1)), zn:rgb12(rad(90, 0, s2)), w:rgb12(rad(4, 0, s1)), e:rgb12(rad(8, 180, s1)) }); }
+  CUR = c; return c; }
+function interp(arr, h){ var c = CUR, i = clamp((10 - h)/0.5, 0, c.h.length - 1.001), i0 = Math.floor(i), f = i - i0; return arr[i0]*(1 - f) + arr[i0 + 1]*f; }
+function logY(Y){ return Y > 0 ? Math.log(Y/YREF)/Math.LN10 : -12; }
+/* ══════════ scene: the twilight sky (two panels; dusk or dawn) ══════════ */
+var offW = document.createElement('canvas'), offE = document.createElement('canvas'), imgKey = '', LASTE = 1, PROF = null;
+var STARS = (function(){ var s = 777, a = []; function r(){ s = (s*16807)%2147483647; return s/2147483647; } for (var i=0; i<140; i++) a.push({ az:r()*360 - 90, el:1.5 + 38*Math.pow(r(), 0.8), m:r() }); return a; })();
+var PH = 172, PT = [22, 236];
+function renderSky(){ var fast = U.play, nx = fast ? 40 : 64, ny = fast ? 14 : 22, k = [P.h.toFixed(fast ? 2 : 3), P.dens, P.haze, P.oz, P.auto, P.ev, nx].join('|'); if (k === imgKey) return; imgKey = k;
+  var B = coef(), st = skyState(P.h, B), buf = [], sumY = 0, n = 0; PROF = [];
+  for (var pnl=0; pnl<2; pnl++){ var rows = []; for (var j=0; j<ny; j++){ var e = 40*(1 - (j + 0.5)/ny), row = []; for (var i=0; i<nx; i++){ var a = (pnl === 0 ? -90 : 90) + 180*(i + 0.5)/nx, c = rgb12(rad(Math.max(e, 0.3), a, st, fast ? 14 : 18)); row.push(c); sumY += c[3]; n++; } rows.push(row); } buf.push(rows); }
+  var E = P.auto ? clamp(0.7/Math.max(sumY/n, 1e-30), 0.3, 0.05/Math.max(FLOOR, 1e-30)) : Math.pow(10, P.ev); LASTE = E;
+  [offW, offE].forEach(function(cv2, pnl){ cv2.width = nx; cv2.height = ny; var o = cv2.getContext('2d'), img = o.createImageData(nx, ny);
+    for (var j=0; j<ny; j++) for (var i=0; i<nx; i++){ var c = buf[pnl][j][i], q = 4*(j*nx + i), Yp = Math.max(c[3], 1e-300), kf = (1 - Math.exp(-E*Yp))/Yp*1.15; img.data[q] = 255*gam(c[0]*kf); img.data[q + 1] = 255*gam(c[1]*kf); img.data[q + 2] = 255*gam(c[2]*kf); img.data[q + 3] = 255; }
+    o.putImageData(img, 0, 0); });
+  var mid = Math.floor(nx/2); for (var j2=0; j2<ny; j2++) PROF.push([40*(1 - (j2 + 0.5)/ny), buf[1][j2][mid], buf[0][j2][mid]]); }
+function drawSky(dawn){ var g = CS.g, W = CS.W, H = CS.H; curves(); renderSky(); g.fillStyle = '#05070c'; g.fillRect(0, 0, W, H);
+  var ppd = PH/40, Yz = interp(CUR.z, P.h);
+  [offW, offE].forEach(function(cv2, pnl){ var top = PT[pnl], hz = top + PH; g.imageSmoothingEnabled = true;
+    if (dawn){ g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(cv2, 0, top, W, PH); g.restore(); } else g.drawImage(cv2, 0, top, W, PH);
+    if (P.stars){ STARS.forEach(function(s){ var az = s.az, x; if (pnl === 0){ if (az < -90 || az > 90) return; x = (az + 90)/180*W; } else { var a2 = az < 90 ? az + 360 : az; if (a2 < 90 || a2 > 270) return; x = (a2 - 90)/180*W; }
+      if (dawn) x = W - x; var thr = interp(CUR.z, -5.5)*Math.pow(10, -2.6*s.m), al = clamp((Math.log(thr) - Math.log(Yz))/Math.LN10/0.4, 0, 1); if (al <= 0) return; g.fillStyle = 'rgba(255,255,240,' + al + ')'; g.beginPath(); g.arc(x, hz - s.el*ppd, 1.6 - s.m, 0, TAU); g.fill(); }); }
+    if (pnl === 0){ var ha = app(P.h); if (ha + RSUN > -0.05){ var T = transSpec(A(), airmass(ha)), sc = spec2rgb(T), sx = W/2, sy = hz - ha*ppd; g.save(); g.beginPath(); g.rect(0, top, W, PH); g.clip(); g.save(); g.globalCompositeOperation = 'screen'; var gr = g.createRadialGradient(sx, sy, 3, sx, sy, 30); gr.addColorStop(0, hue(sc)); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, 30, 0, TAU); g.fill(); g.restore(); g.fillStyle = hue(sc); g.beginPath(); g.arc(sx, sy, 6, 0, TAU); g.fill(); g.restore(); } }
+    var gl = clamp(0.25 + P.h/10, 0.02, 1); g.fillStyle = css([0.05*gl, 0.08*gl, 0.035*gl]); g.fillRect(0, hz, W, 12);
+    var lab = (pnl === 0) !== !!dawn ? ['S', 'SW', 'W', 'NW', 'N'] : ['N', 'NE', 'E', 'SE', 'S']; lab.forEach(function(t, i){ Lb(g, t, i*W/4 + (i === 0 ? 10 : i === 4 ? -10 : 0), hz + 22, i === 0 ? 'left' : i === 4 ? 'right' : 'center', 'bold 11px Arial'); });
+    Lb(g, pnl === 0 ? (dawn ? 'LOOKING EAST, TOWARD THE RISING SUN' : 'LOOKING WEST, TOWARD THE SUN') : (dawn ? 'LOOKING WEST, AWAY FROM THE SUN' : 'LOOKING EAST, AWAY FROM THE SUN'), 8, top + 11, 'left', 'bold 11px Arial');
+    for (var e2 = 10; e2 <= 30; e2 += 10){ seg(g, W - 40, hz - e2*ppd, W - 34, hz - e2*ppd, 'rgba(255,255,255,0.7)', 1); Lb(g, e2 + '\u00b0', W - 6, hz - e2*ppd, 'right', '10px Arial'); } });
+  if (P.labels && PROF){ var hz1 = PT[1] + PH, hz0 = PT[0] + PH;
+    if (P.h < -0.4 && P.h > -7){ var best = -1, bi = -1; PROF.forEach(function(q, i){ var c = q[1], pk = c[2] > 0 ? c[0]/c[2] : 0; if (q[0] < 22 && pk > best){ best = pk; bi = i; } });
+      if (bi >= 0){ var eb = PROF[bi][0]; Lb(g, 'Belt of Venus (pinkish band) \u2192', W/2 - 20, hz1 - eb*ppd, 'right', 'bold 11px Arial'); if (eb > 4.5) Lb(g, 'Earth\u2019s shadow (blue-grey band) \u2192', W/2 - 20, hz1 - Math.max(eb*0.45, 1)*ppd, 'right', 'bold 11px Arial'); } }
+    if (P.h < -0.8 && P.h > -12) Lb(g, dawn ? 'dawn glow along the horizon' : 'twilight glow along the horizon', W/2, hz0 - 18, 'center', 'bold 11px Arial');
+    if (P.h < -2.5 && P.h > -6.5) Lb(g, 'purple light', W/2, hz0 - 24*ppd, 'center', 'bold 11px Arial');
+    if (app(P.h) + RSUN > -0.05) Lb(g, 'Sun (enlarged)', W/2 + 12, hz0 - app(P.h)*ppd - 14, 'left', '11px Arial'); }
+  var expo = P.auto ? (LASTE >= 0.0499/Math.max(FLOOR, 1e-30) ? 'auto exposure at its limit (eyes fully dark-adapted)' : 'auto exposure (eyes adapting)') : 'fixed exposure 10^' + f2(P.ev, 1);
+  Lb(g, 'Sun ' + f2(P.h, 1) + '\u00b0 \u00b7 ' + phase(P.h) + (dawn && P.h < -0.833 ? ' \u00b7 ' + f2(tss(P.h), 0) + ' min before sunrise' : '') + ' \u00b7 ' + expo, W/2, H - 9, 'center', '11px Arial'); }
+/* ══════════ scene: side view ══════════ */
+function drawSide(){ var g = CS.g, W = CS.W, H = CS.H, k = 0.5, ox = 300, oy = 380, X = function(x){ return ox + x*k; }, Y = function(y){ return oy - (y - RE)*k; }, h = P.h, sv = [Math.cos(h*DEG), Math.sin(h*DEG)], n = [-sv[1], sv[0]];
+  g.fillStyle = '#000000'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(110,160,255,0.10)'; g.beginPath(); g.arc(X(0), Y(0), (RE + 400)*k, 0, TAU); g.fill();
+  for (var z = 100; z > 0; z -= 4){ g.fillStyle = 'rgba(130,180,255,' + (0.09*Math.exp(-z/20)) + ')'; g.beginPath(); g.arc(X(0), Y(0), (RE + z)*k, 0, TAU); g.fill(); }
+  var A1 = [RE*n[0], RE*n[1]], B1 = [-RE*n[0], -RE*n[1]], far = 2e4; g.fillStyle = 'rgba(0,0,0,0.7)'; g.beginPath(); g.moveTo(X(A1[0]), Y(A1[1])); g.lineTo(X(A1[0] - far*sv[0]), Y(A1[1] - far*sv[1])); g.lineTo(X(B1[0] - far*sv[0]), Y(B1[1] - far*sv[1])); g.lineTo(X(B1[0]), Y(B1[1])); g.closePath(); g.fill();
+  g.fillStyle = th.hc ? '#225522' : '#3f5a2a'; g.beginPath(); g.arc(X(0), Y(0), RE*k, 0, TAU); g.fill();
+  for (var r2 = 0; r2 < 4; r2++){ var off2 = r2*70, sx = A1[0] + n[0]*off2, sy = A1[1] + n[1]*off2, T = transSpec(A(), r2 === 0 ? 38 : 1 + 5/(r2*r2)), col = hue(spec2rgb(T)); g.strokeStyle = col; g.lineWidth = r2 === 0 ? 2.5 : 1.5; g.beginPath(); g.moveTo(X(sx + 3000*sv[0]), Y(sy + 3000*sv[1])); g.lineTo(X(sx - 3000*sv[0]), Y(sy - 3000*sv[1])); g.stroke(); arrow(g, X(sx + 900*sv[0]), Y(sy + 900*sv[1]), -40*sv[0], 40*sv[1], col, 2); }
+  var hs = hShadow(h), lit = th.hc ? '#55aaff' : '#8fc0ff'; seg(g, X(0), oy, X(0), Math.max(0, Y(RE + hs)), '#1a2340', 6); seg(g, X(0), Math.max(0, Y(RE + hs)), X(0), Math.min(Y(RE + hs), Y(RE + 400)), lit, 6); Lb(g, 'top of the drawn atmosphere (400 km)', X(0) + 12, Y(RE + 400), 'left', '10px Arial');
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(0), oy, 5, 0, TAU); g.fill(); Lb(g, 'you', X(0) - 10, oy + 12, 'right', 'bold 12px Arial');
+  for (var a = 0; a <= 700; a += 100){ seg(g, 40, Y(RE + a), 48, Y(RE + a), '#ffffff', 1); Lb(g, a + ' km', 52, Y(RE + a), 'left', '10px Arial'); }
+  if (h < 0){ Lb(g, 'sunlit air begins ' + f2(hs, hs < 10 ? 1 : 0) + ' km above you', X(0) + 12, Math.max(14, Y(RE + hs)), 'left', 'bold 12px Arial'); Lb(g, 'Earth\u2019s shadow', X(-300), Y(RE + Math.max(20, hs*0.4)), 'center', 'bold 12px Arial'); }
+  else Lb(g, 'the Sun is above your horizon: all the air above you is sunlit', X(0) + 12, 20, 'left', 'bold 12px Arial');
+  Lb(g, 'sunlight \u2190', W - 10, 20, 'right', 'bold 12px Arial'); Lb(g, 'true scale: 1 pixel = 2 km; 99% of the air is below 30 km', 10, H - 10, 'left', '11px Arial');
+  Lb(g, 'Sun ' + f2(h, 1) + '\u00b0', W - 10, 38, 'right', '12px Arial'); }
+/* ══════════ scene: blue hour timeline ══════════ */
+function drawTime(){ var g = CS.g, W = CS.W, H = CS.H, c = curves(), x0 = 150, cw = (W - x0 - 10)/c.tl.length, rows = [['overhead, with ozone', 'z'], ['overhead, no ozone', 'zn'], ['toward the Sun, 4\u00b0 up', 'w'], ['away from the Sun, 8\u00b0 up', 'e']], top = 46, rh = 58;
+  g.fillStyle = th.hc ? '#000' : '#14171d'; g.fillRect(0, 0, W, H);
+  [[6, -0.833, 'Sun up'], [-0.833, -6, 'civil'], [-6, -12, 'nautical'], [-12, -18, 'astronomical']].forEach(function(b, i){ var xa = x0 + (6 - b[0])*cw, xb = x0 + (6 - b[1] + 1)*cw; g.fillStyle = ['rgba(255,190,80,0.18)', 'rgba(120,150,255,0.18)', 'rgba(80,90,200,0.2)', 'rgba(40,40,120,0.25)'][i]; g.fillRect(xa, 8, Math.min(xb, W - 10) - xa, 22); Tx(g, b[2], (xa + Math.min(xb, W - 10))/2, 19, '#e6ecf2', 'center', 'bold 10px Arial'); });
+  rows.forEach(function(r, j){ var y = top + j*rh; Tx(g, r[0], 8, y + rh/2 - 4, '#e6ecf2', 'left', 'bold 11px Arial'); c.tl.forEach(function(q, i){ var v = q[r[1]], m = Math.max(v[0], v[1], v[2]), dark = logY(v[3]) < -7.2; g.fillStyle = dark ? '#2a2d33' : (m > 0 ? hue(v, 0.9) : '#000'); g.fillRect(x0 + i*cw, y, cw - 1, rh - 10); }); });
+  var yb = top + 4*rh + 6; Tx(g, 'brightness overhead', 8, yb + 26, '#e6ecf2', 'left', 'bold 11px Arial'); Tx(g, '(log scale)', 8, yb + 40, '#9aa6b5', 'left', '10px Arial');
+  c.tl.forEach(function(q, i){ var lv = clamp((logY(q.z[3]) + 9)/9, 0, 1); g.fillStyle = '#9aa6b5'; g.fillRect(x0 + i*cw, yb + 56 - lv*56, cw - 1, lv*56); if (i%3 === 0) Tx(g, (q.h > 0 ? '+' : '') + q.h + '\u00b0', x0 + i*cw + cw/2, yb + 68, '#e6ecf2', 'center', '10px Arial'); });
+  Tx(g, 'Sun elevation \u2192', W - 10, yb + 84, '#9aa6b5', 'right', '10px Arial'); Tx(g, 'each patch shows the hue only (brightness evened out); dark grey: too dim to show colour', 8, H - 8, '#9aa6b5', 'left', '10px Arial');
+  var xm = x0 + clamp(6 - P.h, 0, c.tl.length - 0.01)*cw + cw/2; seg(g, xm, 34, xm, yb + 58, th.hc ? '#ffff00' : '#ffffff', 2, [4, 3]); Tx(g, 'now', xm, 40, '#ffffff', 'center', 'bold 10px Arial'); }
+/* ══════════ scene: refraction diagram ══════════ */
+var KX = 12;
+function drawRefr(){ var g = CS.g, W = CS.W, H = CS.H, dark = th.hc, ink = dark ? '#ffffff' : '#1d232a', ex = 190, ey = 250, EX = 190, EY = 870, RP = 612, TH = 190, NLy = 7, D = 520;
+  g.fillStyle = dark ? '#000' : '#ffffff'; g.fillRect(0, 0, W, H);
+  for (var k = NLy; k >= 1; k--){ var f = (k - 1)/(NLy - 1); g.fillStyle = dark ? 'rgb(' + Math.round(40 + 30*(1 - f)) + ',' + Math.round(30 + 25*(1 - f)) + ',' + Math.round(80 + 60*(1 - f)) + ')' : 'rgb(' + Math.round(174 + 53*f) + ',' + Math.round(164 + 58*f) + ',' + Math.round(220 + 22*f) + ')'; g.beginPath(); g.arc(EX, EY, RP + TH*k/NLy, 0, TAU); g.fill(); }
+  g.fillStyle = '#8fa95a'; g.beginPath(); g.arc(EX, EY, RP, 0, TAU); g.fill(); g.fillStyle = '#a7b86f'; g.beginPath(); g.arc(EX, EY, RP - 7, 0, TAU); g.fill();
+  var hd = clamp(P.h, -1.2, 1.8), clipped = hd !== P.h, R = RSUN, ha = app(hd), SR = D*Math.tan(KX*R*DEG);
+  function pt(ang){ return [ex + D*Math.cos(KX*ang*DEG), ey - D*Math.sin(KX*ang*DEG)]; }
+  var Pa = pt(ha), Pt = pt(hd), flat = (app(hd + R) - app(hd - R))/(2*R), on = P.refr && P.dens > 0;
+  seg(g, ex, ey, W - 10, ey, dark ? '#bbbbbb' : '#555555', 1, [6, 5]); Tx(g, 'your horizon', ex + 40, ey + 14, ink, 'left', '11px Arial');
+  var col0 = spec2rgb(transSpec(A(), airmass(ha)));
+  function sunDisk(c, ry, fill1, fill2){ var gr = g.createRadialGradient(c[0], c[1], 2, c[0], c[1], SR); gr.addColorStop(0, fill1); gr.addColorStop(1, fill2); g.fillStyle = gr; g.beginPath(); g.ellipse(c[0], c[1], SR, Math.max(2, ry), 0, 0, TAU); g.fill(); }
+  /* curved rays: leave the eye along the apparent direction of each limb, end at the true limb */
+  if (on){ [[hd + R, -1], [hd - R, 1]].forEach(function(q){ var aa = app(q[0])*KX*DEG, end = [Pt[0], Pt[1] + q[1]*SR], c1 = [ex + 0.55*D*Math.cos(aa), ey - 0.55*D*Math.sin(aa)];
+      g.strokeStyle = '#ffd23f'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(ex + 8, ey); g.quadraticCurveTo(c1[0], c1[1], end[0], end[1]); g.stroke(); }); }
+  seg(g, ex + 8, ey - (Pa[1] - ey)*0, Pa[0] - SR, Pa[1] + (ey - Pa[1])*SR/D, '#ff8c1a', 2);
+  sunDisk(Pt, SR, '#fff0a8', '#ffd23f'); g.strokeStyle = '#f2c200'; g.lineWidth = 2; g.beginPath(); g.arc(Pt[0], Pt[1], SR, 0, TAU); g.stroke();
+  if (on){ g.save(); g.globalAlpha = 0.95; sunDisk(Pa, SR*flat, '#ffd23f', hue(col0, 0.95)); g.restore(); g.strokeStyle = '#f08020'; g.lineWidth = 2; g.beginPath(); g.ellipse(Pa[0], Pa[1], SR, SR*flat, 0, 0, TAU); g.stroke();
+    var dy = Pt[1] - Pa[1]; if (dy > 26) arrow(g, Pt[0] - SR - 30, Pt[1] - 6, 0, -(dy - 22), dark ? '#ffd23f' : '#e0a000', 3); }
+  arrow(g, ex + 150, ey - 22, -38, 0, dark ? '#ffd23f' : '#e0a000', 3); Tx(g, 'light reaching your eye', ex + 156, ey - 22, ink, 'left', '11px Arial');
+  /* eye */
+  g.fillStyle = '#ffffff'; g.strokeStyle = '#7a4a1e'; g.lineWidth = 2; g.beginPath(); g.moveTo(ex - 22, ey); g.quadraticCurveTo(ex - 7, ey - 14, ex + 7, ey); g.quadraticCurveTo(ex - 7, ey + 14, ex - 22, ey); g.fill(); g.stroke();
+  g.fillStyle = '#8a5a2b'; g.beginPath(); g.arc(ex - 2, ey, 5.5, 0, TAU); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(ex - 1, ey, 2.6, 0, TAU); g.fill();
+  Tx(g, 'Sunset and sunrise: the Sun is seen higher than it really is', W/2, 18, ink, 'center', 'bold 14px Arial');
+  Tx(g, 'optically thin (less dense air)', 420, 140, ink, 'left', '12px Arial'); Tx(g, 'layers of air', 300, 196, ink, 'left', '12px Arial'); Tx(g, 'optically dense (denser air)', 320, 300, ink, 'left', '12px Arial');
+  if (on){ Tx(g, 'perceived shape and position', W - 10, Math.max(40, Pa[1] - SR - 14), ink, 'right', 'bold 12px Arial'); Tx(g, 'actual position', W - 10, Math.min(H - 34, Pt[1] + SR + 16), ink, 'right', 'bold 12px Arial'); }
+  else Tx(g, 'refraction off: perceived = actual position', W - 10, Math.max(40, Pt[1] - SR - 14), ink, 'right', 'bold 12px Arial');
+  Tx(g, 'true elevation ' + f2(P.h*60, 0) + '\u2032 \u00b7 seen at ' + f2(app(P.h)*60, 0) + '\u2032 \u00b7 lift ' + f2(lift(P.h)*60, 1) + '\u2032 \u00b7 ' + (app(P.h + R) < -0.003 ? 'below the horizon' : app(P.h + R) < 0.003 ? 'top edge on the horizon' : app(P.h - R) < 0 ? 'partly visible' : 'fully visible'), 10, H - 30, ink, 'left', 'bold 12px Arial');
+  Tx(g, 'angles exaggerated ' + KX + '\u00d7; atmosphere thickness exaggerated' + (clipped ? '; Sun shown at ' + f2(hd, 1) + '\u00b0 (slider beyond the drawing)' : ''), 10, H - 12, dark ? '#dddddd' : '#5b6876', 'left', '11px Arial'); }
+/* ══════════ graphs ══════════ */
+var bands = function(){ return [{ a:-0.833, b:-6, col:'rgba(90,140,255,0.10)', label:'civil' }, { a:-6, b:-12, col:'rgba(60,80,200,0.14)', label:'nautical' }, { a:-12, b:-18, col:'rgba(30,30,130,0.18)', label:'astronomical' }]; };
+function drawGraph(){ var p = pal(), c = curves();
+  if (TAB === 0){ var mk = function(arr){ return c.h.map(function(h, i){ return [h, logY(arr[i])]; }); };
+    plotXY({ x0:10, x1:-20, y0:-9, y1:1, ylog:true, xstep:5, bands:bands(), series:[{ pts:mk(c.z), col:p.s[0], label:'overhead (zenith)' }, { pts:mk(c.w), col:p.s[1], label:'toward the Sun, 10\u00b0 up' }, { pts:mk(c.e), col:p.s[4], label:'away from the Sun, 10\u00b0 up', dash:[6, 3] }], vlines:[{ x:clamp(P.h, -20, 10), label:'now' }], marks:[{ x:P.h, y:logY(interp(c.z, P.h)), col:p.s[0] }], xlab:'Sun elevation (\u00b0)  \u2192 time goes on after sunset', ylab:'sky brightness (\u00d7 midday zenith)', notes:['each grid line: 10\u00d7 dimmer'] }); }
+  if (TAB === 1){ var pts2 = []; for (var h = 2; h >= -20.001; h -= 0.25) pts2.push([h, hShadow(h)]);
+    plotXY({ x0:2, x1:-20, y0:0, y1:450, xstep:2, bands:bands(), series:[{ pts:pts2, col:p.s[0], label:'height of the shadow' }], hlines:[{ y:30, label:'99% of the air is below 30 km' }, { y:100, label:'100 km: the air is very thin' }], vlines:[{ x:clamp(P.h, -20, 2), label:'now' }], marks:[{ x:P.h, y:hShadow(P.h) }], xlab:'Sun elevation (\u00b0)', ylab:'height above you (km)', notes:['h = R(1/cos d \u2212 1)', 'R = 6371 km'] }); }
+  if (TAB === 2){ var B = coef(true), Bn = coef(false), st = skyState(P.h, B), sn = skyState(P.h, Bn), z = rad(90, 0, st), zn = rad(90, 0, sn), mz = Math.max.apply(null, zn.map(function(v, i){ return v*W12.sun[i]; }).concat(z.map(function(v, i){ return v*W12.sun[i]; })), 1e-300);
+    var oz = L12.map(function(l){ return taus(A(true), l)[2]; }), mo = Math.max.apply(null, oz.concat([1e-9]));
+    plotXY({ x0:395, x1:715, y0:0, y1:1.1, strip:true, series:[{ pts:L12.map(function(l, i){ return [l, zn[i]*W12.sun[i]/mz]; }), col:p.s[5], label:'overhead, no ozone', dash:[6, 3] }, { pts:L12.map(function(l, i){ return [l, z[i]*W12.sun[i]/mz]; }), col:p.s[0], label:'overhead, with ozone' }, { pts:L12.map(function(l, i){ return [l, oz[i]/mo]; }), col:p.s[4], label:'ozone absorption (scaled)', dash:[2, 3], w:1.8 }], xlab:'wavelength (nm)', ylab:'relative intensity', notes:['Sun at ' + f2(P.h, 1) + '\u00b0'] }); }
+  if (TAB === 3){ var r = rate(), xm = -Math.ceil((19.2/r)/10)*10, mk2 = function(arr){ return c.h.map(function(h, i){ return [-tss(h), logY(arr[i])]; }).filter(function(q){ return q[0] <= 20; }); };
+    plotXY({ x0:xm, x1:20, y0:-9, y1:1, ylog:true, xstep:xm < -100 ? 20 : 10, bands:[{ a:-5.167/r, b:0, col:'rgba(90,140,255,0.10)', label:'civil' }, { a:-11.167/r, b:-5.167/r, col:'rgba(60,80,200,0.14)', label:'nautical' }, { a:-17.167/r, b:-11.167/r, col:'rgba(30,30,130,0.18)', label:'astron.' }], series:[{ pts:mk2(c.z), col:p.s[0], label:'overhead (zenith)' }, { pts:mk2(c.w), col:p.s[1], label:'east, toward the Sun' }, { pts:mk2(c.e), col:p.s[4], label:'west, away from the Sun', dash:[6, 3] }], vlines:[{ x:clamp(-tss(P.h), xm, 20), label:'now' }, { x:0, label:'sunrise', col:p.s[2] }], marks:[{ x:-tss(P.h), y:logY(interp(c.z, P.h)), col:p.s[0] }], xlab:'minutes relative to sunrise (latitude ' + P.lat + '\u00b0, equinox)', ylab:'sky brightness (\u00d7 midday zenith)', notes:['each grid line: 10\u00d7 brighter'] }); }
+  if (TAB === 4){ var r1 = [], r2 = [], dn = Math.max(P.dens, 1e-6); for (var e3 = 0; e3 <= 10.001; e3 += 0.05){ var h0 = e3 - refrDeg(e3, dn); r1.push([e3, P.refr ? refrDeg(h0, P.dens)*60 : 0]); r2.push([e3, P.refr ? (refrDeg(h0 - RSUN, P.dens) - refrDeg(h0 + RSUN, P.dens))*60 : 0]); }
+    var ha2 = app(P.h); plotXY({ x0:0, x1:10, y0:0, y1:Math.max(40, P.dens*40), series:[{ pts:r1, col:p.s[0], label:'lift of the Sun\u2019s image' }, { pts:r2, col:p.s[1], label:'bottom edge lift \u2212 top' }], hlines:[{ y:32, label:'diameter of the Sun, 32\u2032' }], vlines:[{ x:clamp(ha2, 0, 10), label:'now' }], marks:[{ x:clamp(ha2, 0, 10), y:lift(P.h)*60 }], xlab:'apparent elevation (\u00b0)', ylab:'arcminutes (\u2032)', notes:['1\u00b0 = 60\u2032', 'density ' + f2(P.dens, 2) + '\u00d7 Earth'] }); } }
+var TITLES = [['THE TWILIGHT SKY AT DUSK: TWO HALVES OF THE HORIZON', 'SKY BRIGHTNESS AGAINST SUN ELEVATION (LOG SCALE)'], ['SIDE VIEW: SUNLIGHT ABOVE YOU AND EARTH\u2019S SHADOW', 'HEIGHT OF EARTH\u2019S SHADOW ABOVE YOU'], ['COLOURS THROUGH TWILIGHT, WITH AND WITHOUT OZONE', 'SPECTRUM OF THE SKY OVERHEAD NOW'], ['SUNRISE: THE TWILIGHT SKY AT DAWN', 'SKY BRIGHTNESS BEFORE AND AFTER SUNRISE (LOG SCALE)'], ['ATMOSPHERIC REFRACTION: PERCEIVED AND ACTUAL POSITION', 'REFRACTION AGAINST APPARENT ELEVATION']];
+function drawAll(){ el('Title').textContent = TITLES[TAB][0]; el('GTitle').textContent = TITLES[TAB][1]; if (TAB === 0) drawSky(false); else if (TAB === 1) drawSide(); else if (TAB === 2) drawTime(); else if (TAB === 3) drawSky(true); else drawRefr(); drawGraph(); el('Hint').textContent = 'Sun ' + f2(P.h, 1) + '\u00b0 \u00b7 ' + phase(P.h); }
+/* ══════════ readout ══════════ */
+function zcol(){ var st = skyState(P.h, coef()); return rgb12(rad(90, 0, st)); }
+function info(){ var c = curves(), ph = phase(P.h), t = tss(P.h), lz = logY(interp(c.z, P.h)), rd = '', eq = '', st = '', hs = hShadow(P.h), zc;
+  var dawn = TAB === 3, tt = P.h > -0.833 ? f2(-t, 0) + ' min ' + (dawn ? 'after sunrise' : 'before sunset') : f2(t, 0) + ' min ' + (dawn ? 'before sunrise' : 'after sunset');
+  var base = rrow('Sun elevation (true)', f2(P.h, 2) + '\u00b0') + rrow('phase', ph) + rrow('time (equinox, latitude ' + P.lat + '\u00b0)', tt);
+  if (TAB === 0 || TAB === 3){ zc = zcol(); rd = base + rrow('overhead brightness (\u00d7 midday)', lz > -11.5 ? sig(Math.pow(10, lz), 2) + ' (log = ' + f2(lz, 1) + ')' : '\u2014') + rrow('overhead colour', swatch(hue(zc)) + cname(zc)) + rrow('exposure', P.auto ? 'automatic (eyes adapting)' : 'fixed') + rrow('civil twilight lasts', f2(5.167/rate(), 0) + ' min') + rrow(dawn ? 'start of astronomical twilight to sunrise' : 'sunset to the end of astronomical twilight', f2(17.167/rate(), 0) + ' min');
+    eq = 'Twilight phases are set by how far the Sun is <b>below</b> the horizon: <b>civil</b> 0\u00b0 to 6\u00b0, <b>nautical</b> 6\u00b0 to 12\u00b0, <b>astronomical</b> 12\u00b0 to 18\u00b0. Near the equinox the Sun moves about <b>0.25\u00b0\u00b7cos(latitude)</b> per minute. Dawn is dusk in reverse.'; }
+  if (TAB === 0) st = ph === 'sunset' ? 'Sunset: the top of the Sun\u2019s image, lifted by refraction, is just touching the horizon. Its centre is really 0.83\u00b0 below it.' : P.h > -0.833 ? 'The Sun is still up. The sky near it is yellow-orange and the eastern sky is pale blue.' : P.h > -6 ? 'Civil twilight: the ground is in Earth\u2019s shadow, but the air above you is still sunlit and scatters light down. In the east the dark blue <b>Earth\u2019s shadow</b> rises, topped by the pink <b>Belt of Venus</b>.' : P.h > -12 ? 'Nautical twilight: the sunlit air is now more than ' + f2(hShadow(-6), 0) + ' km up, where the air is thin. The sky is deep blue; only a glow remains low in the west. Bright stars appear.' : P.h > -18 ? 'Astronomical twilight: only very thin air, ' + f2(hs, 0) + ' km up, is still sunlit. The sky is almost dark; faint stars are appearing.' : 'Night: the sunlit air is too high and thin to light the sky. Only stars and the faint glow of the night sky remain.';
+  if (TAB === 3) st = ph === 'sunrise' ? 'Sunrise: the top edge of the Sun appears. Refraction lifts its image, so you see it while its centre is still 0.83\u00b0 below the horizon.' : P.h > -0.833 ? 'The Sun has risen. Its light still crosses a long path through the air, so it looks ' + cname(spec2rgb(transSpec(A(), airmass(app(P.h))))) + '.' : P.h > -6 ? 'Civil dawn: there is enough light to see outdoors. In the west the <b>Earth\u2019s shadow</b> sinks toward the horizon, topped by the pink <b>Belt of Venus</b>; the brightest stars fade.' : P.h > -12 ? 'Nautical dawn: a glow grows along the eastern horizon and the horizon line at sea becomes visible. Most stars are still out.' : P.h > -18 ? 'Astronomical dawn: very thin air ' + f2(hs, 0) + ' km above you is lit again. To your eyes the sky still looks dark, but the faintest stars begin to fade.' : 'Night: astronomical twilight starts when the Sun climbs to 18\u00b0 below the horizon, about ' + f2(17.167/rate(), 0) + ' minutes before sunrise.';
+  if (TAB === 1){ rd = base + rrow('Sun below the horizon by', f2(Math.max(0, -P.h), 2) + '\u00b0') + rrow('height of the shadow above you', f2(hs, 1) + ' km') + rrow('fraction of the air above that height', P.h < 0 ? sig(100*Math.exp(-hs/8), 2) + '%' : '100%');
+    eq = 'The edge of Earth\u2019s shadow above you is at <b>h = R(1/cos d \u2212 1)</b>, where d is how far the Sun is below the horizon and R = 6371 km. Air density falls by a factor e every 8 km, so the sunlit air gets very thin quickly.';
+    st = P.h >= 0 ? 'The Sun is above your horizon: you and all the air above you are in sunlight.' : 'You are in Earth\u2019s shadow. Sunlight still reaches the air above ' + f2(hs, 0) + ' km, which holds ' + sig(100*Math.exp(-hs/8), 2) + '% of the atmosphere. That thin sunlit air scatters a little light down to you: this is twilight.'; }
+  if (TAB === 2){ var B = coef(true), Bn = coef(false), zo = rgb12(rad(90, 0, skyState(P.h, B))), zn = rgb12(rad(90, 0, skyState(P.h, Bn)));
+    rd = base + rrow('overhead, with ozone', swatch(hue(zo)) + cname(zo)) + rrow('overhead, without ozone', swatch(hue(zn)) + cname(zn)) + rrow('blue \u00f7 red, with ozone', zo[0] > 0 ? f2(zo[2]/zo[0], 2) : '\u2014') + rrow('blue \u00f7 red, without ozone', zn[0] > 0 ? f2(zn[2]/zn[0], 2) : '\u2014');
+    eq = 'During twilight the light reaching the sky above you has crossed hundreds of kilometres of air sideways, including the <b>ozone layer</b> (about 25 km up). Ozone absorbs in the <b>Chappuis band</b> (500\u2013700 nm, strongest near 600 nm): it removes orange and yellow, so the overhead sky stays blue even though the light that lights it is reddened.';
+    st = P.h > 0 ? 'With the Sun up, ozone has little effect: the sky overhead is blue because of Rayleigh scattering.' : 'Overhead, the sky is ' + cname(zo) + ' with ozone, and would be ' + cname(zn) + ' without it. This deep blue just after sunset is the <b>blue hour</b>.'; }
+  if (TAB === 4){ var top = app(P.h + RSUN), bot = app(P.h - RSUN), hs2 = hSet(), gain = (-RSUN - hs2)/rate();
+    rd = rrow('Sun elevation (true)', f2(P.h*60, 1) + '\u2032 = ' + f2(P.h, 2) + '\u00b0') + rrow('apparent elevation (what you see)', f2(app(P.h)*60, 1) + '\u2032') + rrow('lift of the image', f2(lift(P.h)*60, 1) + '\u2032') + rrow('top edge, bottom edge (apparent)', f2(top*60, 0) + '\u2032, ' + f2(bot*60, 0) + '\u2032') + rrow('vertical \u00f7 horizontal diameter', f2((top - bot)/(2*RSUN), 3)) + rrow('true centre at sunset/sunrise', f2(hs2*60, 1) + '\u2032') + rrow('refraction delays sunset by', f2(gain, 1) + ' min') + rrow('and advances sunrise by', f2(gain, 1) + ' min');
+    eq = 'Light bends toward the denser (optically denser, higher refractive index) air near the ground, so its path curves downward and it seems to come from <b>higher</b> up. At the horizon the lift is about <b>34\u2032</b>, more than the Sun\u2019s diameter (<b>32\u2032</b>). Sunset and sunrise are timed by the top edge: the centre is then <b>16\u2032 + 34\u2032 \u2248 50\u2032 = 0.83\u00b0</b> below the horizon.';
+    st = !(P.refr && P.dens > 0) ? 'Refraction is off: the Sun is seen exactly where it is, round, and sunset happens when its true top edge reaches the horizon.' : (top >= -0.003 && P.h + RSUN < 0 ? 'You can still see the Sun although it is <b>entirely below</b> the horizon: refraction lifts its image by ' + f2(lift(P.h)*60, 0) + '\u2032.' : top < -0.003 ? 'Even the lifted image of the Sun is below the horizon.' : 'The image is lifted by ' + f2(lift(P.h)*60, 1) + '\u2032.') + ((top - bot)/(2*RSUN) < 0.95 && top > 0 ? ' The bottom edge is lifted more than the top, so the Sun looks <b>flattened</b>.' : ''); }
+  el('Read').innerHTML = rd; el('Eq').innerHTML = eq; setStatus(st); hiQ(TAB); }
+function sceneDesc(){ if (TAB === 0) return 'Two panoramas. Top: the western half of the horizon, toward the Sun, from south through west to north, up to 40 degrees. Bottom: the eastern half, away from the Sun. The Sun is ' + f2(P.h, 1) + ' degrees from the horizon (' + phase(P.h) + '). The overhead sky is ' + cname(zcol()) + '.';
+  if (TAB === 1) return 'Side view at true scale of the curved Earth, you at the top of it, and the atmosphere. Sunlight comes from the right; the region behind the Earth is in its shadow. A vertical line above you is dark up to ' + f2(hShadow(P.h), 0) + ' km and light blue above, where the air is still sunlit.';
+  if (TAB === 2) return 'A grid of colour patches. Columns: Sun elevation from +6 to \u221218 degrees. Rows: the sky overhead with ozone, overhead without ozone, toward the Sun near the horizon, and away from the Sun. A bar row at the bottom shows how the overhead brightness falls. A dashed line marks the present elevation.';
+  if (TAB === 3) return 'Two panoramas at dawn. Top: the eastern half of the horizon, toward the rising Sun, from north through east to south. Bottom: the western half, away from the Sun. The Sun is ' + f2(P.h, 1) + ' degrees from the horizon (' + phase(P.h) + '). The overhead sky is ' + cname(zcol()) + '.';
+  return 'Diagram after the classic textbook figure: a green Earth on the lower left, surrounded by purple layers of air, darker (denser) near the ground. An eye on the surface looks right along a straight orange line to a flattened orange Sun: the perceived position. Below it, a round yellow Sun marks the actual position; two curved yellow rays bend from it through the layers into the eye. Angles exaggerated 12 times.'; }
+/* ══════════ controls ══════════ */
+function build(){
+  el('Ctl').innerHTML = row('H', 'Sun elevation', -20, 10, 0.05, P.h, f2(P.h, 1) + '\u00b0') + row('Lat', 'latitude (sets how fast the Sun moves)', 0, 65, 1, P.lat, P.lat + '\u00b0') + row('Dn', 'density of the atmosphere (\u00d7 Earth)', 0.25, 2, 0.05, P.dens, f2(P.dens, 2) + '\u00d7') + row('Hz', 'haze: dust, smoke, volcanic aerosol', 0, 1, 0.01, P.haze, f2(P.haze, 2)) + chk('Oz', 'include ozone absorption', P.oz) + chk('Rf', 'include atmospheric refraction', P.refr) + chk('Au', 'automatic exposure (like your eyes adapting)', P.auto) + row('Ev', 'fixed exposure (log\u2081\u2080)', 0, 9, 0.1, P.ev, f2(P.ev, 1)) + chk('St', 'show stars', P.stars) + chk('Lb', 'label sky features', P.labels);
+  var bind = function(id, key, fmt){ on(id, 'input', function(){ P[key] = +this.value; el(id + 'v').textContent = fmt(P[key]); DIRTY = true; later(); }); };
+  bind('H', 'h', function(v){ return f2(v, 2) + '\u00b0'; }); bind('Lat', 'lat', function(v){ return v + '\u00b0'; }); bind('Dn', 'dens', function(v){ return f2(v, 2) + '\u00d7'; }); bind('Hz', 'haze', function(v){ return f2(v, 2); }); bind('Ev', 'ev', function(v){ return f2(v, 1); });
+  [['Oz', 'oz'], ['Rf', 'refr'], ['Au', 'auto'], ['St', 'stars'], ['Lb', 'labels']].forEach(function(q){ on(q[0], 'change', function(){ P[q[1]] = this.checked; DIRTY = true; later(); }); }); }
+function syncCtl(){ setRange('H', P.h, f2(P.h, 2) + '\u00b0'); setRange('Lat', P.lat, P.lat + '\u00b0'); setRange('Dn', P.dens, f2(P.dens, 2) + '\u00d7'); setRange('Hz', P.haze, f2(P.haze, 2)); setRange('Ev', P.ev, f2(P.ev, 1)); el('Oz').checked = P.oz; el('Rf').checked = P.refr; el('Au').checked = P.auto; el('St').checked = P.stars; el('Lb').checked = P.labels; el('Dir').value = P.dir; DIRTY = true; }
+var lt = null; function later(){ clearTimeout(lt); lt = setTimeout(function(){ say(TAB === 4 ? 'True elevation ' + f2(P.h*60, 0) + ' arcminutes; you see the Sun at ' + f2(app(P.h)*60, 0) + ' arcminutes, lifted ' + f2(lift(P.h)*60, 1) + ' arcminutes by refraction.' : 'Sun at ' + f2(P.h, 1) + '\u00b0: ' + phase(P.h) + '. The overhead sky is ' + cname(zcol()) + '.'); }, 600); }
+var PRE = { gold:{ h:3 }, sunset:{ h:-0.833 }, civil:{ h:-3 }, endc:{ h:-6 }, naut:{ h:-9 }, astro:{ h:-15 }, night:{ h:-19 }, volc:{ haze:0.5 } };
+function preset(k){ stop(); var q = PRE[k]; Object.keys(q).forEach(function(n){ P[n] = q[n]; }); if (k === 'sunset') P.h = Math.ceil(hSet()*1000)/1000; syncCtl(); var dw = TAB === 3;
+  say({ gold:'Golden hour: the Sun 3\u00b0 up.', sunset:(dw ? 'Sunrise' : 'Sunset') + ': the top of the Sun\u2019s image just touches the horizon; its centre is really ' + f2(-P.h*60, 0) + '\u2032 below it.', civil:'Civil twilight, Sun 3\u00b0 below.', endc:dw ? 'Start of civil twilight: the brightest stars and planets fade.' : 'End of civil twilight: the brightest stars and planets appear.', naut:'Nautical twilight, Sun 9\u00b0 below: the horizon at sea is hard to see.', astro:'Astronomical twilight, Sun 15\u00b0 below.', night:'Night: the Sun is more than 18\u00b0 below the horizon.', volc:'Volcanic aerosol high in the air.' }[k] + ' ' + phase(P.h) + '.'); }
+/* ══════════ run ══════════ */
+function setPlay(v){ U.play = v; el('Play').innerHTML = v ? '\u2759\u2759 Pause' : '\u25B6 Run'; el('Play').classList.toggle(cls('_btnon'), !v); if (!v) DIRTY = true; }
+function stop(){ setPlay(false); }
+function rec(set){ var c = curves(), zc = zcol(); var r = { tss:rnd(tss(P.h), 4), h:rnd(P.h, 4), lz:rnd(logY(interp(c.z, P.h)) + 0.02*gauss(), 4), lw:rnd(logY(interp(c.w, P.h)) + 0.02*gauss(), 4), le:rnd(logY(interp(c.e, P.h)) + 0.02*gauss(), 4), br:zc[0] > 0 ? rnd(zc[2]/zc[0]*(1 + 0.02*gauss()), 4) : null, hs:rnd(hShadow(P.h), 4), R:rnd(lift(P.h)*60, 4) };
+  if (set === 'snap'){ r.n = DATA.snap.length + 1; r.ph = phase(P.h); r.oz = P.oz ? 'on' : 'off'; r.dens = P.dens; r.haze = P.haze; r.col = cname(zc); } addRow(set, r); }
+function advance(dt){ var dmin = dt*(TAB === 4 && Math.abs(P.h) < 3 ? 1.5 : 10), sgn = P.dir === 'set' ? -1 : 1;
+  if (!S.started){ S.started = true; S.t = 0; S.next = 0; if (U.auto){ DATA.run = []; LABDIRTY = true; } }
+  var steps = Math.max(1, Math.ceil(dmin/0.1)), hstep = dmin/steps;
+  for (var i=0; i<steps; i++){ if (U.auto && S.t + 1e-9 >= S.next){ rec('run'); S.next += U.autoDt; }
+    S.t += hstep; P.h += sgn*rate()*hstep; if (sgn < 0 && P.h <= -20){ P.h = -20; endRun(); break; } if (sgn > 0 && P.h >= 10){ P.h = 10; endRun(); break; } }
+  setRange('H', P.h, f2(P.h, 2) + '\u00b0'); }
+function endRun(){ setPlay(false); S.started = false; labRender(); save(); say((P.dir === 'set' ? 'Night has fallen.' : 'The Sun is 10\u00b0 up.') + ' The run lasted ' + f2(S.t, 0) + ' minutes at latitude ' + P.lat + '\u00b0; ' + DATA.run.length + ' rows were recorded in data set 1.'); }
+on('Play', 'click', function(){ if (!U.play){ if (P.dir === 'set' && P.h <= -19.9) P.h = 3; if (P.dir === 'rise' && P.h >= 9.9) P.h = -20; setPlay(true); say(P.dir === 'set' ? 'Dusk: the Sun goes down. Watch the sky change through civil, nautical and astronomical twilight.' : 'Dawn: the Sun comes up. Twilight in reverse: astronomical, nautical, civil, then sunrise.'); } else setPlay(false); });
+on('Step', 'click', function(){ setPlay(false); advance(0.5); DIRTY = true; say('Sun at ' + f2(P.h, 2) + '\u00b0: ' + phase(P.h) + '.'); });
+on('Reset', 'click', function(){ setPlay(false); S.started = false; S.t = 0; var d = P.dir; Object.keys(DEF).forEach(function(k){ P[k] = DEF[k]; }); if (TAB === 3){ P.dir = 'rise'; P.h = -19; } syncCtl(); say(TAB === 3 ? 'Start again: night, Sun 19\u00b0 below the horizon.' : 'Start again: the Sun 3\u00b0 above the horizon.'); });
+on('Dir', 'change', function(){ P.dir = this.value; S.started = false; });
+[].forEach.call(el('Presets').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ preset(b.getAttribute('data-q')); }); });
+var cv = CS.c; cv.addEventListener('keydown', function(e){ var k = e.key, st2 = TAB === 4 ? 0.05 : 0.5; if (k === 'ArrowUp' || k === 'ArrowRight') P.h = clamp(P.h + st2, -20, 10); else if (k === 'ArrowDown' || k === 'ArrowLeft') P.h = clamp(P.h - st2, -20, 10); else if (k === 'Enter' || k === ' '){ el('Play').click(); } else return; e.preventDefault(); syncCtl(); later(); });
+/* ══════════ data ══════════ */
+labInit({ sets:['run', 'snap'],
+  cols:{ run:{ tss:['t (min)', 'minutes after sunset (dusk) or before sunrise (dawn)', 'min', 1], h:['h (\u00b0)', 'Sun elevation h', '\u00b0', 2], lz:['log B(zen)', 'log\u2081\u2080 brightness overhead', '', 2], lw:['log B(sun)', 'log\u2081\u2080 brightness toward the Sun', '', 2], le:['log B(anti)', 'log\u2081\u2080 brightness away from the Sun', '', 2], br:['B/R', 'blue \u00f7 red overhead', '', 3], hs:['shadow (km)', 'height of Earth\u2019s shadow', 'km', 1], R:['R (\u2032)', 'refraction lift R', '\u2032', 1] },
+    snap:{ n:['#', 'record number', '', 0], h:['h (\u00b0)', 'Sun elevation h', '\u00b0', 2], ph:['phase', 'phase', '', 0], oz:['ozone', 'ozone', '', 0], dens:['density', 'density (\u00d7 Earth)', '', 2], haze:['haze', 'haze', '', 2], lz:['log B(zen)', 'log\u2081\u2080 brightness overhead', '', 2], br:['B/R', 'blue \u00f7 red overhead', '', 3], hs:['shadow (km)', 'height of Earth\u2019s shadow', 'km', 1], col:['colour', 'overhead colour', '', 0], tss:['t (min)', 'minutes after sunset (dusk) or before sunrise (dawn)', 'min', 1], lw:['log B(sun)', 'log\u2081\u2080 brightness toward the Sun', '', 2], le:['log B(anti)', 'log\u2081\u2080 brightness away from the Sun', '', 2], R:['R (\u2032)', 'refraction lift R', '\u2032', 1] } },
+  tbl:{ run:['tss', 'h', 'lz', 'lw', 'br', 'hs'], snap:['h', 'ph', 'oz', 'haze', 'lz', 'br', 'col'] },
+  csv:{ run:['tss', 'h', 'lz', 'lw', 'le', 'br', 'hs', 'R'], snap:['n', 'h', 'ph', 'oz', 'dens', 'haze', 'tss', 'lz', 'lw', 'le', 'br', 'hs', 'R', 'col'] },
+  ax:{ run:['h', 'lz'], snap:['h', 'br'] }, nonnum:{ ph:1, oz:1, col:1 },
+  note:{ run:'Recorded automatically during a run. Brightness is log\u2081\u2080 of the sky brightness compared with the midday sky overhead (\u22123 means 1000 times dimmer); it includes a small random error. Each new run starts a new set.', snap:'Press \u201cRecord this moment\u201d to add a row with the current settings, for example with and without ozone.' },
+  empty:{ run:'no data yet: press Run with recording on', snap:'no rows yet: press \u201cRecord this moment\u201d' }, file:{ run:'twilight-run', snap:'twilight-snapshots' },
+  ptcol:function(s, r){ return s === 'snap' && r.oz === 'off' ? '#e8a020' : '#56b4e9'; }, legend:{ run:'', snap:'blue: ozone on \u00b7 orange: ozone off' } });
+on('Auto', 'change', function(){ U.auto = this.checked; labMsg(U.auto ? 'Recording every ' + U.autoDt + ' min of the run.' : 'Recording during the run is off.'); });
+on('AutoDt', 'change', function(){ U.autoDt = +this.value; S.next = Math.ceil(S.t/U.autoDt)*U.autoDt; });
+on('Snap', 'click', function(){ rec('snap'); if (U.ds !== 'snap'){ U.ds = 'snap'; selOpts(); } labRender(); save(); labMsg('Recorded this moment in data set 2: Sun at ' + f2(P.h, 1) + '\u00b0, ' + phase(P.h) + '.'); });
+/* ══════════ questions ══════════ */
+var QS = [
+ [0, 'The twilight sky at dusk', [['Run a sunset from +3\u00b0. At what Sun elevation do the first stars appear? Compare with the end of civil twilight (\u22126\u00b0).', 'Turn on the stars and watch the zenith brightness in the graph.'],
+   ['Just after sunset (Sun at \u22121\u00b0 to \u22124\u00b0), look at the eastern panel. Describe the dark blue band and the pink band above it. What are they?', 'Step 2 shows where the Earth\u2019s shadow falls on the atmosphere.'],
+   ['Using the graph, about how many times dimmer is the overhead sky at \u22126\u00b0, \u221212\u00b0 and \u221218\u00b0 than at sunset?', 'Each grid line on the brightness axis is a factor of 10.'],
+   ['Turn off automatic exposure and run the sunset again. What does a camera with a fixed exposure record? Why does twilight seem to last longer to your eyes?', 'Your eyes adapt over a range of about a million in brightness.']]],
+ [1, 'Earth\u2019s shadow', [['Find the height of the Earth\u2019s shadow above you at \u22126\u00b0, \u221212\u00b0 and \u221218\u00b0. Check one with h = R(1/cos d \u2212 1).', 'For d = 6\u00b0, 1/cos 6\u00b0 = 1.0055.'],
+   ['Why does twilight effectively end when the Sun is about 18\u00b0 below the horizon?', 'Compare the shadow height with where the air is (99% below 30 km).'],
+   ['Change the latitude from 0\u00b0 to 60\u00b0. How does the length of twilight change? Why are summer nights so bright far north?', 'The Sun sinks more slowly at high latitude; in summer it may never reach \u221218\u00b0.']]],
+ [2, 'The blue hour and ozone', [['Set the Sun at \u22124\u00b0. Compare the overhead colour with and without ozone. What gives the blue hour its deep blue?', 'Look at the ozone absorption curve in the graph: which colours does it remove?'],
+   ['Without ozone, what colour would the twilight sky overhead be? Why?', 'The light that reaches the high atmosphere has crossed a long grazing path, like the light of a setting Sun.'],
+   ['Add volcanic haze. How do the twilight colours change? (Large eruptions are followed by unusually vivid, purple twilights.)', 'Haze scatters strongly forward and adds light high up.']]],
+ [3, 'Sunrise: twilight at dawn', [['Press Start again on this tab, then Run. In which order do the twilight phases come at dawn? How long before sunrise does astronomical twilight begin at your latitude?', 'Read the readout and the bands in the graph, which is plotted against minutes before sunrise.'],
+   ['Watch the western (bottom) panel during civil dawn. What happens to the Earth\u2019s shadow and the Belt of Venus? Compare with dusk.', 'At dawn the shadow sinks toward the western horizon instead of rising from the eastern one.'],
+   ['Is dawn just dusk played backward? Compare the dawn panels at \u22124\u00b0 with the dusk panels at \u22124\u00b0.', 'In this model the air is the same in the morning and the evening, so the sky is a mirror image. In reality evening air is often hazier and warmer.']]],
+ [4, 'Refraction at sunset and sunrise', [['Use the sunset preset. How far below the horizon is the true centre of the Sun? Compare with 16\u2032 + 34\u2032.', 'Read the \u201ctrue centre at sunset/sunrise\u201d row.'],
+   ['Lower the Sun slowly from 5\u00b0 to \u22121\u00b0. At what true elevation does the image of the Sun stop being round? Why is the bottom edge lifted more than the top?', 'Look at the orange curve in the graph: refraction grows quickly near the horizon.'],
+   ['How many minutes does refraction add to the day (sunset plus sunrise) at your latitude? At 60\u00b0?', 'Read \u201crefraction delays sunset by\u201d and double it; change the latitude.'],
+   ['In the diagram, the light from the actual Sun curves downward toward the ground. Explain the curvature using the layers of air.', 'The speed of light is a little lower in denser air; the part of a wavefront in denser air is slowed more, so the wavefront turns toward the ground.']]],
+ [-1, 'Using the data', [['Run a sunset from +3\u00b0 to \u221220\u00b0. Graph log brightness overhead against the Sun elevation and fit a line between \u22124\u00b0 and \u221212\u00b0. By how many powers of ten does the sky dim per degree?', 'Use the fit range boxes. A slope of 0.4 means a factor of 10\u2070\u00b7\u2074 = 2.5 per degree.'],
+   ['Graph log brightness against the time after sunset. Repeat at latitude 0\u00b0 and 55\u00b0. Compare the slopes and explain.', 'The Sun\u2019s rate of descent is 0.25\u00b0\u00b7cos(latitude) per minute at the equinox.'],
+   ['In data set 2, record the sky at \u22124\u00b0 with ozone on and off. Compare the blue \u00f7 red ratios.', 'The colour of the patch is in the last column.']]]];
+/* ══════════ start ══════════ */
+function onTab(k){ if (k === 3 && P.dir !== 'rise'){ stop(); P.dir = 'rise'; S.started = false; if (P.h > -0.5) P.h = -19; syncCtl(); } else if ((k === 0) && P.dir !== 'set'){ stop(); P.dir = 'set'; S.started = false; if (P.h < -19.5) P.h = 3; syncCtl(); }
+  if (k === 4 && (P.h < -1.2 || P.h > 1.8)){ stop(); P.h = Math.ceil(hSet()*1000)/1000; syncCtl(); } }
+YREF = (function(){ var st = skyState(60, coef()); return rgb12(rad(90, 0, st))[3]; })(); FLOOR = YREF*5e-8;
+load(); build(); buildQ(QS); labWire(); selOpts(); applyTheme(); labRender(); setPlay(false); wireCommon(); wireTabs(5); tab(0);
+say('The Sun is 3\u00b0 above the western horizon. Press Run to watch dusk, or open step 4 to watch dawn.');
+requestAnimationFrame(loop);
+return { tab:tab, theme:theme, toggleDesc:toggleDesc, describe:describe, preset:preset, _P:P, _D:function(){ return DATA; }, _adv:function(dt){ advance(dt); } };
+
+})();
+</script>
+</main>
+</body>
+</html>

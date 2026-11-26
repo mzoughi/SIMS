@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Momentum: Stacked Ball Drop (Astro-Blaster)</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, astroblaster, astro-blaster, stacked ball drop, basketball and tennis ball, momentum, kinetic energy, elastic collision, coefficient of restitution, rebound height, 3D, data collection">
+<meta name="description" content="Drop a stack of balls (a tennis ball on a basketball, or the Astro-blaster toy) both ways up: collisions, momentum and energy transfer, the ideal model, and data collection of rebound heights.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>PRESET</code>, <code>HEIGHT</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$preset</code>, <code>$height</code>. Presets: <a href="?preset=bt">basketball + tennis ball</a> &middot; <a href="?preset=tb">tennis ball + basketball</a> &middot; <a href="?preset=btp">basketball + tennis + ping-pong</a> &middot; <a href="?preset=toy">Astro-blaster toy</a> &middot; <a href="?preset=gb">basketball + golf ball</a> &middot; <a href="?tab=1&amp;preset=btp">the ideal model</a>. Companion: <a href="momentum-newtons-cradle-3d.html">Newton's cradle</a>.</div><div id="abRoot" class="ab_root" role="region" aria-label="Stacked ball drop: a basketball and a tennis ball, or an Astro-blaster stack">
+<div class="ab_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="ab_a11ybtn" id="abBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="ab_a11ybtn" id="abBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="ab_a11ybtn" id="abBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="ab_a11ybtn" id="abBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="ab_a11ybtn ab_a11yon" id="abBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="ab_header"><p class="ab_h1">Stacked Ball Drop (Astro-Blaster)</p><p class="ab_sub">a tennis ball on a basketball &middot; momentum and energy up the stack &middot; flip it over</p></div>
+<div class="ab_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="ab_tab" id="abT0" aria-selected="true">1. The drop</button>
+<button type="button" role="tab" class="ab_tab" id="abT1" aria-selected="false">2. The ideal model</button>
+</div>
+<div class="ab_diag"><div class="ab_dlabel"><b id="abLab"></b><span id="abHint"></span></div>
+<canvas id="abCv" width="780" height="480" role="img" aria-label="The selected part of the simulation: a stack of balls dropped onto a tiled floor, with a height ruler and velocity bars, or the ideal model, a step-by-step diagram of the collisions with the predicted rebound heights. The status line, the readout and the narration describe it. Drag to turn the 3D view." aria-describedby="abStatus"></canvas></div>
+<div class="ab_status" id="abStatus" role="status" aria-live="polite"></div>
+<div class="ab_bbar">
+<button type="button" class="ab_btn ab_kick" id="abPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="ab_btn" id="abRst">Restart</button>
+<label>speed <input type="range" id="abSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="abSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="abLbl" checked> labels</label>
+<button type="button" class="ab_btn" id="abDsc">Describe</button>
+</div>
+<div class="ab_panels"><div class="ab_panel"><div class="ab_ptitle" id="abCtlT">Controls</div><div class="ab_pbody" id="abCtl"></div></div>
+<div class="ab_panel"><div class="ab_ptitle" id="abCtl2T">More</div><div class="ab_pbody" id="abCtl2"></div></div></div>
+<div class="ab_read" id="abRead" aria-label="Readout"></div>
+<div class="ab_lab" id="abLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="ab_ptitle" id="abLabT">Data</div>
+<div class="ab_labbody">
+<div class="ab_brow"><button type="button" class="ab_btn ab_kick" id="abRec" aria-pressed="true">Record this measurement</button><button type="button" class="ab_btn" id="abUndo">Delete the last</button><button type="button" class="ab_btn" id="abClr">Clear all</button></div>
+<p class="ab_note" id="abLabNote"></p>
+<div class="ab_labgrid"><div class="ab_tbl" id="abTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="ab_gr" id="abGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="ab_fit" id="abFit" aria-live="polite"></div>
+<div class="ab_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="ab_btn" id="abSSlope">slope &plusmn; uncertainty</button><button type="button" class="ab_btn" id="abSInt">intercept &plusmn; uncertainty</button><button type="button" class="ab_btn" id="abSAvg">average &plusmn; std. deviation</button><button type="button" class="ab_btn" id="abSData">the data</button></div>
+<div class="ab_msg" id="abLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="ab_eqs" id="abEq"></div>
+<div id="abNar" class="ab_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="ab_descwrap">
+<button type="button" class="ab_descbtn" id="abDescBtn" aria-expanded="false" aria-controls="abDesc">&#9656; SIM DESCRIPTION</button>
+<div class="ab_desc" id="abDesc" role="region" aria-labelledby="abDescBtn" style="display:none">
+<p>Drop a tennis ball sitting on top of a basketball, and the tennis ball shoots up far higher than it was dropped from, while the basketball hardly bounces. Toys such as the Astro-blaster stack several rubber balls of decreasing size on a rod, and the smallest one flies off to several times the drop height. Turn the stack the other way up, with the heavy ball on top, and nothing spectacular happens.</p>
+<p><b>Why it works.</b> The stack falls together, so all the balls reach the floor with the same speed `v = sqrt(2 g h)`. The bottom ball bounces off the floor and is now moving <i>up</i> at about `v` while the ball above is still moving <i>down</i> at `v`. In an elastic collision the relative speed, `2v`, is reversed. If the bottom ball is much heavier, it hardly slows down, so the light ball leaves at about `v + 2v = 3v`. Exactly, for masses `m_1` (below) and `m_2` (above):</p>
+<p style="text-align:center">`v_2' = (3 m_1 - m_2)/(m_1 + m_2) v`.</p>
+<p>Since the rebound height is `v^2 // (2g)`, the light ball can rise to up to `9 h`. A third, even lighter ball on top can reach `7v`, and in general `(2^n - 1)v` with `n` balls, each much lighter than the one below. Energy is conserved: the heavy balls below give up nearly all of their kinetic energy, so they barely bounce. With the heavy ball on top, the light ball underneath is squeezed between the floor and the heavy ball and cannot launch it.</p>
+<p><b>The simulation.</b> In <b>the drop</b>, the balls move up and down only, as if on the toy's rod. Each ball acts as a spring (its stiffness set by its mass and its typical contact time on a hard floor, from about 10 ms for a basketball down to 0.05 ms for a steel ball) with damping set by its coefficient of restitution. Two balls in contact are two springs in series. Because the balls touch, the collisions overlap in time: while the bottom ball is still being compressed by the floor, it is already pushing on the ball above. The result therefore differs a little from the ideal model, and a small gap between the balls brings it closer: with the balls touching, a tennis ball on a basketball rises only about twice the drop height here; held 1 cm apart (the default), about 3.4 times; 2 cm or more apart, about 4 times. Try it with your own balls: hold them touching, then slightly apart. Air resistance can be switched on; it matters for light balls launched fast, such as a ping-pong ball. Real basketballs and tennis balls are hollow, and real stacks also tip sideways, so a real tennis ball usually reaches only 3 to 5 times the drop height.</p>
+<p><b>The ideal model</b> takes the collisions one at a time: the bottom ball bounces off the floor, then each pair collides in turn, conserving momentum, with the relative velocity reversed and multiplied by the coefficient of restitution `e` (or `e = 1`). The passes repeat until no two balls approach each other. The predicted rebound heights are compared with the last simulated drop.</p>
+<p><b>Data.</b> After each drop, record the drop height and the rebound height of the top ball (measured to about &plusmn;1 cm, as from a video). The slope of rebound height against drop height is the height gain, with its uncertainty; repeated drops from one height give an average and a standard deviation. Both can be sent to the answer boxes, and the data are kept when the MOM page is submitted or reloaded. Ball values are typical, not for particular brands.</p>
+
+</div></div>
+</div><!-- #abRoot -->
+<style>
+#abRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#abRoot * { box-sizing:border-box; }
+#abRoot.ab_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#abRoot.ab_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#abRoot .ab_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#abRoot .ab_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#abRoot .ab_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#abRoot .ab_header { text-align:center; }
+#abRoot .ab_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#abRoot .ab_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#abRoot .ab_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#abRoot .ab_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#abRoot .ab_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#abRoot .ab_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#abRoot .ab_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#abRoot .ab_dlabel b { color:var(--c-accent); }
+#abRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#abRoot .ab_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#abRoot .ab_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#abRoot .ab_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#abRoot .ab_btn:hover { border-color:var(--c-accent); }
+#abRoot .ab_btn[aria-pressed="true"], #abRoot .ab_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#abRoot .ab_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#abRoot .ab_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#abRoot .ab_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#abRoot .ab_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#abRoot .ab_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#abRoot .ab_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#abRoot .ab_ctrl { display:flex; flex-direction:column; gap:3px; }
+#abRoot .ab_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#abRoot .ab_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#abRoot .ab_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#abRoot .ab_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#abRoot .ab_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#abRoot .ab_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#abRoot .ab_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#abRoot .ab_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#abRoot .ab_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#abRoot .ab_series div.ab_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#abRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#abRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#abRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#abRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#abRoot .ab_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#abRoot .ab_read > div { min-width:0; }
+#abRoot .ab_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#abRoot .ab_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#abRoot .ab_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#abRoot .ab_eqs b { color:var(--c-val); }
+#abRoot .ab_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#abRoot .ab_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#abRoot .ab_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#abRoot .ab_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#abRoot .ab_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#abRoot .ab_desc p { margin:0 0 9px; }
+#abRoot button:focus-visible, #abRoot input:focus-visible, #abRoot select:focus-visible, #abRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #abRoot .ab_panels { grid-template-columns:minmax(0,1fr); } #abRoot .ab_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #abRoot .ab_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #abRoot input[type=range] { height:8px; } #abRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #abRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #abRoot .ab_a11ybtn { min-height:40px; } #abRoot input[type=checkbox] { width:22px; height:22px; } #abRoot .ab_btn { min-height:42px; } }
+#abRoot.ab_fs1 { zoom:1.12; } #abRoot.ab_fs2 { zoom:1.25; }
+#abRoot .ab_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#abRoot .ab_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#abRoot .ab_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#abRoot .ab_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#abRoot .ab_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#abRoot .ab_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#abRoot .ab_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#abRoot .ab_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#abRoot .ab_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#abRoot .ab_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#abRoot .ab_fit b { color:var(--c-val); }
+#abRoot .ab_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#abRoot .ab_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #abRoot .ab_labgrid { grid-template-columns:minmax(0,1fr); } }
+</style>
+<script>
+var abSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB:    the part shown first: 0 (the drop), 1 (the ideal model)
+   PRESET: the stack, bottom first: 'bt' (basketball, tennis ball), 'tb' (tennis ball, basketball), 'btp' (basketball, tennis, ping-pong),
+           'gb' (basketball, golf ball), 'toy' (Astro-blaster: 4 rubber balls), 'ss' (two superballs), 'sp' (superball, ping-pong), 'nb' (no-bounce ball, tennis ball)
+   HEIGHT: the drop height in metres (0.2 to 3)
+   In MOM, the variables $tab, $preset and $height, when set, replace these defaults.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, PRESET = 'bt', HEIGHT = 1;
+var MOM = { tab:'', preset:'', height:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('abRoot'), cv = el('abCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('abNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('ab_flabel') + '">' + a + '</div><div class="' + cls('ab_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('ab_ctrl') + '"><div class="' + cls('ab_ctrlhdr') + '"><label class="' + cls('ab_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('ab_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('ab_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('ab_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('ab_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('ab_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('ab_ctrl') + '"><label class="' + cls('ab_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('ab_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('abLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('abTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('abTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('abFit').innerHTML = t; el('abSSlope').disabled = el('abSInt').disabled = F.m === undefined; el('abSAvg').disabled = S.n < 2; el('abSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('abGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('abRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('abUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('abClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('abSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('abSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('abSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('abSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'abSSlope'], ['intercept', 'abSInt'], ['mean', 'abSAvg'], ['data', 'abSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'abSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); PRESET = setting('preset', PRESET, MOM.preset); HEIGHT = setting('height', HEIGHT, MOM.height);
+var GA = 9.81;
+/* ══════════ ball types (typical values) ══════════
+   m: mass (g), d: diameter (mm), e: coefficient of restitution on a hard floor, tc: contact time on a hard floor (ms), col: colour, cd: drag coefficient */
+var BT = { basketball:{ name:'Basketball', m:600, d:240, e:0.82, tc:10, col:[226, 106, 32], cd:0.47 }, soccer:{ name:'Soccer ball', m:430, d:220, e:0.8, tc:9, col:[236, 236, 236], cd:0.25 }, volleyball:{ name:'Volleyball', m:270, d:210, e:0.8, tc:8, col:[240, 230, 150], cd:0.47 },
+  tennis:{ name:'Tennis ball', m:58, d:67, e:0.75, tc:4.5, col:[204, 228, 52], cd:0.55 }, baseball:{ name:'Baseball', m:145, d:74, e:0.55, tc:1.2, col:[245, 240, 228], cd:0.35 }, golf:{ name:'Golf ball', m:46, d:43, e:0.8, tc:0.5, col:[250, 250, 250], cd:0.25 },
+  superball:{ name:'Superball (rubber)', m:20, d:35, e:0.9, tc:0.6, col:[150, 70, 205], cd:0.47 }, pingpong:{ name:'Ping-pong ball', m:2.7, d:40, e:0.88, tc:1, col:[255, 150, 40], cd:0.47 }, marble:{ name:'Glass marble', m:5, d:16, e:0.85, tc:0.1, col:[80, 160, 230], cd:0.47 },
+  steel:{ name:'Steel ball', m:33, d:20, e:0.95, tc:0.05, col:[190, 196, 206], cd:0.47 }, nobounce:{ name:'No-bounce ball', m:30, d:40, e:0.05, tc:2, col:[55, 52, 60], cd:0.47 } };
+function mk(t, m, d){ var b = BT[t]; return { t:t, m:m || b.m, d:d || b.d, e:b.e }; }
+var PRESETS = { bt:['Basketball, tennis ball on top', function(){ return [mk('basketball'), mk('tennis')]; }], tb:['Tennis ball, basketball on top', function(){ return [mk('tennis'), mk('basketball')]; }],
+  btp:['Basketball, tennis ball, ping-pong ball', function(){ return [mk('basketball'), mk('tennis'), mk('pingpong')]; }], gb:['Basketball, golf ball on top', function(){ return [mk('basketball'), mk('golf')]; }],
+  toy:['Astro-blaster toy: 4 rubber balls', function(){ return [mk('superball', 60, 50), mk('superball', 25, 38), mk('superball', 10, 28), mk('superball', 4, 20)]; }], ss:['Two equal superballs', function(){ return [mk('superball'), mk('superball')]; }],
+  sp:['Superball, ping-pong ball on top', function(){ return [mk('superball'), mk('pingpong')]; }], nb:['No-bounce ball, tennis ball on top', function(){ return [mk('nobounce', 400, 120), mk('tennis')]; }] };
+if (!PRESETS[PRESET]) PRESET = 'bt';
+var STK = { balls:PRESETS[PRESET][1](), pre:PRESET };
+/* ══════════ the simulation ══════════
+   Vertical motion only (as if the balls slid on a rod through their centres). Each ball is a spring of stiffness k = pi^2 m/tc^2 (so its contact time on a
+   hard floor is tc) with damping chosen for its restitution. Two balls in contact act as springs in series; the energy kept in their collision is the
+   average of e^2 weighted by how the energy is shared, (k_j e_i^2 + k_i e_j^2)/(k_i + k_j). Linear spring and dashpot: F = k d + c d', never pulling. */
+var SM = { h0:clamp(HEIGHT, 0.2, 3), gap:1, air:false, rod:true, slow:1, B:[], t:0, started:false, imp:false, vimp:0, peaks:[], launch:0, follow:true, close:false, view:{ ty:1, s:120 }, yaw:-25, pitch:10, E0:0, hist:[] };
+function kOf(b){ return Math.PI*Math.PI*(b.m/1000)/Math.pow(BT[b.t].tc/1000, 2); }
+function pairP(a, b){ if (!b){ var m1 = a.m/1000, k1 = kOf(a), e1 = a.e; return { k:k1, ms:m1, e:e1 }; } var ka = kOf(a), kb = kOf(b), k = ka*kb/(ka + kb), ms = (a.m*b.m/(a.m + b.m))/1000, e = Math.sqrt((kb*a.e*a.e + ka*b.e*b.e)/(ka + kb)); return { k:k, ms:ms, e:e }; }
+function damp(P){ var le = Math.log(Math.max(0.01, Math.min(0.999, P.e))), z = -le/Math.sqrt(Math.PI*Math.PI + le*le); return 2*z*Math.sqrt(P.k*P.ms); }
+function dropReset(){ var y = SM.h0, n = STK.balls.length; SM.B = []; STK.balls.forEach(function(b, i){ var r = b.d/2000; if (i) y += SM.gap/100; y += r; SM.B.push({ y:y, v:0, r:r, m:b.m/1000, b:b }); y += r; });
+  SM.P = [pairP(STK.balls[0])]; for (var i=0; i<n - 1; i++) SM.P.push(pairP(STK.balls[i], STK.balls[i + 1])); SM.P.forEach(function(P){ P.c = damp(P); });
+  SM.t = 0; SM.imp = false; SM.vimp = 0; SM.peaks = SM.B.map(function(){ return null; }); SM.up = SM.B.map(function(){ return false; }); SM.launch = 0; SM.started = false; SM.E0 = energy(); SM.hist = []; SM.vmax = SM.B.map(function(){ return 0; }); }
+function energy(){ var E = 0; SM.B.forEach(function(q){ E += 0.5*q.m*q.v*q.v + q.m*GA*q.y; }); return E; }
+function abStep(dt){ var T = dt*SM.slow, t = 0, n = SM.B.length, B = SM.B, P = SM.P, i, steps = 0; if (!SM.started) return;
+  while (t < T && steps < 200000){ var h = 5e-4, F = B.map(function(q){ var f0 = -q.m*GA; if (SM.air){ var A = Math.PI*q.r*q.r, cd = BT[q.b.t].cd; f0 -= 0.5*1.2*cd*A*q.v*Math.abs(q.v); } return f0; });
+    for (i=0; i<n; i++){ var lo = i ? B[i - 1] : null, q = B[i], d = lo ? (lo.r + q.r) - (q.y - lo.y) : q.r - q.y, dd = lo ? lo.v - q.v : -q.v, Pp = P[i];
+      if (d > 0){ var Fc = Pp.k*d + Pp.c*dd; if (Fc < 0) Fc = 0; F[i] += Fc; if (lo) F[i - 1] -= Fc; h = Math.min(h, Math.PI*Math.sqrt(Pp.ms/Pp.k)/60, 0.5*Pp.ms/Math.max(1e-9, Pp.c));
+        if (!lo && !SM.imp){ SM.imp = true; SM.vimp = -q.v; SM.timp = SM.t + t; } }
+      else if (dd > 0 && d + dd*h*1.5 > 0) h = Math.min(h, Math.PI*Math.sqrt(Pp.ms/Pp.k)/60, Math.max(1e-7, -d/dd*0.5)); }
+    h = Math.min(h, T - t);
+    for (i=0; i<n; i++){ B[i].v += F[i]/B[i].m*h; B[i].y += B[i].v*h; }
+    if (SM.imp){ for (i=0; i<n; i++){ var q2 = B[i]; if (q2.v > 0.01) SM.up[i] = true; SM.vmax[i] = Math.max(SM.vmax[i], q2.v); if (SM.up[i] && SM.peaks[i] === null && q2.v <= 0) SM.peaks[i] = q2.y - q2.r; } SM.launch = Math.max(SM.launch, B[n - 1].v); }
+    t += h; steps++; }
+  SM.t += t; if (SM.imp && !SM.reported && SM.peaks[n - 1] !== null){ SM.reported = true; abReport(); } return steps; }
+function abReport(){ var n = SM.B.length, top = SM.peaks[n - 1], b = STK.balls[n - 1];
+  say('The ' + BT[b.t].name.toLowerCase() + ' on top rose to ' + f(top, 2) + ' m, ' + f(top/SM.h0, 1) + ' times the drop height' + (n > 1 ? '. It left the stack at ' + f(SM.launch, 2) + ' m/s, ' + f(SM.launch/SM.vimp, 2) + ' times the impact speed.' : '.') + ' Press Record to add this drop to the data.'); }
+/* ══════════ 3D drawing ══════════ */
+function v3(a, b){ return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; } function s3(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; } function m3(a, k){ return [a[0]*k, a[1]*k, a[2]*k]; }
+function d3(a, b){ return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; } function c3(a, b){ return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]; } function n3(a){ var l = Math.sqrt(d3(a, a)) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }
+var cam = {}, items = [];
+function setCam(){ var a = SM.yaw*DEG, e = SM.pitch*DEG; cam = { ca:Math.cos(a), sa:Math.sin(a), ce:Math.cos(e), se:Math.sin(e), s:SM.view.s, D:40, T:[0, SM.view.ty, 0] }; }
+function view3(p){ var x0 = p[0] - cam.T[0], y0 = p[1] - cam.T[1], z0 = p[2] - cam.T[2], x1 = x0*cam.ca + z0*cam.sa, z1 = -x0*cam.sa + z0*cam.ca; return [x1, y0*cam.ce - z1*cam.se, y0*cam.se + z1*cam.ce]; }
+function proj3(v){ var k = cam.D/Math.max(1, cam.D - v[2]); return [W*0.47 + v[0]*cam.s*k, H*0.5 - v[1]*cam.s*k, k]; }
+function scr3(p){ return proj3(view3(p)); }
+function poly3(pts, col){ var v = pts.map(view3), z = 0; v.forEach(function(q){ z += q[2]; }); items.push({ z:z/v.length, k:'p', v:v, c:col }); }
+function sph3(c, r, col, ball){ var v = view3(c); items.push({ z:v[2] + r, k:'s', v:v, r:r, c:col, ball:ball }); }
+var LIT = n3([-0.35, 0.65, 0.68]);
+function flush3(){ items.sort(function(A, B2){ return A.z - B2.z; }); items.forEach(function(q){
+  if (q.k === 'p'){ var nn = n3(c3(s3(q.v[1], q.v[0]), s3(q.v[2], q.v[0]))); if (nn[2] < 0) nn = m3(nn, -1); var k = 0.4 + 0.6*Math.max(0, d3(nn, LIT)); g.fillStyle = 'rgb(' + Math.round(q.c[0]*k) + ',' + Math.round(q.c[1]*k) + ',' + Math.round(q.c[2]*k) + ')'; g.strokeStyle = g.fillStyle; g.lineWidth = 0.6; g.beginPath(); q.v.forEach(function(t, i){ var s = proj3(t); if (i) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.closePath(); g.fill(); g.stroke(); }
+  else { var s = proj3(q.v), R = Math.max(4.5, q.r*cam.s*s[2]), c = q.c, gr = g.createRadialGradient(s[0] - R*0.35, s[1] - R*0.4, R*0.1, s[0], s[1], R); gr.addColorStop(0, 'rgb(' + Math.min(255, c[0] + 50) + ',' + Math.min(255, c[1] + 50) + ',' + Math.min(255, c[2] + 50) + ')'); gr.addColorStop(1, 'rgb(' + Math.round(c[0]*0.5) + ',' + Math.round(c[1]*0.5) + ',' + Math.round(c[2]*0.5) + ')');
+    g.fillStyle = gr; g.beginPath(); g.arc(s[0], s[1], R, 0, TAU); g.fill();
+    if (R > 6){ var t = q.ball.t; g.save(); g.beginPath(); g.arc(s[0], s[1], R, 0, TAU); g.clip(); g.lineWidth = Math.max(1, R*0.06);
+      if (t === 'basketball'){ g.strokeStyle = 'rgba(20,10,5,0.8)'; g.beginPath(); g.moveTo(s[0] - R, s[1]); g.lineTo(s[0] + R, s[1]); g.moveTo(s[0], s[1] - R); g.lineTo(s[0], s[1] + R); g.stroke(); g.beginPath(); g.ellipse(s[0] - R*0.9, s[1], R*0.55, R, 0, -Math.PI/2, Math.PI/2); g.stroke(); g.beginPath(); g.ellipse(s[0] + R*0.9, s[1], R*0.55, R, 0, Math.PI/2, 3*Math.PI/2); g.stroke(); }
+      else if (t === 'tennis'){ g.strokeStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(s[0] - R*0.95, s[1], R*0.7, -1.2, 1.2); g.stroke(); g.beginPath(); g.arc(s[0] + R*0.95, s[1], R*0.7, Math.PI - 1.2, Math.PI + 1.2); g.stroke(); }
+      else if (t === 'baseball'){ g.strokeStyle = 'rgba(200,30,30,0.9)'; g.beginPath(); g.arc(s[0] - R*0.95, s[1], R*0.7, -1.2, 1.2); g.stroke(); g.beginPath(); g.arc(s[0] + R*0.95, s[1], R*0.7, Math.PI - 1.2, Math.PI + 1.2); g.stroke(); }
+      else if (t === 'soccer'){ g.fillStyle = 'rgba(20,20,20,0.85)'; [[0, 0], [0.62, -0.45], [-0.62, -0.45], [0.4, 0.62], [-0.4, 0.62]].forEach(function(o){ g.beginPath(); for (var k2=0; k2<5; k2++){ var a = -Math.PI/2 + k2*TAU/5; g.lineTo(s[0] + o[0]*R + R*0.22*Math.cos(a), s[1] + o[1]*R + R*0.22*Math.sin(a)); } g.fill(); }); }
+      else if (t === 'volleyball'){ g.strokeStyle = 'rgba(40,80,170,0.7)'; for (var k3=-1; k3<=1; k3++){ g.beginPath(); g.ellipse(s[0], s[1] + k3*R*0.4, R, R*0.25, 0, 0, TAU); g.stroke(); } }
+      g.restore(); } } }); items = []; }
+function rulerStep(H2){ return H2 > 8 ? 2 : H2 > 4 ? 1 : H2 > 1.5 ? 0.5 : 0.25; }
+function drawAB(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var B = SM.B, n = B.length, i, top = 0;
+  B.forEach(function(q){ top = Math.max(top, q.y + q.r); }); SM.peaks.forEach(function(pk){ if (pk !== null) top = Math.max(top, pk + 0.3); });
+  var want = SM.close ? { ty:Math.max(0.35, (B[0].y - B[0].r + B[n - 1].y + B[n - 1].r)/2), s:H*0.8/Math.max(0.6, B[n - 1].y + B[n - 1].r - B[0].y + B[0].r + 0.3) } : { ty:Math.max(top, SM.h0 + 0.5)/2, s:H*0.82/Math.max(1, Math.max(top, SM.h0 + 0.4) + 0.3) };
+  if (SM.close && SM.imp){ var lo = 0, hi = 0; B.forEach(function(q){ lo = Math.min(lo, q.y - q.r); hi = Math.max(hi, q.y + q.r); }); want.ty = Math.max(B[0].r*2, (B[0].y + B[n - 1].y)/2); }
+  SM.view.ty += (want.ty - SM.view.ty)*0.12; SM.view.s += (want.s - SM.view.s)*0.12; setCam();
+  /* floor */ var gr = 0.6; for (i=-6; i<6; i++) for (var j=-6; j<6; j++){ var c = (i + j) % 2 ? [120, 128, 138] : [96, 104, 114]; if (th.lm){ c = (i + j) % 2 ? [205, 210, 216] : [185, 190, 198]; } poly3([[i*gr/6*1.5, 0, j*gr/6*1.5], [(i + 1)*gr/6*1.5, 0, j*gr/6*1.5], [(i + 1)*gr/6*1.5, 0, (j + 1)*gr/6*1.5], [i*gr/6*1.5, 0, (j + 1)*gr/6*1.5]], c); }
+  flush3();
+  /* the ruler */ var Hm = Math.max(top, SM.h0 + 0.4), st = rulerStep(Hm), rx = -0.55, a = scr3([rx, 0, 0]), b = scr3([rx, Hm, 0]); g.strokeStyle = p.dim; g.lineWidth = 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+  g.font = '10px Arial'; g.textAlign = 'right'; g.fillStyle = p.dim; for (var hh=0; hh<=Hm + 1e-6; hh += st){ var q = scr3([rx, hh, 0]); g.beginPath(); g.moveTo(q[0] - 5, q[1]); g.lineTo(q[0] + 5, q[1]); g.stroke(); g.fillText(f(hh, st < 0.5 ? 2 : 1) + ' m', q[0] - 8, q[1] + 3); }
+  var d0 = scr3([rx, SM.h0, 0]); g.strokeStyle = p.hi; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(d0[0], d0[1]); g.lineTo(d0[0] + 160, d0[1]); g.stroke(); g.setLineDash([]); lbl('drop height ' + f(SM.h0, 2) + ' m', d0[0] + 4, d0[1] - 5, p, 'left');
+  SM.peaks.forEach(function(pk, k){ if (pk === null) return; var q = scr3([rx, pk, 0]), col = STK.balls[k].t; g.strokeStyle = 'rgb(' + BT[col].col.join(',') + ')'; g.lineWidth = 2; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] + 220, q[1]); g.stroke(); g.setLineDash([]); lbl('ball ' + (k + 1) + ': ' + f(pk, 2) + ' m', q[0] + 224, q[1] + 4, p, 'left'); });
+  /* rod and balls */ if (SM.rod){ var r0 = scr3([0, 0, 0]), r1 = scr3([0, Math.max(top, SM.h0 + 0.6) + 0.2, 0]); g.strokeStyle = th.lm ? 'rgba(80,80,80,0.5)' : 'rgba(200,200,200,0.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(r0[0], r0[1]); g.lineTo(r1[0], r1[1]); g.stroke(); }
+  B.forEach(function(q){ var sq = Math.max(0, q.r - q.y); sph3([0, q.y, 0], q.r, BT[q.b.t].col, q.b); }); flush3();
+  /* shadow-free labels */ if (U.lbl) B.forEach(function(q, k){ var s = scr3([0, q.y, 0]); lbl(String(k + 1), s[0] + q.r*cam.s + 14, s[1] + 4, p, 'left'); });
+  /* velocity bars */ var bx = 560, by = 300, bw = 200, bh = 150; plotBox(bx, by, bw, bh, 'velocity of each ball (up positive)', p); var mid = by + bh/2, vm = Math.max(2, Math.sqrt(2*GA*SM.h0)*3.2);
+  g.strokeStyle = p.grid; g.beginPath(); g.moveTo(bx, mid); g.lineTo(bx + bw, mid); g.stroke(); B.forEach(function(q, k){ var x = bx + 14 + k*36, hv = clamp(q.v/vm, -1, 1)*(bh/2 - 6); g.fillStyle = 'rgb(' + BT[q.b.t].col.join(',') + ')'; g.fillRect(x, hv >= 0 ? mid - hv : mid, 24, Math.abs(hv)); txt(String(k + 1), x + 12, by + bh - 3, p.txt, 10, 'center'); });
+  txt('±' + f(vm, 0) + ' m/s', bx + bw - 3, by + 11, p.dim, 9, 'right'); }
+function abInfo(){ var n = SM.B.length, v0 = Math.sqrt(2*GA*SM.h0), top = SM.peaks[n - 1], E = energy();
+  var cells = [['drop height (bottom of the stack)', f(SM.h0, 2) + ' m'], ['impact speed √(2gh)', f(v0, 2) + ' m/s'], ['top ball leaves at', SM.launch > 0 ? f(SM.launch, 2) + ' m/s (' + f(SM.launch/v0, 2) + ' ×)' : '—'], ['top ball rises to', top !== null && top !== undefined ? f(top, 2) + ' m (' + f(top/SM.h0, 1) + ' ×)' : '—'],
+    ['all rebound heights', SM.peaks.map(function(pk){ return pk === null ? '…' : f(pk, 2); }).join(' / ') + ' m'], ['mechanical energy', f(E, 2) + ' J (' + f(100*E/Math.max(1e-9, SM.E0), 0) + '% of the start)'], ['masses, bottom to top', STK.balls.map(function(b){ return sig(b.m, 3); }).join(' / ') + ' g'], ['mass ratio top/bottom', sig(STK.balls[n - 1].m/STK.balls[0].m, 3)]];
+  var st = !SM.started ? 'The stack is held at ' + f(SM.h0, 2) + ' m. Press Drop.' : !SM.imp ? 'Falling together: all the balls have the same acceleration, so they stay stacked.' : SM.peaks[n - 1] === null ? 'The bottom ball bounces off the floor and hits the ball above it, which is still moving down: momentum and energy flow up the stack.' : (STK.balls[n - 1].m < STK.balls[0].m*0.5 ? 'The light ball on top took most of the energy of the heavy balls below: it flies far higher than the drop height.' : 'With the heavier ball on top, the light ball underneath cannot launch it: neither ball rises much.');
+  var eq = 'For a heavy ball (m₁) moving up at v hitting a light ball (m₂) moving down at v, elastically: <b>v₂′ = (3m₁ − m₂)/(m₁ + m₂)·v</b>, at most <b>3v</b>, so the light ball can rise up to <b>9 h</b>. With n balls, each much lighter than the one below: up to <b>(2ⁿ − 1)v</b>. Rebound height of a ball: <b>h = v²/(2g)</b> above its starting point.';
+  return [cells, st, eq]; }
+var LAB = { title:'Data: rebound height of the top ball against drop height', note:'Each measurement records the drop height and how high the bottom of the top ball rose (measured to about ±1 cm, as from a video), measured from the floor. The slope of the graph is the height gain; the intercept reflects the height of the balls below it; the average is of the rebound heights (useful for repeated drops from one height). Each stack can be compared by clearing the data or by noting the slopes.',
+  xh:'h₀ (m)', yh:'h_top (m)', fx:function(v){ return f(v, 2); }, fy:function(v){ return f(v, 3); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'drop height', Xu:'m', Yn:'rebound height of the top ball', Yu:'m', su:'(m/m)', iu:'m', an:'h_top', au:'m', avg:function(r){ return r.y; } };
+/* ══════════ the stack controls (shared by both tabs) ══════════ */
+function stackHTML(){ var h = sel('abPre', 'ready-made stack (bottom first)', Object.keys(PRESETS).map(function(k){ return [k, PRESETS[k][0]]; }).concat([['custom', 'your own stack']]), STK.pre) + brow(btn('abFlip', 'Flip the stack (other way up)') + btn('abAdd', 'Add a ball on top') + btn('abDel', 'Remove the top ball'));
+  STK.balls.forEach(function(b, i){ h += '<div class="' + cls('ab_ctrl') + '" style="border-top:1px solid var(--c-bd);padding-top:6px"><b style="font-size:.74rem;color:var(--c-accent)">Ball ' + (i + 1) + (i === 0 ? ' (bottom)' : i === STK.balls.length - 1 ? ' (top)' : '') + '</b></div>' + sel('abK' + i, 'type', Object.keys(BT).map(function(k){ return [k, BT[k].name]; }), b.t) + row('abM' + i, 'mass', 1, 1000, 1, b.m, sig(b.m, 3) + ' g') + row('abD' + i, 'diameter', 10, 260, 1, b.d, b.d + ' mm') + row('abE' + i, 'restitution on the floor', 0.05, 0.98, 0.01, b.e, f(b.e, 2)); });
+  return h; }
+function stackWire(){ on('abPre', 'change', function(){ if (this.value === 'custom') return; STK.pre = this.value; STK.balls = PRESETS[STK.pre][1](); changed(); say(PRESETS[STK.pre][0] + '. Press ' + (U.tab ? 'Drop in the first tab.' : 'Drop.')); });
+  on('abFlip', 'click', function(){ STK.balls.reverse(); STK.pre = 'custom'; changed(); say('Flipped: now ' + STK.balls.map(function(b){ return BT[b.t].name.toLowerCase(); }).join(' under ') + ' (bottom first).'); });
+  on('abAdd', 'click', function(){ if (STK.balls.length >= 5) return say('Five balls at most.'); STK.balls.push(mk('pingpong')); STK.pre = 'custom'; changed(); });
+  on('abDel', 'click', function(){ if (STK.balls.length <= 1) return; STK.balls.pop(); STK.pre = 'custom'; changed(); });
+  STK.balls.forEach(function(b, i){ on('abK' + i, 'change', function(){ STK.balls[i] = mk(this.value); STK.pre = 'custom'; changed(); });
+    on('abM' + i, 'input', function(){ b.m = +this.value; el('abM' + i + 'v').textContent = sig(b.m, 3) + ' g'; STK.pre = 'custom'; dropReset(); });
+    on('abD' + i, 'input', function(){ b.d = +this.value; el('abD' + i + 'v').textContent = b.d + ' mm'; STK.pre = 'custom'; dropReset(); });
+    on('abE' + i, 'input', function(){ b.e = +this.value; el('abE' + i + 'v').textContent = f(b.e, 2); STK.pre = 'custom'; dropReset(); }); }); }
+function changed(){ dropReset(); setRun(false); build(); save(); }
+var M0 = { label:'THE DROP', runLabel:'Drop', init:function(){ dropReset();
+    var drag = null; cv.addEventListener('pointerdown', function(e){ if (U.tab !== 0) return; drag = { x:e.clientX, y:e.clientY, yaw:SM.yaw, pitch:SM.pitch }; try { cv.setPointerCapture(e.pointerId); } catch(er){} });
+    cv.addEventListener('pointermove', function(e){ if (!drag) return; var r = cv.getBoundingClientRect(), k = W/r.width; SM.yaw = drag.yaw + (e.clientX - drag.x)*k*0.4; SM.pitch = clamp(drag.pitch + (e.clientY - drag.y)*k*0.3, -5, 60); });
+    ['pointerup', 'pointercancel'].forEach(function(n){ cv.addEventListener(n, function(){ drag = null; }); }); },
+  reset:function(){ dropReset(); }, beforeRun:function(){ if (SM.started) dropReset(); SM.started = true; SM.reported = false; SM.E0 = energy(); }, step:abStep, draw:drawAB, info:abInfo, touch:true,
+  hint:function(){ return STK.balls.map(function(b){ return BT[b.t].name.toLowerCase(); }).join(' ↑ ') + (SM.slow < 1 ? ' · slow motion ' + SM.slow + '×' : ''); },
+  enter:function(){ return 'Stacked ball drop. The stack is listed from the bottom up. Press Drop, then flip the stack and drop it again.'; },
+  describe:function(){ return 'A tiled floor with a stack of ' + SM.B.length + ' balls above it on a thin vertical rod, a height ruler on the left with the drop height and the rebound heights marked, and bars on the right for the velocity of each ball. From the bottom: ' + STK.balls.map(function(b){ return BT[b.t].name + ' ' + sig(b.m, 3) + ' g'; }).join(', ') + '.'; },
+  record:function(){ var n = SM.B.length, pk = SM.peaks[n - 1]; if (pk === null || pk === undefined) return 'Drop the stack and wait until the top ball reaches its highest point.'; return { x:+(SM.h0 + 0.003*gauss()).toFixed(3), y:+(pk + 0.01*gauss()).toFixed(3) }; },
+  build:function(){ return ['The drop', row('abH', 'drop height (bottom of the stack)', 0.2, 3, 0.05, SM.h0, f(SM.h0, 2) + ' m') + row('abG', 'gap between the balls', 0, 10, 0.5, SM.gap, f(SM.gap, 1) + ' cm') + row('abS', 'slow motion', 0.01, 1, 0.01, SM.slow, f(SM.slow, 2) + '×')
+      + chk('abAir', 'air resistance', SM.air) + chk('abRod', 'show the guide rod', SM.rod) + chk('abCl', 'close-up of the collision', SM.close) + note('In the real world a stack only stays lined up for a moment; the toy uses a rod through the balls. Here the balls move only up and down.'), 'The stack (bottom first)', stackHTML()]; },
+  wire:function(){ slide('abH', SM, 'h0', function(v){ return f(v, 2) + ' m'; }, function(){ dropReset(); setRun(false); }); slide('abG', SM, 'gap', function(v){ return f(v, 1) + ' cm'; }, function(){ dropReset(); setRun(false); }); slide('abS', SM, 'slow', function(v){ return f(v, 2) + '×'; });
+    on('abAir', 'change', function(){ SM.air = this.checked; }); on('abRod', 'change', function(){ SM.rod = this.checked; }); on('abCl', 'change', function(){ SM.close = this.checked; }); stackWire(); } };
+/* ══════════ tab 2: the ideal model ══════════
+   The balls are treated as separate (tiny gaps): the bottom ball bounces off the floor, then each pair collides in turn, with the pair restitution
+   (or perfectly elastically). Passes repeat until no pair approaches and the bottom ball moves up. */
+var ID = { elastic:true };
+function idealRun(){ var n = STK.balls.length, m = STK.balls.map(function(b){ return b.m; }), v0 = Math.sqrt(2*GA*SM.h0), u = m.map(function(){ return -v0; }), steps = [['all falling', u.slice()]], k, it;
+  function eP(i){ if (ID.elastic) return 1; return i < 0 ? STK.balls[0].e : pairP(STK.balls[i], STK.balls[i + 1]).e; }
+  for (it=0; it<30; it++){ var any = false; if (u[0] < 0){ u[0] = -eP(-1)*u[0]; steps.push(['ball 1 bounces off the floor', u.slice()]); any = true; }
+    for (k=0; k<n - 1; k++){ if (u[k] > u[k + 1]){ var e = eP(k), a = u[k], b = u[k + 1], M = m[k] + m[k + 1], p = m[k]*a + m[k + 1]*b; u[k] = (p - m[k + 1]*e*(a - b))/M; u[k + 1] = (p + m[k]*e*(a - b))/M; steps.push(['ball ' + (k + 1) + ' hits ball ' + (k + 2), u.slice()]); any = true; } }
+    if (!any) break; }
+  var base = []; var y = 0; STK.balls.forEach(function(b, i){ base.push(y); y += b.d/1000; });
+  return { steps:steps, u:u, v0:v0, h:u.map(function(v, i){ return base[i] + (v > 0 ? v*v/(2*GA) : 0); }) }; }
+function drawID(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var R = idealRun(), n = STK.balls.length, i, j, steps = R.steps.slice(0, 9);
+  txt('Ideal model: separate collisions, one at a time' + (ID.elastic ? ' (perfectly elastic)' : ' (with the balls’ restitution)'), 12, 20, p.txt, 12, 'left', true);
+  var cw = Math.min(84, 700/steps.length), x0 = 70, y0 = 60, rowH = 52, vm = 0; steps.forEach(function(s){ s[1].forEach(function(v){ vm = Math.max(vm, Math.abs(v)); }); });
+  for (j=0; j<n; j++){ var yy = y0 + (n - 1 - j)*rowH + rowH/2; g.fillStyle = 'rgb(' + BT[STK.balls[j].t].col.join(',') + ')'; g.beginPath(); g.arc(30, yy, 12, 0, TAU); g.fill(); txt(String(j + 1), 30, yy + 4, '#000', 11, 'center', true); }
+  steps.forEach(function(s, k){ var x = x0 + k*cw; txt(s[0], x + cw/2 - 4, y0 + n*rowH + 14 + (k % 2)*12, p.dim, 9, 'center');
+    s[1].forEach(function(v, jj){ var yy = y0 + (n - 1 - jj)*rowH + rowH/2, L = v/vm*(rowH/2 - 4); arrow(x + cw/2, yy, x + cw/2, yy - L, v >= 0 ? p.field : p.hi, 2.5, 7); txt(f(v, 1), x + cw/2 + 6, yy + 4, p.txt, 9, 'left'); }); });
+  /* the heights */ var gx = 70, gy = y0 + n*rowH + 50, gw = 640, gh = Math.max(80, H - gy - 30), hm = SM.h0; R.h.forEach(function(h){ hm = Math.max(hm, h); }); SM.peaks.forEach(function(h){ if (h !== null) hm = Math.max(hm, h); });
+  plotBox(gx, gy, gw, gh, 'rebound heights (m): ideal model (bars) and last simulated drop (white marks); dashed: drop height', p);
+  R.h.forEach(function(h, k){ var x = gx + 20 + k*(gw - 40)/n, bw = (gw - 40)/n*0.5, hh = h/hm*(gh - 16); g.fillStyle = 'rgb(' + BT[STK.balls[k].t].col.join(',') + ')'; g.fillRect(x, gy + gh - hh, bw, hh); txt(f(h, 2) + ' m', x + bw + 4, gy + gh - hh + 10, p.txt, 10); txt('ball ' + (k + 1), x + bw/2, gy + gh + 12, p.dim, 9, 'center');
+    var sp = SM.peaks[k]; if (sp !== null && sp !== undefined && SM.B.length === n){ var ys = gy + gh - sp/hm*(gh - 16); g.strokeStyle = p.txt; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 4, ys); g.lineTo(x + bw + 4, ys); g.stroke(); } });
+  var yd = gy + gh - SM.h0/hm*(gh - 16); g.strokeStyle = p.hi; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(gx, yd); g.lineTo(gx + gw, yd); g.stroke(); g.setLineDash([]); }
+function idInfo(){ var R = idealRun(), n = STK.balls.length, top = R.u[n - 1];
+  var cells = [['impact speed', f(R.v0, 2) + ' m/s'], ['top ball, ideal', f(top, 2) + ' m/s = ' + f(top/R.v0, 2) + ' v'], ['top ball rises (ideal)', f(R.h[n - 1], 2) + ' m'], ['height gain', f(R.h[n - 1]/SM.h0, 2) + ' ×'], ['collisions in the model', String(R.steps.length - 1)], ['limit for ' + n + ' balls', f(Math.pow(2, n) - 1, 0) + ' v (tiny upper balls)'], ['model', ID.elastic ? 'perfectly elastic' : 'with restitution'], ['last simulated top height', SM.peaks[n - 1] !== null && SM.peaks[n - 1] !== undefined && SM.B.length === n ? f(SM.peaks[n - 1], 2) + ' m' : '—']];
+  var st = 'Each column is one step: the arrows show the velocity of every ball (blue up, orange down). Compare the ideal heights with the full simulation, where the balls touch and the collisions overlap.';
+  var eq = 'Collision of ball a (below) with ball b (above): momentum <b>mₐuₐ + mᵦuᵦ</b> is conserved and the relative speed reverses times e: <b>vᵦ − vₐ = −e(uᵦ − uₐ)</b>. With m₂ ≪ m₁, e = 1: v₂ = 3v; a third, much lighter ball: 7v; in general (2ⁿ − 1)v.';
+  return [cells, st, eq]; }
+var M1 = { label:'THE IDEAL MODEL', runLabel:'Run', init:function(){}, reset:function(){}, step:function(){}, draw:drawID, info:idInfo,
+  hint:function(){ return 'one collision at a time'; }, enter:function(){ return 'The ideal model: the same stack, with the collisions taken one at a time. Change the stack or flip it; compare with the full simulation.'; },
+  describe:function(){ return 'On the left, the balls numbered from the bottom. Columns show the velocity of each ball after each step of the ideal model. Below, bars give the predicted rebound heights, with white marks for the last simulated drop.'; },
+  build:function(){ return ['The model', chk('idE', 'perfectly elastic (e = 1)', ID.elastic) + row('abH', 'drop height', 0.2, 3, 0.05, SM.h0, f(SM.h0, 2) + ' m') + note('The model assumes the balls are separated by tiny gaps, so each collision is between two balls only.'), 'The stack (bottom first)', stackHTML()]; },
+  wire:function(){ on('idE', 'change', function(){ ID.elastic = this.checked; }); slide('abH', SM, 'h0', function(v){ return f(v, 2) + ' m'; }, function(){ dropReset(); }); stackWire(); } };
+var MODS = [M0, M1];
+function saveExtra(){ return { balls:STK.balls, pre:STK.pre, h0:SM.h0 }; }
+function loadExtra(x){ if (!x) return; if (x.balls && x.balls.length && !txt_(MOM.preset) && !QUERY.preset){ STK.balls = x.balls; STK.pre = x.pre || 'custom'; } if (x.h0 && !txt_(MOM.height) && !QUERY.height) SM.h0 = x.h0; }
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('abPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('abCtlT').textContent = b[0]; el('abCtl').innerHTML = b[1]; el('abCtl2T').textContent = b[2]; el('abCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('abLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('abLabT').textContent = LAB.title; el('abLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('abRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('abStatus').textContent = r[1]; el('abEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('abT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('abLab').textContent = M.label; cv.style.touchAction = M.touch ? 'none' : ''; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('abT' + i, 'click', function(){ tab(i); }); })(k0);
+on('abPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('abRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('abSpd', 'input', function(){ U.spd = +this.value; el('abSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('abLbl', 'change', function(){ U.lbl = this.checked; });
+on('abDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('ab_hc'), th.hc); ROOT.classList.toggle(cls('ab_lm'), th.lm); ROOT.classList.toggle(cls('ab_fs1'), th.fs === 1); ROOT.classList.toggle(cls('ab_fs2'), th.fs === 2);
+  [['hc', 'abBtnHC'], ['lm', 'abBtnLM'], ['cb', 'abBtnCB'], ['nr', 'abBtnNR'], ['fs', 'abBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('ab_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('abBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('abBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('abNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'abBtnHC'], ['lm', 'abBtnLM'], ['cb', 'abBtnCB'], ['nr', 'abBtnNR'], ['fs', 'abBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('abDescBtn', 'click', function(){ var d = el('abDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('abHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('abRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

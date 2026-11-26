@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+// Configure MathJax to load the AsciiMath input component
+window.MathJax = {
+loader: { load: ['input/asciimath', 'output/chtml'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Rotation: The Spool Paradox</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha, Mzoughi, learning, teaching, rotation, torque, rolling, spool, yo-yo, spool paradox, friction, contact point, critical angle, moment of inertia, work, energy, simulation">
+<meta name="description" content="Interactive simulation of the spool paradox: which way a spool rolls when its string is pulled, torque about the contact point, friction and slipping, and the work done by the string, with data collection.">
+<style>
+body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; }
+.page { width:860px; max-width:100%; margin:0 auto; overflow-x:auto; }
+@media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }
+</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<main class="page">
+<div id="spRoot" class="sp_root" role="region" aria-label="The spool paradox: which way does a spool roll when its string is pulled">
+<div class="sp_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="sp_a11ybtn" id="spBtnHC" onclick="spSim.theme('hc')" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="sp_a11ybtn" id="spBtnLM" onclick="spSim.theme('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="sp_a11ybtn" id="spBtnCB" onclick="spSim.theme('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="sp_a11ybtn sp_a11yon" id="spBtnNR" onclick="spSim.theme('nr')" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="sp_header"><p class="sp_h1">The Spool Paradox</p><p class="sp_sub">which way does it roll? &middot; torque about the contact point &middot; friction &middot; the string and the energy</p></div>
+<div class="sp_tabs" role="tablist" aria-label="Steps">
+<button type="button" role="tab" class="sp_tab" id="spTab0" aria-selected="true" onclick="spSim.tab(0)">1. Pull the spool</button>
+<button type="button" role="tab" class="sp_tab" id="spTab1" aria-selected="false" onclick="spSim.tab(1)">2. Torque about the contact point</button>
+<button type="button" role="tab" class="sp_tab" id="spTab2" aria-selected="false" onclick="spSim.tab(2)">3. Friction and slipping</button>
+<button type="button" role="tab" class="sp_tab" id="spTab3" aria-selected="false" onclick="spSim.tab(3)">4. The string and the energy</button>
+</div>
+<div class="sp_bbar" id="spPred" role="group" aria-label="Your prediction"><b style="font-size:.8rem">Predict first. The spool will roll:</b><button type="button" class="sp_btn" data-p="toward" aria-pressed="false">toward the pull</button><button type="button" class="sp_btn" data-p="away" aria-pressed="false">away from the pull</button><button type="button" class="sp_btn" data-p="stays" aria-pressed="false">it will not move</button></div>
+<div class="sp_diag"><div class="sp_dlabel"><b id="spTitle">THE SPOOL</b><span id="spHint"></span></div><canvas id="spScene" width="780" height="360" tabindex="0" role="img" aria-label="Side view of a spool on a table: two translucent wooden discs on an axle wound with string. The string leaves the axle and goes to a hand at the chosen angle. Arrows show the forces. Drag the hand, or use the up and down arrow keys, to change the angle; Enter runs." aria-describedby="spStatus"></canvas></div>
+<div class="sp_bbar"><button type="button" class="sp_btn sp_btnon" id="spPlay">&#9654; Run</button><button type="button" class="sp_btn" id="spStep">Step &#9656;</button><button type="button" class="sp_btn" id="spReset">Start again</button><label>speed <input type="range" id="spSpd" min="0.05" max="1" step="0.05" value="0.5" style="width:100px"> <span id="spSpdV">0.50&times;</span></label><button type="button" class="sp_btn" id="spDsc" aria-pressed="false">Describe &amp; explain</button></div>
+<div class="sp_bbar" id="spPresets" role="group" aria-label="Presets"><b style="font-size:.74rem">Presets:</b><button type="button" class="sp_btn" data-q="flat">horizontal pull</button><button type="button" class="sp_btn" data-q="crit">at the critical angle</button><button type="button" class="sp_btn" data-q="steep">steep pull (75&deg;)</button><button type="button" class="sp_btn" data-q="up">straight up</button><button type="button" class="sp_btn" data-q="over">string over the axle</button><button type="button" class="sp_btn" data-q="hard">pull too hard</button></div>
+<div class="sp_status" id="spStatus" role="status" aria-live="polite"></div>
+<div class="sp_phys" id="spPhys" role="region" aria-label="The physics of this step" hidden><div class="sp_physhdr"><b id="spPhysT">The physics</b><button type="button" class="sp_btn" id="spPhysX">Hide</button></div><div id="spPhysB"></div></div>
+<div class="sp_diag"><div class="sp_dlabel"><b id="spGTitle">GRAPH</b><span id="spGHint"></span></div><canvas id="spGraph" width="780" height="250" role="img" aria-label="A graph for this step: displacements, acceleration against the angle, speeds, or energies against time."></canvas></div>
+<div class="sp_panels"><div class="sp_panel"><div class="sp_ptitle">Settings</div><div class="sp_pbody" id="spCtl"></div></div>
+<div class="sp_panel"><div class="sp_ptitle">Readout</div><div class="sp_pbody" id="spRead"></div></div></div>
+<div class="sp_eqs" id="spEq"></div>
+<div id="spNar" class="sp_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="sp_lab" role="region" aria-label="Data collection">
+<div class="sp_ptitle">Data collection</div>
+<div class="sp_labbody">
+<div class="sp_brow sp_dsb" id="spDS" role="group" aria-label="Data set"><b>Data set:</b><button type="button" class="sp_btn" data-ds="run" aria-pressed="true">1. During the run</button><button type="button" class="sp_btn" data-ds="sum" aria-pressed="false">2. Summary of each run</button></div>
+<div class="sp_brow" id="spRunCtl"><label class="sp_chk"><input type="checkbox" id="spAuto" checked> record during the run, every</label><select class="sp_sel" id="spAutoDt" aria-label="Time between measurements"><option value="0.05">0.05 s</option><option value="0.1" selected>0.1 s</option><option value="0.2">0.2 s</option><option value="0.5">0.5 s</option></select></div>
+<div class="sp_brow"><button type="button" class="sp_btn" id="spUndo">Delete the last row</button><button type="button" class="sp_btn" id="spClr">Clear this data set</button><button type="button" class="sp_btn" id="spCsv">&#11015; Download as CSV</button></div>
+<p class="sp_note" id="spDSnote"></p>
+<div class="sp_brow"><label class="sp_ctrlname" for="spYsel">graph</label><select class="sp_sel" id="spYsel" aria-label="Quantity on the vertical axis"></select><span class="sp_ctrlname">against</span><select class="sp_sel" id="spX" aria-label="Quantity on the horizontal axis"></select></div>
+<div class="sp_brow"><label class="sp_chk"><input type="checkbox" id="spFitOn"> show the linear fit</label><span id="spFitRng" class="sp_brow"><span class="sp_ctrlname">fit only where the horizontal value is from</span><input type="number" class="sp_num" id="spFx1" aria-label="Fit from" placeholder="start"><span class="sp_ctrlname">to</span><input type="number" class="sp_num" id="spFx2" aria-label="Fit to" placeholder="end"><span class="sp_note">(empty = all rows)</span></span></div>
+<div class="sp_labgrid"><div class="sp_tbl" id="spTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="sp_lgr" id="spLg" width="400" height="250" role="img" aria-label="Graph of the recorded data as points; with the fit on, the best-fit line, solid over the fitted data and dashed where it is extended across the whole graph; points outside the fit range are hollow."></canvas></div>
+<div class="sp_fit" id="spFit" aria-live="polite"></div>
+<div class="sp_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="sp_btn" id="spSSlope">slope &plusmn; uncertainty</button><button type="button" class="sp_btn" id="spSInt">intercept &plusmn; uncertainty</button><button type="button" class="sp_btn" id="spSAvg">average &plusmn; std. deviation</button><button type="button" class="sp_btn" id="spSData">the data</button></div>
+<div class="sp_msg" id="spLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="sp_qwrap" role="region" aria-labelledby="spQh">
+<div class="sp_qhead"><b id="spQh">Explore: questions to investigate</b></div>
+<p class="sp_note">Use the simulation to answer each question. The questions for the tab you are on are highlighted. Make your prediction before you run, and open a hint only after you have tried.</p>
+<div id="spQ"></div>
+</div>
+<div class="sp_descwrap">
+<button type="button" class="sp_descbtn" id="spDescBtn" aria-expanded="false" aria-controls="spDesc" onclick="spSim.toggleDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="sp_desc" id="spDesc" role="region" aria-labelledby="spDescBtn" style="display:none">
+<p><b>The set-up.</b> A spool of outer radius `R` and mass `m`, with moment of inertia `I = beta m R^2` about its axis, sits on a table. A string wound around its axle, of radius `r`, is pulled with a force `F` at an angle `theta` above the horizontal; the hand moves so as to keep that angle during the run. &ldquo;Forward&rdquo; is the direction of the horizontal part of the pull. The forces on the spool are the pull, the weight `m g`, the normal force `N = m g - F sin theta`, and friction `f` at the contact point.</p>
+<p><b>1. Pull the spool.</b> Pulled horizontally from under the axle, the spool rolls <i>toward</i> the pull, and the string winds up. Pulled steeply, it rolls <i>away</i> from the pull, even though the pull has a forward part, and the string unwinds. At one angle in between it does not roll at all. If the string leaves from over the top of the axle, the spool rolls toward the pull at every angle.</p>
+<p><b>2. Torque about the contact point.</b> The contact point P is the best pivot: the normal force and friction both act at P, so they exert no torque about it. Only the pull does: `tau_P = F (R cos theta - r)` for a string from under the axle (forward, clockwise, taken as positive). With `I_P = I + m R^2 = (1 + beta) m R^2` and rolling `a = alpha R`, this gives `a = (F (cos theta - r//R))/((1 + beta) m)`. The sign changes at the <b>critical angle</b> `cos theta_c = r//R`, where the line of action of the pull passes through P. Below `theta_c` the line passes above P and the spool rolls toward the pull; above `theta_c` it passes below P and the spool rolls away. With the string over the axle, `tau_P = F (R cos theta + r)` is never negative.</p>
+<p><b>3. Friction and slipping.</b> For the centre and for the rotation about the centre: `m a = F cos theta + f` and `I alpha = -F r - f R` (string under the axle). Rolling requires `a = alpha R`, which gives `f = -F r//R - beta m a`. Static friction can supply this only if `|f| &lt;= mu_s N`. With a horizontal pull from under the axle, friction points <i>backward</i>: without it, the pull would spin the spool backward while dragging it forward. If the pull is too strong, the spool slips: kinetic friction `mu_k N` opposes the slipping of the contact point, and `v` and `omega R` are no longer equal. At the critical angle there is no torque about P, and friction alone must balance `F cos theta`.</p>
+<p><b>4. The string and the energy.</b> The string leaves the axle at a point that moves along the string at `v cos theta - omega r` (string under the axle), so the hand moves along the string at `v_h = v cos theta - omega r`, which is `v (cos theta - r//R)` while rolling. Whichever way the spool rolls, `v_h` and `F` point the same way, so the pull always does positive work. The free length of string changes at `(dL)/(dt) = -omega r`: it winds up when the spool rolls toward the pull and unwinds when it rolls away. While rolling, static friction does no work (the contact point is at rest), so all the work of the pull becomes kinetic energy: `W = 1/2 m v^2 + 1/2 I omega^2`. While slipping, kinetic friction turns part of it into heat.</p>
+<p><b>Data.</b> Data set 1 records the motion at regular times during a run; each new run starts a new set. Data set 2 adds one row per run: the settings, the average acceleration of the centre, the direction, the friction and your prediction. Measured values include random errors (positions &plusmn;(2 mm + 0.5%), velocities &plusmn;(0.005 m/s + 1%), friction &plusmn;3%, accelerations &plusmn;2%). Graph `a` against `cos theta` for runs at several angles: the line crosses zero at `cos theta = r//R` (string under the axle), and its slope is `F//((1 + beta) m)`. Values: `g = 9.8 " m/s"^2`, `R = 10 " cm"`. The spool is lifted off the table if `F sin theta &gt; m g`.</p>
+</div></div>
+</div><!-- #spRoot -->
+<style>
+#spRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#spRoot * { box-sizing:border-box; }
+#spRoot [hidden] { display:none !important; }
+#spRoot.sp_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#spRoot.sp_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#spRoot .sp_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#spRoot .sp_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#spRoot .sp_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#spRoot .sp_header { text-align:center; }
+#spRoot .sp_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#spRoot .sp_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#spRoot .sp_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#spRoot .sp_tab { flex:1 1 90px; padding:8px 6px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; min-height:38px; }
+#spRoot .sp_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#spRoot .sp_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#spRoot .sp_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#spRoot .sp_dlabel b { color:var(--c-accent); }
+#spRoot canvas { display:block; width:100%; height:auto; }
+#spRoot #spScene { touch-action:none; cursor:grab; }
+#spRoot .sp_bbar { display:flex; flex-wrap:wrap; gap:6px 10px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#spRoot .sp_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#spRoot .sp_btn { padding:7px 11px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#spRoot .sp_btn:hover { border-color:var(--c-accent); }
+#spRoot .sp_btn:disabled { opacity:.4; cursor:not-allowed; }
+#spRoot .sp_btnon, #spRoot .sp_btn[aria-pressed="true"] { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#spRoot select, #spRoot .sp_sel { min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.8rem; }
+#spRoot .sp_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#spRoot .sp_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#spRoot .sp_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#spRoot .sp_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#spRoot .sp_ctrl { display:flex; flex-direction:column; gap:3px; }
+#spRoot .sp_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#spRoot .sp_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#spRoot .sp_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#spRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#spRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#spRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#spRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#spRoot .sp_chk { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--c-text); cursor:pointer; }
+#spRoot .sp_rrow { display:flex; justify-content:space-between; gap:6px; padding:4px 7px; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:3px; font-family:monospace; font-size:.72rem; }
+#spRoot .sp_rkey { color:var(--c-dim); }
+#spRoot .sp_rval { color:var(--c-val); font-weight:bold; text-align:right; }
+#spRoot .sp_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#spRoot .sp_eqs b { color:var(--c-val); }
+#spRoot .sp_status { padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#spRoot .sp_phys, #spRoot .sp_desc { background:#fbfbf7; color:#1d232a; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:10px 14px; font-size:.9rem; line-height:1.55; }
+#spRoot .sp_phys p, #spRoot .sp_desc p { margin:0 0 8px; }
+#spRoot .sp_physhdr { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+#spRoot .sp_physhdr b { color:#8a4a00; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+#spRoot .sp_physhdr .sp_btn { color:#1d232a; background:#eef1f4; min-height:28px; padding:4px 10px; }
+#spRoot .sp_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#spRoot .sp_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#spRoot .sp_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#spRoot .sp_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:10px; align-items:start; }
+#spRoot .sp_brow { display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; }
+#spRoot .sp_brow button { padding:5px 8px; }
+#spRoot .sp_dsb b { font-size:.78rem; }
+#spRoot .sp_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#spRoot .sp_num { width:80px; min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:3px 5px; font-size:.8rem; }
+#spRoot .sp_tbl { max-height:250px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#spRoot .sp_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.72rem; }
+#spRoot .sp_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 5px; white-space:nowrap; }
+#spRoot .sp_tbl td { text-align:right; padding:2px 5px; color:var(--c-val); border-top:1px solid var(--c-bd); white-space:nowrap; }
+#spRoot .sp_tbl button { min-height:22px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#spRoot .sp_lgr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#spRoot .sp_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#spRoot .sp_fit b { color:var(--c-val); }
+#spRoot .sp_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#spRoot .sp_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#spRoot .sp_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#spRoot .sp_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#spRoot .sp_qgrp.sp_qcur h4 { color:var(--c-accent); }
+#spRoot .sp_qgrp.sp_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#spRoot ol.sp_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#spRoot ol.sp_ql li { font-size:.86rem; line-height:1.45; }
+#spRoot ol.sp_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#spRoot ol.sp_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+#spRoot .sp_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#spRoot .sp_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#spRoot .sp_desc { width:100%; }
+#spRoot button:focus-visible, #spRoot input:focus-visible, #spRoot select:focus-visible, #spRoot summary:focus-visible, #spRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #spRoot .sp_panels, #spRoot .sp_labgrid { grid-template-columns:minmax(0,1fr); } #spRoot .sp_tab { font-size:.66rem; padding:8px 3px; } }
+@media (pointer:coarse) { #spRoot input[type=range] { height:8px; } #spRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #spRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #spRoot .sp_a11ybtn, #spRoot .sp_btn { min-height:42px; } #spRoot input[type=checkbox] { width:22px; height:22px; } }
+</style>
+<!-- ════════ SIMULATION ════════
+SI units. Spool: outer radius R = 0.1 m, axle radius r, mass m, I = beta m R^2, on a level table, g = 9.8 m/s^2. Forward (+x) = direction of the horizontal part of the pull.
+String pulled with F at angle theta above the horizontal, leaving the axle from under it (s = -1) or over it (s = +1). Clockwise spin w counts as forward.
+Rolling: a = F (cos theta + s r/R)/((1 + beta) m), f = s F r/R - beta m a, valid while |f| <= mu_s N, N = m g - F sin theta.
+Slipping (u = v - w R not 0): f = -sgn(u) mu_k N; m a = F cos theta + f; I alpha = s F r - f R; rolling resumes when u reaches 0.
+String: hand speed along the string v cos theta + s w r; free length dL/dt = s w r; work dW = F (v cos theta + s w r) dt.
+SETTINGS: the answer-box numbers for the data buttons ('001' is [AB1]); an empty string hides that button. No dollar signs or backticks in the code.
+-->
+<script>
+var spSim = (function(){
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('spRoot'), DPR = window.devicePixelRatio || 1, G = 9.8, DEG = Math.PI/180, TAU = 2*Math.PI, SC = 700;
+function hi(id){ var c = el(id), g = c.getContext('2d'), w = c.width, h = c.height; c.width = w*DPR; c.height = h*DPR; g.scale(DPR, DPR); return { c:c, g:g, W:w, H:h }; }
+var CS = hi('spScene'), CG = hi('spGraph');
+var th = { hc:false, lm:false, cb:false, nr:true }, TAB = 0;
+var P = { F:2, thd:0, rR:0.5, side:'under', m:0.5, beta:0.6, mus:0.5, muk:0.4, T:2, R:0.1, L0:0.3 };
+var U = { play:false, spd:0.5, forces:true, line:false, ds:'run', fit:false, auto:true, autoDt:0.1, pred:null, ev:{} };
+/* ══════════ helpers ══════════ */
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function f2(v, k){ k = k === undefined ? 2 : k; var x = +v; if (!isFinite(x)) return '\u2014'; if (Math.abs(x) < 0.5*Math.pow(10, -k)) x = 0; return x.toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '\u2014'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '\u00d710^').replace('+', ''); return String(+v.toPrecision(n)); }
+function fm(v, k){ if (v === null || v === undefined) return '\u2014'; if (typeof v === 'string') return v; if (!isFinite(v)) return '\u2014'; if (k === 's') return sig(v, 4); return f2(v, k); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function rnd(v, k){ return +(+v).toPrecision(k); }
+function Tx(g, t, x, y, col, al, font){ g.fillStyle = col; g.font = font || '12px Arial, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y); }
+function seg(g, x1, y1, x2, y2, col, w, dash){ g.strokeStyle = col; g.lineWidth = w || 1.5; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arrow(g, x, y, dx, dy, col, w, label, lpos){ var L = Math.hypot(dx, dy); if (L < 2){ g.fillStyle = col; g.beginPath(); g.arc(x, y, 3.5, 0, TAU); g.fill(); if (label) Tx(g, label, x + 6, y - 10, col, 'left', 'bold 11px Arial'); return; }
+  seg(g, x, y, x + dx, y + dy, col, w || 3); var a = Math.atan2(dy, dx), h = 10; g.fillStyle = col; g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx - h*Math.cos(a - 0.4), y + dy - h*Math.sin(a - 0.4)); g.lineTo(x + dx - h*Math.cos(a + 0.4), y + dy - h*Math.sin(a + 0.4)); g.fill();
+  if (label) Tx(g, label, x + dx + (dx >= 0 ? 6 : -6), y + dy + (lpos || 0), col, dx >= 0 ? 'left' : 'right', 'bold 11px Arial'); }
+function rrow(k, v){ return '<div class="' + cls('sp_rrow') + '"><span class="' + cls('sp_rkey') + '">' + k + '</span><span class="' + cls('sp_rval') + '">' + v + '</span></div>'; }
+function say(m){ if (th.nr && m) el('spNar').textContent = m; }
+function pal(){ var p = { bg:'#f4f7fa', text:'#1d2a36', dim:'#5b6876', grid:'rgba(0,0,0,0.1)', ground:'#d8c39b', ground2:'#8a6a3a', tr:'#1f5fd6', rot:'#e07a10', res:'#1d2a36', fr:'#c0392b', N:'#12805a', W:'#6d3fb0', F:'#1f5fd6', wood:'#e2b878', wood2:'#7a4e22', thread:'#c2185b', hand:'#e8b48a', slip:'#c2185b', ok:'#12805a', line:'#7d3cc8', heat:'#c0392b', bad:'#c0392b' };
+  if (th.cb){ p.F = '#0072b2'; p.tr = '#0072b2'; p.rot = '#e69f00'; p.fr = '#d55e00'; p.N = '#009e73'; p.W = '#cc79a7'; p.thread = '#cc79a7'; p.slip = '#cc79a7'; p.line = '#56b4e9'; p.heat = '#d55e00'; p.bad = '#d55e00'; p.ok = '#009e73'; }
+  if (th.hc){ p.bg = '#000'; p.text = '#fff'; p.dim = '#ddd'; p.grid = 'rgba(255,255,255,0.25)'; p.ground = '#333'; p.ground2 = '#aaa'; p.F = '#55aaff'; p.tr = '#55aaff'; p.rot = '#ffaa00'; p.res = '#fff'; p.fr = '#ff5555'; p.N = '#00ff88'; p.W = '#ff66ff'; p.wood = '#aa7722'; p.wood2 = '#ffcc66'; p.thread = '#ff66ff'; p.slip = '#ff66ff'; p.line = '#ffff00'; p.ok = '#00ff88'; p.heat = '#ff5555'; p.bad = '#ff5555'; }
+  return p; }
+/* ══════════ physics ══════════ */
+function sg(){ return P.side === 'under' ? -1 : 1; }
+function rr(){ return P.rR*P.R; }
+function Iof(){ return P.beta*P.m*P.R*P.R; }
+function thr(){ return P.thd*DEG; }
+function NofT(t){ return P.m*G - P.F*Math.sin(t); }
+function aRollT(t, s){ s = s === undefined ? sg() : s; return P.F*(Math.cos(t) + s*P.rR)/(P.m*(1 + P.beta)); }
+function fReqT(t, s){ s = s === undefined ? sg() : s; return s*P.F*P.rR - P.beta*P.m*aRollT(t, s); }
+function rollsAt(t){ var N = NofT(t); return N > 0 && Math.abs(fReqT(t)) <= P.mus*N + 1e-12; }
+function thc(){ return P.side === 'under' ? Math.acos(P.rR)/DEG : null; }
+function tauP(){ return P.F*(P.R*Math.cos(thr()) + sg()*rr()); }
+function handX(s){ return s.x - sg()*rr()*Math.sin(thr()) + s.L*Math.cos(thr()); }
+var S;
+function fresh(){ var s = { t:0, x:0, v:0, w:0, phi:0, rolling:true, fdir:0, L:P.L0, W:0, heat:0, f:0, N:NofT(thr()), a:0, al:0, done:false, lifted:false, started:false, hist:[], cam:0, nextRec:0, why:'', slipEver:false, pred:null };
+  s.xh0 = handX(s); s.hist.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); return s; }
+function KEt(s){ return 0.5*P.m*s.v*s.v; } function KEr(s){ return 0.5*Iof()*s.w*s.w; }
+function pushHist(){ var s = S; s.hist.push([s.t, s.x, handX(s) - s.xh0, s.v, s.w*P.R, s.f, s.W, KEt(s), KEr(s), s.heat, s.rolling ? 0 : 1]); }
+function step(h){ var s = S, c = Math.cos(thr()), sn = Math.sin(thr()), m = P.m, R = P.R, r = rr(), I = Iof(), sgn = sg(), F = P.F, N = m*G - F*sn, a, al, f;
+  if (N <= 0){ s.N = 0; s.lifted = true; endRun('lift'); return; }
+  s.N = N;
+  if (s.rolling){ var ar = F*(c + sgn*P.rR)/(m*(1 + P.beta)), fr = sgn*F*P.rR - P.beta*m*ar;
+    if (Math.abs(fr) <= P.mus*N + 1e-12){ a = ar; al = ar/R; f = fr; }
+    else { s.rolling = false; s.slipEver = true; var du = F*c/m - sgn*F*r*R/I; s.fdir = du > 0 ? -1 : 1;
+      if (!U.ev.slip){ U.ev.slip = 1; say('Slipping! Rolling would need ' + f2(Math.abs(fr), 2) + ' N of friction, but static friction can give at most \u03bc\u209bN = ' + f2(P.mus*N, 2) + ' N. The contact point slides, and kinetic friction \u03bc\u2096N = ' + f2(P.muk*N, 2) + ' N opposes the sliding.'); } } }
+  var v1 = s.v, w1 = s.w, v2, w2, slipping = !s.rolling;
+  if (s.rolling){ v2 = v1 + a*h; w2 = v2/R; }
+  else { var u = v1 - w1*R; f = Math.abs(u) > 1e-9 ? -Math.sign(u)*P.muk*N : s.fdir*P.muk*N; a = (F*c + f)/m; al = (sgn*F*r - f*R)/I;
+    v2 = v1 + a*h; w2 = w1 + al*h; var u2 = v2 - w2*R;
+    if (Math.abs(u) > 1e-9 && u*u2 <= 0){ var q = u/(u - u2); v2 = v1 + a*h*q; w2 = v2/R; s.rolling = true; say('The slipping stops: v = \u03c9R again, and the spool rolls. Static friction takes over.'); } }
+  var vm = 0.5*(v1 + v2), wm = 0.5*(w1 + w2);
+  if (slipping) s.heat += Math.abs(f*(vm - wm*R))*h;
+  s.W += F*(c*vm + sgn*r*wm)*h; s.x += vm*h; s.phi += wm*h; s.L += sgn*r*wm*h;
+  s.v = v2; s.w = w2; s.t += h; s.a = a; s.al = al; s.f = f; }
+var RECD = false;
+function advance(T){ var n = Math.max(1, Math.ceil(T/0.0005)), h = T/n, i;
+  for (i=0; i<n; i++){ if (S.done) return;
+    if (U.auto && S.t + 1e-9 >= S.nextRec && RUN.length < 3000){ RUN.push(record()); S.nextRec += U.autoDt; RECD = true; }
+    step(h); if (S.done) return;
+    if (S.t - S.hist[S.hist.length - 1][0] >= 0.01) pushHist();
+    if (S.t >= P.T - 1e-9){ pushHist(); if (U.auto && S.t + 1e-6 >= S.nextRec){ RUN.push(record()); RECD = true; } endRun('time'); return; }
+    if (S.L <= 0.02){ pushHist(); endRun('wound'); return; }
+    if (Math.abs(S.x) > 8){ pushHist(); endRun('far'); return; } } }
+function start(){ if (S.done) reset(); if (S.started) return true; S.started = true; S.pred = U.pred; U.ev = {};
+  if (U.auto){ RUN = []; labRender(); }
+  if (NofT(thr()) <= 0){ S.lifted = true; endRun('lift'); return false; }
+  say(S.pred ? 'You predicted that the spool will ' + PREDTXT[S.pred] + '. Watch\u2026' : 'Running. (Next time, make a prediction first!)'); syncBtns(); return true; }
+var PREDTXT = { toward:'roll toward the pull', away:'roll away from the pull', stays:'not move' };
+var DIRTXT = { toward:'moved toward the pull', away:'moved away from the pull', stays:'did not move' };
+function endRun(why){ var s = S; if (s.done) return; s.done = true; s.why = why; setPlay(false);
+  if (why === 'lift'){ say('The upward part of the pull, F sin \u03b8 = ' + f2(P.F*Math.sin(thr()), 2) + ' N, is at least the weight mg = ' + f2(P.m*G, 2) + ' N: the spool is lifted off the table and cannot roll. Reduce F or the angle, then press Start again.'); U.pred = null; syncBtns(); return; }
+  var dir = s.x > 0.002 ? 'toward' : s.x < -0.002 ? 'away' : 'stays', aAvg = s.t > 0 ? s.v/s.t : 0, c = Math.cos(thr());
+  var r = { n:SUM.length + 1, th:+f2(P.thd, 1), cos:rnd(c, 4), F:P.F, rR:P.rR, side:P.side, m:P.m, beta:P.beta, mus:P.mus, a:rnd(aAvg*(1 + 0.02*gauss()) + 0.003*gauss(), 3), dir:dir, f:rnd(s.f*(1 + 0.03*gauss()) + 0.002*gauss(), 3), N:rnd(s.N, 3), slip:s.slipEver ? 'yes' : 'no', W:rnd(s.W*(1 + 0.02*gauss()), 3), KE:rnd((KEt(s) + KEr(s))*(1 + 0.02*gauss()), 3), pred:s.pred || '\u2014' };
+  SUM.push(r); labRender(); save();
+  var msg = 'Run ' + r.n + (why === 'wound' ? ': the spool wound itself up the string to your hand. ' : why === 'far' ? ': the spool went far. ' : ' finished after ' + f2(s.t, 1) + ' s. ') + 'The spool ' + DIRTXT[dir] + (s.slipEver ? ' (and it slipped)' : '') + '.';
+  if (s.pred) msg += s.pred === dir ? ' Your prediction was right!' : ' You predicted that it would ' + PREDTXT[s.pred] + ': not this time. Tab 2 shows why.';
+  msg += ' A summary row was added to data set 2.'; say(msg); U.pred = null; syncBtns(); }
+function reset(){ S = fresh(); U.ev = {}; setPlay(false); syncBtns(); }
+/* ══════════ scene ══════════ */
+var LASTC = { cx:250, cy:200 };
+function spool(g, cx, cy, Rp, rp, phi, p){
+  g.save(); var gr = g.createRadialGradient(cx - Rp*0.3, cy - Rp*0.3, Rp*0.1, cx, cy, Rp); gr.addColorStop(0, '#f6dcae'); gr.addColorStop(1, p.wood);
+  g.globalAlpha = 0.55; g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, Rp, 0, TAU); g.fill(); g.globalAlpha = 1; g.strokeStyle = p.wood2; g.lineWidth = 2.5; g.stroke();
+  g.globalAlpha = 0.85; g.fillStyle = p.thread; g.beginPath(); g.arc(cx, cy, rp, 0, TAU); g.fill(); g.globalAlpha = 1; g.strokeStyle = p.wood2; g.lineWidth = 1.5; g.stroke();
+  for (var i=1; i<4; i++){ g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, rp*i/4, 0, TAU); g.stroke(); }
+  for (var k=0; k<4; k++){ var a = phi + k*Math.PI/2; seg(g, cx + (rp + 3)*Math.cos(a), cy + (rp + 3)*Math.sin(a), cx + (Rp - 4)*Math.cos(a), cy + (Rp - 4)*Math.sin(a), p.wood2, 2); }
+  g.fillStyle = th.hc ? '#fff' : '#1d2a36'; g.beginPath(); g.arc(cx + 0.86*Rp*Math.cos(phi - Math.PI/2), cy + 0.86*Rp*Math.sin(phi - Math.PI/2), 4.5, 0, TAU); g.fill();
+  g.fillStyle = p.wood2; g.beginPath(); g.arc(cx, cy, 3, 0, TAU); g.fill(); g.restore(); }
+function hand(g, x, y, p){ g.fillStyle = p.hand; g.strokeStyle = '#7a4e22'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 11, 0, TAU); g.fill(); g.stroke();
+  for (var i=-1; i<=1; i++){ g.beginPath(); g.moveTo(x - 6, y + i*4); g.lineTo(x + 6, y + i*4); g.strokeStyle = 'rgba(120,70,30,0.6)'; g.lineWidth = 1; g.stroke(); }
+  Tx(g, 'hand', x, y - 19, p.text, 'center', 'bold 11px Arial'); }
+function drawScene(){
+  var g = CS.g, W = CS.W, H = CS.H, p = pal(), s = S, gy = H - 62, Rp = P.R*SC, rp = rr()*SC, t = thr(), c = Math.cos(t), sn = Math.sin(t), sgn = sg();
+  var cx = 250 + s.x*SC - s.cam; if (cx > 420){ s.cam += cx - 420; cx = 420; } if (cx < 150){ s.cam -= 150 - cx; cx = 150; }
+  var cy = gy - Rp; LASTC = { cx:cx, cy:cy };
+  g.fillStyle = p.bg; g.fillRect(0, 0, W, H); g.fillStyle = p.ground; g.fillRect(0, gy, W, H - gy); seg(g, 0, gy, W, gy, p.ground2, 2);
+  var k0 = Math.ceil((s.cam - 250)/SC*10); for (var k=k0; 250 + k/10*SC - s.cam < W; k++){ var xs = 250 + k/10*SC - s.cam; seg(g, xs, gy, xs, gy + 6, p.text, 1); Tx(g, f2(k/10, 1) + ' m', xs, gy + 16, p.text, 'center', '10px Arial'); }
+  var x0 = 250 - s.cam; if (x0 > -5 && x0 < W + 5){ seg(g, x0, gy - 2*Rp - 18, x0, gy, p.dim, 1, [3, 3]); Tx(g, 'start', x0, gy - 2*Rp - 26, p.dim, 'center', '10px Arial'); }
+  /* the string and the hand */
+  var px = cx - sgn*rp*sn, py = cy - sgn*rp*c, Lp = s.L*SC, hx = px + Lp*c, hy = py - Lp*sn;
+  if (TAB === 1 || U.line){ var ux = c, uy = -sn; seg(g, px - 1400*ux, py - 1400*uy, px + 1400*ux, py + 1400*uy, p.line, 1.5, [7, 5]); }
+  spool(g, cx, cy, Rp, rp, s.phi, p);
+  g.strokeStyle = p.thread; g.lineWidth = 2.6; g.beginPath(); g.moveTo(px, py); g.lineTo(hx, hy); g.stroke();
+  var inView = hx > 0 && hx < W && hy > 0 && hy < gy;
+  if (inView) hand(g, hx, hy, p); else { var ex = clamp(hx, 14, W - 14), ey = clamp(hy, 14, gy - 14); g.fillStyle = p.thread; g.beginPath(); g.arc(ex, ey, 5, 0, TAU); g.fill(); Tx(g, 'the hand is off screen', ex + (ex > W/2 ? -10 : 10), ey + 14, p.dim, ex > W/2 ? 'right' : 'left', '10px Arial'); }
+  /* angle marker */
+  seg(g, px, py, px + 56, py, p.dim, 1, [3, 3]); if (P.thd > 0.5){ g.strokeStyle = p.dim; g.lineWidth = 1.2; g.beginPath(); g.arc(px, py, 38, -t, 0); g.stroke(); }
+  Tx(g, '\u03b8 = ' + f2(P.thd, 0) + '\u00b0', px + 44, py + (P.thd > 8 ? -14 : 12), p.text, 'left', 'bold 11px Arial');
+  /* tab overlays */
+  if (TAB === 1 || U.line) overlayTorque(g, p, cx, cy, gy, px, py, c, sn, sgn, Rp);
+  if (TAB === 2) overlayFriction(g, p, cx, gy, W);
+  if (TAB === 3) overlayString(g, p, cx, cy, Rp, px, py, hx, hy, c, sn, sgn, inView);
+  /* forces */
+  if (U.forces){ var mg = P.m*G, N = s.started ? s.N : Math.max(0, NofT(t)), kf = 70/Math.max(mg, P.F, 0.01), Lf = function(v){ return Math.min(120, v*kf); };
+    arrow(g, cx - 9, cy, 0, Lf(mg), p.W, 3, 'mg', 0);
+    if (N > 0) arrow(g, cx + 9, gy, 0, -Lf(N), p.N, 3, 'N', 0);
+    if (P.F > 0) arrow(g, px, py, Lf(P.F)*c, -Lf(P.F)*sn, p.F, 3.5, 'F', 0);
+    var fv = s.started ? s.f : (TAB >= 1 && rollsAt(t) ? fReqT(t) : 0);
+    if (Math.abs(fv) > 1e-3) arrow(g, cx, gy + 3, Math.max(8, Lf(Math.abs(fv)))*Math.sign(fv), 0, p.fr, 4, (s.started && !s.rolling ? 'kinetic' : 'static') + ' friction f', 26); }
+  if (TAB === 0) overlayState(g, p);
+  el('spHint').textContent = 't = ' + f2(s.t, 2) + ' s \u00b7 drag the hand to change the angle'; }
+function stateTxt(){ var s = S; if (s.lifted) return ['lifted off the table', p0().bad];
+  if (!s.started) return ['make a prediction, then press Run', p0().dim];
+  if (!s.rolling) return ['slipping: ' + (s.v >= 0 ? 'sliding toward the pull' : 'sliding away from the pull'), p0().bad];
+  if (Math.abs(s.v) < 1e-4 && Math.abs(s.a) < 1e-6) return ['at rest: it does not roll', p0().ok];
+  return [(s.v > 0 || (Math.abs(s.v) < 1e-4 && s.a > 0)) ? 'rolling toward the pull' : 'rolling away from the pull', p0().ok]; }
+function p0(){ return pal(); }
+function overlayState(g, p){ var st = stateTxt(); g.fillStyle = th.hc ? 'rgba(0,0,0,0.75)' : 'rgba(255,255,255,0.85)'; g.fillRect(8, 8, 330, 30); g.fillStyle = st[1]; g.fillRect(8, 8, 5, 30); Tx(g, st[0], 20, 23, st[1], 'left', 'bold 13px Arial');
+  if (S.pred && !S.done) Tx(g, 'your prediction: ' + PREDTXT[S.pred], 20, 50, p.dim, 'left', '11px Arial'); else if (!S.started && U.pred) Tx(g, 'your prediction: ' + PREDTXT[U.pred], 20, 50, p.dim, 'left', '11px Arial'); }
+function overlayTorque(g, p, cx, cy, gy, px, py, c, sn, sgn, Rp){ var ux = c, uy = -sn, qx = cx, qy = gy, d = (qx - px)*ux + (qy - py)*uy, fx = px + d*ux, fy = py + d*uy, tq = tauP(), lever = Math.abs(P.R*c + sgn*rr());
+  if (sgn < 0){ var tc = Math.acos(P.rR); seg(g, qx - 60*Math.cos(tc), qy + 60*Math.sin(tc), qx + 330*Math.cos(tc), qy - 330*Math.sin(tc), p.dim, 1, [2, 4]); Tx(g, 'dotted grey line: a pull at \u03b8c = ' + f2(thc(), 1) + '\u00b0 would pass through P', 10, 72, p.dim, 'left', '11px Arial'); }
+  if (lever*SC > 2) seg(g, qx, qy, fx, fy, p.line, 3); g.fillStyle = p.line; g.beginPath(); g.arc(qx, qy, 5, 0, TAU); g.fill();
+  Tx(g, 'P', qx - 10, qy - 12, p.line, 'right', 'bold 13px Arial');
+  Tx(g, 'lever arm about P: ' + f2(lever*100, 1) + ' cm', 10, 18, p.line, 'left', 'bold 12px Arial');
+  Tx(g, 'line of action of F: ' + (Math.abs(tq) < 1e-6 ? 'passes through P' : (tq > 0 ? 'passes above P' : 'passes below P')), 10, 36, p.line, 'left', 'bold 12px Arial');
+  var col = Math.abs(tq) < 1e-6 ? p.dim : (tq > 0 ? p.ok : p.bad), txt = Math.abs(tq) < 1e-6 ? 'torque about P = 0: no rolling' : (tq > 0 ? 'torque about P: clockwise \u2192 rolls toward the pull' : 'torque about P: counter-clockwise \u2192 rolls away');
+  Tx(g, txt, 10, 54, col, 'left', 'bold 12px Arial');
+  if (Math.abs(tq) > 1e-6){ var r2 = 30, a0 = tq > 0 ? -2.6 : -0.55, a1 = tq > 0 ? -0.55 : -2.6; g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); g.arc(qx, qy, r2, Math.min(a0, a1), Math.max(a0, a1)); g.stroke();
+    var ex = qx + r2*Math.cos(a1), ey = qy + r2*Math.sin(a1), ta = a1 + (tq > 0 ? Math.PI/2 : -Math.PI/2); g.fillStyle = col; g.beginPath(); g.moveTo(ex + 8*Math.cos(ta), ey + 8*Math.sin(ta)); g.lineTo(ex - 6*Math.cos(ta - 1.3), ey - 6*Math.sin(ta - 1.3)); g.lineTo(ex - 6*Math.cos(ta + 1.3), ey - 6*Math.sin(ta + 1.3)); g.fill(); } }
+function overlayFriction(g, p, cx, gy, W){ var s = S, t = thr(), N = s.started ? s.N : Math.max(0, NofT(t)), need = Math.abs(fReqT(t)), fmax = P.mus*N, fk = P.muk*N, top = Math.max(need, fmax, 0.01)*1.15, bx = W - 300, bw = 190, k = bw/top;
+  g.fillStyle = th.hc ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.9)'; g.fillRect(bx - 10, 6, 300, 92); g.strokeStyle = p.grid; g.strokeRect(bx - 10, 6, 300, 92);
+  Tx(g, 'friction needed to roll vs. friction available', bx, 18, p.text, 'left', 'bold 11px Arial');
+  g.fillStyle = p.fr; g.fillRect(bx, 30, need*k, 14); Tx(g, 'needed ' + f2(need, 2) + ' N', bx + need*k + 5, 37, p.fr, 'left', '10px Arial');
+  g.fillStyle = p.N; g.fillRect(bx, 50, fmax*k, 14); Tx(g, 'max static \u03bc\u209bN ' + f2(fmax, 2) + ' N', bx + fmax*k + 5, 57, p.N, 'left', '10px Arial');
+  seg(g, bx + fk*k, 48, bx + fk*k, 66, p.text, 1.5, [2, 2]); Tx(g, '\u03bc\u2096N', bx + fk*k, 72, p.text, 'center', '9px Arial');
+  var ok = NofT(t) > 0 && need <= fmax + 1e-12; Tx(g, NofT(t) <= 0 ? 'lifted off: no friction at all' : ok ? 'enough: it can roll without slipping' : 'not enough: it must slip', bx, 88, ok ? p.ok : p.bad, 'left', 'bold 11px Arial');
+  var u = s.v - s.w*P.R; if (s.started){ arrow(g, cx, gy + 46, clamp(u*60, -180, 180), 0, p.slip, 2.5); Tx(g, 'slip of P: ' + f2(u, 2) + ' m/s', u >= 0 ? cx - 10 : cx + 10, gy + 46, p.slip, u >= 0 ? 'right' : 'left', 'bold 11px Arial'); } }
+function overlayString(g, p, cx, cy, Rp, px, py, hx, hy, c, sn, sgn, inView){ var s = S, kv = 45, vh = s.v*c + sgn*s.w*rr(), dL = sgn*s.w*rr();
+  arrow(g, cx, cy - Rp - 26, clamp(s.v*kv, -300, 300), 0, p.tr, 3, 'centre v = ' + f2(s.v, 2) + ' m/s', 0);
+  if (inView) arrow(g, hx, hy, clamp(vh*kv, -200, 200)*c, -clamp(vh*kv, -200, 200)*sn, p.rot, 3, 'hand ' + f2(vh, 2) + ' m/s', 14);
+  var mx = (px + Math.min(hx, 760))/2, my = (py + Math.max(hy, 10))/2;
+  Tx(g, 'free string L = ' + f2(s.L*100, 1) + ' cm', 10, 18, p.thread, 'left', 'bold 12px Arial');
+  Tx(g, !s.started ? 'press Run' : Math.abs(dL) < 1e-5 ? 'string neither winds nor unwinds' : dL < 0 ? 'the string is winding up on the axle' : 'the string is unwinding from the axle', 10, 36, p.thread, 'left', 'bold 12px Arial');
+  Tx(g, 'work by the pull W = ' + f2(s.W, 3) + ' J', 10, 54, p.F, 'left', 'bold 12px Arial'); }
+/* ══════════ graphs ══════════ */
+function nice(span){ var e = Math.pow(10, Math.floor(Math.log(span/5)/Math.LN10)), m = span/5/e; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10)*e; }
+function plotT(series, ylab){ var g = CG.g, W = CG.W, H = CG.H, p = pal(), X0 = 58, X1 = W - 150, Y0 = H - 32, Y1 = 14, tmax = P.T, hs = S.hist, ymin = 0, ymax = 0, i;
+  hs.forEach(function(h){ series.forEach(function(q){ var v = q[0](h); if (isFinite(v)){ ymin = Math.min(ymin, v); ymax = Math.max(ymax, v); } }); });
+  if (ymax - ymin < 1e-6){ ymax = 1; ymin = -1; } var pad = (ymax - ymin)*0.08; ymax += pad; ymin -= ymin < 0 ? pad : 0;
+  function X(t){ return X0 + t/tmax*(X1 - X0); } function Y(v){ return Y0 - (v - ymin)/(ymax - ymin)*(Y0 - Y1); }
+  g.fillStyle = th.hc ? '#000' : '#fff'; g.fillRect(0, 0, W, H);
+  for (i=1; i<hs.length; i++) if (hs[i][10]){ g.fillStyle = 'rgba(192,57,43,0.12)'; g.fillRect(X(hs[i - 1][0]), Y1, Math.max(1, X(hs[i][0]) - X(hs[i - 1][0]) + 0.5), Y0 - Y1); }
+  var ts = nice(tmax); for (var t=0; t<=tmax + 1e-9; t+=ts){ seg(g, X(t), Y0, X(t), Y1, p.grid, 1); Tx(g, sig(+t.toFixed(6), 3), X(t), Y0 + 11, p.dim, 'center', '10px Arial'); }
+  var ys = nice(ymax - ymin); for (var v=Math.ceil(ymin/ys)*ys; v<=ymax + 1e-12; v+=ys){ seg(g, X0, Y(v), X1, Y(v), p.grid, 1); Tx(g, sig(+v.toFixed(8), 3), X0 - 5, Y(v), p.dim, 'right', '10px Arial'); }
+  seg(g, X0, Y(0), X1, Y(0), p.text, 1); seg(g, X0, Y0, X0, Y1, p.text, 1);
+  series.forEach(function(q, k){ g.strokeStyle = q[1]; g.lineWidth = q[3] ? 1.6 : 2.4; g.setLineDash(q[3] ? [5, 4] : []); g.beginPath(); hs.forEach(function(h, j){ var x = X(h[0]), y = Y(q[0](h)); if (j) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); g.setLineDash([]);
+    seg(g, X1 + 10, Y1 + 8 + k*18, X1 + 26, Y1 + 8 + k*18, q[1], 2.4, q[3] ? [4, 3] : []); Tx(g, q[2], X1 + 30, Y1 + 8 + k*18, q[1], 'left', 'bold 10px Arial'); });
+  if (hs.some(function(h){ return h[10]; })){ var ly = Y1 + 8 + series.length*18; g.fillStyle = 'rgba(192,57,43,0.25)'; g.fillRect(X1 + 10, ly - 5, 16, 10); Tx(g, 'slipping', X1 + 30, ly, p.bad, 'left', 'bold 10px Arial'); }
+  Tx(g, 'time (s)', (X0 + X1)/2, H - 8, p.text, 'center', '11px Arial'); g.save(); g.translate(13, (Y0 + Y1)/2); g.rotate(-Math.PI/2); Tx(g, ylab, 0, 0, p.text, 'center', '11px Arial'); g.restore();
+  if (!S.started) Tx(g, 'Press Run: the graph fills in during the run.', (X0 + X1)/2, (Y0 + Y1)/2 - 20, p.dim, 'center', '13px Arial'); }
+function graphA(){ var g = CG.g, W = CG.W, H = CG.H, p = pal(), X0 = 58, X1 = W - 200, Y0 = H - 32, Y1 = 14, i;
+  var am = P.F*(1 + P.rR)/(P.m*(1 + P.beta))*1.1 + 0.05, ymin = -am, ymax = am;
+  function X(d){ return X0 + d/90*(X1 - X0); } function Y(v){ return Y0 - (v - ymin)/(ymax - ymin)*(Y0 - Y1); }
+  g.fillStyle = th.hc ? '#000' : '#fff'; g.fillRect(0, 0, W, H);
+  for (var d=0; d<=90; d+=15){ seg(g, X(d), Y0, X(d), Y1, p.grid, 1); Tx(g, d + '\u00b0', X(d), Y0 + 11, p.dim, 'center', '10px Arial'); }
+  var ys = nice(ymax - ymin); for (var v=Math.ceil(ymin/ys)*ys; v<=ymax + 1e-12; v+=ys){ seg(g, X0, Y(v), X1, Y(v), p.grid, 1); Tx(g, sig(+v.toFixed(8), 3), X0 - 5, Y(v), p.dim, 'right', '10px Arial'); }
+  seg(g, X0, Y(0), X1, Y(0), p.text, 1.2); seg(g, X0, Y0, X0, Y1, p.text, 1);
+  Tx(g, 'rolls toward the pull', X0 + 6, Y1 + 8, p.ok, 'left', 'bold 10px Arial'); Tx(g, 'rolls away from the pull', X0 + 6, Y0 - 8, p.bad, 'left', 'bold 10px Arial');
+  [-1, 1].forEach(function(s2){ var cur = s2 === sg(), prev = null; for (i=0; i<=180; i++){ var dd = i/2, t = dd*DEG, N = NofT(t); if (N <= 0){ prev = null; continue; }
+      var a = aRollT(t, s2), f = fReqT(t, s2), slips = Math.abs(f) > P.mus*N, pt = [X(dd), Y(a), slips];
+      if (prev){ g.globalAlpha = cur ? 1 : 0.35; seg(g, prev[0], prev[1], pt[0], pt[1], slips ? p.bad : (s2 < 0 ? p.F : p.rot), cur ? 2.8 : 1.6, slips ? [5, 4] : []); g.globalAlpha = 1; } prev = pt; } });
+  var tl = Math.asin(Math.min(1, P.m*G/Math.max(P.F, 1e-9)))/DEG; if (P.F > P.m*G*0.999 && tl < 90){ g.fillStyle = 'rgba(120,120,120,0.18)'; g.fillRect(X(tl), Y1, X1 - X(tl), Y0 - Y1); Tx(g, 'lifted off', (X(tl) + X1)/2, Y1 + 24, p.dim, 'center', 'bold 10px Arial'); }
+  if (sg() < 0){ var tc = thc(); seg(g, X(tc), Y0, X(tc), Y1, p.line, 1.5, [4, 3]); Tx(g, '\u03b8c = ' + f2(tc, 1) + '\u00b0', X(tc) + 4, Y(0) - 10, p.line, 'left', 'bold 11px Arial'); }
+  var t0 = thr(); if (NofT(t0) > 0){ var a0 = aRollT(t0); g.fillStyle = p.text; g.beginPath(); g.arc(X(P.thd), Y(a0), 5.5, 0, TAU); g.fill(); g.strokeStyle = th.hc ? '#000' : '#fff'; g.lineWidth = 1.5; g.stroke(); Tx(g, 'now: ' + f2(a0, 2) + ' m/s\u00b2', X(P.thd) + 9, Y(a0) - 10, p.text, 'left', 'bold 11px Arial'); }
+  var lx = X1 + 12; seg(g, lx, Y1 + 8, lx + 18, Y1 + 8, p.F, 2.8); Tx(g, 'string under the axle', lx + 22, Y1 + 8, p.F, 'left', 'bold 10px Arial');
+  seg(g, lx, Y1 + 26, lx + 18, Y1 + 26, p.rot, 2.8); Tx(g, 'string over the axle', lx + 22, Y1 + 26, p.rot, 'left', 'bold 10px Arial');
+  seg(g, lx, Y1 + 44, lx + 18, Y1 + 44, p.bad, 2.4, [5, 4]); Tx(g, 'needs more friction than', lx + 22, Y1 + 44, p.bad, 'left', '10px Arial'); Tx(g, '\u03bc\u209bN: it slips', lx + 22, Y1 + 57, p.bad, 'left', '10px Arial');
+  Tx(g, '(faint: the other string side)', lx, Y1 + 78, p.dim, 'left', '10px Arial');
+  Tx(g, 'angle of the pull \u03b8', (X0 + X1)/2, H - 8, p.text, 'center', '11px Arial'); g.save(); g.translate(13, (Y0 + Y1)/2); g.rotate(-Math.PI/2); Tx(g, 'a if it rolls (m/s\u00b2)', 0, 0, p.text, 'center', '11px Arial'); g.restore(); }
+/* ══════════ readout, equations, status ══════════ */
+var lastStatus = '';
+function setStatus(h){ if (h !== lastStatus){ lastStatus = h; el('spStatus').innerHTML = h; } }
+function sideTxt(){ return P.side === 'under' ? 'under the axle' : 'over the axle'; }
+function info(){ var s = S, t = thr(), c = Math.cos(t), sgn = sg(), N = s.started ? s.N : NofT(t), rd = '', eq = '', st = '', p = pal(), pm = sgn < 0 ? '\u2212' : '+';
+  if (TAB === 0){ rd = rrow('angle of the pull \u03b8', f2(P.thd, 1) + '\u00b0') + rrow('pull F, string ' + sideTxt(), f2(P.F, 2) + ' N') + rrow('velocity of the centre v', f2(s.v, 3) + ' m/s') + rrow('rim speed \u03c9R', f2(s.w*P.R, 3) + ' m/s') + rrow('displacement of the centre', f2(s.x*100, 1) + ' cm') + rrow('displacement of the hand (horizontal)', f2((handX(s) - s.xh0)*100, 1) + ' cm') + rrow('motion', stateTxt()[0]);
+    eq = 'The pull has a forward part \u2014 so the spool should always go forward? Not so. Rolling depends on the <b>torque</b> of the pull as well as on its forward part. Predict, run, and then use tab 2 to explain the result.';
+    st = !s.started ? '<b>Predict first:</b> with the string leaving ' + sideTxt() + ' and pulled at ' + f2(P.thd, 0) + '\u00b0 above the horizontal, which way will the spool roll? Choose above, then press Run. You can drag the hand to change the angle.' : s.lifted ? 'The pull lifts the spool off the table.' : 'The spool is ' + stateTxt()[0] + '. ' + (s.x < -0.002 ? 'Notice that the hand still moves forward while the spool moves backward: the string unwinds.' : s.x > 0.002 ? 'The spool moves toward the hand, and the string winds up on the axle.' : ''); }
+  if (TAB === 1){ var tq = tauP(), IP = (1 + P.beta)*P.m*P.R*P.R, tc = thc();
+    rd = rrow('torque about P, \u03c4\u209a = F(R cos\u03b8 ' + pm + ' r)', f2(tq, 4) + ' N\u00b7m') + rrow('lever arm |R cos\u03b8 ' + pm + ' r|', f2(Math.abs(P.R*c + sgn*rr())*100, 2) + ' cm') + rrow('I\u209a = I + mR\u00b2 = (1 + \u03b2)mR\u00b2', f2(IP*1000, 3) + ' g\u00b7m\u00b2') + rrow('\u03b1 = \u03c4\u209a/I\u209a (clockwise +)', f2(tq/IP, 2) + ' rad/s\u00b2') + rrow('a = \u03b1R, if it rolls', f2(aRollT(t), 3) + ' m/s\u00b2') + rrow('critical angle cos\u03b8c = r/R', tc === null ? 'none (string over the axle)' : f2(tc, 1) + '\u00b0');
+    eq = 'Take torques about the contact point P: the normal force and friction act at P, so their torques are zero. Only the pull is left: <b>\u03c4\u209a = F(R cos\u03b8 ' + pm + ' r)</b> and <b>a = F(cos\u03b8 ' + pm + ' r/R)/((1 + \u03b2)m)</b>.' + (sgn < 0 ? ' It changes sign at <b>cos\u03b8c = r/R</b>, where the line of action passes through P.' : ' With the string over the axle it is never negative.');
+    st = Math.abs(tq) < 1e-9 ? 'The line of action of the pull passes <b>through</b> the contact point: no torque about P, so the spool cannot start rolling.' : tq > 0 ? 'The line of action passes <b>above</b> the contact point: the pull turns the spool clockwise about P, so it rolls <b>toward</b> the pull.' : 'The line of action passes <b>below</b> the contact point: the pull turns the spool counter-clockwise about P, so it rolls <b>away</b> from the pull, even though the pull has a forward part.'; }
+  if (TAB === 2){ var need = fReqT(t), u = s.v - s.w*P.R;
+    rd = rrow('normal force N = mg \u2212 F sin\u03b8', f2(N, 3) + ' N') + rrow('friction needed to roll f = ' + (sgn < 0 ? '\u2212' : '') + 'Fr/R \u2212 \u03b2ma', f2(need, 3) + ' N (' + (need < 0 ? 'backward' : 'forward') + ')') + rrow('maximum static friction \u03bc\u209bN', f2(P.mus*Math.max(N, 0), 3) + ' N') + rrow('kinetic friction \u03bc\u2096N', f2(P.muk*Math.max(N, 0), 3) + ' N') + rrow('friction now', s.started ? f2(s.f, 3) + ' N (' + (s.rolling ? 'static' : 'kinetic') + ')' : '\u2014') + rrow('slip of the contact point v \u2212 \u03c9R', f2(u, 3) + ' m/s');
+    eq = '<b>ma = F cos\u03b8 + f</b> and <b>I\u03b1 = ' + (sgn < 0 ? '\u2212' : '+') + 'Fr \u2212 fR</b> (clockwise +). Rolling needs a = \u03b1R, so <b>f = ' + (sgn < 0 ? '\u2212' : '') + 'Fr/R \u2212 \u03b2ma</b>. Static friction can give this only if <b>|f| \u2264 \u03bc\u209bN</b>; otherwise the spool slips and kinetic friction \u03bc\u2096N opposes the slip.';
+    st = NofT(t) <= 0 ? 'The pull lifts the spool: no normal force, no friction.' : (Math.abs(need) <= P.mus*NofT(t) ? 'Static friction can supply the ' + f2(Math.abs(need), 2) + ' N needed (' + (need < 0 ? 'pointing backward' : 'pointing forward') + '), so the spool rolls without slipping.' + (need < 0 && Math.cos(t) > 0 ? ' Friction points backward even though the spool rolls forward: it holds back the spin.' : '') : 'Rolling would need ' + f2(Math.abs(need), 2) + ' N of friction, more than \u03bc\u209bN = ' + f2(P.mus*NofT(t), 2) + ' N: the spool slips.') + (s.started ? (s.rolling ? '' : ' <b>Slipping now:</b> v and \u03c9R differ by ' + f2(Math.abs(u), 2) + ' m/s.') : ''); }
+  if (TAB === 3){ var vh = s.v*c + sgn*s.w*rr(), dL = sgn*s.w*rr(), KE = KEt(s) + KEr(s);
+    rd = rrow('hand speed along the string v cos\u03b8 ' + pm + ' \u03c9r', f2(vh, 3) + ' m/s') + rrow('free string L', f2(s.L*100, 1) + ' cm') + rrow('dL/dt = ' + (sgn < 0 ? '\u2212' : '') + '\u03c9r', f2(dL*100, 2) + ' cm/s') + rrow('work by the pull W', f2(s.W, 4) + ' J') + rrow('kinetic energy, translation \u00bdmv\u00b2', f2(KEt(s), 4) + ' J') + rrow('kinetic energy, rotation \u00bdI\u03c9\u00b2', f2(KEr(s), 4) + ' J') + rrow('heat (kinetic friction)', f2(s.heat, 4) + ' J') + rrow('W \u2212 (KE + heat)', f2(s.W - KE - s.heat, 4) + ' J');
+    eq = 'The hand moves along the string at <b>v\u2095 = v cos\u03b8 ' + pm + ' \u03c9r</b>' + (sgn < 0 ? ' = v(cos\u03b8 \u2212 r/R) when rolling' : '') + '. Work by the pull <b>W = \u222bF v\u2095 dt</b>. Rolling: static friction does no work, so <b>W = \u00bdmv\u00b2 + \u00bdI\u03c9\u00b2</b>. Slipping: part of W becomes heat.';
+    st = !s.started ? 'Press Run and watch the hand, the string and the energy bars in the graph.' : 'The hand moves at ' + f2(vh, 2) + ' m/s along the string, in the direction of the pull' + (s.v < -1e-4 ? ', while the spool rolls backward: the string unwinds' : s.v > 1e-4 ? ', more slowly than the spool: the string winds up' : '') + '. The pull has done ' + f2(s.W, 3) + ' J of work' + (s.heat > 1e-5 ? '; ' + f2(s.heat, 3) + ' J went into heat while slipping.' : ', all of it now kinetic energy.'); }
+  el('spRead').innerHTML = rd; el('spEq').innerHTML = eq; setStatus(st); hiQ(TAB); }
+var TITLES = [['THE SPOOL: PULL THE STRING', 'DISPLACEMENT OF THE CENTRE AND OF THE HAND AGAINST TIME'], ['THE LINE OF ACTION AND THE TORQUE ABOUT THE CONTACT POINT P', 'ACCELERATION (IF IT ROLLS) AGAINST THE ANGLE OF THE PULL'], ['FRICTION AT THE CONTACT POINT', 'SPEED OF THE CENTRE, RIM SPEED AND SLIP AGAINST TIME'], ['THE STRING, THE HAND AND THE WORK', 'WORK AND ENERGY AGAINST TIME']];
+function draw(){ var p = pal(); el('spTitle').textContent = TITLES[TAB][0]; el('spGTitle').textContent = TITLES[TAB][1]; drawScene();
+  if (TAB === 0) plotT([[function(h){ return h[1]; }, p.tr, 'centre x'], [function(h){ return h[2]; }, p.rot, 'hand (horizontal)']], 'displacement (m)');
+  if (TAB === 1) graphA();
+  if (TAB === 2) plotT([[function(h){ return h[3]; }, p.tr, 'v (centre)'], [function(h){ return h[4]; }, p.rot, '\u03c9R (rim)'], [function(h){ return h[3] - h[4]; }, p.slip, 'slip v \u2212 \u03c9R', 1]], 'speed (m/s)');
+  if (TAB === 3) plotT([[function(h){ return h[6]; }, p.F, 'work by the pull W'], [function(h){ return h[7] + h[8] + h[9]; }, p.text, 'KE + heat', 1], [function(h){ return h[7]; }, p.tr, 'KE translation'], [function(h){ return h[8]; }, p.rot, 'KE rotation'], [function(h){ return h[9]; }, p.heat, 'heat']], 'energy (J)'); }
+/* ══════════ data collection ══════════ */
+var CR = { t:['t (s)', 'time t', 's', 2], x:['x (m)', 'position of the centre x', 'm', 4], xh:['x\u2095 (m)', 'horizontal displacement of the hand', 'm', 4], v:['v (m/s)', 'velocity of the centre v', 'm/s', 4], w:['\u03c9 (rad/s)', 'angular velocity \u03c9', 'rad/s', 3], wR:['\u03c9R (m/s)', 'rim speed \u03c9R', 'm/s', 4], L:['L (cm)', 'free string length L', 'cm', 1], f:['f (N)', 'friction f', 'N', 3], W:['W (J)', 'work done by the pull W', 'J', 's'], KE:['KE (J)', 'kinetic energy KE', 'J', 's'] };
+var CS2 = { n:['#', 'run number', '', 0], th:['\u03b8 (\u00b0)', 'angle of the pull \u03b8', '\u00b0', 1], cos:['cos\u03b8', 'cos\u03b8', '', 3], F:['F (N)', 'pulling force F', 'N', 2], rR:['r/R', 'axle ratio r/R', '', 2], side:['string', 'string leaves the axle', '', 0], m:['m (kg)', 'mass m', 'kg', 2], beta:['\u03b2', '\u03b2 (I = \u03b2mR\u00b2)', '', 2], mus:['\u03bc\u209b', 'coefficient of static friction', '', 2],
+  a:['a (m/s\u00b2)', 'average acceleration of the centre a', 'm/s\u00b2', 3], dir:['moved', 'direction', '', 0], f:['f (N)', 'friction f', 'N', 3], N:['N (N)', 'normal force N', 'N', 2], slip:['slipped', 'slipped?', '', 0], W:['W (J)', 'work done by the pull', 'J', 's'], KE:['KE (J)', 'kinetic energy at the end', 'J', 's'], pred:['predicted', 'your prediction', '', 0] };
+var NONNUM = { side:1, dir:1, slip:1, pred:1 };
+var TR = ['t', 'x', 'v', 'wR', 'L', 'f'], TS = ['th', 'F', 'rR', 'side', 'a', 'dir', 'f', 'slip', 'pred'];
+var CSVR = ['t', 'x', 'xh', 'v', 'w', 'wR', 'L', 'f', 'W', 'KE'], CSVS = ['n', 'th', 'cos', 'F', 'rR', 'side', 'm', 'beta', 'mus', 'a', 'dir', 'f', 'N', 'slip', 'W', 'KE', 'pred'];
+var RUN = [], SUM = [], KEY = 'spSaved1', AX = { run:['t', 'v'], sum:['cos', 'a'] }, FR = { run:['', ''], sum:['', ''] };
+function cur(){ return U.ds === 'run' ? RUN : SUM; } function COLS(){ return U.ds === 'run' ? CR : CS2; }
+function record(){ var s = S, xh = handX(s) - s.xh0, KE = KEt(s) + KEr(s), vn = s.v + gauss()*(0.005 + 0.01*Math.abs(s.v)), wn = s.w*(1 + 0.01*gauss()) + 0.05*gauss();
+  return { t:+s.t.toFixed(3), x:+(s.x + gauss()*(0.002 + 0.005*Math.abs(s.x))).toFixed(4), xh:+(xh + gauss()*(0.002 + 0.005*Math.abs(xh))).toFixed(4), v:+vn.toFixed(4), w:+wn.toFixed(3), wR:+(wn*P.R).toFixed(4), L:+(s.L*100 + 0.1*gauss()).toFixed(1),
+    f:s.started ? rnd(s.f*(1 + 0.03*gauss()) + 0.002*gauss(), 4) : 0, W:rnd(s.W*(1 + 0.02*gauss()), 4), KE:rnd(KE*(1 + 0.02*gauss()), 4), sl:s.rolling ? 0 : 1 }; }
+function val(r, k){ var v = r[k]; return v === null || v === undefined || typeof v === 'string' ? NaN : +v; }
+function inRange(x){ var F = FR[U.ds], a = F[0] === '' ? -Infinity : +F[0], b = F[1] === '' ? Infinity : +F[1]; return x >= Math.min(a, b) && x <= Math.max(a, b); }
+function pts(all){ var A = AX[U.ds]; return cur().map(function(r){ return [val(r, A[0]), val(r, A[1])]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]) && (all || inRange(q[0])); }); }
+function labFit(){ var Pp = pts(false), n = Pp.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; Pp.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; Pp.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(Math.max(0, s2)/Sxx), sb:Math.sqrt(Math.max(0, s2)*sxx/(n*Sxx)) }; }
+function labStats(){ var v = pts(false).map(function(q){ return q[1]; }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function putBox(num, v){ var box = document.getElementById('qn' + num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('spLabMsg').textContent = t; say(t); }
+function unitOf(k){ return COLS()[k][2]; }
+function selOpts(){ var C = COLS(), A = AX[U.ds], o = Object.keys(C).filter(function(k){ return !NONNUM[k]; }).map(function(k){ return '<option value="' + k + '">' + C[k][1] + '</option>'; }).join(''); el('spX').innerHTML = o; el('spYsel').innerHTML = o; el('spX').value = A[0]; el('spYsel').value = A[1]; el('spFx1').value = FR[U.ds][0]; el('spFx2').value = FR[U.ds][1]; }
+function labRender(){ var C = COLS(), T = U.ds === 'run' ? TR : TS, D = cur(), A = AX[U.ds], Ft = labFit(), St = labStats();
+  [].forEach.call(el('spDS').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-ds') === U.ds ? 'true' : 'false'); });
+  el('spRunCtl').hidden = U.ds !== 'run'; el('spFitRng').hidden = !U.fit; el('spFitOn').checked = U.fit;
+  el('spDSnote').textContent = U.ds === 'run' ? 'Recorded automatically at regular times during a run. Each new run starts a new set. Values include random measurement errors.' : 'One row is added automatically at the end of each run. Change one setting between runs (for example the angle) to study its effect.';
+  var h = '<table><thead><tr><th>#</th>' + T.map(function(k){ return '<th>' + C[k][0] + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+  D.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td>' + T.map(function(k){ return '<td>' + fm(r[k], C[k][3]) + '</td>'; }).join('') + '<td><button type="button" data-del="' + i + '" aria-label="Delete row ' + (i + 1) + '">\u00d7</button></td></tr>'; });
+  if (!D.length) h += '<tr><td colspan="' + (T.length + 2) + '" style="text-align:center;color:var(--c-dim)">' + (U.ds === 'run' ? 'no data yet: press Run with recording on' : 'no completed runs yet') + '</td></tr>'; el('spTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('spTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ cur().splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var su = unitOf(A[0]) ? (unitOf(A[1]) || '1') + '/' + unitOf(A[0]) : unitOf(A[1]), t = D.length + ' row(s). ';
+  if (U.fit) t += Ft.m !== undefined ? 'Linear fit (' + Ft.n + ' points) of ' + C[A[1]][1] + ' against ' + C[A[0]][1] + ': <b>slope = ' + sig(Ft.m, 4) + ' \u00b1 ' + sig(Ft.sm, 2) + '</b> ' + su + ', <b>intercept = ' + sig(Ft.b, 4) + ' \u00b1 ' + sig(Ft.sb, 2) + '</b> ' + unitOf(A[1]) + (Math.abs(Ft.m) > 1e-12 ? '; the line crosses zero at ' + C[A[0]][1] + ' = <b>' + sig(-Ft.b/Ft.m, 3) + '</b>' + (unitOf(A[0]) ? ' ' + unitOf(A[0]) : '') : '') + '. ' : (D.length ? 'The fit needs at least 3 points in range. ' : '');
+  else if (D.length >= 3) t += 'Tick \u201cshow the linear fit\u201d to fit a straight line. ';
+  t += St.n ? 'Average of ' + C[A[1]][1] + ': <b>' + sig(St.mean, 4) + (St.n > 1 ? ' \u00b1 ' + sig(St.sd, 2) : '') + '</b> ' + unitOf(A[1]) + (St.n > 1 ? ' (mean \u00b1 standard deviation, n = ' + St.n + ')' : '') + '.' : '';
+  el('spFit').innerHTML = t; el('spSSlope').disabled = el('spSInt').disabled = !U.fit || Ft.m === undefined; el('spSAvg').disabled = St.n < 2; el('spSData').disabled = !D.length; el('spCsv').disabled = !D.length; labGraph(Ft); }
+function labGraph(Ft){ var c = el('spLg'), w = 400, h = 250, x = c.getContext('2d'), p = pal(), C = COLS(), A = AX[U.ds], dark = !th.lm && !th.hc; c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var bg = th.hc ? '#000' : (th.lm ? '#fff' : '#0f1520'), tx = th.hc || dark ? '#e6ecf2' : '#1d232a', dm = th.hc || dark ? '#9aa6b5' : '#556070', gr = th.hc || dark ? 'rgba(160,180,200,0.25)' : 'rgba(0,0,0,0.13)';
+  x.fillStyle = bg; x.fillRect(0, 0, w, h);
+  var Pp = pts(true), x0 = 58, y0 = 14, gw = w - 72, gh = h - 52, FtL = U.fit && Ft && Ft.m !== undefined;
+  var xs = Pp.map(function(q){ return q[0]; }).concat([0]), ys = Pp.map(function(q){ return q[1]; }).concat([0]).concat(FtL ? [Ft.b] : []), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.06, py = (ymx - ymn)*0.08; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = gr; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = dm; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  if (ymn < 0 && ymx > 0){ x.strokeStyle = dm; x.beginPath(); x.moveTo(x0, Y(0)); x.lineTo(x0 + gw, Y(0)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = tx; x.font = 'bold 11px Arial'; x.fillText(C[A[0]][1] + (unitOf(A[0]) ? ' (' + unitOf(A[0]) + ')' : ''), x0 + gw/2, h - 6); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(C[A[1]][1] + (unitOf(A[1]) ? ' (' + unitOf(A[1]) + ')' : ''), 0, 0); x.restore();
+  if (FtL){ var F = Pp.filter(function(q){ return inRange(q[0]); }).map(function(q){ return q[0]; }), fa = Math.min.apply(null, F), fb = Math.max.apply(null, F); x.save(); x.beginPath(); x.rect(x0, y0, gw, gh); x.clip(); x.strokeStyle = '#e8a020'; x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(X(xmn), Y(Ft.m*xmn + Ft.b)); x.lineTo(X(xmx), Y(Ft.m*xmx + Ft.b)); x.stroke(); x.setLineDash([]); x.lineWidth = 2.4; x.beginPath(); x.moveTo(X(fa), Y(Ft.m*fa + Ft.b)); x.lineTo(X(fb), Y(Ft.m*fb + Ft.b)); x.stroke(); x.restore(); }
+  cur().forEach(function(r){ var q = [val(r, A[0]), val(r, A[1])]; if (!isFinite(q[0]) || !isFinite(q[1])) return; var inr = !U.fit || inRange(q[0]), col = U.ds === 'run' ? (r.sl ? '#ff6b6b' : '#3ad08f') : (r.side === 'over' ? '#e8a020' : '#56b4e9'); x.beginPath(); x.arc(X(q[0]), Y(q[1]), 3.6, 0, TAU); if (inr){ x.fillStyle = col; x.fill(); } x.strokeStyle = inr ? tx : col; x.lineWidth = inr ? 1 : 1.5; x.stroke(); });
+  x.textAlign = 'left'; x.font = '9px Arial'; x.fillStyle = dm; x.fillText(U.ds === 'run' ? 'green: rolling \u00b7 red: slipping' : 'blue: string under \u00b7 orange: string over', x0 + 4, y0 + 10);
+  if (!Pp.length){ x.fillStyle = dm; x.font = '12px Arial'; x.textAlign = 'center'; x.fillText('No data yet', x0 + gw/2, y0 + gh/2); } }
+function csv(){ var D = cur(); if (!D.length) return; var C = COLS(), K = U.ds === 'run' ? CSVR : CSVS, head = K.map(function(k){ var c = C[k]; return '"' + c[1] + (c[2] ? ' (' + c[2] + ')' : '') + '"'; }).join(',');
+  var body = D.map(function(r){ return K.map(function(k){ var v = r[k]; return v === null || v === undefined ? '' : String(v); }).join(','); }).join('\r\n');
+  var name = (U.ds === 'run' ? 'spool-run-data' : 'spool-summary') + '.csv', blob = new Blob(['\ufeff' + head + '\r\n' + body + '\r\n'], { type:'text/csv;charset=utf-8' });
+  try { if (window.navigator && window.navigator.msSaveOrOpenBlob){ window.navigator.msSaveOrOpenBlob(blob, name); } else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); } labMsg('Downloaded ' + D.length + ' rows as ' + name + '.'); }
+  catch(e){ labMsg('The download did not start in this browser.'); } }
+function labWire(){
+  [].forEach.call(el('spDS').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ U.ds = b.getAttribute('data-ds'); selOpts(); labRender(); save(); }); });
+  on('spX', 'change', function(){ AX[U.ds][0] = this.value; labRender(); save(); }); on('spYsel', 'change', function(){ AX[U.ds][1] = this.value; labRender(); save(); });
+  on('spFitOn', 'change', function(){ U.fit = this.checked; labRender(); save(); });
+  on('spFx1', 'input', function(){ FR[U.ds][0] = this.value; labRender(); }); on('spFx2', 'input', function(){ FR[U.ds][1] = this.value; labRender(); });
+  on('spAuto', 'change', function(){ U.auto = this.checked; if (U.auto && S.started) S.nextRec = Math.ceil(S.t/U.autoDt)*U.autoDt; labMsg(U.auto ? 'Recording every ' + U.autoDt + ' s of the run.' : 'Recording during the run is off.'); });
+  on('spAutoDt', 'change', function(){ U.autoDt = +this.value; if (S.started) S.nextRec = Math.ceil(S.t/U.autoDt)*U.autoDt; });
+  on('spUndo', 'click', function(){ if (cur().length){ cur().pop(); labRender(); save(); labMsg('Deleted the last row.'); } });
+  on('spClr', 'click', function(){ if (!cur().length) return; if (U.ds === 'run') RUN = []; else SUM = []; labRender(); save(); labMsg('Data set cleared.'); });
+  on('spCsv', 'click', csv);
+  on('spSSlope', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.slope, p4(Ft.m)) & putBox(AB.slopeUnc, p4(Ft.sm)); labMsg(ok ? 'Sent the slope, ' + p4(Ft.m) + ' \u00b1 ' + p4(Ft.sm) + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('spSInt', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.intercept, p4(Ft.b)) & putBox(AB.interceptUnc, p4(Ft.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(Ft.b) + ' \u00b1 ' + p4(Ft.sb) + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('spSAvg', 'click', function(){ var St = labStats(); if (St.n < 2) return; var ok = putBox(AB.mean, p4(St.mean)) & putBox(AB.sd, p4(St.sd)); labMsg(ok ? 'Sent the average, ' + p4(St.mean) + ' \u00b1 ' + p4(St.sd) + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('spSData', 'click', function(){ var Pp = pts(false); if (!Pp.length) return; var A = AX[U.ds], ok = putBox(AB.data, Pp.map(function(q){ return p4(q[0]) + ',' + p4(q[1]); }).join('\n')); labMsg(ok ? 'Sent ' + Pp.length + ' pairs (' + COLS()[A[0]][1] + ', ' + COLS()[A[1]][1] + '), one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'spSSlope'], ['intercept', 'spSInt'], ['mean', 'spSAvg'], ['data', 'spSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, run:RUN, sum:SUM, ax:AX, ds:U.ds, fit:U.fit })); } catch(e){} }
+/* ══════════ questions ══════════ */
+var QS = [
+ [0, 'Pull the spool', [['Before you run: with the string leaving under the axle and a horizontal pull, which way will the spool roll? Record your prediction, then run. Were you right?', 'Watch which way the spool turns as well as which way it moves. Does the string wind up or unwind?'],
+  ['Use the \u201csteep pull (75\u00b0)\u201d preset. Predict, then run. The pull still has a forward part: why does the spool go backward?', 'A force can push the centre forward while its torque turns the spool backward. Which effect wins depends on where the line of the pull passes.'],
+  ['Switch to \u201cstring over the axle\u201d. Is there any angle at which the spool rolls away from you?', 'Now the pull turns the spool forward about its centre as well as pulling it forward.'],
+  ['When the spool rolls away from you, does your hand move toward the spool or away from it? Use the displacement graph.', 'Compare the hand curve with the centre curve: the hand keeps moving forward while the string unwinds.']]],
+ [1, 'Torque about the contact point', [['Find the angle at which the spool does not roll. Show that it agrees with cos\u03b8c = r/R.', 'At that angle the line of action of the pull passes through the contact point P.'],
+  ['Why is the contact point the best point to take torques about?', 'Which forces act at P? What is their lever arm about P?'],
+  ['Change r/R. How does the critical angle change? What happens for a very thin axle (r/R close to 0) and for an axle almost as large as the rims?', 'cos\u03b8c = r/R: a thin axle gives \u03b8c close to 90\u00b0.'],
+  ['Using \u03c4\u209a = I\u209a\u03b1 with I\u209a = (1 + \u03b2)mR\u00b2, derive a = F(cos\u03b8 \u2212 r/R)/((1 + \u03b2)m) and check it against the readout.', 'I\u209a comes from the parallel-axis theorem; rolling means a = \u03b1R.']]],
+ [2, 'Friction and slipping', [['For a horizontal pull from under the axle, which way does friction point? Is that what you expected for a spool moving forward?', 'Look at the sign of f in the readout; f = \u2212Fr/R \u2212 \u03b2ma.'],
+  ['Increase F (or use \u201cpull too hard\u201d) until the spool slips. What happens to v and \u03c9R on the graph? Where does the extra energy go?', 'While slipping, the contact point slides and kinetic friction does negative work.'],
+  ['Set the critical angle and increase F slowly. At what F does the spool start to move, and does it roll or slide? Why?', 'With no torque about P it cannot start rolling; friction alone must hold back F cos\u03b8.'],
+  ['For a given pull, which angle needs the least friction to roll? Explain using the friction formula.', 'Set the needed friction f to zero and solve for cos\u03b8 (string under the axle).']]],
+ [3, 'The string and the energy', [['When the spool rolls toward you, does the string wind up or unwind? And when it rolls away?', 'dL/dt = \u2212\u03c9r for a string under the axle: the sign of \u03c9 decides.'],
+  ['Show that the hand moves at v(cos\u03b8 \u2212 r/R) while the spool rolls. What happens to the hand at the critical angle?', 'The string leaves the axle at a point that moves at v cos\u03b8 \u2212 \u03c9r along the string.'],
+  ['Compare the work done by the pull with the kinetic energy while rolling. Why does static friction not take any energy?', 'The contact point is momentarily at rest: a force at a point that does not move does no work.']]],
+ [-1, 'Using the data', [['In data set 1, graph v against t and turn on the linear fit. Compare the slope with a = F(cos\u03b8 \u2212 r/R)/((1 + \u03b2)m).', 'The slope of a velocity\u2013time graph is the acceleration.'],
+  ['Do runs at 7 or more angles from 0\u00b0 to 90\u00b0 with the same F (string under the axle). In data set 2, graph a against cos\u03b8 with the fit. Use where the line crosses zero to find r/R, and the slope to find \u03b2.', 'a = (F/((1 + \u03b2)m))(cos\u03b8 \u2212 r/R): slope F/((1 + \u03b2)m), zero at cos\u03b8 = r/R. Leave out runs that slipped.'],
+  ['Repeat with the string over the axle. Where does that line cross zero now, and why do you never see it in the experiment?', 'a = (F/((1 + \u03b2)m))(cos\u03b8 + r/R) is zero at cos\u03b8 = \u2212r/R, which no pull above the table can reach.']]]];
+function buildQ(){ var h = '', n = 0; QS.forEach(function(Gq){ var st = n + 1; n += Gq[2].length; h += '<div class="' + cls('sp_qgrp') + '" data-tab="' + Gq[0] + '"><h4>' + Gq[1] + '</h4><ol class="' + cls('sp_ql') + '" start="' + st + '">' + Gq[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('spQ').innerHTML = h; }
+var lastQ = -9; function hiQ(k){ if (k === lastQ) return; lastQ = k; [].forEach.call(el('spQ').querySelectorAll('[data-tab]'), function(d){ d.classList.toggle(cls('sp_qcur'), +d.getAttribute('data-tab') === k); }); }
+/* ══════════ physics panel and description ══════════ */
+var DESC = [].map.call(el('spDesc').querySelectorAll('p'), function(q){ return q.innerHTML; });
+var PHON = false, PK = [1, 2, 3, 4], TABN = ['pull the spool', 'torque about the contact point', 'friction and slipping', 'the string and the energy'];
+function showPhys(){ var b = el('spPhysB'); el('spPhys').hidden = !PHON; el('spDsc').setAttribute('aria-pressed', PHON ? 'true' : 'false'); if (!PHON) return;
+  el('spPhysT').textContent = 'The physics: ' + TABN[TAB]; b.innerHTML = '<p>' + DESC[0] + '</p><p>' + DESC[PK[TAB]] + '</p>';
+  if (window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([b]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, b]); } }
+function plain(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent.split(String.fromCharCode(96)).join('').replace(/\s+/g, ' ').trim(); }
+function describe(){ var s = S, d = 'Side view of a spool on a table: two translucent wooden discs of radius 10 cm on an axle of radius ' + f2(rr()*100, 1) + ' cm wound with string. A black dot on the rim shows the rotation. The string leaves ' + sideTxt() + ' and goes ' + (P.thd < 1 ? 'horizontally forward' : 'forward and up at ' + f2(P.thd, 0) + '\u00b0') + ' to a hand. ';
+  d += U.forces ? 'Arrows show the weight at the centre, the normal force and friction at the contact point, and the pull F along the string. ' : '';
+  d += ['The box at the top left says what the spool is doing. ', 'A dashed line extends the string: its line of action. A short solid line from the contact point P meets it at a right angle: the lever arm. A curved arrow at P shows the sense of the torque. ', 'A box at the top right compares the friction needed to roll with the maximum static friction. Under the table, an arrow shows the slip of the contact point. ', 'Arrows show the velocity of the centre and of the hand; text at the top left gives the free length of string and the work done. '][TAB];
+  PHON = true; showPhys(); var tmp = document.createElement('div'); tmp.innerHTML = el('spStatus').innerHTML; say(d + tmp.textContent + ' The physics: ' + plain(DESC[PK[TAB]])); }
+/* ══════════ controls ══════════ */
+function on(id, ev, fn){ var e = el(id); if (e) e.addEventListener(ev, fn); }
+function row(id, label, min, max, step, v, txt){ return '<div class="' + cls('sp_ctrl') + '"><div class="' + cls('sp_ctrlhdr') + '"><label class="' + cls('sp_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('sp_sval') + '" id="' + id + 'v">' + txt + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('sp_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function rRtxt(){ return f2(P.rR, 2) + ' (r = ' + f2(rr()*100, 1) + ' cm)'; }
+function build(){
+  el('spCtl').innerHTML = row('spF', 'pulling force F', 0, 10, 0.1, P.F, f2(P.F, 1) + ' N') + row('spTh', 'angle of the pull \u03b8 (above the horizontal)', 0, 90, 1, P.thd, f2(P.thd, 1) + '\u00b0') + row('spRR', 'axle radius / outer radius r/R (R = 10 cm)', 0.1, 0.95, 0.01, P.rR, rRtxt())
+    + '<div class="' + cls('sp_ctrl') + '"><label class="' + cls('sp_ctrlname') + '" for="spSide">the string leaves the axle</label><select id="spSide"><option value="under"' + (P.side === 'under' ? ' selected' : '') + '>from under the axle</option><option value="over"' + (P.side === 'over' ? ' selected' : '') + '>from over the axle</option></select></div>'
+    + row('spM', 'mass m', 0.1, 2, 0.05, P.m, f2(P.m, 2) + ' kg') + row('spB', '\u03b2 in I = \u03b2mR\u00b2', 0.3, 1, 0.01, P.beta, f2(P.beta, 2)) + row('spMs', 'coefficient of static friction \u03bc\u209b', 0, 1.2, 0.01, P.mus, f2(P.mus, 2)) + row('spMk', 'coefficient of kinetic friction \u03bc\u2096 (\u2264 \u03bc\u209b)', 0, 1.2, 0.01, P.muk, f2(P.muk, 2))
+    + row('spT', 'length of each run', 0.5, 5, 0.1, P.T, f2(P.T, 1) + ' s') + chk('spFor', 'show the forces', U.forces) + chk('spLine', 'show the line of action and lever arm on every tab', U.line);
+  var chg = function(){ reset(); later(); };
+  var bind = function(id, key, dg, unit, after){ on(id, 'input', function(){ P[key] = +this.value; el(id + 'v').textContent = f2(P[key], dg) + unit; if (after) after(); chg(); }); };
+  bind('spF', 'F', 1, ' N'); bind('spTh', 'thd', 1, '\u00b0'); on('spRR', 'input', function(){ P.rR = +this.value; el('spRRv').textContent = rRtxt(); chg(); });
+  bind('spM', 'm', 2, ' kg'); bind('spB', 'beta', 2, ''); bind('spMs', 'mus', 2, '', function(){ if (P.muk > P.mus){ P.muk = P.mus; el('spMk').value = P.muk; el('spMkv').textContent = f2(P.muk, 2); } });
+  bind('spMk', 'muk', 2, '', function(){ if (P.muk > P.mus){ P.muk = P.mus; el('spMk').value = P.muk; el('spMkv').textContent = f2(P.muk, 2); } }); bind('spT', 'T', 1, ' s');
+  on('spSide', 'change', function(){ P.side = this.value; chg(); }); on('spFor', 'change', function(){ U.forces = this.checked; }); on('spLine', 'change', function(){ U.line = this.checked; }); }
+function setTh(d){ P.thd = clamp(d, 0, 90); el('spTh').value = P.thd; el('spThv').textContent = f2(P.thd, 1) + '\u00b0'; }
+var lt = null; function later(){ clearTimeout(lt); lt = setTimeout(function(){ var t = thr(); say('Pull ' + f2(P.F, 1) + ' N at ' + f2(P.thd, 1) + '\u00b0, string ' + sideTxt() + ', r/R = ' + f2(P.rR, 2) + '. ' + (NofT(t) <= 0 ? 'This pull would lift the spool off the table.' : TAB === 0 ? 'Make your prediction, then press Run.' : 'Rolling would give a = ' + f2(aRollT(t), 2) + ' m/s\u00b2, with ' + f2(Math.abs(fReqT(t)), 2) + ' N of friction ' + (fReqT(t) < 0 ? 'backward' : 'forward') + (rollsAt(t) ? '.' : ': more than static friction can give, so it will slip.'))); }, 500); }
+var PRE = { flat:{ thd:0, side:'under', F:2 }, crit:{ side:'under', F:2 }, steep:{ thd:75, side:'under', F:2 }, up:{ thd:90, side:'under', F:2 }, over:{ thd:0, side:'over', F:2 }, hard:{ thd:0, side:'under', F:4.5 } };
+function preset(k){ var q = PRE[k]; P.side = q.side; P.F = q.F; P.thd = k === 'crit' ? Math.acos(P.rR)/DEG : q.thd; if (k === 'hard'){ P.mus = Math.min(P.mus, 0.5); P.muk = Math.min(P.muk, 0.4); } build(); reset();
+  say({ flat:'A horizontal pull from under the axle.', crit:'The pull is at the critical angle, ' + f2(P.thd, 1) + '\u00b0, where its line of action passes through the contact point.', steep:'A steep pull at 75\u00b0 from under the axle.', up:'Pulling straight up from the side of the axle.', over:'The string now leaves from over the top of the axle.', hard:'A strong horizontal pull: 4.5 N.' }[k] + (TAB === 0 ? ' Make your prediction, then press Run.' : '')); }
+function syncBtns(){ var busy = S.started && !S.done; [].forEach.call(el('spPred').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-p') === U.pred ? 'true' : 'false'); b.disabled = busy; }); el('spStep').disabled = S.done; }
+function setPlay(v){ U.play = v; el('spPlay').innerHTML = v ? '\u2759\u2759 Pause' : (S && S.done ? '\u21bb Run again' : '\u25B6 Run'); el('spPlay').classList.toggle(cls('sp_btnon'), !v); }
+[].forEach.call(el('spPred').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ if (S.started && !S.done) return; if (S.done) reset(); U.pred = b.getAttribute('data-p'); syncBtns(); say('Your prediction: the spool will ' + PREDTXT[U.pred] + '. Now press Run.'); }); });
+[].forEach.call(el('spPresets').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ preset(b.getAttribute('data-q')); }); });
+on('spPlay', 'click', function(){ if (S.done){ var keep = U.pred; reset(); U.pred = keep; syncBtns(); } if (!S.started){ if (!start()) return; setPlay(true); return; } setPlay(!U.play); });
+on('spStep', 'click', function(){ if (!S.started && !start()) return; setPlay(false); advance(0.05); draw(); info(); if (RECD){ RECD = false; labRender(); } say('t = ' + f2(S.t, 2) + ' s. v = ' + f2(S.v, 3) + ' m/s, \u03c9R = ' + f2(S.w*P.R, 3) + ' m/s' + (S.rolling ? ' (rolling).' : ' (slipping).')); });
+on('spReset', 'click', function(){ reset(); say('Ready. ' + (TAB === 0 ? 'Make a prediction, then press Run.' : 'Press Run.')); });
+on('spSpd', 'input', function(){ U.spd = +this.value; el('spSpdV').textContent = f2(U.spd, 2) + '\u00d7'; });
+on('spDsc', 'click', describe); on('spPhysX', 'click', function(){ PHON = false; showPhys(); el('spDsc').focus(); });
+var cv = CS.c, drag = false;
+function angFrom(e){ var r = cv.getBoundingClientRect(), k = CS.W/r.width, x = (e.clientX - r.left)*k, y = (e.clientY - r.top)*k; return Math.atan2(LASTC.cy - y, x - LASTC.cx)/DEG; }
+cv.addEventListener('pointerdown', function(e){ if (S.started && !S.done) return; drag = true; try { cv.setPointerCapture(e.pointerId); } catch(err){} setTh(Math.round(angFrom(e))); reset(); });
+cv.addEventListener('pointermove', function(e){ if (!drag) return; setTh(Math.round(angFrom(e))); reset(); });
+function endDrag(){ if (drag){ drag = false; later(); } } cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('keydown', function(e){ var k = e.key, idle = !S.started || S.done;
+  if ((k === 'ArrowUp' || k === 'ArrowRight') && idle){ setTh(Math.round(P.thd) + 1); reset(); later(); } else if ((k === 'ArrowDown' || k === 'ArrowLeft') && idle){ setTh(Math.round(P.thd) - 1); reset(); later(); }
+  else if (k === 'Enter' || k === ' '){ el('spPlay').click(); } else if (k === 'r' || k === 'R'){ reset(); } else return; e.preventDefault(); });
+function tab(k){ TAB = k; for (var i=0; i<4; i++) el('spTab' + i).setAttribute('aria-selected', i === k ? 'true' : 'false'); if (PHON) showPhys(); draw(); info();
+  say(['Step 1: predict which way the spool will roll, then pull. Try the presets, or drag the hand to change the angle.', 'Step 2: the dashed line is the line of action of the pull. Its lever arm about the contact point P decides which way the spool turns about P, and so which way it rolls.', 'Step 3: the friction needed for rolling, compared with what static friction can give. Pull harder to make the spool slip.', 'Step 4: follow the hand and the string, and compare the work done by the pull with the kinetic energy.'][k]); }
+function theme(k){ th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); labRender();
+  if (k === 'cb' && th.cb) say('Colour-blind safe colours: pull blue, weight pink, normal force bluish green, friction vermillion; every arrow is also labelled.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('sp_hc'), th.hc); ROOT.classList.toggle(cls('sp_lm'), th.lm);
+  [['hc', 'spBtnHC'], ['lm', 'spBtnLM'], ['cb', 'spBtnCB'], ['nr', 'spBtnNR']].forEach(function(q){ var b = el(q[1]); b.classList.toggle(cls('sp_a11yon'), th[q[0]]); b.setAttribute('aria-pressed', th[q[0]] ? 'true' : 'false'); });
+  el('spBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('spNar').style.display = th.nr ? '' : 'none'; }
+function toggleDesc(){ var b = el('spDescBtn'), d = el('spDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+  if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } }
+/* ══════════ loop ══════════ */
+var last = 0, tick = 0;
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t;
+  if (U.play && rdt > 0 && !S.done) advance(rdt*U.spd);
+  draw(); if (++tick % 6 === 0){ info(); if (RECD){ RECD = false; if (U.ds === 'run') labRender(); } }
+  if (tick % 120 === 0 && RUN.length) save();
+  requestAnimationFrame(loop); }
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.run) RUN = sv.run; if (sv.sum) SUM = sv.sum; if (sv.ax){ if (sv.ax.run && CR[sv.ax.run[0]] && CR[sv.ax.run[1]]) AX.run = sv.ax.run; if (sv.ax.sum && CS2[sv.ax.sum[0]] && CS2[sv.ax.sum[1]]) AX.sum = sv.ax.sum; } if (sv.ds) U.ds = sv.ds; if (sv.fit) U.fit = true; } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+S = fresh(); build(); buildQ(); labWire(); selOpts(); applyTheme(); labRender(); setPlay(false); syncBtns(); tab(0);
+say('A spool rests on the table with its string pulled horizontally from under the axle. Which way will it roll when you pull? Choose your prediction, then press Run.');
+requestAnimationFrame(loop);
+return { tab:tab, theme:theme, toggleDesc:toggleDesc, describe:describe, preset:preset, _S:function(){ return S; }, _P:P, _U:U, _adv:function(dt){ advance(dt); draw(); info(); }, _start:start, _run:function(){ return RUN; }, _sum:function(){ return SUM; }, _fit:labFit };
+})();
+</script>
+
+</main>
+</body>
+</html>

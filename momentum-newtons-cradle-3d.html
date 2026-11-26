@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Momentum: Newton's Cradle</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, Newton's cradle, momentum, conservation of momentum, kinetic energy, elastic collision, inelastic collision, coefficient of restitution, Hertz contact, pendulum, no-bounce ball, 3D">
+<meta name="description" content="A 3D Newton's cradle with 2 to 7 balls: pull balls from one or both sides, change the mass, the diameter and the material (steel or no-bounce) of each ball, and explore momentum and energy in collisions, with questions to investigate.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>N0</code>, <code>SIDE</code>, <code>LEFT</code>, <code>RIGHT</code>, <code>ANGLE</code>; in MOM, <code>$n</code>, <code>$side</code>, <code>$left</code>, <code>$right</code>, <code>$angle</code>. Presets: <a href="?n=5&amp;left=1">5 balls, pull 1</a> &middot; <a href="?n=5&amp;left=2">pull 2</a> &middot; <a href="?n=5&amp;left=4">pull 4</a> &middot; <a href="?n=5&amp;side=both&amp;left=1&amp;right=1">one from each side</a> &middot; <a href="?n=5&amp;side=both&amp;left=2&amp;right=1">two left, one right</a> &middot; <a href="?n=7&amp;left=3">7 balls, pull 3</a> &middot; <a href="?n=2&amp;left=1">2 balls</a>.</div>
+<div id="ncRoot" class="nc_root" role="region" aria-label="Newton's cradle in 3D: pull back one or more balls from one side or both sides, and change the mass, the size and the material of each ball">
+<div class="nc_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="nc_a11ybtn" id="ncBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="nc_a11ybtn" id="ncBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="nc_a11ybtn" id="ncBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="nc_a11ybtn" id="ncBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="nc_a11ybtn nc_a11yon" id="ncBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="nc_header"><p class="nc_h1">Newton&rsquo;s Cradle</p><p class="nc_sub">momentum &middot; kinetic energy &middot; elastic and inelastic collisions &middot; balls that do not bounce</p></div>
+<div class="nc_diag"><div class="nc_dlabel"><b id="ncLab">NEWTON&rsquo;S CRADLE</b><span id="ncHint"></span></div>
+<canvas id="ncCv" width="780" height="470" tabindex="0" role="img" aria-label="A three-dimensional Newton's cradle: a row of balls hanging from two rails by pairs of strings, on a wooden base. Drag, or use the arrow keys, to turn the view; press B to pull back, R to release, P to pause." aria-describedby="ncStatus"></canvas></div>
+<div class="nc_status" id="ncStatus" role="status" aria-live="polite"></div>
+<div class="nc_bbar">
+<button type="button" class="nc_btn" id="ncPull">Pull back</button>
+<button type="button" class="nc_btn nc_kick" id="ncRel">&#9654; Release</button>
+<button type="button" class="nc_btn nc_btnon" id="ncPlay">&#10073;&#10073; Pause</button>
+<button type="button" class="nc_btn" id="ncStop">Stop all the balls</button>
+<label>slow motion <input type="range" id="ncSpd" min="0.01" max="1" step="0.01" value="1" style="width:100px"> <span id="ncSpdV">1.00&times;</span></label>
+</div>
+<div class="nc_bbar">
+<label><input type="checkbox" id="ncBars" checked> velocity bars</label>
+<label><input type="checkbox" id="ncLbl" checked> labels</label>
+<label><input type="checkbox" id="ncSnd"> click sound</label>
+<button type="button" class="nc_btn" id="ncVStd">Standard view</button>
+<button type="button" class="nc_btn" id="ncVFr">Front view</button>
+<button type="button" class="nc_btn" id="ncZin" aria-label="Zoom in">+</button>
+<button type="button" class="nc_btn" id="ncZout" aria-label="Zoom out">&minus;</button>
+<button type="button" class="nc_btn" id="ncDsc">Describe</button>
+</div>
+<div class="nc_read" id="ncRead" aria-label="Readout"></div>
+<div class="nc_panels"><div class="nc_panel"><div class="nc_ptitle">The pull</div><div class="nc_pbody" id="ncCtlP"></div></div>
+<div class="nc_panel"><div class="nc_ptitle">The cradle</div><div class="nc_pbody" id="ncCtlC"></div></div></div>
+<div class="nc_wide"><div class="nc_ptitle">The balls: mass, diameter and material of each</div><div class="nc_pbody"><div class="nc_brow" id="ncPre"></div><div class="nc_balls" id="ncBalls"></div><p class="nc_note">Mass and diameter are independent: a ball can be made heavier without changing its size (a denser metal, shown darker) or larger without changing its mass (a lighter or hollow ball, shown paler). Changing a ball stops the cradle and pulls it back again.</p></div></div>
+<div class="nc_eqs" id="ncEq"></div>
+<div id="ncNar" class="nc_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="nc_qwrap" role="region" aria-labelledby="ncQh">
+<div class="nc_qhead"><b id="ncQh">Explore: questions to investigate</b></div>
+<p class="nc_note">Predict first, then use the simulation to check. Open a hint only after you have tried.</p>
+<div id="ncQ"></div>
+</div>
+<div class="nc_descwrap">
+<button type="button" class="nc_descbtn" id="ncDescBtn" aria-expanded="false" aria-controls="ncDesc">&#9656; SIM DESCRIPTION</button>
+<div class="nc_desc" id="ncDesc" role="region" aria-labelledby="ncDescBtn" style="display:none">
+<p>Newton&rsquo;s cradle is a row of identical steel balls, each hanging from two strings in a V so that it can swing only along the row. At rest the balls just touch. Pull back one ball and let it go: it strikes the row and stops, and the ball at the far end flies out, rises to nearly the same height, swings back, and the process repeats. Pull back two, and two fly out.</p>
+<p><b>Why exactly that many?</b> During the very short collisions (tens of microseconds for steel) the strings and gravity have no time to act, so the <b>momentum</b> of the balls along the row is conserved. Steel is very elastic, so their <b>kinetic energy</b> is also nearly conserved:</p>
+<p class="nc_eq">`sum m_i v_i = "constant"`,&nbsp;&nbsp; `sum 1/2 m_i v_i^2 approx "constant"`.</p>
+<p>For identical balls, one ball arriving at speed `v` could in principle be followed by two balls leaving at `v//2`: that keeps the momentum, `m v = 2m (v//2)`, but has only half the kinetic energy. Only one ball leaving at `v` satisfies both laws. The collision travels through the row as a compression pulse from ball to ball. Momentum is not conserved during the whole swing: gravity and the strings act on the balls between collisions.</p>
+<p><b>Different masses.</b> When a ball of mass `m_1` at speed `v` hits a ball of mass `m_2` at rest elastically, `v_1' = (m_1 - m_2)/(m_1 + m_2) v` and `v_2' = (2 m_1)/(m_1 + m_2) v`. A light ball bounces back; a heavy ball keeps going forward after the hit, so several balls leave. Here every ball can be given its own mass without changing its size (as if it were made of a denser or lighter metal, or hollow), and its own diameter without changing its mass. The pendulum length to the centre of every ball is the same, so all balls swing with the same period, and the strings are arranged so that the balls touch at rest. In the collisions only the masses matter for momentum and energy; the size changes the stiffness of the contact and the time it lasts.</p>
+<p><b>Balls that do not bounce.</b> Some rubber-like polymers (polynorbornene, sold as &ldquo;no-bounce&rdquo; or &ldquo;sad&rdquo; balls) turn almost all the energy of an impact into heat: dropped on a table they land with a thud and stay. Their coefficient of restitution, the ratio of the speeds after and before a collision, is about 0.05, against about 0.95 for steel. A collision with such a ball is nearly <b>perfectly inelastic</b>: the balls move off together. Momentum is still conserved, but much of the kinetic energy disappears. One no-bounce ball in the row blocks the transmission of the pulse.</p>
+<p><b>The model.</b> Each ball is a pendulum of length 15 cm (to its centre). The contact between two neighbouring balls is a Hertzian contact, `F = k delta^(3//2)`, where `delta` is the overlap of the two surfaces and `k` depends on the radii and the elastic moduli (steel: 200 GPa; the no-bounce polymer: about 10 MPa), with damping set by the coefficient of restitution. The equations are solved with steps as short as a microsecond during contacts. Because the contacts are not instantaneous, real and simulated cradles are not perfect: the balls in the middle move very slightly, and after many collisions all the balls end up swinging together. A small gap between the balls makes the collisions happen one pair at a time, closer to the ideal. A little air and string friction slowly takes energy away. A short click sound can be switched on.</p>
+</div></div>
+</div><!-- #ncRoot -->
+<style>
+#ncRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#ncRoot * { box-sizing:border-box; }
+#ncRoot.nc_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#ncRoot.nc_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#ncRoot .nc_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#ncRoot .nc_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#ncRoot .nc_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#ncRoot .nc_header { text-align:center; }
+#ncRoot .nc_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#ncRoot .nc_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#ncRoot .nc_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#ncRoot .nc_tab { flex:1 1 200px; padding:8px 6px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.76rem; letter-spacing:.06em; text-transform:uppercase; min-height:38px; }
+#ncRoot .nc_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#ncRoot .nc_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#ncRoot .nc_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#ncRoot .nc_dlabel b { color:var(--c-accent); }
+#ncRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#ncRoot .nc_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#ncRoot .nc_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#ncRoot .nc_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#ncRoot .nc_btn:hover { border-color:var(--c-accent); }
+#ncRoot .nc_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#ncRoot .nc_kick { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#ncRoot .nc_hide { display:none !important; }
+#ncRoot .nc_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+#ncRoot .nc_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#ncRoot .nc_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#ncRoot .nc_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#ncRoot .nc_ctrl { display:flex; flex-direction:column; gap:3px; }
+#ncRoot .nc_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#ncRoot .nc_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#ncRoot .nc_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#ncRoot .nc_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#ncRoot .nc_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#ncRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#ncRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#ncRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#ncRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#ncRoot .nc_read { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#ncRoot .nc_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#ncRoot .nc_fvalue { font-family:monospace; font-size:.9rem; color:var(--c-val); font-variant-numeric:tabular-nums; }
+#ncRoot .nc_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#ncRoot .nc_eqs b { color:var(--c-val); }
+#ncRoot .nc_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); }
+#ncRoot .nc_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#ncRoot .nc_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#ncRoot .nc_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#ncRoot .nc_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#ncRoot .nc_desc p { margin:0 0 9px; }
+#ncRoot .nc_eq { text-align:center; font-size:1rem; }
+#ncRoot button:focus-visible, #ncRoot input:focus-visible, #ncRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #ncRoot .nc_panels { grid-template-columns:minmax(0,1fr); } #ncRoot .nc_tab { font-size:.68rem; padding:8px 3px; } }
+@media (pointer:coarse) { #ncRoot input[type=range] { height:8px; } #ncRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #ncRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #ncRoot .nc_a11ybtn { min-height:40px; } #ncRoot input[type=checkbox] { width:22px; height:22px; } }
+#ncRoot.nc_fs1 { zoom:1.12; } #ncRoot.nc_fs2 { zoom:1.25; }
+#ncRoot .nc_balls { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:8px; }
+#ncRoot .nc_ball { background:var(--c-lo); border:1px solid var(--c-bd); border-radius:5px; padding:6px 8px; display:flex; flex-direction:column; gap:5px; }
+#ncRoot .nc_ball h4 { margin:0; font-size:.74rem; color:var(--c-accent); letter-spacing:.06em; text-transform:uppercase; display:flex; justify-content:space-between; }
+#ncRoot .nc_sel { width:100%; min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; font-size:.78rem; }
+#ncRoot .nc_wide { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#ncRoot .nc_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#ncRoot .nc_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#ncRoot .nc_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#ncRoot ol.nc_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#ncRoot ol.nc_ql li { font-size:.86rem; line-height:1.45; }
+#ncRoot ol.nc_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#ncRoot ol.nc_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+#ncRoot .nc_btn:disabled { opacity:.45; cursor:default; }
+</style>
+<!-- ════════ SIMULATION ════════
+Balls hang as pendulums (angle th from the vertical, same length LEN to every centre) swinging along x. The pivots are spaced so that neighbouring balls
+just touch at rest (plus an optional gap). Neighbours push on each other with a Hertzian contact force with Flores damping:
+F = k d^1.5 (1 + 8(1 - e)/(5 e) * ddot/vin), never pulling. The generalized force on a pendulum is Q = L F . t (t the tangent), the moment of inertia
+m (L^2 + 0.4 r^2). Semi-implicit Euler with an adaptive step: about 1/60 of the contact time whenever two balls are touching or about to.
+No dollar signs or backticks in the code.
+-->
+<script>
+var ncSim = (function(){
+/* ══════════ SETTINGS ══════════
+   N:     number of balls, 2 to 7
+   SIDE:  'one' (pull from the left only) or 'both' (pull from both sides at the same time)
+   LEFT:  number of balls pulled from the left; RIGHT: number pulled from the right (used only when SIDE is 'both')
+   ANGLE: the angle the pulled balls are pulled back to, 5 to 40 degrees
+   In MOM, the variables $n, $side, $left, $right and $angle, when set, replace these defaults.
+*/
+var N0 = 5, SIDE = 'one', LEFT = 1, RIGHT = 1, ANGLE = 20;
+var MOM = { n:'', side:'', left:'', right:'', angle:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(k, d){ var v = d; if (QY[k] !== undefined && QY[k] !== '') v = typeof d === 'number' ? +QY[k] : QY[k]; var m = txt_(MOM[k]); if (m) v = typeof d === 'number' ? +m : m; if (typeof d === 'number' && !isFinite(v)) v = d; return v; }
+N0 = setting('n', N0); SIDE = setting('side', SIDE); LEFT = setting('left', LEFT); RIGHT = setting('right', RIGHT); ANGLE = setting('angle', ANGLE);
+var FIXED = !!(txt_(MOM.n) || QY.n);
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('ncRoot'), cv = el('ncCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var DEG = Math.PI/180, TAU = 2*Math.PI, GA = 9.81, LEN = 0.15, ZR = 0.055;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function f(v, k){ return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+/* ══════════ materials ══════════ E: Young's modulus, nu: Poisson's ratio, e: restitution against the same material */
+var MAT = { steel:{ name:'Steel', E:200e9, nu:0.3, e:0.98 }, dead:{ name:'No-bounce', E:10e6, nu:0.49, e:0.05 } };
+var C = { n:clamp(Math.round(N0), 2, 7), side:SIDE === 'both' ? 'both' : 'one', nl:1, nr:1, ang:clamp(ANGLE, 5, 40), gap:0, eSteel:0.98, air:true, balls:[] };
+function stdBall(){ return { m:33, d:20, mat:'steel' }; }
+for (var i0=0; i0<7; i0++) C.balls.push(stdBall());
+C.nl = Math.round(LEFT); C.nr = Math.round(RIGHT); fixPull();
+function fixPull(){ var n = C.n; if (C.side === 'one'){ C.nl = clamp(C.nl, 1, n); } else { C.nl = clamp(C.nl, 1, n - 1); C.nr = clamp(C.nr, 1, n - C.nl); } }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var KEY = 'ncSaved_';
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.c && !FIXED){ ['n', 'side', 'nl', 'nr', 'ang', 'gap', 'eSteel'].forEach(function(k){ if (sv.c[k] !== undefined && !(QY[k] || txt_(MOM[k]))) C[k] = sv.c[k]; }); if (sv.c.balls && sv.c.balls.length === 7) C.balls = sv.c.balls; fixPull(); } } } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, c:C })); } catch(e){} }
+/* ══════════ the model ══════════ */
+var B = [], PR = [], S = { t:0, held:true, play:true, coll:0, inCol:false, quiet:0, pb:0, kb:0, pa:null, ka:null, k0:0, maxA:[], first:null, firstDone:false, out:null };
+function geom(){ var n = C.n, x = [0], i; B = [];
+  for (i=0; i<n; i++){ var b = C.balls[i], r = b.d/2000, m = b.m/1000; B.push({ m:m, r:r, I:m*(LEN*LEN + 0.4*r*r), mat:b.mat, th:0, w:0, x:0 }); }
+  for (i=1; i<n; i++) x.push(x[i - 1] + B[i - 1].r + B[i].r + C.gap/1000);
+  var mid = (x[0] + x[n - 1])/2; for (i=0; i<n; i++) B[i].x = x[i] - mid;
+  PR = []; for (i=0; i<n - 1; i++){ var a = B[i], b2 = B[i + 1], Ma = MAT[a.mat], Mb = MAT[b2.mat], Rs = a.r*b2.r/(a.r + b2.r), Es = 1/((1 - Ma.nu*Ma.nu)/Ma.E + (1 - Mb.nu*Mb.nu)/Mb.E);
+    var ea = a.mat === 'steel' ? C.eSteel : Ma.e, eb = b2.mat === 'steel' ? C.eSteel : Mb.e, e = Math.max(0.03, Math.min(0.999, Math.sqrt(ea*eb))), ms = (a.I/(LEN*LEN))*(b2.I/(LEN*LEN))/((a.I + b2.I)/(LEN*LEN));
+    PR.push({ k:4/3*Es*Math.sqrt(Rs), Rs:Rs, Es:Es, e:e, ms:ms, on:false, vin:0 }); } }
+function pullBack(){ geom(); var n = C.n, i; fixPull();
+  for (i=0; i<n; i++){ B[i].th = 0; B[i].w = 0; } for (i=0; i<C.nl; i++) B[i].th = -C.ang*DEG; if (C.side === 'both') for (i=n - C.nr; i<n; i++) B[i].th = C.ang*DEG;
+  S.held = true; S.t = 0; S.coll = 0; S.pPrev = 0; S.kPrev = 0; S.inCol = false; S.pa = null; S.ka = null; S.first = null; S.firstDone = false; S.out = null; S.maxA = B.map(function(){ return 0; }); S.k0 = energy(); S.hist = []; }
+function cpos(b, t){ return [b.x + LEN*Math.sin(t), -LEN*Math.cos(t)]; }
+function energy(){ var E = 0; B.forEach(function(b){ E += 0.5*b.I*b.w*b.w + b.m*GA*LEN*(1 - Math.cos(b.th)); }); return E; }
+function kinetic(){ var E = 0; B.forEach(function(b){ E += 0.5*b.I*b.w*b.w; }); return E; }
+function momentum(){ var p = 0; B.forEach(function(b){ p += (b.I/LEN)*b.w*Math.cos(b.th); }); return p; }   /* along the row; the ball's own rotation included as an effective mass I/L^2 */
+var Q = [], DTF = 2e-4;
+function forces(){ var n = B.length, i, dt = DTF, any = false;
+  for (i=0; i<n; i++){ var b = B[i]; Q[i] = -b.m*GA*LEN*Math.sin(b.th) - (C.air ? 0.015*b.I*b.w : 0); }
+  for (i=0; i<n - 1; i++){ var a = B[i], c = B[i + 1], P = PR[i], pa = cpos(a, a.th), pc = cpos(c, c.th), dx = pc[0] - pa[0], dy = pc[1] - pa[1], dist = Math.sqrt(dx*dx + dy*dy), nx = dx/dist, ny = dy/dist;
+    var d = a.r + c.r - dist, va = [LEN*a.w*Math.cos(a.th), LEN*a.w*Math.sin(a.th)], vc = [LEN*c.w*Math.cos(c.th), LEN*c.w*Math.sin(c.th)], dd = (va[0] - vc[0])*nx + (va[1] - vc[1])*ny;
+    if (d > 0){ any = true; if (!P.on){ P.on = true; P.vin = Math.max(dd, 0.02); if (dd > 0.01){ S.coll++; click(dd, a.mat !== 'steel' || c.mat !== 'steel'); } } if (dd > P.vin) P.vin = dd;   /* the damping uses the largest approach speed of this contact */
+      var cdamp = 8*(1 - P.e)/(5*P.e*P.vin), F = P.k*Math.pow(d, 1.5)*(1 + cdamp*dd); if (F < 0) F = 0;
+      Q[i] += LEN*(-F*nx*Math.cos(a.th) - F*ny*Math.sin(a.th)); Q[i + 1] += LEN*(F*nx*Math.cos(c.th) + F*ny*Math.sin(c.th));
+      var b2 = P.k*Math.pow(d, 1.5)*cdamp; if (b2 > 0) dt = Math.min(dt, 0.3*P.ms/b2); }
+    else P.on = false;
+    if (d > 1e-9 || (dd > 0 && d + dd*DTF*1.5 > 0)){ var v = Math.max(dd, P.on ? P.vin : 0, 0.01), tc = 2.87*Math.pow(P.ms*P.ms/(P.Rs*P.Es*P.Es*v), 0.2); dt = Math.min(dt, tc/60); } }
+  return [Math.max(dt, 2e-7), any]; }
+function advance(T){ var t = 0, steps = 0, n = B.length, i;
+  while (t < T && steps < 150000){ var r = forces(), dt = Math.min(r[0], T - t); for (i=0; i<n; i++){ B[i].w += Q[i]/B[i].I*dt; B[i].th += B[i].w*dt; } t += dt; steps++;
+    if (r[1]){ if (!S.inCol){ S.inCol = true; S.pb = S.pPrev; S.kb = S.kPrev; } S.quiet = 0; } else if (S.inCol){ S.quiet += dt; if (S.quiet > 0.004){ S.inCol = false; S.pa = momentum(); S.ka = kinetic(); S.pB = S.pb; S.kB = S.kb; if (!S.firstDone){ S.firstDone = true; report(); } } }
+    if (!S.inCol){ S.pPrev = momentum(); S.kPrev = kinetic(); } }
+  S.t += t; return steps; }
+/* ══════════ sound ══════════ */
+var AC = null, lastClick = 0;
+function click(v, soft){ if (!U.snd) return; var now = perf(); if (now - lastClick < 25) return; lastClick = now;
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), gg = AC.createGain(); o.type = soft ? 'sine' : 'triangle'; o.frequency.value = soft ? 180 : 3200; gg.gain.setValueAtTime(Math.min(0.25, v*0.3), AC.currentTime); gg.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + (soft ? 0.08 : 0.03)); o.connect(gg); gg.connect(AC.destination); o.start(); o.stop(AC.currentTime + 0.1); } catch(e){} }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+/* ══════════ 3D drawing ══════════ */
+var U = { yaw:-28, pitch:14, zoom:1.1, bars:true, lbl:true, snd:false, spd:1 };
+var cam = {}, items = [];
+function add(a, b){ return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; } function sub(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; } function mul(a, k){ return [a[0]*k, a[1]*k, a[2]*k]; }
+function dot(a, b){ return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; } function cross(a, b){ return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]; }
+function nrm(a){ var l = Math.sqrt(dot(a, a)) || 1; return [a[0]/l, a[1]/l, a[2]/l]; } function perp(a){ var t = Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]; return nrm(cross(a, t)); }
+function setCam(){ var a = U.yaw*DEG, e = U.pitch*DEG, wid = (B.length ? B[B.length - 1].x - B[0].x : 0.1) + 0.14; cam = { ca:Math.cos(a), sa:Math.sin(a), ce:Math.cos(e), se:Math.sin(e), s:Math.min(1500, 520/Math.max(0.24, wid))*U.zoom, D:1.2, T:[0, -0.1, 0] }; }
+function view(p){ var x0 = p[0] - cam.T[0], y0 = p[1] - cam.T[1], z0 = p[2] - cam.T[2], x1 = x0*cam.ca + z0*cam.sa, z1 = -x0*cam.sa + z0*cam.ca; return [x1, y0*cam.ce - z1*cam.se, y0*cam.se + z1*cam.ce]; }
+function proj(v){ var k = cam.D/Math.max(0.15, cam.D - v[2]); return [W/2 + v[0]*cam.s*k, H*0.5 - v[1]*cam.s*k, k]; }
+function scr(p){ return proj(view(p)); }
+var LIGHT = nrm([-0.35, 0.65, 0.68]), HALF = nrm(add(LIGHT, [0, 0, 1]));
+function poly(pts, col){ var v = pts.map(view), z = 0; v.forEach(function(t){ z += t[2]; }); items.push({ z:z/v.length, k:'p', v:v, c:col }); }
+function box(x0, x1, y0, y1, z0, z1, col){ var P = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+  [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]].forEach(function(F){ poly(F.map(function(k){ return P[k]; }), col); }); }
+function tube(p0, p1, r, col, n){ var ax = nrm(sub(p1, p0)), u = perp(ax), v = cross(ax, u); for (var i=0; i<n; i++){ var a0 = TAU*i/n, a1 = TAU*(i + 1)/n;
+  function R(p, a){ return add(p, add(mul(u, r*Math.cos(a)), mul(v, r*Math.sin(a)))); } poly([R(p0, a0), R(p0, a1), R(p1, a1), R(p1, a0)], col); } }
+function sphere(c, r, col, matte, ring){ var v = view(c); items.push({ z:v[2] + r*0.5, k:'s', v:v, r:r, c:col, matte:matte, ring:ring }); }
+function line(a, b, col, w){ var va = view(a), vb = view(b); items.push({ z:(va[2] + vb[2])/2 - 0.002, k:'l', a:va, b:vb, c:col, w:w }); }
+function flush(){ items.sort(function(A, B2){ return A.z - B2.z; }); items.forEach(function(q){
+  if (q.k === 'p'){ var n = nrm(cross(sub(q.v[1], q.v[0]), sub(q.v[2], q.v[0]))); if (n[2] < 0) n = mul(n, -1); var k = 0.36 + 0.64*Math.max(0, dot(n, LIGHT)), sp = Math.pow(Math.max(0, dot(n, HALF)), 24)*0.25;
+    g.fillStyle = 'rgb(' + Math.min(255, Math.round(q.c[0]*k + 255*sp)) + ',' + Math.min(255, Math.round(q.c[1]*k + 255*sp)) + ',' + Math.min(255, Math.round(q.c[2]*k + 255*sp)) + ')'; g.strokeStyle = g.fillStyle; g.lineWidth = 0.6;
+    g.beginPath(); q.v.forEach(function(t, i){ var s = proj(t); if (i) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.closePath(); g.fill(); g.stroke(); }
+  else if (q.k === 'l'){ var a = proj(q.a), b = proj(q.b); g.strokeStyle = q.c; g.lineWidth = q.w; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  else { var s = proj(q.v), R = q.r*cam.s*s[2], c = q.c, gr = g.createRadialGradient(s[0] - R*0.35, s[1] - R*0.4, R*0.08, s[0], s[1], R);
+    if (q.matte){ gr.addColorStop(0, 'rgb(' + Math.min(255, c[0] + 60) + ',' + Math.min(255, c[1] + 60) + ',' + Math.min(255, c[2] + 60) + ')'); gr.addColorStop(1, 'rgb(' + Math.round(c[0]*0.45) + ',' + Math.round(c[1]*0.45) + ',' + Math.round(c[2]*0.45) + ')'); }
+    else { gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.18, 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'); gr.addColorStop(0.75, 'rgb(' + Math.round(c[0]*0.55) + ',' + Math.round(c[1]*0.55) + ',' + Math.round(c[2]*0.55) + ')'); gr.addColorStop(1, 'rgb(' + Math.round(c[0]*0.8) + ',' + Math.round(c[1]*0.8) + ',' + Math.round(c[2]*0.85) + ')'); }
+    g.fillStyle = gr; g.beginPath(); g.arc(s[0], s[1], Math.max(1, R), 0, TAU); g.fill(); if (q.ring){ g.strokeStyle = q.ring; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.beginPath(); g.arc(s[0], s[1], R + 4, 0, TAU); g.stroke(); g.setLineDash([]); } } }); items = []; }
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    wood:hc ? [90, 90, 90] : [128, 84, 48], metal:hc ? [230, 230, 230] : [170, 178, 190], string:hc ? '#fff' : (lm ? 'rgba(40,40,40,0.75)' : 'rgba(225,225,225,0.7)'), pos:cb ? '#0072b2' : '#3a8bff', neg:cb ? '#d55e00' : '#ff7a3a', hi:hc ? '#ffd700' : '#e8a020', ring:hc ? '#ffff00' : (cb ? '#e69f00' : '#ff3df2') }; }
+function ballCol(b){ if (b.mat === 'dead') return [52, 50, 56]; var rho = b.m/(4/3*Math.PI*b.r*b.r*b.r), t = clamp(Math.log(rho/7850)/Math.log(3), -1, 1); return t < 0 ? [Math.round(200 - 10*t), Math.round(206 - 12*t), Math.round(216 - 8*t)] : [Math.round(200 - 95*t), Math.round(204 - 100*t), Math.round(212 - 100*t)]; }
+function draw(){ var p = pal(), n = B.length, i; setCam(); g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
+  var x0 = B[0].x - B[0].r - 0.035, x1 = B[n - 1].x + B[n - 1].r + 0.035, rmax = 0; B.forEach(function(b){ rmax = Math.max(rmax, b.r); }); var yb = -(LEN + rmax + 0.03);
+  box(x0 - 0.02, x1 + 0.02, yb - 0.014, yb, -ZR - 0.03, ZR + 0.03, p.wood);
+  [[x0, -ZR], [x0, ZR], [x1, -ZR], [x1, ZR]].forEach(function(q){ tube([q[0], yb, q[1]], [q[0], 0.012, q[1]], 0.003, p.metal, 6); });
+  tube([x0, 0.012, -ZR], [x1, 0.012, -ZR], 0.0035, p.metal, 6); tube([x0, 0.012, ZR], [x1, 0.012, ZR], 0.0035, p.metal, 6);
+  for (i=0; i<n; i++){ var b = B[i], c = cpos(b, b.th), C3 = [c[0], c[1], 0], up = [-Math.sin(b.th), Math.cos(b.th), 0], att = add(C3, mul(up, b.r)), pulled = S.held && b.th !== 0;
+    line([b.x, 0.012, -ZR], att, p.string, 1); line([b.x, 0.012, ZR], att, p.string, 1); sphere(C3, b.r, ballCol(b), b.mat === 'dead', pulled ? p.ring : null);
+    if (pulled){ var a0 = Math.min(0, b.th), a1 = Math.max(0, b.th), prev = null; for (var k=0; k<=12; k++){ var tt = a0 + (a1 - a0)*k/12, pt = [b.x + LEN*Math.sin(tt), -LEN*Math.cos(tt), 0]; if (prev) line(prev, pt, p.ring, 1); prev = pt; } } }
+  flush();
+  if (U.lbl){ g.textAlign = 'center'; for (i=0; i<n; i++){ var bb = B[i], cc = cpos(bb, bb.th), s1 = scr([cc[0], cc[1], 0]), fz = clamp(bb.r*cam.s*s1[2]*0.9, 8, 13); g.font = 'bold ' + fz + 'px Arial'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.75)'; g.strokeText(String(i + 1), s1[0], s1[1] + fz*0.35); g.fillStyle = '#fff'; g.fillText(String(i + 1), s1[0], s1[1] + fz*0.35); }
+    g.font = '10px Arial'; g.textAlign = 'right'; for (i=0; i<n; i++){ var b3 = B[i], tl = 'ball ' + (i + 1) + ': ' + f(b3.m*1000, 0) + ' g, ' + f(b3.r*2000, 0) + ' mm, ' + (b3.mat === 'dead' ? 'no-bounce' : 'steel'); g.fillStyle = b3.mat === 'dead' ? p.hi : p.dim; g.fillText(tl, W - 10, 18 + i*13); } }
+  if (U.bars) drawBars(p);
+  el('ncHint').textContent = (S.held ? 'pulled back, ready' : 't = ' + f(S.t, 2) + ' s') + ' · slow motion ' + U.spd.toFixed(2) + '× · drag to turn the view'; }
+function drawBars(p){ var n = B.length, x0 = 14, y0 = 26, w = 30*n + 20, h = 100, mid = y0 + h/2, vmax = 0.8, i;
+  g.fillStyle = th.lm ? 'rgba(255,255,255,0.75)' : 'rgba(0,0,0,0.45)'; g.fillRect(x0, y0, w, h); g.strokeStyle = p.grid; g.strokeRect(x0, y0, w, h);
+  g.fillStyle = p.dim; g.font = '10px Arial'; g.textAlign = 'left'; g.fillText('velocity of each ball (→ positive)', x0 + 4, y0 - 4); g.strokeStyle = p.grid; g.beginPath(); g.moveTo(x0, mid); g.lineTo(x0 + w, mid); g.stroke();
+  for (i=0; i<n; i++){ var v = LEN*B[i].w*Math.cos(B[i].th), hh = clamp(v/vmax, -1, 1)*(h/2 - 6), x = x0 + 12 + i*30; g.fillStyle = v >= 0 ? p.pos : p.neg; g.fillRect(x, hh >= 0 ? mid - hh : mid, 18, Math.abs(hh)); g.fillStyle = p.txt; g.textAlign = 'center'; g.fillText(String(i + 1), x + 9, y0 + h - 2); }
+  g.textAlign = 'right'; g.fillStyle = p.dim; g.fillText('±' + vmax + ' m/s', x0 + w - 2, y0 + 10); }
+/* ══════════ readout, status, narration ══════════ */
+function say(m){ if (th.nr && m) el('ncNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('nc_flabel') + '">' + a + '</div><div class="' + cls('nc_fvalue') + '">' + b + '</div></div>'; }
+function info(){ var n = B.length, p = momentum(), K = kinetic(), E = energy(), st, i;
+  var amps = S.maxA.map(function(a){ return f(a/DEG, 0) + '°'; }).join(', ');
+  var cells = [['TOTAL MOMENTUM (ALONG THE ROW)', f(p*1000, 1) + ' g·m/s'], ['KINETIC ENERGY NOW', f(K*1000, 2) + ' mJ'], ['TOTAL ENERGY (KINETIC + POTENTIAL)', f(E*1000, 2) + ' mJ (' + (S.k0 > 0 ? f(100*E/S.k0, 1) : '100') + '% of the start)'], ['COLLISIONS SO FAR', String(S.coll)],
+    ['LAST COLLISION: MOMENTUM', S.pa === null ? '—' : f(S.pB*1000, 1) + ' → ' + f(S.pa*1000, 1) + ' g·m/s'], ['LAST COLLISION: KINETIC ENERGY', S.ka === null ? '—' : f(S.kB*1000, 2) + ' → ' + f(S.ka*1000, 2) + ' mJ (' + (S.kB > 0 ? f(100*S.ka/S.kB, 0) : '—') + '% kept)'], ['LARGEST SWING SINCE RELEASE, BALL 1 TO ' + n, S.held ? '—' : amps], ['SPEED OF A BALL RELEASED FROM ' + C.ang + '°', f(Math.sqrt(2*GA*LEN*(1 - Math.cos(C.ang*DEG))), 3) + ' m/s']];
+  el('ncRead').innerHTML = cells.map(function(c){ return card(c[0], c[1]); }).join('');
+  var dead = B.some(function(b){ return b.mat === 'dead'; }), same = C.balls.slice(0, n).every(function(b){ return b.m === C.balls[0].m; });
+  if (S.held) st = 'Pulled back: ' + pullTxt() + ' at ' + C.ang + '°. Press Release.';
+  else if (S.inCol) st = 'Collision in progress: a compression pulse is running through the row.';
+  else if (!S.firstDone) st = 'Swinging down towards the row.';
+  else st = dead ? 'A no-bounce ball absorbs most of the energy of each impact: the balls move off together, and the swings die out quickly.' : same ? 'Momentum and kinetic energy are both (nearly) conserved in each collision: as many balls leave as arrived, at the same speed.' : 'With unequal masses, momentum and energy are shared differently: watch which balls leave, and how fast.';
+  el('ncStatus').textContent = st;
+  el('ncEq').innerHTML = 'In each collision: <b>Σ mᵢvᵢ = constant</b> (momentum) and, for elastic balls, <b>Σ ½mᵢvᵢ² = constant</b> (kinetic energy). Two balls: <b>v₁′ = (m₁ − m₂)/(m₁ + m₂)·v</b>, <b>v₂′ = 2m₁/(m₁ + m₂)·v</b>. A ball released from θ reaches <b>v = √(2gL(1 − cos θ))</b> at the bottom (L = 15 cm). Coefficient of restitution: steel ' + f(C.eSteel, 2) + ', no-bounce about 0.05.';
+  return st; }
+function pullTxt(){ return C.side === 'one' ? (C.nl === 1 ? 'ball 1' : 'balls 1 to ' + C.nl) + ' from the left' : (C.nl === 1 ? 'ball 1' : 'balls 1 to ' + C.nl) + ' from the left and ' + (C.nr === 1 ? 'ball ' + C.n : 'balls ' + (C.n - C.nr + 1) + ' to ' + C.n) + ' from the right'; }
+function report(){ var n = B.length, vs = B.map(function(b){ return LEN*b.w*Math.cos(b.th); }), vmax = 0; vs.forEach(function(v){ vmax = Math.max(vmax, Math.abs(v)); }); if (vmax < 1e-4) return;
+  var mov = [], back = []; vs.forEach(function(v, i){ if (Math.abs(v) > 0.15*vmax){ (v > 0 ? mov : back).push(i + 1); } });
+  var msg = 'After the first collision: ' + (mov.length ? 'moving right: ball' + (mov.length > 1 ? 's ' : ' ') + mov.join(', ') : 'nothing moving right') + (back.length ? '; moving left: ball' + (back.length > 1 ? 's ' : ' ') + back.join(', ') : '') + '. ';
+  if (S.kB > 0) msg += 'Kinetic energy kept: ' + f(100*S.ka/S.kB, 0) + '%.';
+  say(msg); }
+function describe(){ var n = B.length, s = 'A Newton’s cradle with ' + n + ' balls hanging in a row from two metal rails on a wooden base, each ball on two strings in a V. ';
+  s += B.map(function(b, i){ return 'Ball ' + (i + 1) + ': ' + f(b.m*1000, 0) + ' g, ' + f(b.r*2000, 0) + ' mm, ' + (b.mat === 'dead' ? 'no-bounce' : 'steel'); }).join('; ') + '. ';
+  s += U.bars ? 'Bottom left, bars show each ball’s velocity: blue to the right, orange to the left. ' : ''; say(s + info()); }
+/* ══════════ controls ══════════ */
+function row(id, label, min, max, step, val, t){ return '<div class="' + cls('nc_ctrl') + '"><div class="' + cls('nc_ctrlhdr') + '"><label class="' + cls('nc_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('nc_sval') + '" id="' + id + 'v">' + t + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function on(id, ev, fn){ var e = el(id); if (e) e.addEventListener(ev, fn); }
+function buildPull(){ var n = C.n, maxL = C.side === 'one' ? n : n - 1;
+  el('ncCtlP').innerHTML = '<div class="' + cls('nc_ctrl') + '"><label class="' + cls('nc_ctrlname') + '" for="ncSide">pull from</label><select class="' + cls('nc_sel') + '" id="ncSide"><option value="one"' + (C.side === 'one' ? ' selected' : '') + '>one side (the left)</option><option value="both"' + (C.side === 'both' ? ' selected' : '') + '>both sides at the same time</option></select></div>'
+    + row('ncNl', 'balls pulled from the left', 1, maxL, 1, C.nl, String(C.nl)) + (C.side === 'both' ? row('ncNr', 'balls pulled from the right', 1, n - C.nl, 1, C.nr, String(C.nr)) : '') + row('ncAng', 'pulled back to', 5, 40, 1, C.ang, C.ang + '°')
+    + '<p class="' + cls('nc_note') + '">' + (C.side === 'one' ? 'Up to all ' + n + ' balls can be pulled from the left.' : 'From both sides, at most ' + n + ' balls in total, at least one on each side.') + '</p>';
+  on('ncSide', 'change', function(){ C.side = this.value; fixPull(); buildPull(); restart(); });
+  on('ncNl', 'input', function(){ C.nl = +this.value; fixPull(); buildPull(); restart(); el('ncNl').focus(); });
+  on('ncNr', 'input', function(){ C.nr = +this.value; fixPull(); el('ncNrv').textContent = String(C.nr); restart(); });
+  on('ncAng', 'input', function(){ C.ang = +this.value; el('ncAngv').textContent = C.ang + '°'; restart(); }); }
+function buildCradle(){ el('ncCtlC').innerHTML = row('ncN', 'number of balls', 2, 7, 1, C.n, String(C.n)) + row('ncGap', 'gap between the balls at rest', 0, 3, 0.1, C.gap, f(C.gap, 1) + ' mm') + row('ncE', 'restitution of steel on steel', 0.8, 1, 0.01, C.eSteel, f(C.eSteel, 2))
+    + '<label class="' + cls('nc_chk') + '" style="font-size:.76rem;color:var(--c-dim)"><input type="checkbox" id="ncAir"' + (C.air ? ' checked' : '') + '> air and string friction</label>';
+  on('ncN', 'input', function(){ C.n = +this.value; el('ncNv').textContent = String(C.n); fixPull(); buildPull(); buildBalls(); restart(); });
+  on('ncGap', 'input', function(){ C.gap = +this.value; el('ncGapv').textContent = f(C.gap, 1) + ' mm'; restart(); });
+  on('ncE', 'input', function(){ C.eSteel = +this.value; el('ncEv').textContent = f(C.eSteel, 2); restart(); });
+  on('ncAir', 'change', function(){ C.air = this.checked; save(); }); }
+var PRE = [['same', 'All identical steel'], ['heavy1', 'Heavy first ball'], ['light1', 'Light first ball'], ['heavymid', 'Heavy ball in the middle'], ['bigmid', 'Big ball in the middle (same mass)'], ['deadmid', 'No-bounce ball in the middle'], ['deadend', 'No-bounce ball at the end'], ['alldead', 'All no-bounce']];
+function preset(k){ var n = C.n, mid = Math.floor((n - 1)/2), i; C.balls = []; for (i=0; i<7; i++) C.balls.push(stdBall());
+  if (k === 'heavy1') C.balls[0].m = 99; if (k === 'light1') C.balls[0].m = 11; if (k === 'heavymid') C.balls[mid].m = 99; if (k === 'bigmid') C.balls[mid].d = 34; if (k === 'deadmid') C.balls[mid].mat = 'dead'; if (k === 'deadend') C.balls[n - 1].mat = 'dead'; if (k === 'alldead') for (i=0; i<7; i++) C.balls[i].mat = 'dead';
+  if (k !== 'same' && C.side === 'both' && (k === 'heavy1' || k === 'light1')){ C.side = 'one'; C.nl = 1; buildPull(); }
+  buildBalls(); restart(); say({ same:'All balls identical: steel, 20 mm, 33 g.', heavy1:'Ball 1 is now three times as heavy (99 g), with the same size.', light1:'Ball 1 is now a third of the mass (11 g), with the same size.', heavymid:'The middle ball is three times as heavy, with the same size.', bigmid:'The middle ball is larger (34 mm) but has the same mass, 33 g.', deadmid:'The middle ball is now a no-bounce ball.', deadend:'The last ball is now a no-bounce ball.', alldead:'All the balls are no-bounce balls.' }[k] + ' Press Release.'); }
+function buildBalls(){ var n = C.n, h = '', i;
+  for (i=0; i<n; i++){ var b = C.balls[i]; h += '<div class="' + cls('nc_ball') + '"><h4><span>Ball ' + (i + 1) + '</span><span id="ncRho' + i + '"></span></h4>' + row('ncM' + i, 'mass', 5, 200, 1, b.m, b.m + ' g') + row('ncD' + i, 'diameter', 10, 40, 1, b.d, b.d + ' mm')
+    + '<select class="' + cls('nc_sel') + '" id="ncT' + i + '" aria-label="Material of ball ' + (i + 1) + '"><option value="steel"' + (b.mat === 'steel' ? ' selected' : '') + '>steel (bounces)</option><option value="dead"' + (b.mat === 'dead' ? ' selected' : '') + '>no-bounce polymer</option></select></div>'; }
+  el('ncBalls').innerHTML = h; el('ncPre').innerHTML = PRE.map(function(q){ return '<button type="button" class="' + cls('nc_btn') + '" data-pre="' + q[0] + '">' + q[1] + '</button>'; }).join('');
+  [].forEach.call(el('ncPre').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ preset(b.getAttribute('data-pre')); }); });
+  for (i=0; i<n; i++) (function(i){ on('ncM' + i, 'input', function(){ C.balls[i].m = +this.value; el('ncM' + i + 'v').textContent = this.value + ' g'; rho(i); restart(); }); on('ncD' + i, 'input', function(){ C.balls[i].d = +this.value; el('ncD' + i + 'v').textContent = this.value + ' mm'; rho(i); restart(); }); on('ncT' + i, 'change', function(){ C.balls[i].mat = this.value; rho(i); restart(); }); rho(i); })(i); }
+function rho(i){ var b = C.balls[i], r = b.d/2000, d = b.m/1000/(4/3*Math.PI*r*r*r); el('ncRho' + i).textContent = b.mat === 'dead' ? 'no-bounce' : f(d/1000, 1) + ' g/cm³'; }
+function restart(){ pullBack(); save(); }
+function release(){ if (!S.held) pullBack(); S.held = false; S.k0 = energy(); if (!S.play) setPlay(true); say('Released: ' + pullTxt() + ' swing' + ((C.side === 'one' && C.nl === 1) ? 's' : '') + ' down at ' + f(Math.sqrt(2*GA*LEN*(1 - Math.cos(C.ang*DEG))), 2) + ' m/s.'); }
+function setPlay(v){ S.play = v; el('ncPlay').innerHTML = v ? '❙❙ Pause' : '▶ Play'; el('ncPlay').classList.toggle(cls('nc_btnon'), v); }
+on('ncPull', 'click', function(){ pullBack(); say('Pulled back: ' + pullTxt() + '. Press Release.'); });
+on('ncRel', 'click', release);
+on('ncPlay', 'click', function(){ setPlay(!S.play); });
+on('ncStop', 'click', function(){ B.forEach(function(b){ b.th = 0; b.w = 0; }); S.held = false; S.maxA = B.map(function(){ return 0; }); say('All the balls stopped by hand.'); });
+on('ncSpd', 'input', function(){ U.spd = +this.value; el('ncSpdV').textContent = U.spd.toFixed(2) + '×'; });
+on('ncBars', 'change', function(){ U.bars = this.checked; }); on('ncLbl', 'change', function(){ U.lbl = this.checked; }); on('ncSnd', 'change', function(){ U.snd = this.checked; if (U.snd) click(0.3, false); });
+on('ncVStd', 'click', function(){ U.yaw = -28; U.pitch = 14; U.zoom = 1.1; }); on('ncVFr', 'click', function(){ U.yaw = 0; U.pitch = 0; });
+on('ncZin', 'click', function(){ U.zoom = Math.min(3, U.zoom*1.2); }); on('ncZout', 'click', function(){ U.zoom = Math.max(0.5, U.zoom/1.2); });
+on('ncDsc', 'click', describe);
+var drag = null;
+cv.addEventListener('pointerdown', function(e){ drag = { x:e.clientX, y:e.clientY, yaw:U.yaw, pitch:U.pitch }; try { cv.setPointerCapture(e.pointerId); } catch(er){} cv.style.cursor = 'grabbing'; });
+cv.addEventListener('pointermove', function(e){ if (!drag) return; var r = cv.getBoundingClientRect(), k = W/r.width; U.yaw = drag.yaw + (e.clientX - drag.x)*k*0.45; U.pitch = clamp(drag.pitch + (e.clientY - drag.y)*k*0.35, -10, 80); });
+function endDrag(){ drag = null; cv.style.cursor = 'grab'; } cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('keydown', function(e){ var k = e.key;
+  if (k === 'ArrowLeft') U.yaw -= 5; else if (k === 'ArrowRight') U.yaw += 5; else if (k === 'ArrowUp') U.pitch = clamp(U.pitch + 5, -10, 80); else if (k === 'ArrowDown') U.pitch = clamp(U.pitch - 5, -10, 80);
+  else if (k === 'r' || k === 'R' || k === 'Enter') release(); else if (k === 'b' || k === 'B') pullBack(); else if (k === 'p' || k === 'P') setPlay(!S.play); else if (k === '+' || k === '=') U.zoom = Math.min(3, U.zoom*1.2); else if (k === '-') U.zoom = Math.max(0.5, U.zoom/1.2); else return; e.preventDefault(); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); }
+function applyTheme(){ ROOT.classList.toggle(cls('nc_hc'), th.hc); ROOT.classList.toggle(cls('nc_lm'), th.lm); ROOT.classList.toggle(cls('nc_fs1'), th.fs === 1); ROOT.classList.toggle(cls('nc_fs2'), th.fs === 2);
+  [['hc', 'ncBtnHC'], ['lm', 'ncBtnLM'], ['cb', 'ncBtnCB'], ['nr', 'ncBtnNR'], ['fs', 'ncBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('nc_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('ncBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('ncBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('ncNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'ncBtnHC'], ['lm', 'ncBtnLM'], ['cb', 'ncBtnCB'], ['nr', 'ncBtnNR'], ['fs', 'ncBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('ncDescBtn', 'click', function(){ var d = el('ncDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* ══════════ questions ══════════ */
+var QS = [
+ ['Identical balls, pulled from one side', [['Pull back one ball and release it. How many balls fly out at the other end, and how high do they rise? Why is it not two balls at half the speed?', 'Two balls at v/2 have the same momentum as one ball at v, m v = 2m(v/2). Compare their kinetic energies: ½mv² against 2·½m(v/2)².'],
+   ['Predict what happens when you pull back two balls, then three. Test your predictions. What happens when you pull back all but one of the balls?', 'Use the same two conservation laws. With 4 of 5 pulled, the middle ball is part of both groups: it keeps swinging back and forth.'],
+   ['Use the readout to compare the total momentum and the kinetic energy just before and just after a collision. Then watch the total momentum during a whole swing. Is momentum conserved all the time? Why not?', 'During the collision (microseconds) only the forces between the balls matter. Between collisions gravity and the strings act on the balls.'],
+   ['Let the cradle run for a while. What happens to the swings? Why do the balls eventually all swing together?', 'Each collision loses a little energy (restitution below 1) and the contacts are not instantaneous, so the pulse spreads. Moving together loses no more energy in collisions.']]],
+ ['Pulling from both sides', [['Pull one ball from each side at the same time. Predict, then check: what happens after they hit the row?', 'By symmetry, each side acts like a separate cradle. The total momentum is zero.'],
+   ['Pull two balls from the left and one from the right (5 balls). What do you predict? Check with the velocity bars.', 'The total momentum before the collision is 2mv − mv = mv to the right. Count the balls that leave on each side.']]],
+ ['Different masses, same size', [['Make ball 1 three times as heavy (preset) and release it alone. Does it stop when it hits? Use v₁′ = (m₁ − m₂)v/(m₁ + m₂) to explain what you see.', 'A heavy ball hitting a lighter one keeps moving forward; it hits again, and several balls leave.'],
+   ['Make ball 1 light (11 g) and release it. What happens to ball 1 after it hits? Compare with a ball bouncing off a wall.', 'With m₁ < m₂, v₁′ is negative: the light ball bounces back.'],
+   ['Make the middle ball heavier. Does the pulse still pass through the row? Which balls move after the collision?', 'At each contact, a light ball hitting a heavy one bounces back, and the heavy one moves forward slower; follow the pulse one contact at a time.']]],
+ ['Different sizes, same mass', [['Use the preset with a large middle ball of the same mass. Does the cradle still behave like the ideal one? What does that tell you about which property of a ball matters in a collision?', 'Momentum and kinetic energy depend on mass and velocity, not on size. Size changes how long the contact lasts and the spacing of the strings.'],
+   ['Make one ball small but very heavy (a dense metal) and another large but light. Predict the outcome from the masses only, then test it.', 'Ignore the sizes: work out the collisions with the masses.']]],
+ ['Balls that do not bounce', [['Put a no-bounce ball at the end of the row and release ball 1. What happens to the last ball? Where did the energy go?', 'Watch the kinetic energy kept in the last collision. The polymer turns the energy of the impact into heat.'],
+   ['Put a no-bounce ball in the middle of the row. Does the pulse get through? What do the balls on either side do?', 'A nearly perfectly inelastic contact: the balls on both sides of it move off together.'],
+   ['Make all the balls no-bounce and release one ball. Using momentum conservation, predict the speed of the whole row after the collision and the fraction of the kinetic energy that is kept. Check with the readout.', 'One ball at v sticks to the other N − 1: m v = N m v′. The kinetic energy kept is 1/N.']]],
+ ['The details', [['Set a gap of 1–2 mm between the balls. How does this change what happens, especially after many collisions?', 'With gaps, the collisions happen one pair at a time, like a series of separate two-ball collisions.'],
+   ['Lower the restitution of steel to 0.85. How does this change the number of swings before all the balls move together?', 'Each collision now keeps a smaller fraction of the kinetic energy.']]]];
+function buildQ(){ var h = '', n = 0; QS.forEach(function(G){ var st = n + 1; n += G[1].length; h += '<div class="' + cls('nc_qgrp') + '"><h4>' + G[0] + '</h4><ol class="' + cls('nc_ql') + '" start="' + st + '">' + G[1].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('ncQ').innerHTML = h; }
+/* ══════════ the loop ══════════ */
+var last = 0, tick = 0;
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t;
+  if (S.play && !S.held && rdt > 0){ advance(rdt*U.spd); B.forEach(function(b, i){ S.maxA[i] = Math.max(S.maxA[i]*Math.exp(-rdt*U.spd/1.2), Math.abs(b.th)); }); }
+  draw(); if (++tick % 6 === 0) info(); requestAnimationFrame(loop); }
+buildPull(); buildCradle(); buildBalls(); buildQ(); applyTheme(); pullBack(); setPlay(true); info();
+say('Ready: ' + C.n + ' steel balls, ' + pullTxt() + ' pulled back to ' + C.ang + '°. Press Release.');
+requestAnimationFrame(loop);
+return { release:release, pull:pullBack, preset:preset, theme:theme, _C:C, _B:function(){ return B; }, _S:S, _adv:function(T){ var k = 0, steps = 0; while (k < T){ var h = Math.min(0.02, T - k); steps += advance(h); B.forEach(function(b, i){ S.maxA[i] = Math.max(S.maxA[i]*Math.exp(-h/1.2), Math.abs(b.th)); }); k += h; } return steps; }, _p:momentum, _k:kinetic, _e:energy, _geom:geom };
+})();
+</script>
+</body>
+</html>

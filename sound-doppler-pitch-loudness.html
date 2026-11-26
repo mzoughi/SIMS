@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Sound: The Doppler Effect, Pitch and Loudness</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, Doppler effect, pitch, loudness, frequency, amplitude, inverse square law, decibel, moving source, moving observer, ambulance siren, speed of sound, data collection">
+<meta name="description" content="The Doppler effect without the usual confusions: distance changes the loudness but not the pitch; a steady speed gives a steady pitch; passing at a distance makes the pitch slide; changing speed changes the pitch. With sound, data collection and questions.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>SPEED</code>, <code>FREQ</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$speed</code>, <code>$freq</code>. Presets: <a href="?tab=0">loudness and distance</a> &middot; <a href="?tab=1&amp;speed=30">steady speed, 30 m/s</a> &middot; <a href="?tab=1&amp;speed=100">steady speed, 100 m/s</a> &middot; <a href="?tab=2">passing at a distance</a> &middot; <a href="?tab=3">changing speed</a>. Companions: <a href="sound-doppler_effect.html">the Doppler effect</a> &middot; <a href="sound-doppler_effect2.html">the Doppler effect, pass-by</a>.</div><div id="dsRoot" class="ds_root" role="region" aria-label="The Doppler effect: pitch, loudness, distance and speed">
+<div class="ds_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="ds_a11ybtn" id="dsBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="ds_a11ybtn" id="dsBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="ds_a11ybtn" id="dsBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="ds_a11ybtn" id="dsBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="ds_a11ybtn ds_a11yon" id="dsBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="ds_header"><p class="ds_h1">The Doppler Effect: Pitch, Loudness and Motion</p><p class="ds_sub">distance changes the loudness &middot; speed changes the pitch &middot; passing at a distance slides the pitch</p></div>
+<div class="ds_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="ds_tab" id="dsT0" aria-selected="true">1. Loudness and distance</button>
+<button type="button" role="tab" class="ds_tab" id="dsT1" aria-selected="false">2. Steady speed, steady pitch</button>
+<button type="button" role="tab" class="ds_tab" id="dsT2" aria-selected="false">3. Passing at a distance</button>
+<button type="button" role="tab" class="ds_tab" id="dsT3" aria-selected="false">4. Changing speed</button>
+</div>
+<div class="ds_diag"><div class="ds_dlabel"><b id="dsLab"></b><span id="dsHint"></span></div>
+<canvas id="dsCv" width="780" height="480" role="img" aria-label="The selected part of the simulation: a top view of a road with an ambulance, its wavefronts and one or more listeners, with panels or graphs of the pitch and the loudness each listener hears. The status line, the readout and the narration describe it." aria-describedby="dsStatus"></canvas></div>
+<div class="ds_status" id="dsStatus" role="status" aria-live="polite"></div>
+<div class="ds_bbar">
+<button type="button" class="ds_btn ds_kick" id="dsPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="ds_btn" id="dsRst">Restart</button>
+<label>speed <input type="range" id="dsSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="dsSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="dsLbl" checked> labels</label>
+<button type="button" class="ds_btn" id="dsDsc">Describe</button>
+</div>
+<div class="ds_panels"><div class="ds_panel"><div class="ds_ptitle" id="dsCtlT">Controls</div><div class="ds_pbody" id="dsCtl"></div></div>
+<div class="ds_panel"><div class="ds_ptitle" id="dsCtl2T">More</div><div class="ds_pbody" id="dsCtl2"></div></div></div>
+<div class="ds_read" id="dsRead" aria-label="Readout"></div>
+<div class="ds_lab" id="dsLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="ds_ptitle" id="dsLabT">Data</div>
+<div class="ds_labbody">
+<div class="ds_brow"><button type="button" class="ds_btn ds_kick" id="dsRec" aria-pressed="true">Record this measurement</button><button type="button" class="ds_btn" id="dsUndo">Delete the last</button><button type="button" class="ds_btn" id="dsClr">Clear all</button></div>
+<p class="ds_note" id="dsLabNote"></p>
+<div class="ds_labgrid"><div class="ds_tbl" id="dsTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="ds_gr" id="dsGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="ds_fit" id="dsFit" aria-live="polite"></div>
+<div class="ds_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="ds_btn" id="dsSSlope">slope &plusmn; uncertainty</button><button type="button" class="ds_btn" id="dsSInt">intercept &plusmn; uncertainty</button><button type="button" class="ds_btn" id="dsSAvg">average &plusmn; std. deviation</button><button type="button" class="ds_btn" id="dsSData">the data</button></div>
+<div class="ds_msg" id="dsLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="ds_eqs" id="dsEq"></div>
+<div class="ds_qwrap" id="dsQBox" role="region" aria-labelledby="dsQh" style="display:none"><div class="ds_qhead"><b id="dsQh">Explore: questions to investigate</b></div><p class="ds_note">Predict first, then use the simulation to check. The questions for the part you are in are highlighted. Open a hint only after you have tried.</p><div id="dsQ"></div></div>
+<div id="dsNar" class="ds_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="ds_descwrap">
+<button type="button" class="ds_descbtn" id="dsDescBtn" aria-expanded="false" aria-controls="dsDesc">&#9656; SIM DESCRIPTION</button>
+<div class="ds_desc" id="dsDesc" role="region" aria-labelledby="dsDescBtn" style="display:none">
+<p>When an ambulance drives past, its siren sounds higher as it comes and lower as it goes: the <b>Doppler effect</b>. Three ideas are easily mixed up, and this simulation separates them.</p>
+<p><b>1. Distance changes the loudness, not the pitch.</b> Sound spreads out from the siren over larger and larger spheres, so its intensity falls as `1//r^2`: the level drops by 6 dB each time the distance doubles, `L = L_1 - 20 log_10 (r // "1 m")`. The pitch is set by how many wavefronts arrive each second, which does not depend on how far away the listener is. With the ambulance parked, listeners at 30 m, 90 m and 170 m hear exactly the same pitch, at different loudness.</p>
+<p><b>2. A steady speed gives a steady pitch.</b> A source moving at speed `v_s` straight toward a listener sends each wavefront from a little closer than the previous one, so the wavefronts are squeezed together ahead of it and spread apart behind it. With speeds counted positive when source and listener move toward each other,</p>
+<p style="text-align:center">`f' = f (v + v_o)/(v - v_s)`,</p>
+<p>where `v` = 343 m/s is the speed of sound. Nothing in this formula depends on the distance. As long as the speeds do not change, the pitch heard does not change, even though the ambulance gets closer and louder. When it passes right by the listener, the motion switches from <i>toward</i> to <i>away</i>, and the pitch drops suddenly from `f v // (v - v_s)` to `f v // (v + v_s)`. Many videos (and many explanations) show the pitch rising as the ambulance approaches; what really rises is the loudness. A switch lets you hold the loudness constant, to hear the pitch alone. Plotting `f // f'` against `v_s` gives a straight line of slope `-1//v`, from which students can find the speed of sound.</p>
+<p><b>3. Passing at a distance: a gradual slide.</b> When the listener stands back from the road, only the part of the ambulance's velocity along the line to the listener counts: `f' = f v // (v - v_s cos theta)`, where `theta` is the angle between the velocity and that line when the sound was sent. Far away, `cos theta approx +-1`; alongside, `cos theta = 0` and the pitch equals the siren's. As the angle turns, the pitch slides smoothly from high to low; the closer the road, the quicker the slide, and with the listener on the road it becomes the sudden drop of part 2. The slide is caused by the change of direction, not by the change of distance.</p>
+<p><b>One equation for all of it: the vector form.</b> Tick <i>show the vectors</i> in any tab to see</p>
+<p style="text-align:center">`f' = f (c - vec v_o * hat r)/(c - vec v_s * hat r)`,</p>
+<p>where `c` is the speed of sound, `vec v_s` and `vec v_o` are the velocities of the source and the listener relative to the air, and `hat r` is the unit vector from where the source was when it sent the sound now heard to where the listener is now. The dot products keep only the parts of the velocities along `hat r`. The overlay draws `hat r`, both velocities and their projections, and works out `f'` with the current numbers. It agrees with the pitch the simulation computes from the wavefronts. In the first tab, listener E rides in the ambulance: `vec v_o = vec v_s`, so the fraction is 1 and E always hears the siren's own frequency. In the second tab, you can end the run when the ambulance reaches the listener: the listener then hears a higher pitch than the siren, but never a <i>change</i> of pitch.</p>
+<p><b>4. Changing speed.</b> If the driver speeds up or slows down, the pitch changes while the speed changes (a little later, because the sound takes time to arrive), and stays constant while the speed is constant.</p>
+<p><b>How it is computed.</b> At each moment the simulation finds when the sound now reaching the listener left the siren, solving `v (t - t_e) = |vec x_o(t) - vec x_s(t_e)|`. The pitch heard is the siren's frequency times `dt_e // dt`, and the loudness follows the distance the sound travelled. This works for any motion: steady, accelerating, passing at a distance, or a moving listener. The wavefronts are drawn once every 0.05 s (for a 500 Hz siren, one in every 25). The sound buttons play what the listener hears; with the loudness switch on, the volume follows the distance. Speeds are real ones (30 m/s is 108 km/h), so the shifts are a few percent, as in real life.</p>
+
+</div></div>
+</div><!-- #dsRoot -->
+<style>
+#dsRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#dsRoot * { box-sizing:border-box; }
+#dsRoot.ds_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#dsRoot.ds_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#dsRoot .ds_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#dsRoot .ds_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#dsRoot .ds_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#dsRoot .ds_header { text-align:center; }
+#dsRoot .ds_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#dsRoot .ds_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#dsRoot .ds_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#dsRoot .ds_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#dsRoot .ds_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#dsRoot .ds_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#dsRoot .ds_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#dsRoot .ds_dlabel b { color:var(--c-accent); }
+#dsRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#dsRoot .ds_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#dsRoot .ds_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#dsRoot .ds_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#dsRoot .ds_btn:hover { border-color:var(--c-accent); }
+#dsRoot .ds_btn[aria-pressed="true"], #dsRoot .ds_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#dsRoot .ds_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#dsRoot .ds_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#dsRoot .ds_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#dsRoot .ds_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#dsRoot .ds_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#dsRoot .ds_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#dsRoot .ds_ctrl { display:flex; flex-direction:column; gap:3px; }
+#dsRoot .ds_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#dsRoot .ds_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#dsRoot .ds_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#dsRoot .ds_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#dsRoot .ds_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#dsRoot .ds_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#dsRoot .ds_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#dsRoot .ds_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#dsRoot .ds_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#dsRoot .ds_series div.ds_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#dsRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#dsRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#dsRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#dsRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#dsRoot .ds_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#dsRoot .ds_read > div { min-width:0; }
+#dsRoot .ds_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#dsRoot .ds_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#dsRoot .ds_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#dsRoot .ds_eqs b { color:var(--c-val); }
+#dsRoot .ds_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#dsRoot .ds_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#dsRoot .ds_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#dsRoot .ds_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#dsRoot .ds_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#dsRoot .ds_desc p { margin:0 0 9px; }
+#dsRoot button:focus-visible, #dsRoot input:focus-visible, #dsRoot select:focus-visible, #dsRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #dsRoot .ds_panels { grid-template-columns:minmax(0,1fr); } #dsRoot .ds_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #dsRoot .ds_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #dsRoot input[type=range] { height:8px; } #dsRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #dsRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #dsRoot .ds_a11ybtn { min-height:40px; } #dsRoot input[type=checkbox] { width:22px; height:22px; } #dsRoot .ds_btn { min-height:42px; } }
+#dsRoot.ds_fs1 { zoom:1.12; } #dsRoot.ds_fs2 { zoom:1.25; }
+#dsRoot .ds_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#dsRoot .ds_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#dsRoot .ds_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#dsRoot .ds_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#dsRoot .ds_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#dsRoot .ds_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#dsRoot .ds_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#dsRoot .ds_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#dsRoot .ds_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#dsRoot .ds_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#dsRoot .ds_fit b { color:var(--c-val); }
+#dsRoot .ds_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#dsRoot .ds_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #dsRoot .ds_labgrid { grid-template-columns:minmax(0,1fr); } }
+#dsRoot .ds_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#dsRoot .ds_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#dsRoot .ds_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#dsRoot .ds_qgrp.ds_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#dsRoot .ds_qgrp.ds_qcur h4 { color:var(--c-accent); }
+#dsRoot ol.ds_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#dsRoot ol.ds_ql li { font-size:.86rem; line-height:1.45; }
+#dsRoot ol.ds_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#dsRoot ol.ds_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+</style>
+<script>
+var dsSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB:   the part shown first: 0 (loudness and distance), 1 (steady speed, steady pitch), 2 (passing at a distance), 3 (changing speed)
+   SPEED: the ambulance's speed in m/s (5 to 120)
+   FREQ:  the siren's frequency in Hz (200 to 1200)
+   In MOM, the variables $tab, $speed and $freq, when set, replace these defaults.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, SPEED = 30, FREQ = 500;
+var MOM = { tab:'', speed:'', freq:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('dsRoot'), cv = el('dsCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('dsNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('ds_flabel') + '">' + a + '</div><div class="' + cls('ds_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('ds_ctrl') + '"><div class="' + cls('ds_ctrlhdr') + '"><label class="' + cls('ds_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('ds_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('ds_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('ds_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('ds_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('ds_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('ds_ctrl') + '"><label class="' + cls('ds_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('ds_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('dsLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('dsTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('dsTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('dsFit').innerHTML = t; el('dsSSlope').disabled = el('dsSInt').disabled = F.m === undefined; el('dsSAvg').disabled = S.n < 2; el('dsSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('dsGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('dsRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('dsUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('dsClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('dsSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('dsSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('dsSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('dsSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'dsSSlope'], ['intercept', 'dsSInt'], ['mean', 'dsSAvg'], ['data', 'dsSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'dsSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); SPEED = setting('speed', SPEED, MOM.speed); FREQ = setting('freq', FREQ, MOM.freq);
+/* ══════════ the physics (SI) ══════════
+   Sound travels at CS = 343 m/s. A source on a known path xs(t) emits a tone of frequency F0. At time t the listener at xo(t) hears the sound
+   emitted at the earlier time te that solves  CS (t - te) = |xo(t) - xs(te)|  (found by bisection). The phase received is F0 te(t), so the heard
+   frequency is  f' = F0 dte/dt  (worked out numerically): this covers a moving source, a moving listener, acceleration and passing at a distance.
+   Loudness: the sound level falls 6 dB for each doubling of the distance travelled, r = CS (t - te): L = 110 dB - 20 log10(r / 1 m). */
+var VEC = false, VLAST = null, CS = 343, F0 = clamp(FREQ, 200, 1200), SND = { on:false, loud:true, ctx:null, osc:null, gain:null };
+function teOf(src, o, t, tmin){ var dmin = CS*(t - tmin) - Math.hypot(o[0] - src(tmin)[0], o[1] - src(tmin)[1]); if (dmin < 0) return null; var a = tmin, b = t;
+  for (var k=0; k<48; k++){ var m = (a + b)/2, s = src(m), F = CS*(t - m) - Math.hypot(o[0] - s[0], o[1] - s[1]); if (F > 0) a = m; else b = m; } return (a + b)/2; }
+function heard(src, obs, t, tmin){ var h = 0.004, t1 = t - h, t2 = t + h, e1 = teOf(src, obs(t1), t1, tmin), e2 = teOf(src, obs(t2), t2, tmin), e0 = teOf(src, obs(t), t, tmin); if (e1 === null || e2 === null || e0 === null) return null;
+  var r = CS*(t - e0); return { f:F0*(e2 - e1)/(2*h), r:r, L:110 - 20*Math.log10(Math.max(r, 1)), te:e0 }; }
+/* ══════════ sound ══════════ */
+function audioOn(){ try { if (!SND.ctx){ var AC = window.AudioContext || window.webkitAudioContext; SND.ctx = new AC(); SND.osc = SND.ctx.createOscillator(); SND.gain = SND.ctx.createGain(); SND.gain.gain.value = 0; SND.osc.type = 'sawtooth'; var lp = SND.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; SND.osc.connect(lp); lp.connect(SND.gain); SND.gain.connect(SND.ctx.destination); SND.osc.start(); } if (SND.ctx.state === 'suspended') SND.ctx.resume(); } catch(e){} }
+function tone(f, L){ if (!SND.ctx) return; var now = SND.ctx.currentTime, amp = 0; if (SND.on && f && isFinite(f)){ amp = SND.loud ? 0.22*Math.pow(10, (L - 104)/20) : 0.12; amp = clamp(amp, 0, 0.3); SND.osc.frequency.setTargetAtTime(clamp(f, 40, 4000), now, 0.015); }
+  SND.gain.gain.setTargetAtTime(amp, now, 0.03); }
+function soundCtl(){ return chk('dsSnd', 'sound on (what the listener hears)', SND.on) + chk('dsLoud', 'loudness changes with distance', SND.loud) + chk('dsVec', 'show the vectors in f′ = f (c − ' + VH('o') + '·r̂) / (c − ' + VH('s') + '·r̂)', VEC); }
+/* an HTML vector v with an arrow above it and a subscript */
+function VH(sub){ return '<span style="position:relative;display:inline-block;font-style:italic">v<span aria-hidden="true" style="position:absolute;left:0;top:-0.62em;font-size:0.75em;font-style:normal">→</span></span><sub>' + sub + '</sub>'; }
+function soundWire(){ on('dsSnd', 'change', function(){ SND.on = this.checked; if (SND.on) audioOn(); say(SND.on ? 'Sound on: you hear what the listener hears.' : 'Sound off.'); });
+  on('dsVec', 'change', function(){ VEC = this.checked; info(); say(VEC ? 'Vectors shown. r hat is the unit vector from where the source was when it sent the sound now heard, to the listener. Each velocity is projected onto r hat with a dot product.' : 'Vectors hidden.'); });
+  on('dsLoud', 'change', function(){ SND.loud = this.checked; say(SND.loud ? 'Loudness now follows the distance, as in real life.' : 'Loudness held constant: now you hear only the pitch.'); }); }
+/* ══════════ drawing helpers ══════════ */
+var VIEW = { x0:-200, x1:200, yc:150, s:1.9 };   /* metres to pixels for the scene, top view */
+function SX(x){ return 30 + (x - VIEW.x0)*VIEW.s; } function SY(y){ return VIEW.yc - y*VIEW.s; }
+function scene(p, title){ g.fillStyle = th.lm ? '#cfe3c4' : (th.hc ? '#000' : '#18261a'); g.fillRect(0, 26, W, 252); g.fillStyle = th.lm ? '#9aa1a8' : (th.hc ? '#333' : '#3a3f46'); g.fillRect(0, SY(6), W, 12*VIEW.s);
+  g.strokeStyle = th.lm ? '#fff' : '#c9c9a0'; g.setLineDash([12, 12]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, SY(0)); g.lineTo(W, SY(0)); g.stroke(); g.setLineDash([]); txt(title, 10, 18, p.txt, 12, 'left', true);
+  var x10 = SX(VIEW.x0 + 10) - SX(VIEW.x0); g.strokeStyle = p.dim; g.lineWidth = 1; g.beginPath(); g.moveTo(W - 20 - 50*VIEW.s, 268); g.lineTo(W - 20, 268); g.stroke(); txt('50 m', W - 20 - 25*VIEW.s, 264, p.dim, 9, 'center'); }
+function fronts(src, t, tmin, step, p){ g.lineWidth = 1; for (var te = Math.ceil(tmin/step)*step; te <= t; te += step){ var s = src(te), R = CS*(t - te)*VIEW.s; if (R > 1200) continue; var a = clamp(1 - R/900, 0.12, 0.55); g.strokeStyle = th.lm ? 'rgba(40,60,120,' + a + ')' : 'rgba(150,200,255,' + a + ')'; g.beginPath(); g.arc(SX(s[0]), SY(s[1]), Math.max(0.5, R), 0, TAU); g.stroke(); } }
+function ambulance(x, y, dir, p){ var X = SX(x), Y = SY(y); g.save(); g.translate(X, Y); if (dir < 0) g.scale(-1, 1); g.fillStyle = '#f4f4f4'; g.strokeStyle = '#333'; g.lineWidth = 1; g.fillRect(-16, -8, 32, 16); g.strokeRect(-16, -8, 32, 16); g.fillStyle = '#cfe0f0'; g.fillRect(9, -6, 6, 12);
+  g.fillStyle = '#d02020'; g.fillRect(-6, -1.5, 9, 3); g.fillRect(-3, -4.5, 3, 9); var bl = Math.floor(perf()/160) % 2; g.fillStyle = bl ? '#3a6bff' : '#ff3030'; g.fillRect(2, -8, 4, 3); g.fillStyle = bl ? '#ff3030' : '#3a6bff'; g.fillRect(2, 5, 4, 3); g.restore(); }
+function person(x, y, label, col, p){ var X = SX(x), Y = SY(y); g.fillStyle = col; g.beginPath(); g.arc(X, Y, 6, 0, TAU); g.fill(); g.strokeStyle = th.lm ? '#000' : '#fff'; g.lineWidth = 1.2; g.stroke(); g.beginPath(); g.arc(X, Y - 2, 2.2, 0, TAU); g.fillStyle = '#f0c8a0'; g.fill(); if (label) lbl(label, X, Y + 18, p, 'center', true); }
+function graph(x, y, w, h, title, series, tmax, ymin, ymax, unit, p, mark){ plotBox(x, y, w, h, title, p); g.strokeStyle = p.grid; g.lineWidth = 1;
+  for (var i=0; i<=4; i++){ var v = ymin + (ymax - ymin)*i/4, yy = y + h - (v - ymin)/(ymax - ymin)*h; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); txt(sig(v, 3), x - 3, yy + 3, p.dim, 9, 'right'); }
+  txt('0', x, y + h + 11, p.dim, 9, 'center'); txt(f(tmax, 0) + ' s', x + w, y + h + 11, p.dim, 9, 'center'); txt(unit, x + 4, y + 10, p.dim, 9);
+  series.forEach(function(S){ g.strokeStyle = S.col; g.lineWidth = S.w || 2; g.setLineDash(S.dash || []); g.beginPath(); var st = false; S.d.forEach(function(q){ if (q[1] === null || !isFinite(q[1])) { st = false; return; } var xx = x + q[0]/tmax*w, yy = y + h - (clamp(q[1], ymin, ymax) - ymin)/(ymax - ymin)*h; if (st) g.lineTo(xx, yy); else { g.moveTo(xx, yy); st = true; } }); g.stroke(); g.setLineDash([]); if (S.label && S.d.length){ var q = S.d[S.d.length - 1]; if (q[1] !== null) txt(S.label, x + q[0]/tmax*w + 3, y + h - (clamp(q[1], ymin, ymax) - ymin)/(ymax - ymin)*h - 3, S.col, 9); } });
+  if (mark !== undefined){ g.strokeStyle = p.hi; g.lineWidth = 1; g.beginPath(); g.moveTo(x + mark/tmax*w, y); g.lineTo(x + mark/tmax*w, y + h); g.stroke(); } }
+var LCOL = ['#ff8c1a', '#3ad08f', '#3a8bff', '#cc79a7', '#f0e442'];
+/* ══════════ the vector form of the Doppler equation ══════════
+   f' = f (c - vo.r) / (c - vs.r), r the unit vector from the source (where it was when it sent the sound now heard) to the listener (now).
+   The overlay draws r, the two velocities and their projections onto r, and the equation with today's numbers. It also checks the formula
+   against the wave model: both give the same f' (for steady velocities). */
+function vel(fn, t){ var h = 0.01, a = fn(t - h), b = fn(t + h); return [(b[0] - a[0])/(2*h), (b[1] - a[1])/(2*h)]; }
+var VC = { s:'#ff6b3d', o:'#56b4e9', r:'#f0e442' };
+function vcol(k){ return th.lm ? { s:'#c0390b', o:'#0060a8', r:'#8a7a00' }[k] : VC[k]; }
+function vsym(x, y, sub, col, size){ g.font = 'italic bold ' + size + 'px Arial'; g.textAlign = 'left'; g.fillStyle = col; g.fillText('v', x, y); var w = g.measureText('v').width; g.font = 'bold ' + Math.round(size*0.7) + 'px Arial'; g.fillText(sub, x + w, y + size*0.25); var w2 = g.measureText(sub).width;
+  arrow(x, y - size*0.9, x + w + 1, y - size*0.9, col, 1.2, 3.5); return w + w2 + 1; }
+function rhat(x, y, col, size){ g.font = 'italic bold ' + size + 'px Arial'; g.textAlign = 'left'; g.fillStyle = col; g.fillText('r', x, y); var w = g.measureText('r').width; g.strokeStyle = col; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 0.5, y - size*0.72); g.lineTo(x + w/2 + 0.5, y - size*0.98); g.lineTo(x + w + 0.5, y - size*0.72); g.stroke(); return w + 1; }
+function eqText(items, x, y, size, p){ items.forEach(function(it){ if (typeof it === 'string'){ g.font = size + 'px Arial'; g.textAlign = 'left'; g.fillStyle = p.txt; g.fillText(it, x, y); x += g.measureText(it).width; } else if (it.v) x += vsym(x, y, it.v, vcol(it.v), size); else if (it.r) x += rhat(x, y, vcol('r'), size); else { g.font = 'bold ' + size + 'px Arial'; g.fillStyle = it.col; g.fillText(it.t, x, y); x += g.measureText(it.t).width; } }); return x; }
+function vecOverlay(src, obs, t, tmin, p){ VLAST = null; if (!VEC) return null; var o = obs(t), te = teOf(src, o, t, tmin); if (te === null) return null;
+  var se = src(te), dx = o[0] - se[0], dy = o[1] - se[1], r = Math.hypot(dx, dy); if (r < 0.3) return null; var ux = dx/r, uy = dy/r, vs = vel(src, te), vo = vel(obs, t), ds = vs[0]*ux + vs[1]*uy, dO = vo[0]*ux + vo[1]*uy, fp = F0*(CS - dO)/(CS - ds);
+  var K = 1.4, X = SX(se[0]), Y = SY(se[1]), OX = SX(o[0]), OY = SY(o[1]);
+  g.strokeStyle = vcol('r'); g.globalAlpha = 0.7; g.setLineDash([5, 4]); g.lineWidth = 1.3; g.beginPath(); g.moveTo(X, Y); g.lineTo(OX, OY); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+  g.strokeStyle = vcol('s'); g.lineWidth = 1.5; g.beginPath(); g.arc(X, Y, 5, 0, TAU); g.stroke(); lbl('sent from here', X, Y + 18, p, 'center', true, 9);
+  function vec(x0, y0, v, d, k, lab){ var m = Math.hypot(v[0], v[1]); if (m < 0.05) return; var sc = Math.min(K, 95/m), ex = x0 + v[0]*sc, ey = y0 - v[1]*sc; arrow(x0, y0, ex, ey, vcol(k), 2.6, 8); eqText([{ v:k }], ex + 4, ey - 6, 12, p);
+    var px = x0 + d*ux*sc, py = y0 - d*uy*sc; g.strokeStyle = vcol(k); g.globalAlpha = 0.6; g.setLineDash([2, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(ex, ey); g.lineTo(px, py); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    if (Math.abs(d) > 0.05){ g.globalAlpha = 0.55; arrow(x0, y0 + (k === 's' ? 0 : 0), px, py, vcol(k), 6, 10); g.globalAlpha = 1; } }
+  vec(X, Y, vs, ds, 's'); vec(OX, OY, vo, dO, 'o'); arrow(OX, OY, OX + ux*34, OY - uy*34, vcol('r'), 2, 6); rhat(OX + ux*34 + 4, OY - uy*34 - 4, vcol('r'), 13);
+  /* the equation box, top right of the scene */
+  var bx = W - 318, by = 30, bw = 312, bh = 76; g.fillStyle = th.lm ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.72)'; g.fillRect(bx, by, bw, bh); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(bx, by, bw, bh);
+  eqText(['f′ = f (c − ', { v:'o' }, '·', { r:1 }, ') / (c − ', { v:'s' }, '·', { r:1 }, ')'], bx + 8, by + 20, 13, p);
+  eqText([{ v:'s' }, '·', { r:1 }, ' = ', { t:f(ds, 1) + ' m/s', col:vcol('s') }, '     ', { v:'o' }, '·', { r:1 }, ' = ', { t:f(dO, 1) + ' m/s', col:vcol('o') }], bx + 8, by + 42, 12, p);
+  eqText(['f′ = ' + F0 + ' × (' + CS + ' − ' + f(dO, 1) + ') / (' + CS + ' − ' + f(ds, 1) + ') = ', { t:f(fp, 1) + ' Hz', col:p.hi }], bx + 8, by + 64, 12, p);
+  VLAST = { tab:U.tab, ds:ds, dO:dO, fp:fp }; return VLAST; }
+/* ══════════ tab 1: loudness and distance ══════════
+   Three listeners stand beside the road at different distances ahead of the siren (and one behind). The siren is parked, or drives past at a
+   steady speed. Each listener's meter shows the pitch and the loudness. */
+var LS1 = { moving:false, v:clamp(SPEED, 5, 120), t:0, who:0, P:[[30, 4], [90, 4], [170, 4], [-120, 4]] };
+function src1(te){ return LS1.moving ? [-170 + LS1.v*te, 0] : [-40, 0]; }
+function st1(dt){ LS1.t += dt; if (LS1.moving && -170 + LS1.v*LS1.t > 260){ setRun(false); say('The ambulance has driven off. Restart to watch again.'); } }
+function obs1(k){ if (k === 4) return function(t){ var s = src1(t); return [s[0] + 5, s[1]]; }; var P = LS1.P[k]; return function(){ return P; }; }
+function hear1(k){ return heard(src1, obs1(k), LS1.t, LS1.t - 6); }
+var NM1 = ['listener A', 'listener B', 'listener C', 'listener D', 'E, in the ambulance'];
+function draw1(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); scene(p, LS1.moving ? 'The ambulance drives past four listeners at a steady speed' : 'A parked ambulance with its siren on, and four listeners'); var t = LS1.t, s = src1(t);
+  fronts(src1, t, t - 4, 0.05, p); ambulance(s[0], s[1], 1, p); LS1.P.forEach(function(P, k){ person(P[0], P[1] + 8, 'ABCD'[k], LCOL[k], p); });
+  var pe = obs1(4)(t); g.fillStyle = LCOL[4]; g.strokeStyle = '#000'; g.lineWidth = 1; g.beginPath(); g.arc(SX(pe[0]), SY(pe[1]), 4, 0, TAU); g.fill(); g.stroke(); lbl('E', SX(pe[0]), SY(pe[1]) - 12, p, 'center', true);
+  vecOverlay(src1, obs1(LS1.who), t, t - 6, p);
+  var bx = 12, by = 300, bw = 152;
+  [0, 1, 2, 3, 4].forEach(function(k){ var h1 = hear1(k), P = obs1(k)(t), x = bx + k*153, sel = k === LS1.who; g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, by, bw - 6, 160); g.strokeStyle = sel ? p.hi : p.grid; g.lineWidth = sel ? 2.5 : 1; g.strokeRect(x, by, bw - 6, 160);
+    txt(NM1[k] + (sel ? ' ◀' : ''), x + 7, by + 16, LCOL[k], 11.5, 'left', true); txt(k === 4 ? 'rides along, 5 m from the siren' : f(Math.hypot(P[0] - s[0], P[1] - s[1]), 0) + ' m from the ambulance', x + 7, by + 32, p.dim, 9.5);
+    var fv = h1 ? h1.f : null, Lv = h1 ? h1.L : null; txt('pitch', x + 7, by + 54, p.dim, 10); txt(fv ? f(fv, 1) + ' Hz' : 'not heard yet', x + 7, by + 72, p.txt, 15, 'left', true);
+    txt('loudness', x + 7, by + 96, p.dim, 10); txt(Lv ? f(Lv, 0) + ' dB' : '—', x + 7, by + 114, p.txt, 15, 'left', true); if (Lv){ g.fillStyle = LCOL[k]; g.fillRect(x + 7, by + 124, clamp((Lv - 50)/60, 0, 1)*(bw - 22), 10); }
+    if (fv){ var d = fv - F0; txt(Math.abs(d) < 0.5 ? 'same pitch as the siren' : (d > 0 ? 'higher than the siren (+' + f(d, 0) + ')' : 'lower than the siren (' + f(d, 0) + ')'), x + 7, by + 150, p.dim, 9.5); } });
+  var hs = hear1(LS1.who); tone(U.run && hs ? hs.f : null, hs ? hs.L : 0); }
+function info1(){ var hs = [0, 1, 2, 3, 4].map(function(k){ return hear1(k); });
+  var cells = [0, 1, 2, 3, 4].map(function(k){ var h1 = hs[k]; return [k === 4 ? 'E, riding in the ambulance' : NM1[k] + ' (x = ' + LS1.P[k][0] + ' m)', h1 ? f(h1.f, 1) + ' Hz, ' + f(h1.L, 0) + ' dB' : '—']; }).concat([['siren frequency', F0 + ' Hz'], ['ambulance speed', LS1.moving ? LS1.v + ' m/s (' + f(LS1.v*3.6, 0) + ' km/h)' : 'parked'], ['speed of sound', CS + ' m/s'], ['predicted ahead / behind', LS1.moving ? f(F0*CS/(CS - LS1.v), 1) + ' / ' + f(F0*CS/(CS + LS1.v), 1) + ' Hz' : F0 + ' Hz']]);
+  var st = !LS1.moving ? 'Parked: every listener hears exactly ' + F0 + ' Hz. The nearer ones hear it louder. Distance changes the loudness, never the pitch.' : 'Moving at a steady speed: every listener ahead hears the same higher pitch, near or far; the one behind hears a lower pitch. E, riding in the ambulance, still hears ' + F0 + ' Hz: no motion relative to the siren, no shift. Only the loudness depends on the distance.';
+  var eq = 'Ahead of a source moving at vₛ: <b>f′ = f·v/(v − vₛ)</b>; behind it: <b>f′ = f·v/(v + vₛ)</b>. The distance does not appear. The level falls by 6 dB each time the distance doubles: <b>L = L₁ − 20 log₁₀(r/1 m)</b>.';
+  return [cells, st, eq]; }
+var M0 = { label:'LOUDNESS AND DISTANCE', runLabel:'Run', init:function(){}, reset:function(){ LS1.t = 0; }, step:st1, draw:draw1, info:info1, autoRun:true,
+  hint:function(){ return 'top view · one wavefront drawn every 0.05 s'; },
+  enter:function(){ return 'Four listeners at different distances from a siren, and a fifth, E, riding in the ambulance. Compare their pitch and loudness, with the ambulance parked, then driving past.'; },
+  describe:function(){ return 'Top view of a road with an ambulance and four listeners, A, B and C ahead of it at 30, 90 and 170 m, D behind it, and E riding in the ambulance itself, with circular wavefronts spreading from the siren. Below, a panel for each of the five listeners with the pitch and the loudness they hear.'; },
+  build:function(){ return ['The ambulance', chk('d1M', 'driving (unticked: parked)', LS1.moving) + row('d1V', 'speed', 5, 120, 1, LS1.v, LS1.v + ' m/s (' + f(LS1.v*3.6, 0) + ' km/h)') + row('dsF', 'siren frequency', 200, 1200, 10, F0, F0 + ' Hz'),
+    'Listening', sel('d1W', 'listen as', [[0, 'listener A (30 m)'], [1, 'listener B (90 m)'], [2, 'listener C (170 m)'], [3, 'listener D (behind)'], [4, 'E (in the ambulance)']], LS1.who) + soundCtl()]; },
+  wire:function(){ on('d1M', 'change', function(){ LS1.moving = this.checked; LS1.t = 0; setRun(true); }); slide('d1V', LS1, 'v', function(v){ return v + ' m/s (' + f(v*3.6, 0) + ' km/h)'; }, function(){ LS1.t = 0; }); freqWire(); on('d1W', 'change', function(){ LS1.who = +this.value; }); soundWire(); } };
+function freqWire(){ on('dsF', 'input', function(){ F0 = +this.value; el('dsFv').textContent = F0 + ' Hz'; }); }
+/* ══════════ tab 2: steady speed, steady pitch ══════════
+   The source and/or the listener move along the same line (the listener stands 1.5 m beside the road, so the source passes right by).
+   Graphs: the pitch and the loudness the listener hears against time. */
+var LS2 = { vs:clamp(SPEED, 0, 120), vo:0, t:0, H:[], tmax:16, who:'src', meet:false, met:false };
+function src2(te){ return [-180 + LS2.vs*te, 0]; } function obs2(t){ return [60 + LS2.vo*t, LS2.meet ? 0 : 1.5]; }   /* when the run ends at the meeting, the listener stands in the ambulance's path */
+function st2(dt){ var tn = LS2.t + dt; if (LS2.meet && LS2.vs - LS2.vo > 0) tn = Math.min(tn, 238.5/(LS2.vs - LS2.vo)); LS2.t = tn; var h2 = heard(src2, obs2, LS2.t, LS2.t - 8); LS2.H.push([LS2.t, h2 ? h2.f : null, h2 ? h2.L : null]);
+  if (LS2.meet && src2(LS2.t)[0] >= obs2(LS2.t)[0] - 1.5 - 1e-6){ LS2.met = true; setRun(false); say('They have met. During the whole run the listener heard one steady pitch, ' + (h2 ? f(h2.f, 0) + ' Hz' : '') + ', while the sound got louder and louder. No change in speed, no change in pitch.'); return; }
+  if (LS2.t >= LS2.tmax){ setRun(false); say('Done: the pitch stayed constant while the ambulance approached, dropped suddenly as it went by, and stayed constant again. The loudness changed all the time.'); } }
+function draw2(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var t = LS2.t, s = src2(t), o = obs2(t); scene(p, 'Moving along the same line at steady speeds'); fronts(src2, t, t - 4, 0.05, p); ambulance(s[0], s[1], LS2.vs >= 0 ? 1 : -1, p); person(o[0], o[1] + 6, 'listener', LCOL[0], p); if (LS2.met) lbl('they meet: the run ends here', o[0] ? SX(o[0]) : 0, SY(o[1]) - 30, p, 'center', true);
+  if (LS2.meet) { g.strokeStyle = LCOL[0]; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(SX(o[0]), SY(-8)); g.lineTo(SX(o[0]), SY(14)); g.stroke(); g.setLineDash([]); }
+  vecOverlay(src2, obs2, t, t - 8, p);
+  if (LS2.vs) arrow(SX(s[0]), SY(s[1]) - 16, SX(s[0]) + Math.sign(LS2.vs)*clamp(Math.abs(LS2.vs)*0.8, 8, 60), SY(s[1]) - 16, p.hi, 2, 6); if (LS2.vo) arrow(SX(o[0]), SY(o[1]) - 22, SX(o[0]) + Math.sign(LS2.vo)*clamp(Math.abs(LS2.vo)*0.8, 8, 60), SY(o[1]) - 22, LCOL[0], 2, 6);
+  var fA2 = F0*(CS + Math.abs(LS2.vo))/(CS - LS2.vs), fR2 = F0*(CS - Math.abs(LS2.vo))/(CS + LS2.vs), fmn = Math.min(fR2, F0) - 8 - F0*0.01, fmx = Math.max(fA2, F0) + 8 + F0*0.01; graph(50, 300, 320, 150, 'pitch heard (Hz) against time', [{ d:LS2.H.map(function(q){ return [q[0], q[1]]; }), col:p.field }, { d:[[0, F0], [LS2.tmax, F0]], col:p.dim, w:1, dash:[4, 4], label:'siren' }], LS2.tmax, fmn, fmx, 'Hz', p, t);
+  graph(430, 300, 320, 150, 'loudness heard (dB) against time', [{ d:LS2.H.map(function(q){ return [q[0], q[2]]; }), col:p.hi }], LS2.tmax, 50, 110, 'dB', p, t);
+  var h2 = LS2.H.length ? LS2.H[LS2.H.length - 1] : null; tone(U.run && h2 ? h2[1] : null, h2 ? h2[2] : 0); }
+function info2(){ var t = LS2.t, h2 = heard(src2, obs2, t, t - 8), app = F0*(CS + LS2.vo*-1*0 + (-LS2.vo))/(CS - LS2.vs);
+  var fA = F0*(CS - LS2.vo)/(CS - LS2.vs), fR = F0*(CS + LS2.vo)/(CS + LS2.vs);   /* approaching: source moves +, listener moves - toward it; after passing the signs reverse */
+  var cells = [['siren frequency', F0 + ' Hz'], ['ambulance speed', f(LS2.vs, 0) + ' m/s'], ['listener speed', f(LS2.vo, 0) + ' m/s'], ['heard now', h2 ? f(h2.f, 1) + ' Hz' : '—'], ['loudness now', h2 ? f(h2.L, 0) + ' dB' : '—'], ['distance', h2 ? f(Math.hypot(obs2(t)[0] - src2(t)[0], obs2(t)[1]), 0) + ' m' : '—'], ['predicted, approaching', f(fA, 1) + ' Hz'], ['predicted, moving apart', f(fR, 1) + ' Hz']];
+  var st = 'While the speeds stay the same, the pitch stays the same, even though the ambulance gets closer and louder. The pitch drops only at the moment it passes, when the motion changes from toward to away.';
+  var eq = 'Source and listener on one line, speeds counted positive toward each other: <b>f′ = f·(v + vₒ)/(v − vₛ)</b>. Nothing in it depends on the distance. Data: plot f/f′ against vₛ (listener still): <b>f/f′ = 1 − vₛ/v</b>, slope −1/v.';
+  return [cells, st, eq]; }
+var LAB2 = { title:'Data: the pitch heard for different speeds of the source', note:'Keep the listener still. Each measurement records the ambulance’s speed toward the listener (negative once it has passed, moving away) and the pitch read by a frequency meter (±0.2 Hz). The graph plots f/f′ against vₛ: a straight line of slope −1/v, so the speed of sound is v = −1/slope.',
+  xh:'vₛ (m/s)', yh:'f′ (Hz)', fx:function(v){ return f(v, 1); }, fy:function(v){ return f(v, 2); }, Xh:'vₛ (m/s)', Yh:'f/f′', X:function(r){ return r.x; }, Y:function(r){ return (r.f0 || F0)/r.y; }, Xn:'vₛ', Xu:'m/s', Yn:'f/f′', Yu:'', su:'s/m', iu:'', an:'f′', au:'Hz', avg:function(r){ return r.y; } };
+var M1 = { label:'STEADY SPEED, STEADY PITCH', runLabel:'Run', init:function(){}, reset:function(){ LS2.t = 0; LS2.H = []; LS2.met = false; }, step:st2, draw:draw2, info:info2, lab:LAB2, labKey:'line',
+  beforeRun:function(){ if (LS2.t >= LS2.tmax || LS2.met){ LS2.t = 0; LS2.H = []; LS2.met = false; } },
+  hint:function(){ return 'top view · one wavefront drawn every 0.05 s'; },
+  enter:function(){ return 'The ambulance comes straight past the listener at a steady speed. Watch the two graphs: the pitch and the loudness.'; },
+  describe:function(){ return 'Top view of a road: the ambulance starts on the left and drives past a listener standing at the roadside. Below, two graphs against time: the pitch the listener hears, and the loudness.'; },
+  record:function(){ if (LS2.vo !== 0) return 'Set the listener’s speed to 0 for this measurement.'; var t = LS2.t, h2 = heard(src2, obs2, t, t - 8); if (!h2) return 'Run first, so that the sound reaches the listener.'; var sOld = src2(h2.te), vt = LS2.vs*Math.sign(obs2(t)[0] - sOld[0]); if (Math.abs(obs2(t)[0] - sOld[0]) < 8) return 'Wait: the ambulance is passing right now.'; return { x:vt, y:+(h2.f + 0.2*gauss()).toFixed(2), f0:F0 }; },
+  build:function(){ return ['The motion', row('d2S', 'ambulance speed', 0, 120, 1, LS2.vs, LS2.vs + ' m/s') + row('d2O', 'listener speed (negative: toward the ambulance)', -30, 30, 1, LS2.vo, LS2.vo + ' m/s') + row('dsF', 'siren frequency', 200, 1200, 10, F0, F0 + ' Hz') + chk('d2M', 'end the run when the ambulance reaches the listener (then no change of pitch is ever heard)', LS2.meet) + note('Changing a speed restarts the run. Pause while the ambulance approaches, or after it has passed, to record.'),
+    'Listening', soundCtl()]; },
+  wire:function(){ function rs(){ LS2.t = 0; LS2.H = []; LS2.met = false; } on('d2M', 'change', function(){ LS2.meet = this.checked; rs(); setRun(false); say(LS2.meet ? 'The run will end when the ambulance reaches the listener. Press Run.' : 'The run continues past the listener.'); }); slide('d2S', LS2, 'vs', function(v){ return v + ' m/s'; }, rs); slide('d2O', LS2, 'vo', function(v){ return v + ' m/s'; }, rs); freqWire(); soundWire(); } };
+/* ══════════ tab 3: passing at a distance ══════════
+   The listener stands a distance d from the road. Only the part of the ambulance's velocity along the line to the listener counts:
+   f' = f v/(v - v_s cos(theta)), theta measured at the moment the sound was sent. As the angle swings from 0 to 180 degrees, the pitch slides
+   smoothly from the approaching value to the receding one; the smaller d, the quicker the slide. */
+var LS3 = { v:clamp(SPEED, 5, 120), d:30, t:0, H:[], old:[], tmax:14 };
+function src3(te){ return [-200 + LS3.v*te, 0]; } function obs3(){ return [0, LS3.d]; }
+function st3(dt){ LS3.t += dt; var h3 = heard(src3, obs3, LS3.t, LS3.t - 8); LS3.H.push([LS3.t, h3 ? h3.f : null, h3 ? h3.L : null]); if (LS3.t >= LS3.tmax){ setRun(false); keep3(); say('Done. The pitch slid smoothly from high to low as the ambulance went by, because the angle changed. Change the distance d and run again: the old curves stay for comparison.'); } }
+function keep3(){ if (LS3.H.length > 20){ LS3.old.push({ d:LS3.d, v:LS3.v, H:LS3.H.slice() }); if (LS3.old.length > 3) LS3.old.shift(); } }
+function draw3(p){ var sv = [VIEW.x0, VIEW.s, VIEW.yc]; VIEW.s = Math.min(1.9, 205/(LS3.d + 14)); VIEW.yc = 258; VIEW.x0 = -360/VIEW.s; draw3b(p); VIEW.x0 = sv[0]; VIEW.s = sv[1]; VIEW.yc = sv[2]; }
+function draw3b(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var t = LS3.t, s = src3(t), o = obs3(); scene(p, 'Passing at a distance d from the listener'); fronts(src3, t, t - 4, 0.05, p); ambulance(s[0], s[1], 1, p); person(o[0], o[1], 'listener', LCOL[0], p);
+  g.strokeStyle = p.dim; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(SX(0), SY(0)); g.lineTo(SX(0), SY(LS3.d)); g.stroke(); g.setLineDash([]); lbl('d = ' + LS3.d + ' m', SX(0) + 6, SY(LS3.d/2) + 4, p, 'left');
+  var h3 = heard(src3, obs3, t, t - 8); if (VEC) vecOverlay(src3, obs3, t, t - 8, p); else if (h3){ var se = src3(h3.te), dx = o[0] - se[0], dy = o[1] - se[1], r = Math.hypot(dx, dy), ct = dx/r; g.strokeStyle = p.hi; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(SX(se[0]), SY(se[1])); g.lineTo(SX(o[0]), SY(o[1])); g.stroke(); g.setLineDash([]);
+    var X = SX(se[0]), Y = SY(se[1]), vL = 70; arrow(X, Y, X + vL, Y, p.txt, 2, 7); lbl('v', X + vL + 8, Y + 4, p, 'left'); arrow(X, Y, X + vL*ct*dx/r, Y - vL*ct*dy/r, p.hi, 3, 8); lbl('v cosθ (toward the listener)', X + vL*ct*dx/r, Y - vL*ct*dy/r - 8, p, 'left');
+    g.fillStyle = 'rgba(232,160,32,0.25)'; g.beginPath(); g.arc(X, Y, 5, 0, TAU); g.fill(); }
+  var series = LS3.old.map(function(O, k){ return { d:O.H.map(function(q){ return [q[0], q[1]]; }), col:'rgba(200,200,200,' + (0.35 + 0.15*k) + ')', w:1.5, label:'d = ' + O.d }; });
+  series.push({ d:LS3.H.map(function(q){ return [q[0], q[1]]; }), col:p.field, label:'d = ' + LS3.d }); graph(50, 300, 320, 150, 'pitch heard (Hz) against time', series, LS3.tmax, F0*CS/(CS + LS3.v) - 10, F0*CS/(CS - LS3.v) + 10, 'Hz', p, t);
+  graph(430, 300, 320, 150, 'loudness heard (dB) against time', [{ d:LS3.H.map(function(q){ return [q[0], q[2]]; }), col:p.hi }], LS3.tmax, 50, 110, 'dB', p, t);
+  tone(U.run && h3 ? h3.f : null, h3 ? h3.L : 0); }
+function info3(){ var t = LS3.t, h3 = heard(src3, obs3, t, t - 8), th3 = null; if (h3){ var se = src3(h3.te), dx = -se[0], dy = LS3.d; th3 = Math.atan2(dy, dx)/DEG; }
+  var cells = [['distance from the road d', LS3.d + ' m'], ['ambulance speed vₛ', LS3.v + ' m/s'], ['angle θ (when the sound left)', th3 === null ? '—' : f(th3, 0) + '°'], ['vₛ cosθ', th3 === null ? '—' : f(LS3.v*Math.cos(th3*DEG), 1) + ' m/s'], ['heard now', h3 ? f(h3.f, 1) + ' Hz' : '—'], ['loudness now', h3 ? f(h3.L, 0) + ' dB' : '—'], ['highest possible (far away, approaching)', f(F0*CS/(CS - LS3.v), 1) + ' Hz'], ['lowest possible (far away, leaving)', f(F0*CS/(CS + LS3.v), 1) + ' Hz']];
+  var st = 'The ambulance keeps a steady speed, but the direction from it to the listener turns. Only the part of its velocity along that direction, v cosθ, shifts the pitch. That is why the pitch slides down gradually. The closer the road, the faster the slide; at d → 0 it becomes the sudden drop of the previous tab.';
+  var eq = 'Source moving past at a distance: <b>f′ = f·v/(v − vₛ cosθ)</b>, with θ the angle between the velocity and the line to the listener when the sound was sent. θ = 90° (alongside): f′ = f.';
+  return [cells, st, eq]; }
+var M2 = { label:'PASSING AT A DISTANCE', runLabel:'Run', init:function(){}, reset:function(){ keep3(); LS3.t = 0; LS3.H = []; }, step:st3, draw:draw3, info:info3,
+  beforeRun:function(){ if (LS3.t >= LS3.tmax){ LS3.t = 0; LS3.H = []; } },
+  hint:function(){ return 'top view · one wavefront drawn every 0.05 s'; },
+  enter:function(){ return 'Now the listener stands back from the road. Watch how the pitch slides as the ambulance passes, and compare different distances d.'; },
+  describe:function(){ return 'Top view: the ambulance drives along the road and the listener stands ' + LS3.d + ' m from it. A dashed line joins the listener to where the ambulance was when the sound now heard left it, with the velocity and its component along that line. Below, the pitch and the loudness against time, with earlier runs in grey.'; },
+  build:function(){ return ['The road', row('d3D', 'distance from the road d', 2, 120, 1, LS3.d, LS3.d + ' m') + row('d3V', 'ambulance speed', 5, 120, 1, LS3.v, LS3.v + ' m/s') + row('dsF', 'siren frequency', 200, 1200, 10, F0, F0 + ' Hz') + brow(btn('d3C', 'Clear the old curves')), 'Listening', soundCtl()]; },
+  wire:function(){ function rs(){ keep3(); LS3.t = 0; LS3.H = []; } on('d3D', 'change', function(){ LS3.d = +this.value; rs(); }); on('d3D', 'input', function(){ el('d3Dv').textContent = this.value + ' m'; }); on('d3V', 'change', function(){ LS3.v = +this.value; rs(); }); on('d3V', 'input', function(){ el('d3Vv').textContent = this.value + ' m/s'; });
+    freqWire(); on('d3C', 'click', function(){ LS3.old = []; }); soundWire(); } };
+/* ══════════ tab 4: changing speed ══════════
+   The ambulance drives toward a listener ahead of it. The driver speeds up and slows down (the speed changes at up to 4 m/s^2). The heard pitch
+   changes only while the speed changes; the loudness changes all the time. The path is kept as a list of times and positions. */
+var LS4 = { vt:20, v:20, x:-260, t:0, P:[[0, -260]], H:[], prog:false, tmax:30 };
+var PROG4 = [[0, 10], [3, 35], [9, 35], [13, 8], [40, 8]];
+function src4(te){ var P = LS4.P; if (te <= P[0][0]) return [P[0][1] + 15*(te - P[0][0]), 0]; var a = 0, b = P.length - 1; if (te >= P[b][0]) return [P[b][1] + LS4.v*(te - P[b][0]), 0]; while (b - a > 1){ var m = (a + b) >> 1; if (P[m][0] <= te) a = m; else b = m; } var u = (te - P[a][0])/(P[b][0] - P[a][0]); return [P[a][1] + u*(P[b][1] - P[a][1]), 0]; }
+function obs4(){ return [200, 4]; }
+function st4(dt){ var n = Math.max(1, Math.ceil(dt/0.01)), h = dt/n;
+  for (var i=0; i<n; i++){ if (LS4.prog){ var tg = PROG4[0][1]; PROG4.forEach(function(q){ if (LS4.t >= q[0]) tg = q[1]; }); LS4.vt = tg; } var dv = clamp(LS4.vt - LS4.v, -4*h, 4*h); LS4.v += dv; LS4.x += LS4.v*h; LS4.t += h; LS4.P.push([LS4.t, LS4.x]); }
+  var h4 = heard(src4, obs4, LS4.t, LS4.t - 8); LS4.H.push([LS4.t, h4 ? h4.f : null, h4 ? h4.L : null, LS4.v]); if (LS4.x > 260 || LS4.t >= LS4.tmax){ setRun(false); say('The run is over. The pitch changed only while the speed was changing.'); } }
+function reset4(){ LS4.t = 0; LS4.x = -260; LS4.v = LS4.prog ? PROG4[0][1] : LS4.vt; LS4.P = [[0, -260]]; LS4.H = []; }
+function draw4(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var t = LS4.t, s = [LS4.x, 0], o = obs4(); var sv = VIEW.x0; VIEW.x0 = -270; VIEW.s = 1.4; scene(p, 'Speeding up and slowing down, on the way to the listener'); fronts(src4, t, t - 4, 0.05, p); ambulance(s[0], 0, 1, p); person(o[0], o[1] + 6, 'listener', LCOL[0], p);
+  vecOverlay(src4, obs4, t, t - 8, p);
+  lbl(f(LS4.v, 0) + ' m/s' + (Math.abs(LS4.vt - LS4.v) > 0.1 ? (LS4.vt > LS4.v ? ' speeding up' : ' slowing down') : ' steady'), SX(s[0]), SY(0) - 20, p);
+  var fmax = F0*CS/(CS - 50), fmin = F0*CS/(CS + 50); graph(50, 300, 200, 150, 'ambulance speed (m/s)', [{ d:LS4.H.map(function(q){ return [q[0], q[3]]; }), col:p.txt }], LS4.tmax, 0, 60, 'm/s', p, t);
+  graph(300, 300, 200, 150, 'pitch heard (Hz)', [{ d:LS4.H.map(function(q){ return [q[0], q[1]]; }), col:p.field }, { d:[[0, F0], [LS4.tmax, F0]], col:p.dim, w:1, dash:[4, 4] }], LS4.tmax, F0*0.96, F0*1.17, 'Hz', p, t);
+  graph(550, 300, 200, 150, 'loudness heard (dB)', [{ d:LS4.H.map(function(q){ return [q[0], q[2]]; }), col:p.hi }], LS4.tmax, 50, 110, 'dB', p, t);
+  VIEW.x0 = sv; VIEW.s = 1.9; var hh = LS4.H.length ? LS4.H[LS4.H.length - 1] : null; tone(U.run && hh ? hh[1] : null, hh ? hh[2] : 0); }
+function info4(){ var hh = LS4.H.length ? LS4.H[LS4.H.length - 1] : null;
+  var cells = [['ambulance speed', f(LS4.v, 1) + ' m/s'], ['target speed', f(LS4.vt, 0) + ' m/s'], ['heard now', hh && hh[1] ? f(hh[1], 1) + ' Hz' : '—'], ['loudness now', hh && hh[2] ? f(hh[2], 0) + ' dB' : '—'], ['f·v/(v − vₛ) for this speed', f(F0*CS/(CS - LS4.v), 1) + ' Hz'], [LS4.x < 200 ? 'distance to the listener' : 'passed the listener by', f(Math.abs(200 - LS4.x), 0) + ' m'], ['siren frequency', F0 + ' Hz'], ['time', f(LS4.t, 1) + ' s']];
+  var st = 'The heard pitch follows the speed (with a delay, the travel time of the sound), not the distance. While the speed is steady, the pitch is steady even though the ambulance keeps getting closer and louder.';
+  var eq = 'For a source coming straight at the listener: <b>f′ = f·v/(v − vₛ)</b>. The pitch rises only while vₛ rises; the loudness, <b>L = L₁ − 20 log₁₀ r</b>, rises as the distance r falls.';
+  return [cells, st, eq]; }
+var M3 = { label:'CHANGING SPEED', runLabel:'Drive', init:reset4, reset:reset4, step:st4, draw:draw4, info:info4,
+  beforeRun:function(){ if (LS4.x > 260 || LS4.t >= LS4.tmax) reset4(); },
+  hint:function(){ return LS4.prog ? 'following a speed programme' : 'you drive: use the speed slider while it runs'; },
+  enter:function(){ return 'You drive the ambulance toward the listener. Change its speed while it runs, or follow the programme. Compare the speed graph with the pitch graph.'; },
+  describe:function(){ return 'Top view: the ambulance drives from the left toward a listener on the right. Below, three graphs against time: the ambulance speed, the pitch heard and the loudness heard.'; },
+  build:function(){ return ['Driving', chk('d4P', 'follow the programme (10 → 35 → 8 m/s)', LS4.prog) + row('d4V', 'target speed (change it while it drives)', 0, 50, 1, LS4.vt, LS4.vt + ' m/s') + row('dsF', 'siren frequency', 200, 1200, 10, F0, F0 + ' Hz'), 'Listening', soundCtl()]; },
+  wire:function(){ on('d4P', 'change', function(){ LS4.prog = this.checked; reset4(); }); slide('d4V', LS4, 'vt', function(v){ return v + ' m/s'; }, function(){ if (LS4.prog){ LS4.prog = false; el('d4P').checked = false; } }); freqWire(); soundWire(); } };
+var MODS = [M0, M1, M2, M3];
+MODS.forEach(function(M){ var fi = M.info; M.info = function(){ var r = fi(); if (VEC){ r[2] += '<br>Vector form: <b>f′ = f (c − ' + VH('o') + '·r̂) / (c − ' + VH('s') + '·r̂)</b>, with r̂ the unit vector from where the source was when it sent the sound now heard, to where the listener is now. The dot products keep only the parts of the velocities along r̂.';
+  var V = VLAST; if (V && V.tab === U.tab) r[1] += ' Vectors: vₛ·r̂ = ' + f(V.ds, 1) + ' m/s and vₒ·r̂ = ' + f(V.dO, 1) + ' m/s, so f′ = ' + f(V.fp, 1) + ' Hz.'; } return r; }; });
+function saveExtra(){ return null; }
+var QS = [
+ [0, 'Loudness and distance', [['With the ambulance parked, compare the pitch heard by listeners A, B and C. Then compare their loudness. Which one depends on the distance?', 'Read the four panels; switch the sound on and listen as each one.'],
+   ['Let the ambulance drive. Do A, B and C, at different distances, hear different pitches? What does listener D, behind it, hear?', 'Ahead of the ambulance the wavefronts are squeezed together by the same amount everywhere.'],
+   ['Listener E rides in the ambulance. What pitch does E hear, parked and moving? Use the vector equation to explain (tick “show the vectors” and listen as E).', 'For E, vₒ = vₛ, so vₒ·r̂ = vₛ·r̂ and the fraction is 1.'],
+   ['The loudness at 90 m and at 180 m differs by about 6 dB. Explain why, from how the sound spreads out.', 'The same power spreads over a sphere of area 4πr²: double r, four times the area, a quarter of the intensity.']]],
+ [1, 'Steady speed, steady pitch', [['Run it and describe the pitch graph and the loudness graph. When does the pitch change? When does the loudness change?', 'Look at the shape of each graph while the ambulance approaches.'],
+   ['Many videos say “the pitch rises as the ambulance comes closer”. Use the graphs to show what is wrong with that statement. What is really changing as it comes closer?', 'Untick “loudness changes with distance” and listen again.'],
+   ['Set the ambulance speed to 0 and let the listener walk toward it. Does a moving listener also hear a different pitch? Is it the same shift as for a moving source at the same speed?', 'Compare (v + vₒ)/v with v/(v − vₛ).'],
+   ['Tick “end the run when the ambulance reaches the listener”. Run it. Did the listener ever hear the pitch change? So what is the Doppler effect: a change of pitch, or a pitch different from the siren’s?', 'Compare the flat pitch line with the dashed siren line.'],
+   ['Record the pitch for at least five speeds, some approaching and some after the ambulance has passed (keep the listener still). Use the slope of f/f′ against vₛ to find the speed of sound.', 'f/f′ = 1 − vₛ/v: the slope is −1/v.']]],
+ [2, 'Passing at a distance', [['With the listener 30 m from the road, how does the pitch change as the ambulance passes? Compare with the previous tab.', 'Watch the v cosθ arrow.'],
+   ['Run it for d = 5 m, 30 m and 100 m. How does the distance from the road change the pitch curve? Does it change the highest and lowest pitches?', 'Far from the passing point, cosθ is close to 1 (or −1) whatever d is.'],
+   ['What pitch does the listener hear from sound sent when the ambulance was right alongside (θ = 90°)? Why?', 'cos 90° = 0.'],
+   ['Tick “show the vectors”. Pause at three moments (approaching, alongside, leaving) and use vₛ·r̂ with f′ = f (c − vₒ·r̂)/(c − vₛ·r̂) to calculate f′. Compare with the pitch heard.', 'r̂ points from where the ambulance was when it sent the sound to the listener; vₛ·r̂ = vₛ cosθ.'],
+   ['The slide in pitch and the peak in loudness come close together. Why is it still wrong to say that the change in loudness causes the change in pitch?', 'Hold the loudness constant and listen: the slide is still there.']]],
+ [3, 'Changing speed', [['Follow the programme. Compare the speed graph with the pitch graph. When does the pitch change?', 'The pitch graph is a copy of the speed graph, slightly delayed.'],
+   ['Why is the pitch graph delayed compared with the speed graph? Estimate the delay from the distance.', 'The sound takes time to reach the listener: r/v.'],
+   ['Drive at a steady 30 m/s, then slow down to 10 m/s just before reaching the listener. Describe what the listener hears, in pitch and in loudness.', 'Two separate changes: one caused by the change of speed, one by the change of distance.']]]];
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('dsPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('dsCtlT').textContent = b[0]; el('dsCtl').innerHTML = b[1]; el('dsCtl2T').textContent = b[2]; el('dsCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('dsLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('dsLabT').textContent = LAB.title; el('dsLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('dsRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('dsStatus').textContent = r[1]; el('dsEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('dsT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('dsLab').textContent = M.label; cv.style.touchAction = M.touch ? 'none' : ''; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); if (typeof hiQ === 'function') hiQ(); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('dsT' + i, 'click', function(){ tab(i); }); })(k0);
+on('dsPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('dsRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('dsSpd', 'input', function(){ U.spd = +this.value; el('dsSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('dsLbl', 'change', function(){ U.lbl = this.checked; });
+on('dsDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('ds_hc'), th.hc); ROOT.classList.toggle(cls('ds_lm'), th.lm); ROOT.classList.toggle(cls('ds_fs1'), th.fs === 1); ROOT.classList.toggle(cls('ds_fs2'), th.fs === 2);
+  [['hc', 'dsBtnHC'], ['lm', 'dsBtnLM'], ['cb', 'dsBtnCB'], ['nr', 'dsBtnNR'], ['fs', 'dsBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('ds_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('dsBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('dsBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('dsNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'dsBtnHC'], ['lm', 'dsBtnLM'], ['cb', 'dsBtnCB'], ['nr', 'dsBtnNR'], ['fs', 'dsBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('dsDescBtn', 'click', function(){ var d = el('dsDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('dsHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+if (typeof QS !== 'undefined'){ var qh = '', qcnt = 0; QS.forEach(function(G){ var st = qcnt + 1; qcnt += G[2].length; qh += '<div class="' + cls('ds_qgrp') + '" data-tab="' + G[0] + '"><h4>' + G[1] + '</h4><ol class="' + cls('ds_ql') + '" start="' + st + '">' + G[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('dsQ').innerHTML = qh; el('dsQBox').style.display = ''; }
+function hiQ(){ if (typeof QS === 'undefined') return; [].forEach.call(el('dsQ').querySelectorAll('[data-tab]'), function(d){ d.classList.toggle(cls('ds_qcur'), +d.getAttribute('data-tab') === U.tab); }); }
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('dsRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Sound: Doppler Effect Applications</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, Doppler effect, applications, echolocation, bats, Doppler shift compensation, sonar, submarine, Doppler ultrasound, blood flow, colour Doppler, fetal heart monitor, Leslie speaker, vibrato, data collection">
+<meta name="description" content="Applications of the Doppler effect for sound and ultrasound: bat echolocation with Doppler shift compensation, submarine sonar, Doppler ultrasound of blood flow, the fetal heart monitor and the rotating Leslie speaker. With sound, data collection and questions.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>FHR</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$fhr</code>. Presets: <a href="?tab=0">bats</a> &middot; <a href="?tab=1">sonar</a> &middot; <a href="?tab=2">blood flow</a> &middot; <a href="?tab=3">fetal heart monitor</a> &middot; <a href="?tab=3&amp;fhr=152">fetal heart, 152 per minute</a> &middot; <a href="?tab=4">Leslie speaker</a>. Companions: <a href="sound-doppler-pitch-loudness.html">the Doppler effect: pitch, loudness and motion</a> &middot; <a href="em-doppler-effect.html">the Doppler effect for light</a>.</div><div id="saRoot" class="sa_root" role="region" aria-label="Applications of the Doppler effect for sound: bat echolocation, submarine sonar, blood flow, fetal heart monitor and the Leslie speaker">
+<div class="sa_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="sa_a11ybtn" id="saBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="sa_a11ybtn" id="saBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="sa_a11ybtn" id="saBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="sa_a11ybtn" id="saBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="sa_a11ybtn sa_a11yon" id="saBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="sa_header"><p class="sa_h1">Doppler Effect Applications: Sound and Ultrasound</p><p class="sa_sub">bats &middot; sonar &middot; blood flow &middot; fetal heart monitors &middot; the Leslie speaker</p></div>
+<div class="sa_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="sa_tab" id="saT0" aria-selected="true">1. Bat echolocation</button>
+<button type="button" role="tab" class="sa_tab" id="saT1" aria-selected="false">2. Submarine sonar</button>
+<button type="button" role="tab" class="sa_tab" id="saT2" aria-selected="false">3. Blood flow</button>
+<button type="button" role="tab" class="sa_tab" id="saT3" aria-selected="false">4. Fetal heart monitor</button>
+<button type="button" role="tab" class="sa_tab" id="saT4" aria-selected="false">5. Leslie speaker</button>
+</div>
+<div class="sa_diag"><div class="sa_dlabel"><b id="saLab"></b><span id="saHint"></span></div>
+<canvas id="saCv" width="780" height="480" role="img" aria-label="The selected application: a bat chasing a moth with a spectrogram of calls and echoes; a ship’s sonar tracking a submarine; an ultrasound probe over an artery with a spectral display; a fetal heart monitor; or a rotating Leslie horn with graphs of pitch and loudness. The status line, the readout and the narration describe it." aria-describedby="saStatus"></canvas></div>
+<div class="sa_status" id="saStatus" role="status" aria-live="polite"></div>
+<div class="sa_bbar">
+<button type="button" class="sa_btn sa_kick" id="saPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="sa_btn" id="saRst">Restart</button>
+<label>speed <input type="range" id="saSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="saSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="saLbl" checked> labels</label>
+<button type="button" class="sa_btn" id="saDsc">Describe</button>
+</div>
+<div class="sa_panels"><div class="sa_panel"><div class="sa_ptitle" id="saCtlT">Controls</div><div class="sa_pbody" id="saCtl"></div></div>
+<div class="sa_panel"><div class="sa_ptitle" id="saCtl2T">More</div><div class="sa_pbody" id="saCtl2"></div></div></div>
+<div class="sa_read" id="saRead" aria-label="Readout"></div>
+<div class="sa_lab" id="saLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="sa_ptitle" id="saLabT">Data</div>
+<div class="sa_labbody">
+<div class="sa_brow"><button type="button" class="sa_btn sa_kick" id="saRec" aria-pressed="true">Record this measurement</button><button type="button" class="sa_btn" id="saUndo">Delete the last</button><button type="button" class="sa_btn" id="saClr">Clear all</button></div>
+<p class="sa_note" id="saLabNote"></p>
+<div class="sa_labgrid"><div class="sa_tbl" id="saTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="sa_gr" id="saGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="sa_fit" id="saFit" aria-live="polite"></div>
+<div class="sa_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="sa_btn" id="saSSlope">slope &plusmn; uncertainty</button><button type="button" class="sa_btn" id="saSInt">intercept &plusmn; uncertainty</button><button type="button" class="sa_btn" id="saSAvg">average &plusmn; std. deviation</button><button type="button" class="sa_btn" id="saSData">the data</button></div>
+<div class="sa_msg" id="saLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="sa_eqs" id="saEq"></div>
+<div class="sa_qwrap" id="saQBox" role="region" aria-labelledby="saQh" style="display:none"><div class="sa_qhead"><b id="saQh">Explore: questions to investigate</b></div><p class="sa_note">Predict first, then use the simulation to check. The questions for the part you are in are highlighted. Open a hint only after you have tried.</p><div id="saQ"></div></div>
+<div id="saNar" class="sa_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="sa_descwrap">
+<button type="button" class="sa_descbtn" id="saDescBtn" aria-expanded="false" aria-controls="saDesc">&#9656; SIM DESCRIPTION</button>
+<div class="sa_desc" id="saDesc" role="region" aria-labelledby="saDescBtn" style="display:none">
+<p>The Doppler effect turns a change of frequency into a measurement of speed. With sound and ultrasound it is used by animals, navies, hospitals and musicians. In every case except the last, the wave is sent out and reflected back by something that moves. The reflector first receives a shifted wave (a moving observer), then sends it back as a moving source, so the shift is <b>doubled</b>:</p>
+<p style="text-align:center">`f_"echo" = f (c + u)/(c - u)`,&nbsp;&nbsp;&nbsp;`Delta f = f_"echo" - f ~~ (2 f u)/c`,</p>
+<p>where `c` is the speed of sound in the medium and `u` the speed at which the reflector (or the sender) closes the distance, measured along the line of sight. Sideways motion gives no shift.</p>
+<p><b>1. Bat echolocation.</b> A horseshoe bat calls at a constant frequency, about 83 kHz, and flies toward its prey. Its echoes come back higher, by `Delta f ~~ 2 f v // c` (about 2.4 kHz at 5 m/s, in air at `c = 343` m/s). The bat's hearing is sharply tuned to one frequency, so it lowers its calls as it speeds up, keeping the echo at that frequency: <i>Doppler shift compensation</i>, discovered in 1968. The echo delay gives the distance; the shift gives the speed. A bat detector divides the frequencies by 10 so that we can hear them. Data: the echo shift against the bat's speed has slope `2f//c`, which gives the speed of sound.</p>
+<p><b>2. Submarine sonar.</b> A ship's active sonar sends pings into the sea, where sound travels at about 1500 m/s. The echo's delay gives the range, `R = c Delta t // 2`, and its Doppler shift gives the closing speed, `u = c Delta f // (2f)`: <i>up-Doppler</i> when the submarine approaches, <i>down-Doppler</i> when it moves away. Data: the range against time has slope `-u`, which can be compared with the average speed from the Doppler shifts.</p>
+<p><b>3. Blood flow.</b> A Doppler ultrasound probe (2 to 10 MHz, `c = 1540` m/s in soft tissue) aimed at an artery at angle `theta` to the flow receives echoes from the moving red blood cells, shifted by `Delta f = 2 f v cos theta // c`: a few kHz, which the scanner plays as a whooshing sound and draws as a spectral display. Because blood is fastest at the centre of the vessel, the display is a band that rises with each heartbeat. Colour Doppler paints flow toward the probe red and away blue. At `theta = 90°` there is no shift. Data: the peak shift against `cos theta` gives the peak blood speed from the slope.</p>
+<p><b>4. Fetal heart monitor.</b> A continuous-wave Doppler probe (1 to 3 MHz) on the mother's abdomen picks up the baby's heart walls and valves, moving at about 0.1 m/s: short bursts of shift of a few hundred Hz at each beat, heard as a fast gallop. The monitor times the beats and shows the heart rate, normally 110 to 160 per minute, with some beat-to-beat variability. If the beam catches the mother's artery instead, the monitor can count her pulse: a known pitfall. Data: the time of each beat against its number has slope `T`, the time between beats, so the rate is `60//T`; the standard deviation of the instantaneous rates measures the variability.</p>
+<p><b>5. The Leslie speaker.</b> Here nothing is reflected: the sound source itself moves. In a Leslie cabinet, used with Hammond organs, the treble comes out of a horn spinning at about 0.8 rev/s (chorale) or 6.7 rev/s (tremolo). Its mouth, at radius `R`, moves toward and away from the listener, so the pitch swings up and down (vibrato), `f' = f c // (c - v_x)`, with a peak-to-peak swing `Delta f_"pp" ~~ 4 pi f R n // c`; at the same time the loudness pulses as the horn points toward and away (tremolo). Data: the swing against the rotation rate has slope `4 pi f R // c`, which gives the horn's radius.</p>
+<p><b>Accessibility.</b> Every picture is described by the status line, the readout, the Describe button and narration; colours always come with labels; high-contrast, light, colour-blind and font-size modes are available. Sound is optional in every tab and is off at the start.</p>
+
+</div></div>
+</div><!-- #saRoot -->
+<style>
+#saRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#saRoot * { box-sizing:border-box; }
+#saRoot.sa_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#saRoot.sa_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#saRoot .sa_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#saRoot .sa_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#saRoot .sa_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#saRoot .sa_header { text-align:center; }
+#saRoot .sa_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#saRoot .sa_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#saRoot .sa_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#saRoot .sa_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#saRoot .sa_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#saRoot .sa_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#saRoot .sa_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#saRoot .sa_dlabel b { color:var(--c-accent); }
+#saRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#saRoot .sa_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#saRoot .sa_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#saRoot .sa_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#saRoot .sa_btn:hover { border-color:var(--c-accent); }
+#saRoot .sa_btn[aria-pressed="true"], #saRoot .sa_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#saRoot .sa_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#saRoot .sa_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#saRoot .sa_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#saRoot .sa_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#saRoot .sa_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#saRoot .sa_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#saRoot .sa_ctrl { display:flex; flex-direction:column; gap:3px; }
+#saRoot .sa_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#saRoot .sa_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#saRoot .sa_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#saRoot .sa_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#saRoot .sa_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#saRoot .sa_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#saRoot .sa_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#saRoot .sa_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#saRoot .sa_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#saRoot .sa_series div.sa_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#saRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#saRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#saRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#saRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#saRoot .sa_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#saRoot .sa_read > div { min-width:0; }
+#saRoot .sa_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#saRoot .sa_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#saRoot .sa_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#saRoot .sa_eqs b { color:var(--c-val); }
+#saRoot .sa_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#saRoot .sa_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#saRoot .sa_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#saRoot .sa_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#saRoot .sa_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#saRoot .sa_desc p { margin:0 0 9px; }
+#saRoot button:focus-visible, #saRoot input:focus-visible, #saRoot select:focus-visible, #saRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #saRoot .sa_panels { grid-template-columns:minmax(0,1fr); } #saRoot .sa_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #saRoot .sa_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #saRoot input[type=range] { height:8px; } #saRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #saRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #saRoot .sa_a11ybtn { min-height:40px; } #saRoot input[type=checkbox] { width:22px; height:22px; } #saRoot .sa_btn { min-height:42px; } }
+#saRoot.sa_fs1 { zoom:1.12; } #saRoot.sa_fs2 { zoom:1.25; }
+#saRoot .sa_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#saRoot .sa_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#saRoot .sa_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#saRoot .sa_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#saRoot .sa_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#saRoot .sa_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#saRoot .sa_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#saRoot .sa_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#saRoot .sa_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#saRoot .sa_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#saRoot .sa_fit b { color:var(--c-val); }
+#saRoot .sa_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#saRoot .sa_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #saRoot .sa_labgrid { grid-template-columns:minmax(0,1fr); } }
+#saRoot .sa_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#saRoot .sa_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#saRoot .sa_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#saRoot .sa_qgrp.sa_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#saRoot .sa_qgrp.sa_qcur h4 { color:var(--c-accent); }
+#saRoot ol.sa_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#saRoot ol.sa_ql li { font-size:.86rem; line-height:1.45; }
+#saRoot ol.sa_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#saRoot ol.sa_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+</style>
+<script>
+var saSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB: the part shown first: 0 (bat echolocation), 1 (submarine sonar), 2 (blood flow), 3 (fetal heart monitor), 4 (Leslie speaker)
+   FHR: the baby's average heart rate in the fetal heart monitor, per minute (90 to 190); give each student a different value
+   In MOM, the variables $tab and $fhr, when set, replace these defaults.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, FHR = 140;
+var MOM = { tab:'', fhr:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('saRoot'), cv = el('saCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('saNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('sa_flabel') + '"' + (/[\u0370-\u03ff\u2080-\u209f\u0300-\u036f]/.test(a) ? ' style="text-transform:none"' : '') + '>' + a + '</div><div class="' + cls('sa_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('sa_ctrl') + '"><div class="' + cls('sa_ctrlhdr') + '"><label class="' + cls('sa_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('sa_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('sa_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('sa_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('sa_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('sa_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('sa_ctrl') + '"><label class="' + cls('sa_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('sa_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('saLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('saTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('saTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('saFit').innerHTML = t; el('saSSlope').disabled = el('saSInt').disabled = F.m === undefined; el('saSAvg').disabled = S.n < 2; el('saSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('saGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('saRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('saUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('saClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('saSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('saSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('saSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('saSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'saSSlope'], ['intercept', 'saSInt'], ['mean', 'saSAvg'], ['data', 'saSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'saSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); FHR = setting('fhr', FHR, MOM.fhr);
+/* ══════════ shared pieces ══════════
+   Reflection from a moving target doubles the shift: the target receives f(c + u)/c and re-sends it as a moving source, so
+   f_back = f (c + u)/(c - u), and the beat between sent and received waves is  df = f_back - f = 2 f u/(c - u) ~ 2 f u / c,
+   u the target's velocity component along the beam, toward the transmitter. For light (stars, galaxies): dl/l = v_r/c for v_r << c. */
+var C = 299792458;
+var SND = { on:false, ctx:null, osc:null, gain:null };
+function audioOn(){ try { if (!SND.ctx){ var AC = window.AudioContext || window.webkitAudioContext; SND.ctx = new AC(); SND.osc = SND.ctx.createOscillator(); SND.gain = SND.ctx.createGain(); SND.gain.gain.value = 0; SND.osc.type = 'triangle'; SND.osc.connect(SND.gain); SND.gain.connect(SND.ctx.destination); SND.osc.start(); } if (SND.ctx.state === 'suspended') SND.ctx.resume(); } catch(e){} }
+function tone(fr, amp){ if (typeof lzAudio === 'function' && LA.ctx) lzAudio(false); if (!SND.ctx) return; var now = SND.ctx.currentTime, a = SND.on && fr && isFinite(fr) && fr > 20 ? clamp(amp, 0, 0.25) : 0; if (a) SND.osc.frequency.setTargetAtTime(clamp(fr, 20, 15000), now, 0.02); SND.gain.gain.setTargetAtTime(a, now, 0.03); }
+function sndCtl(what){ return chk('aSnd', 'sound on (' + what + ')', SND.on); }
+function sndWire(){ on('aSnd', 'change', function(){ SND.on = this.checked; if (SND.on) audioOn(); else tone(0, 0); say(SND.on ? 'Sound on.' : 'Sound off.'); }); }
+function rng(seed){ var s = seed >>> 0; return function(){ s = (s*1664525 + 1013904223) % 4294967296; return s/4294967296; }; }
+function wl2rgb(l, k){ var r = 0, gg = 0, b = 0; if (l < 440){ r = (440 - l)/60; b = 1; } else if (l < 490){ gg = (l - 440)/50; b = 1; } else if (l < 510){ gg = 1; b = (510 - l)/20; } else if (l < 580){ r = (l - 510)/70; gg = 1; } else if (l < 645){ r = 1; gg = (645 - l)/65; } else r = 1;
+  var fa = l < 420 ? 0.3 + 0.7*(l - 380)/40 : (l > 700 ? 0.3 + 0.7*(780 - l)/80 : 1); fa = clamp(fa, 0.15, 1)*(k || 1); return 'rgb(' + Math.round(255*clamp(r*fa, 0, 1)) + ',' + Math.round(255*clamp(gg*fa, 0, 1)) + ',' + Math.round(255*clamp(b*fa, 0, 1)) + ')'; }
+var LINES = [[393.4, ''], [396.8, 'Ca K, H'], [486.1, 'Hβ'], [517.3, 'Mg'], [589.3, 'Na'], [656.3, 'Hα']];
+/* a spectrum bar from l0 to l1 nm, its absorption lines at rest*(1 + z) (shown is the factor applied to each rest wavelength) */
+function spectrum(x, y, w, h, l0, l1, fac, p, names, ticks){ for (var i=0; i<w; i++){ g.fillStyle = wl2rgb(l0 + (l1 - l0)*i/w, 0.9); g.fillRect(x + i, y, 1.5, h); }
+  LINES.forEach(function(L){ var lo = L[0]*fac, X = x + (lo - l0)/(l1 - l0)*w; if (X < x || X > x + w) return; g.fillStyle = '#000'; g.fillRect(X - 1.3, y, 2.6, h); if (names && L[1]) lbl(L[1], X, y - 4, p, 'center', true, 9); });
+  g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h);
+  if (ticks) for (var l = Math.ceil(l0/50)*50; l <= l1; l += 50){ var X2 = x + (l - l0)/(l1 - l0)*w; g.strokeStyle = p.dim; g.beginPath(); g.moveTo(X2, y + h); g.lineTo(X2, y + h + 4); g.stroke(); txt(l + '', X2, y + h + 14, p.dim, 9, 'center'); } }
+function panel(x, y, w, h, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.45)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); }
+function lineGraph(x, y, w, h, title, series, x0, x1, y0, y1, xu, yu, p, mark){ plotBox(x, y, w, h, title, p); g.strokeStyle = p.grid; g.lineWidth = 1;
+  for (var i=0; i<=4; i++){ var v = y0 + (y1 - y0)*i/4, yy = y + h - i*h/4; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); txt(sig(v, 3), x - 3, yy + 3, p.dim, 9, 'right'); }
+  txt(sig(x0, 3), x, y + h + 11, p.dim, 9, 'center'); txt(sig(x1, 3) + ' ' + xu, x + w, y + h + 11, p.dim, 9, 'right'); txt(yu, x + 4, y + 10, p.dim, 9);
+  series.forEach(function(S){ g.strokeStyle = S.col; g.lineWidth = S.w || 2; g.setLineDash(S.dash || []); g.beginPath(); var st = false; S.d.forEach(function(q){ if (q[1] === null || !isFinite(q[1]) || q[0] < x0 || q[0] > x1){ st = false; return; } var xx = x + (q[0] - x0)/(x1 - x0)*w, yy = y + h - (clamp(q[1], y0, y1) - y0)/(y1 - y0)*h; if (st) g.lineTo(xx, yy); else { g.moveTo(xx, yy); st = true; } }); g.stroke(); g.setLineDash([]); });
+  if (mark !== undefined && mark >= x0 && mark <= x1){ g.strokeStyle = p.hi; g.lineWidth = 1; g.beginPath(); g.moveTo(x + (mark - x0)/(x1 - x0)*w, y); g.lineTo(x + (mark - x0)/(x1 - x0)*w, y + h); g.stroke(); } }
+function wave(x1, y1, x2, y2, lam, ph, off, amp, col){ var L = Math.hypot(x2 - x1, y2 - y1); if (L < 4) return; var ux = (x2 - x1)/L, uy = (y2 - y1)/L, nx = -uy, ny = ux; g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath();
+  for (var s = 0; s <= L; s += 2){ var a = amp*Math.sin(TAU*(s/lam - ph)), X = x1 + ux*s + nx*(off + a), Y = y1 + uy*s + ny*(off + a); if (s === 0) g.moveTo(X, Y); else g.lineTo(X, Y); } g.stroke(); }
+
+/* ══════════ tab 1: bat echolocation ══════════
+   A horseshoe bat calls at a constant frequency (about 83 kHz) while flying toward a moth. The echo comes back raised twice: the bat is
+   a moving source on the way out and a moving observer on the way back:  f_echo = f_call (c + v)/(c - v)  (c = 343 m/s).
+   Real horseshoe bats lower their call by just enough to keep the echo at the frequency their ears hear best: Doppler shift compensation.
+   Calls: 40 ms long, every 0.1 s. The flight runs in real time; on screen, the sound pulses are drawn 10 times slower. */
+var CA = 343, CW = 1500, CT = 1540;
+var BT = { v:5, f0:83, comp:false, t:0, x:0, C:[], div:10, XM:28 };
+function btCall(){ return BT.comp ? BT.f0*1000*(CA - BT.v)/(CA + BT.v) : BT.f0*1000; }
+function btReset(){ BT.t = 0; BT.x = 0; BT.C = []; BT.next = 0; }
+function btStep(dt){ BT.t += dt; BT.x += BT.v*dt;
+  while (BT.next <= BT.t){ var xe = BT.x - BT.v*(BT.t - BT.next), d1 = BT.XM - xe; if (d1 > 0.6){ var tr = BT.next + d1/CA, ta = tr + (BT.XM - (xe + BT.v*(tr - BT.next)))/(CA + BT.v), fc = btCall(); BT.C.push({ te:BT.next, xe:xe, fc:fc, fe:fc*(CA + BT.v)/(CA - BT.v), tr:tr, ta:ta, de:0.04*(CA - BT.v)/(CA + BT.v), v:BT.v }); } BT.next += 0.1; }
+  if (BT.x >= BT.XM - 0.4){ BT.x = BT.XM - 0.4; setRun(false); say('Caught! Look at the spectrogram: the echoes came back ' + f(BT.C.length ? (BT.C[BT.C.length - 1].fe - BT.C[BT.C.length - 1].fc)/1000 : 0, 2) + ' kHz above the calls' + (BT.comp ? ', but the bat had lowered its calls so that the echoes stayed at ' + BT.f0 + ' kHz.' : '.')); } }
+function BPX(x){ return 60 + x*22; }
+function drawBT(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var t = BT.t, Y = 150; g.fillStyle = th.lm ? '#2a3550' : '#070a14'; g.fillRect(0, 26, W, 252); var r = rng(5); for (var i=0; i<60; i++){ g.fillStyle = 'rgba(255,255,255,' + (0.15 + 0.4*r()) + ')'; g.fillRect(r()*W, 26 + r()*252, 1, 1); }
+  txt('A horseshoe bat closing in on a moth (sound pulses drawn 10× slower; 1 m = 22 px)', 10, 18, p.txt, 12, 'left', true);
+  var VS = CA/10; g.save(); g.beginPath(); g.rect(0, 26, W, 252); g.clip();
+  BT.C.forEach(function(Cl){ var age = t - Cl.te, Rm = VS*age, d1 = BT.XM - Cl.xe; if (Rm < 0) return;
+    if (Rm < d1){ g.strokeStyle = '#ffb000'; g.lineWidth = 3; g.beginPath(); g.arc(BPX(Cl.xe), Y, Rm*22, -0.6, 0.6); g.stroke(); }
+    else { var Re = Rm - d1, xb = Cl.xe + Cl.v*(age); if (BT.XM - Re*1 > xb - 0.5){ g.strokeStyle = '#4fc3ff'; g.lineWidth = 2.5; g.beginPath(); g.arc(BPX(BT.XM), Y, Re*22, Math.PI - 0.7, Math.PI + 0.7); g.stroke(); } } });
+  g.restore();
+  /* the moth and the bat */
+  var fl = Math.sin(perf()/40); g.fillStyle = '#d8c8a0'; g.beginPath(); g.ellipse(BPX(BT.XM), Y, 6, 3, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(230,215,180,0.85)'; g.beginPath(); g.ellipse(BPX(BT.XM) - 2, Y - 6*fl, 7, 4, 0.4, 0, TAU); g.fill(); lbl('moth', BPX(BT.XM), Y + 22, p, 'center', true, 10);
+  var bx = BPX(BT.x), wf = Math.sin(perf()/70)*10; g.fillStyle = '#6a5a52'; g.beginPath(); g.moveTo(bx - 4, Y); g.quadraticCurveTo(bx - 18, Y - 14 - wf, bx - 30, Y - 4 - wf); g.quadraticCurveTo(bx - 18, Y - 2, bx - 4, Y + 2); g.fill(); g.beginPath(); g.moveTo(bx - 4, Y); g.quadraticCurveTo(bx - 18, Y + 14 + wf, bx - 30, Y + 4 + wf); g.quadraticCurveTo(bx - 18, Y + 2, bx - 4, Y - 2); g.fill();
+  g.fillStyle = '#8a766a'; g.beginPath(); g.ellipse(bx, Y, 9, 5, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(bx + 4, Y - 4); g.lineTo(bx + 7, Y - 11); g.lineTo(bx + 9, Y - 3); g.fill(); if (BT.v) arrow(bx, Y - 22, bx + 16 + BT.v*3, Y - 22, p.txt, 2, 6); lbl('bat, ' + BT.v + ' m/s', bx, Y + 26, p, 'center', true, 10);
+  txt('orange: calls going out · blue: echoes coming back', 10, 270, p.dim, 10);
+  /* spectrogram */
+  var tm = BT.XM/Math.max(BT.v, 1) + 0.4, fspan = Math.max(1.5, 2*BT.f0*BT.v/CA*1.4 + 0.6), f0 = BT.f0, sx = 50, sy = 300, sw = 470, sh = 150;
+  lineGraph(sx, sy, sw, sh, 'spectrogram: frequency (kHz) against time', [{ d:[[0, f0], [tm, f0]], col:p.dim, w:1, dash:[4, 4] }], 0, tm, f0 - fspan, f0 + fspan, 's', 'kHz', p, t);
+  function bar(t0, t1, fr, col){ var x0 = sx + t0/tm*sw, x1 = sx + Math.min(t1, t)/tm*sw, yy = sy + sh - (fr/1000 - (f0 - fspan))/(2*fspan)*sh; if (x1 <= x0 || t0 > t) return; g.fillStyle = col; g.fillRect(x0, yy - 2.5, Math.max(1.5, x1 - x0), 5); }
+  BT.C.forEach(function(Cl){ bar(Cl.te, Cl.te + 0.04, Cl.fc, '#ffb000'); bar(Cl.ta, Cl.ta + Cl.de, Cl.fe, '#4fc3ff'); }); txt('dashed: ' + f0 + ' kHz, where the bat hears best', sx + 6, sy + sh - 6, p.dim, 9);
+  var fc = btCall(), fe = fc*(CA + BT.v)/(CA - BT.v); panel(540, 290, 230, 172, p); txt('call', 550, 310, '#ffb000', 11, 'left', true); txt(f(fc/1000, 2) + ' kHz', 760, 310, p.txt, 13, 'right', true); txt('echo', 550, 334, '#4fc3ff', 11, 'left', true); txt(f(fe/1000, 2) + ' kHz', 760, 334, p.txt, 13, 'right', true);
+  txt('echo − call', 550, 358, p.dim, 11); txt(f(fe - fc, 0) + ' Hz', 760, 358, p.txt, 13, 'right', true); txt('the bat’s speed from it:', 550, 384, p.dim, 10); txt('v ≈ c Δf / (2f) = ' + f(CA*(fe - fc)/(2*fc), 2) + ' m/s', 550, 402, p.txt, 11, 'left', true);
+  txt('bat detector (÷' + BT.div + '): ' + f(fc/1000/BT.div, 2) + ' kHz', 550, 428, p.dim, 10); txt(BT.comp ? 'compensating: calls lowered' : 'not compensating', 550, 448, BT.comp ? p.good : p.dim, 10, 'left', true);
+  /* bat-detector sound: calls and echoes, frequency divided */
+  var cur = 0, amp = 0; BT.C.forEach(function(Cl){ if (t >= Cl.te && t < Cl.te + 0.04){ cur = Cl.fc; amp = 0.14; } else if (t >= Cl.ta && t < Cl.ta + Cl.de && !cur){ cur = Cl.fe; amp = 0.06; } }); tone(U.run ? cur/BT.div : 0, amp); }
+function btInfo(){ var fc = btCall(), fe = fc*(CA + BT.v)/(CA - BT.v);
+  var cells = [['bat’s speed', BT.v + ' m/s'], ['call frequency', f(fc/1000, 3) + ' kHz'], ['echo frequency', f(fe/1000, 3) + ' kHz'], ['echo − call', f(fe - fc, 0) + ' Hz'], ['distance to the moth', f(BT.XM - BT.x, 1) + ' m'], ['echo delay', f(2*(BT.XM - BT.x)/CA*1000, 0) + ' ms'], ['wavelength of the call', f(CA/fc*1000, 2) + ' mm']];
+  var st = BT.comp ? 'The bat lowers its call as it speeds up, so that the echo comes back at ' + BT.f0 + ' kHz, the narrow band its ears are tuned to. The size of the correction tells the bat its own speed.' : 'The echo comes back higher than the call: the bat moves toward the sound it sends and toward the echo it receives, so the shift is doubled. The delay of the echo gives the distance; the shift gives the speed of approach.';
+  var eq = 'Bat moving at v toward a still target: <b>f<sub>echo</sub> = f<sub>call</sub> (c + v)/(c − v) ≈ f<sub>call</sub>(1 + 2v/c)</b>. Compensation: <b>f<sub>call</sub> = f₀ (c − v)/(c + v)</b>. Data: Δf against v has slope 2f/c.';
+  return [cells, st, eq]; }
+var LABB = { title:'Data: the echo shift against the bat’s speed', note:'Untick the compensation. For each speed, fly the bat and record (the record stores the speed and the difference between echo and call, measured to ±30 Hz). The slope of Δf against v is 2f/c: work out the speed of sound. The average is the speed of sound worked out from each record with the exact formula, c = v (2f + Δf)/Δf.',
+  xh:'v (m/s)', yh:'Δf (Hz)', fx:function(v){ return f(v, 1); }, fy:function(v){ return f(v, 0); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'v', Xu:'m/s', Yn:'Δf', Yu:'Hz', su:'Hz per m/s', iu:'Hz', an:'speed of sound', au:'m/s', avg:function(r){ return r.x*(2*r.f + r.y)/r.y; } };
+var MB = { label:'BAT ECHOLOCATION', runLabel:'Fly', init:btReset, reset:btReset, step:btStep, draw:drawBT, info:btInfo, lab:LABB, labKey:'bat',
+  beforeRun:function(){ if (BT.x >= BT.XM - 0.5) btReset(); },
+  hint:function(){ return 'side view · the call and the echo are drawn as short arcs'; },
+  enter:function(){ return 'A bat finds and chases a moth by its echoes. The echo comes back at a higher frequency than the call. Press Fly.'; },
+  describe:function(){ return 'A bat flies from the left toward a moth on the right. Orange arcs are its calls going out; blue arcs are the echoes from the moth coming back. Below, a spectrogram: short orange bars for the calls and blue bars for the echoes, the blue ones higher, with a dashed line at ' + BT.f0 + ' kHz. A panel gives the call and echo frequencies.'; },
+  record:function(){ if (BT.v === 0) return 'Give the bat a speed first.'; var fc = btCall(), fe = fc*(CA + BT.v)/(CA - BT.v); return { x:BT.v, y:Math.round(fe - fc + 30*gauss()), f:fc }; },
+  build:function(){ return ['The bat', row('bV', 'flight speed', 0, 12, 0.5, BT.v, BT.v + ' m/s') + row('bF', 'call frequency at rest', 20, 110, 1, BT.f0, BT.f0 + ' kHz') + chk('bC', 'Doppler shift compensation (horseshoe bats do this)', BT.comp),
+    'Listening', sndCtl('a bat detector: the frequencies divided by ' + BT.div) + note('Bat calls are too high for us to hear. A bat detector divides the frequency by 10 so that we can.')]; },
+  wire:function(){ slide('bV', BT, 'v', function(v){ return v + ' m/s'; }); slide('bF', BT, 'f0', function(v){ return v + ' kHz'; }); on('bC', 'change', function(){ BT.comp = this.checked; }); sndWire(); } };
+
+/* ══════════ tab 2: submarine sonar ══════════
+   A ship (still) sends a sonar ping into the sea (c = 1500 m/s). The ping reaches a submarine at time tr, which solves
+   c (tr - te) = |S(tr)|; the echo returns at ta = tr + |S(tr)|/c. Range = c (ta - te)/2. The echo is shifted by the submarine's speed
+   toward the ship, u:  f_echo = f (c + u)/(c - u), "up-Doppler" when it closes, "down-Doppler" when it opens the range.
+   The sea runs 4 times faster than real time on screen. */
+var SN = { f:3.5, v:8, hd:200, auto:true, t:0, P:[], nextP:0.5, S0:[4600, 1400], snd:[] };
+function snPos(t){ var h = SN.hd*DEG; return [SN.S0[0] + SN.v*Math.cos(h)*t, SN.S0[1] + SN.v*Math.sin(h)*t]; }
+function snReset(){ SN.t = 0; SN.P = []; SN.nextP = 0.5; }
+function snPing(){ var te = SN.t, a = te, b = te + 30; for (var i=0; i<50; i++){ var m = (a + b)/2, s = snPos(m); if (CW*(m - te) < Math.hypot(s[0], s[1])) a = m; else b = m; }
+  var tr = (a + b)/2, s = snPos(tr), R = Math.hypot(s[0], s[1]), h = SN.hd*DEG, u = -(SN.v*Math.cos(h)*s[0] + SN.v*Math.sin(h)*s[1])/R, fe = SN.f*1000*(CW + u)/(CW - u);
+  SN.P.push({ te:te, tr:tr, ta:tr + R/CW, R:R, u:u, fe:fe, heard:false }); if (SN.P.length > 40) SN.P.shift(); SN.snd.push([te, SN.f*1000, 0.14]); }
+function snStep(dt){ SN.t += dt*4; if (SN.auto && SN.t >= SN.nextP){ snPing(); SN.nextP = SN.t + 10; } SN.P.forEach(function(P){ if (!P.heard && SN.t >= P.ta){ P.heard = true; SN.snd.push([P.ta, P.fe, 0.07]); } });
+  var s = snPos(SN.t); if (Math.hypot(s[0], s[1]) < 300 || SN.t > 900){ setRun(false); say('The submarine is out of the exercise area. Restart to try another course.'); } }
+var SNS = 0.1, SOX = 90, SOY = 160;
+function NX(x){ return SOX + x*SNS; } function NY(y){ return SOY - y*SNS; }
+function drawSN(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); g.fillStyle = th.lm ? '#7fb3d5' : '#062038'; g.fillRect(0, 26, W, 252); var t = SN.t;
+  txt('Top view of the sea: a ship’s sonar tracks a submarine (1 km = 100 px; time runs 4× faster)', 10, 18, p.txt, 12, 'left', true);
+  g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1; for (var k = 1; k <= 7; k++){ g.beginPath(); g.arc(SOX, SOY, k*100, -1.4, 1.4); g.stroke(); txt(k + ' km', SOX + k*100 - 12, 40, 'rgba(255,255,255,0.4)', 9); }
+  g.save(); g.beginPath(); g.rect(0, 26, W, 252); g.clip();
+  SN.P.forEach(function(P){ if (t < P.tr){ g.strokeStyle = 'rgba(255,230,120,0.8)'; g.lineWidth = 2; g.beginPath(); g.arc(SOX, SOY, CW*(t - P.te)*SNS, 0, TAU); g.stroke(); } else if (t < P.ta){ var s = snPos(P.tr); g.strokeStyle = P.u > 0 ? 'rgba(255,110,90,0.9)' : 'rgba(90,170,255,0.9)'; g.lineWidth = 2; g.beginPath(); g.arc(NX(s[0]), NY(s[1]), CW*(t - P.tr)*SNS, 0, TAU); g.stroke(); } });
+  g.restore();
+  /* the track, the submarine and the ship */
+  g.strokeStyle = 'rgba(255,255,255,0.35)'; g.setLineDash([2, 4]); g.beginPath(); for (var tt = 0; tt <= t; tt += 5){ var q = snPos(tt); if (tt === 0) g.moveTo(NX(q[0]), NY(q[1])); else g.lineTo(NX(q[0]), NY(q[1])); } g.stroke(); g.setLineDash([]);
+  var s = snPos(t), h = SN.hd*DEG; g.save(); g.translate(NX(s[0]), NY(s[1])); g.rotate(-h); g.fillStyle = '#9aa4ae'; g.beginPath(); g.ellipse(0, 0, 16, 4.5, 0, 0, TAU); g.fill(); g.fillStyle = '#6b7580'; g.fillRect(-2, -3, 6, 6); g.restore(); lbl('submarine', NX(s[0]), NY(s[1]) + 18, p, 'center', true, 10);
+  if (SN.v) arrow(NX(s[0]), NY(s[1]), NX(s[0]) + Math.cos(h)*(14 + SN.v*3), NY(s[1]) - Math.sin(h)*(14 + SN.v*3), '#fff', 1.6, 6);
+  g.fillStyle = '#d0d6dc'; g.beginPath(); g.moveTo(SOX - 20, SOY - 6); g.lineTo(SOX + 18, SOY - 6); g.lineTo(SOX + 26, SOY); g.lineTo(SOX + 18, SOY + 6); g.lineTo(SOX - 20, SOY + 6); g.closePath(); g.fill(); lbl('ship', SOX, SOY + 22, p, 'center', true, 10);
+  /* echo spectrum: the ping and the latest echo */
+  var last = null; SN.P.forEach(function(P){ if (P.heard) last = P; }); var sx = 50, sy = 300, sw = 300, sh = 150, f0 = SN.f*1000, span = Math.max(60, 2*f0*15/CW*1.2);
+  plotBox(sx, sy, sw, sh, 'sonar receiver: ping and echo frequencies', p); var X0 = sx + sw/2; g.strokeStyle = '#ffe680'; g.lineWidth = 3; g.beginPath(); g.moveTo(X0, sy + 20); g.lineTo(X0, sy + sh - 18); g.stroke(); txt('ping ' + f(f0, 0) + ' Hz', X0, sy + 14, '#ffe680', 10, 'center', true);
+  if (last){ var Xe = X0 + (last.fe - f0)/span*sw/2; g.strokeStyle = last.u > 0 ? '#ff6e5a' : '#5aaaff'; g.beginPath(); g.moveTo(Xe, sy + 40); g.lineTo(Xe, sy + sh - 18); g.stroke(); txt('echo ' + f(last.fe, 1) + ' Hz', Xe, sy + 36, g.strokeStyle, 10, 'center', true); txt((last.fe > f0 ? 'up-Doppler: closing' : last.fe < f0 ? 'down-Doppler: opening' : 'no Doppler: crossing'), sx + 6, sy + sh - 4, p.txt, 10, 'left', true); }
+  txt('−' + f(span, 0) + ' Hz', sx, sy + sh + 11, p.dim, 9); txt('+' + f(span, 0) + ' Hz', sx + sw, sy + sh + 11, p.dim, 9, 'right');
+  /* range against time */
+  var pts = SN.P.filter(function(P){ return P.heard; }).map(function(P){ return [P.te, CW*(P.ta - P.te)/2]; }), tm = Math.max(120, Math.ceil(t/60)*60);
+  lineGraph(410, 300, 220, 150, 'range from the echo delay (m)', [{ d:pts, col:p.hi }], 0, tm, 0, 7000, 's', 'm', p, t); pts.forEach(function(q){ g.fillStyle = p.hi; g.beginPath(); g.arc(410 + q[0]/tm*220, 450 - q[1]/7000*150, 3, 0, TAU); g.fill(); });
+  panel(650, 290, 120, 172, p); txt('last echo', 658, 308, p.dim, 10); if (last){ txt('delay ' + f(last.ta - last.te, 2) + ' s', 658, 328, p.txt, 11); txt('range ' + f(CW*(last.ta - last.te)/2, 0) + ' m', 658, 348, p.txt, 11, 'left', true); txt('Δf ' + f(last.fe - f0, 1) + ' Hz', 658, 372, p.txt, 11); txt('u = cΔf/(2f)', 658, 392, p.dim, 10); txt('= ' + f(CW*(last.fe - f0)/(2*f0), 2) + ' m/s', 658, 410, p.txt, 11, 'left', true); txt(f(Math.abs(CW*(last.fe - f0)/(2*f0))*1.944, 1) + ' knots', 658, 430, p.dim, 10); }
+  /* sounds: pings and echoes (real sonar pings are audible) */
+  var cur = 0, amp = 0; SN.snd = SN.snd.filter(function(e){ return t - e[0] < 1.6; }); SN.snd.forEach(function(e){ if (t - e[0] < 1.2){ cur = e[1]; amp = e[2]*(1 - (t - e[0])/1.2); } }); tone(U.run ? cur : 0, amp); }
+function snInfo(){ var s = snPos(SN.t), R = Math.hypot(s[0], s[1]), h = SN.hd*DEG, u = -(SN.v*Math.cos(h)*s[0] + SN.v*Math.sin(h)*s[1])/R, last = null; SN.P.forEach(function(P){ if (P.heard) last = P; });
+  var cells = [['sonar frequency', SN.f + ' kHz'], ['speed of sound in sea water', CW + ' m/s'], ['submarine speed', SN.v + ' m/s (' + f(SN.v*1.944, 1) + ' knots)'], ['course', SN.hd + '°'], ['true range now', f(R, 0) + ' m'], ['closing speed now', f(u, 2) + ' m/s'], ['last echo shift', last ? f(last.fe - SN.f*1000, 1) + ' Hz' : '—'], ['pings sent', SN.P.length + '']];
+  var st = 'Each echo gives two measurements: its delay gives the range, and its Doppler shift gives the speed at which the submarine closes the range (up-Doppler) or opens it (down-Doppler). Sideways motion gives no shift.';
+  var eq = 'Echo from a target closing at u: <b>f<sub>echo</sub> = f (c + u)/(c − u) ≈ f (1 + 2u/c)</b>, so <b>u = c Δf/(2f)</b>. Range: <b>R = c Δt/2</b>. Data: R against ping time has slope dR/dt = −u.';
+  return [cells, st, eq]; }
+var LABS = { title:'Data: range against time, and the Doppler speed', note:'Let the sonar ping (or press Ping). After each echo, record it: the record stores the time of the ping and the range from the echo delay (±3 m). The slope of R against t is the rate at which the range changes, −u. The average uses the closing speed u from each echo’s Doppler shift (±1 Hz): compare it with −slope.',
+  xh:'t (s)', yh:'R (m)', fx:function(v){ return f(v, 1); }, fy:function(v){ return f(v, 0); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'t', Xu:'s', Yn:'R', Yu:'m', su:'m/s', iu:'m', an:'Doppler closing speed u', au:'m/s', avg:function(r){ return r.u; } };
+var MSN = { label:'SUBMARINE SONAR', runLabel:'Run', init:snReset, reset:snReset, step:snStep, draw:drawSN, info:snInfo, lab:LABS, labKey:'sonar',
+  hint:function(){ return 'top view · rings every kilometre'; },
+  enter:function(){ return 'Active sonar: the ship pings, and the echo from the submarine gives its range (from the delay) and its closing speed (from the Doppler shift).'; },
+  describe:function(){ var s = snPos(SN.t); return 'Top view of the sea with range rings. A ship on the left sends circular pings; when a ping reaches the submarine, a circular echo spreads back from it, red if the submarine is closing, blue if it is opening the range. Below: the receiver display with the ping and echo frequencies, a graph of range against time, and the last echo’s numbers. The submarine is ' + f(Math.hypot(s[0], s[1])/1000, 1) + ' km away.'; },
+  record:function(){ var last = null; SN.P.forEach(function(P){ if (P.heard) last = P; }); if (!last) return 'Wait for an echo first.'; if (last.rec) return 'This echo is already recorded: wait for the next one.'; last.rec = true; var fe = last.fe + gauss(); return { x:+last.te.toFixed(1), y:Math.round(CW*(last.ta - last.te)/2 + 3*gauss()), u:+(CW*(fe - SN.f*1000)/(2*SN.f*1000)).toFixed(2) }; },
+  build:function(){ return ['The submarine', row('nV', 'speed', 0, 15, 0.5, SN.v, SN.v + ' m/s (' + f(SN.v*1.944, 1) + ' knots)') + row('nH', 'course (0° = east, 90° = north)', 0, 359, 1, SN.hd, SN.hd + '°') + note('Changing the speed or the course restarts the run.'),
+    'The sonar', row('nF', 'ping frequency', 1, 12, 0.5, SN.f, SN.f + ' kHz') + chk('nA', 'ping automatically every 10 s', SN.auto) + brow(btn('nP', 'Ping now')) + sndCtl('pings and echoes')]; },
+  wire:function(){ slide('nV', SN, 'v', function(v){ return v + ' m/s (' + f(v*1.944, 1) + ' knots)'; }, snReset); slide('nH', SN, 'hd', function(v){ return v + '°'; }, snReset); slide('nF', SN, 'f', function(v){ return v + ' kHz'; });
+    on('nA', 'change', function(){ SN.auto = this.checked; }); on('nP', 'click', function(){ snPing(); if (!U.run) setRun(true); }); sndWire(); } };
+
+/* ══════════ tab 4: fetal heart monitor ══════════
+   A continuous-wave Doppler probe (1 to 3 MHz) on the mother's abdomen picks up the moving walls and valves of the baby's heart:
+   at each beat a short burst of shift, df = 2 f v/c (a few hundred Hz, heard as a "gallop"). The monitor times the beats and shows the
+   fetal heart rate (FHR, normal 110 to 160 per minute). Aimed badly, the probe can pick up the mother's artery and count her pulse. */
+var FH = { f:2, fhr:140, varb:4, mode:0, mhr:78, t:0, B:[], MB:[], nb:0.3, nm:0.1, S:[], T:[], recLast:-1 };
+function fhRate(t){ return FH.fhr + FH.varb*(0.6*Math.sin(TAU*t/23) + 0.4*Math.sin(TAU*t/7.3 + 1)); }
+function fhReset(){ FH.t = 0; FH.B = []; FH.MB = []; FH.nb = 0.3; FH.nm = 0.1; FH.S = []; FH.T = []; FH.recLast = -1; }
+function fhVf(t){ var v = 0; for (var i = FH.B.length - 1; i >= 0 && i >= FH.B.length - 3; i--){ var tau = t - FH.B[i]; if (tau >= 0 && tau < 0.18) v += 0.12*Math.sin(TAU*tau/0.18); if (tau >= 0.3 && tau < 0.36) v += 0.06*Math.sin(TAU*(tau - 0.3)/0.06); } return v; }
+function fhVm(t){ var v = 0; if (FH.MB.length){ var tau = t - FH.MB[FH.MB.length - 1]; v = tau < 0.25 ? 0.35*Math.pow(Math.sin(Math.PI*tau/0.25), 2) + 0.04 : 0.04; } return v; }
+function fhSrc(){ return FH.mode === 0 ? FH.B : FH.MB; }
+function fhStep(dt){ FH.t += dt; while (FH.nb <= FH.t){ FH.B.push(FH.nb); FH.nb += 60/fhRate(FH.nb)*(1 + 0.01*gauss()); } while (FH.nm <= FH.t){ FH.MB.push(FH.nm); FH.nm += 60/FH.mhr*(1 + 0.02*gauss()); }
+  if (FH.B.length > 400) FH.B.splice(0, 100); if (FH.MB.length > 300) FH.MB.splice(0, 100);
+  var vf = FH.mode !== 1 ? fhVf(FH.t) : 0, vm = FH.mode !== 0 ? fhVm(FH.t)*(FH.mode === 2 ? 1 : 1) : 0, df = 2*FH.f*1e6*(vf + vm)/CT; FH.S.push([FH.t, df]); if (FH.S.length > 400) FH.S.shift();
+  var r = fhShown(); if (r) FH.T.push([FH.t, r]); if (FH.T.length > 3000) FH.T.shift(); }
+/* the monitor: the rate from the last four intervals of the beats it locks on to (the stronger signal: the mother's, if her artery is in the beam) */
+function fhShown(){ var B = fhSrc(), n = B.length; if (n < 5) return null; return 60*4/(B[n - 1] - B[n - 5]); }
+function drawFH(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var t = FH.t;
+  g.fillStyle = th.lm ? '#e9c9b6' : '#3c2626'; g.beginPath(); g.moveTo(40, 278); g.lineTo(40, 140); g.bezierCurveTo(120, 50, 640, 50, 740, 140); g.lineTo(740, 278); g.closePath(); g.fill(); g.strokeStyle = th.lm ? '#c49a80' : '#a07060'; g.lineWidth = 3; g.beginPath(); g.moveTo(40, 140); g.bezierCurveTo(120, 50, 640, 50, 740, 140); g.stroke();
+  txt('Side view of the abdomen: a Doppler probe listening to the baby’s heart', 10, 18, p.txt, 12, 'left', true);
+  g.fillStyle = th.lm ? '#d8aa98' : '#5a3434'; g.beginPath(); g.ellipse(390, 185, 210, 72, 0, 0, TAU); g.fill(); lbl('uterus', 600, 140, p, 'center', false, 9);
+  g.fillStyle = '#f0c8b0'; g.beginPath(); g.arc(270, 190, 40, 0, TAU); g.fill(); g.beginPath(); g.ellipse(390, 192, 80, 42, 0.05, 0, TAU); g.fill(); g.beginPath(); g.ellipse(470, 220, 30, 14, 0.5, 0, TAU); g.fill();
+  var lb = FH.B.length ? t - FH.B[FH.B.length - 1] : 1, hs = 6 + 4*Math.exp(-lb*12); g.fillStyle = '#d02030'; g.beginPath(); g.arc(360, 180, hs, 0, TAU); g.fill(); lbl('baby’s heart', 360, 160, p, 'center', true, 9);
+  /* the mother's artery near the bottom */
+  g.fillStyle = '#7a1018'; g.fillRect(40, 258, 700, 14); var mv = fhVm(t); g.fillStyle = '#ff6a6a'; for (var i=0; i<18; i++){ var xx = 40 + ((i*41 + t*(60 + 900*mv)) % 700); g.fillRect(xx, 262, 6, 5); } lbl('mother’s artery', 640, 252, p, 'center', true, 9);
+  /* the probe and the beam */
+  var tg = FH.mode === 0 ? [360, 180] : FH.mode === 1 ? [430, 265] : [395, 265], pr = [FH.mode === 0 ? 330 : 410, 66]; g.strokeStyle = 'rgba(255,255,200,0.35)'; g.lineWidth = 12; g.beginPath(); g.moveTo(pr[0], pr[1]); g.lineTo(tg[0], tg[1]); g.stroke(); wave(pr[0], pr[1], tg[0], tg[1], 10, perf()/1000*3, 0, 2, '#fff8b0');
+  var an = Math.atan2(tg[1] - pr[1], tg[0] - pr[0]); g.save(); g.translate(pr[0], pr[1]); g.rotate(an); g.fillStyle = '#c8ccd4'; g.fillRect(-34, -10, 34, 20); g.restore(); lbl('Doppler probe', pr[0] + 40, pr[1] - 16, p, 'left', true, 10);
+  /* the Doppler signal and the monitor */
+  var sx = 50, sy = 300, sw = 330, sh = 150, tw = 3, t0 = t - tw, Fm = 2*FH.f*1e6*0.42/CT; plotBox(sx, sy, sw, sh, 'Doppler shift (Hz) against time, last 3 s', p); g.fillStyle = '#000'; g.fillRect(sx, sy, sw, sh); var y0 = sy + sh/2;
+  g.strokeStyle = '#6cf'; g.lineWidth = 1; g.beginPath(); g.moveTo(sx, y0); g.lineTo(sx + sw, y0); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); var st = false; FH.S.forEach(function(q){ if (q[0] < t0) return; var X = sx + (q[0] - t0)/tw*sw, Y = y0 - q[1]/Fm*sh/2; if (st) g.lineTo(X, Y); else { g.moveTo(X, Y); st = true; } }); g.stroke();
+  fhSrc().forEach(function(b){ if (b < t0) return; var X = sx + (b - t0)/tw*sw; g.fillStyle = p.hi; g.beginPath(); g.moveTo(X, sy + 2); g.lineTo(X - 4, sy - 5); g.lineTo(X + 4, sy - 5); g.fill(); });
+  txt(sig(Fm, 2), sx - 3, sy + 8, p.dim, 9, 'right'); txt('0', sx - 3, y0 + 3, p.dim, 9, 'right'); txt('−' + sig(Fm, 2), sx - 3, sy + sh, p.dim, 9, 'right'); txt('▼ beats the monitor detects', sx + sw - 4, sy + 12, p.hi, 9, 'right');
+  var r = fhShown(); panel(410, 290, 360, 172, p); txt('HEART RATE', 420, 308, p.dim, 10, 'left', true); txt(r ? f(r, 0) : '---', 540, 342, FH.mode === 0 ? '#46ff6a' : '#ffb000', 32, 'right', true); txt('per min', 546, 340, p.dim, 10);
+  txt(FH.mode === 0 ? 'baby’s heart' : 'warning: the mother’s pulse!', 420, 362, FH.mode === 0 ? p.dim : '#ffb000', 10, 'left', true);
+  var gx = 590, gw = 170, gy = 300, gh = 150, tm = Math.max(30, t), tl = tm - 30; plotBox(gx, gy, gw, gh, 'rate, last 30 s', p); [60, 100, 140, 180].forEach(function(v){ var yy = gy + gh - (v - 50)/140*gh; g.strokeStyle = p.grid; g.beginPath(); g.moveTo(gx, yy); g.lineTo(gx + gw, yy); g.stroke(); txt(v + '', gx - 3, yy + 3, p.dim, 9, 'right'); });
+  g.fillStyle = 'rgba(70,255,106,0.12)'; g.fillRect(gx, gy + gh - (160 - 50)/140*gh, gw, 50/140*gh); g.strokeStyle = FH.mode === 0 ? '#46ff6a' : '#ffb000'; g.lineWidth = 1.5; g.beginPath(); st = false; FH.T.forEach(function(q){ if (q[0] < tl) return; var X = gx + (q[0] - tl)/30*gw, Y = gy + gh - (clamp(q[1], 50, 190) - 50)/140*gh; if (st) g.lineTo(X, Y); else { g.moveTo(X, Y); st = true; } }); g.stroke(); txt('green band: normal 110–160', gx + 4, gy + gh - 4, p.dim, 8.5);
+  txt('probe ' + FH.f + ' MHz · shift peak ' + f(Fm*0.12/0.42, 0) + ' Hz', 420, 384, p.dim, 10); txt('beats counted: ' + fhSrc().length, 420, 402, p.dim, 10); txt('rate = 60 × 4 / (time for the last 4 beats)', 420, 420, p.dim, 9.5);
+  var last = FH.S.length ? FH.S[FH.S.length - 1][1] : 0; tone(U.run ? Math.abs(last)*1.2 : 0, clamp(Math.abs(last)/Fm*0.6, 0, 0.2)); }
+function fhInfo(){ var r = fhShown(), B = fhSrc();
+  var cells = [['probe frequency', FH.f + ' MHz'], ['set baby’s heart rate', FH.fhr + ' /min'], ['variability', '± ' + FH.varb + ' /min'], ['mother’s heart rate', FH.mhr + ' /min'], ['monitor shows', r ? f(r, 0) + ' /min' : '—'], ['beats detected', B.length + ''], ['largest wall speed', '0.12 m/s'], ['its Doppler shift', f(2*FH.f*1e6*0.12/CT, 0) + ' Hz']];
+  var st = FH.mode === 0 ? 'The heart walls and valves move toward and away from the probe at each beat, giving short bursts of Doppler shift, a few hundred Hz: the galloping sound of the monitor. The monitor times the bursts to give the heart rate.' : FH.mode === 1 ? 'The probe now points at the mother’s artery: the monitor counts her pulse, ' + FH.mhr + ' per minute, not the baby’s. Midwives check the mother’s pulse at the same time to avoid this mistake.' : 'Both the baby’s heart and the mother’s artery are in the beam. The mother’s blood flow gives the stronger signal, so the monitor locks on to it and shows her rate.';
+  var eq = 'Moving heart wall: <b>Δf = 2 f v/c</b>, c = 1540 m/s. Heart rate: <b>FHR = 60/T</b>, T the time between beats. Data: the time of beat n against n has slope T.';
+  return [cells, st, eq]; }
+var LABF = { title:'Data: counting heartbeats', note:'Every so often, record the latest beat the monitor has detected: the record stores its beat number n and its time t (s). The slope of t against n is the average time between beats, T, so the heart rate is 60/T per minute. The average uses the instantaneous rate at each recorded beat, 60/(time since the previous beat): its standard deviation shows the heart rate variability, a sign of a healthy baby.',
+  xh:'beat n', yh:'t (s)', fx:function(v){ return f(v, 0); }, fy:function(v){ return f(v, 3); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'n', Xu:'', Yn:'t', Yu:'s', su:'s', iu:'s', an:'instantaneous rate', au:'/min', avg:function(r){ return r.r; } };
+var MF = { label:'FETAL HEART MONITOR', runLabel:'Listen', init:fhReset, reset:fhReset, step:fhStep, draw:drawFH, info:fhInfo, lab:LABF, labKey:'fetal', autoRun:true,
+  hint:function(){ return 'side view · not to scale'; },
+  enter:function(){ return 'A fetal heart monitor is a Doppler ultrasound probe: it hears the baby’s heart walls moving and counts the beats.'; },
+  describe:function(){ return 'Side view of a pregnant abdomen, with the baby inside and its beating heart, and the mother’s artery near the bottom. A probe on the skin sends a beam toward ' + (FH.mode === 0 ? 'the baby’s heart' : FH.mode === 1 ? 'the mother’s artery' : 'both') + '. Below, the Doppler signal against time, with a mark at each detected beat, and the monitor showing the heart rate with its trace over the last 30 seconds.'; },
+  record:function(){ var B = fhSrc(), n = B.length; if (n < 2) return 'Wait for at least two beats.'; if (n === FH.recLast) return 'This beat is already recorded: wait for the next one.'; FH.recLast = n; return { x:n, y:+(B[n - 1] + 0.003*gauss()).toFixed(3), r:+(60/(B[n - 1] - B[n - 2])).toFixed(1) }; },
+  build:function(){ return ['The probe', sel('hM', 'aimed at', [[0, 'the baby’s heart'], [1, 'the mother’s artery'], [2, 'both (a poor position)']], FH.mode) + row('hF', 'probe frequency', 1, 3, 0.25, FH.f, FH.f + ' MHz'),
+    'The heartbeats', row('hR', 'baby’s heart rate', 90, 190, 1, FH.fhr, FH.fhr + ' /min') + row('hV', 'variability', 0, 15, 1, FH.varb, '± ' + FH.varb + ' /min') + row('hW', 'mother’s heart rate', 50, 120, 1, FH.mhr, FH.mhr + ' /min') + sndCtl('the monitor’s Doppler sound')]; },
+  wire:function(){ on('hM', 'change', function(){ FH.mode = +this.value; FH.T = []; FH.recLast = -1; }); slide('hF', FH, 'f', function(v){ return v + ' MHz'; }); slide('hR', FH, 'fhr', function(v){ return v + ' /min'; }); slide('hV', FH, 'varb', function(v){ return '± ' + v + ' /min'; }); slide('hW', FH, 'mhr', function(v){ return v + ' /min'; }); sndWire(); } };
+
+/* ══════════ tab 5: the Leslie speaker ══════════
+   In a Leslie cabinet the treble sound comes out of a rotating horn (radius R, about 0.15 m). The horn's mouth moves toward and away
+   from the listener, so the pitch wobbles (vibrato) and the loudness pulses as the horn points toward and away (tremolo).
+   Mouth velocity component toward a listener far along +x: v_x = -R w sin(phi);  f' = f c/(c - v_x). Peak-to-peak swing
+   df_pp = f c/(c - R w) - f c/(c + R w) ~ 4 pi f R n/c (n in rev/s). Speeds: chorale 0.83 rev/s, tremolo 6.7 rev/s; the horn takes about a
+   second to speed up and longer to slow down. On screen the rotation is drawn 8 times slower. */
+var LZ = { mode:1, nt:0.83, n:0.83, R:0.15, note:440, ph:0, vph:0, t:0, H:[], E:[], cust:3 };
+var LMODES = [[0, 'stop'], [1, 'chorale (slow, 0.83 rev/s)'], [2, 'tremolo (fast, 6.7 rev/s)'], [3, 'your own speed']];
+var LA = { ctx:null };
+function lzTarget(){ return [0, 0.83, 6.7, LZ.cust][LZ.mode]; }
+function lzReset(){ LZ.t = 0; LZ.H = []; LZ.E = []; }
+function lzF(ph){ var w = TAU*LZ.n, vx = -LZ.R*w*Math.sin(ph); return LZ.note*CA/(CA - vx); }
+function lzAmp(ph){ var c = (1 + Math.cos(ph))/2; return 0.25 + 0.75*c*c; }
+function lzStep(dt){ var tg = lzTarget(), tau = tg > LZ.n ? 0.8 : 1.6; LZ.n += (tg - LZ.n)*(1 - Math.exp(-dt/tau)); if (Math.abs(tg - LZ.n) < 0.003) LZ.n = tg;
+  LZ.t += dt; LZ.ph = (LZ.ph + TAU*LZ.n*dt) % TAU; LZ.vph = (LZ.vph + TAU*LZ.n*dt/8) % TAU; LZ.H.push([LZ.t, lzF(LZ.ph), 20*Math.log10(lzAmp(LZ.ph)) + 85]); if (LZ.H.length > 900) LZ.H.shift();
+  LZ.E.push([LZ.t, LZ.vph]); while (LZ.E.length && LZ.t - LZ.E[0][0] > 4) LZ.E.shift(); }
+function lzAudio(on){ try { if (!on){ if (LA.ctx) LA.mg.gain.setTargetAtTime(0, LA.ctx.currentTime, 0.05); return; } audioOn(); var A = SND.ctx; if (!LA.ctx){ LA.ctx = A; LA.org = A.createOscillator(); LA.org.type = 'sawtooth'; LA.org2 = A.createOscillator(); LA.org2.type = 'square'; var g2 = A.createGain(); g2.gain.value = 0.35; LA.lp = A.createBiquadFilter(); LA.lp.type = 'lowpass'; LA.lp.frequency.value = 2400;
+      LA.am = A.createGain(); LA.am.gain.value = 0.6; LA.mg = A.createGain(); LA.mg.gain.value = 0; LA.org.connect(LA.lp); LA.org2.connect(g2); g2.connect(LA.lp); LA.lp.connect(LA.am); LA.am.connect(LA.mg); LA.mg.connect(A.destination);
+      LA.fm = A.createOscillator(); LA.fm.type = 'sine'; LA.fmg = A.createGain(); LA.fm.connect(LA.fmg); LA.fmg.connect(LA.org.frequency); LA.fm2g = A.createGain(); LA.fm.connect(LA.fm2g); LA.fm2g.connect(LA.org2.frequency);
+      LA.amo = A.createOscillator(); LA.amo.setPeriodicWave(A.createPeriodicWave(new Float32Array([0, 1]), new Float32Array([0, 0]))); LA.amg = A.createGain(); LA.amo.connect(LA.amg); LA.amg.connect(LA.am.gain);
+      var t0 = A.currentTime + 0.05; [LA.org, LA.org2, LA.fm, LA.amo].forEach(function(o){ o.start(t0); }); }
+    var now = A.currentTime, n = Math.max(LZ.n, 0.0001), dep = LZ.note*TAU*n*LZ.R/CA; LA.org.frequency.setTargetAtTime(LZ.note, now, 0.02); LA.org2.frequency.setTargetAtTime(LZ.note*2, now, 0.02); LA.fm.frequency.setTargetAtTime(n, now, 0.03); LA.amo.frequency.setTargetAtTime(n, now, 0.03);
+    LA.fmg.gain.setTargetAtTime(-dep, now, 0.03); LA.fm2g.gain.setTargetAtTime(-2*dep, now, 0.03); LA.amg.gain.setTargetAtTime(LZ.n > 0.01 ? 0.3 : 0, now, 0.05); LA.mg.gain.setTargetAtTime(0.12, now, 0.05); } catch(e){} }
+function drawLZ(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); g.fillStyle = th.lm ? '#e8e0d0' : '#14110d'; g.fillRect(0, 26, W, 252); var t = LZ.t, cx = 230, cy = 152, RP = LZ.R*400;
+  txt('Top view of a Leslie cabinet: the horn spins (drawn 8× slower), sending sound to a listener', 10, 18, p.txt, 12, 'left', true);
+  /* wavefronts from the mouth, drawn with the slowed rotation */
+  g.save(); g.beginPath(); g.rect(0, 26, W, 252); g.clip(); var VSo = 150; for (var i = 0; i < LZ.E.length; i += 4){ var e = LZ.E[i], R = VSo*(t - e[0]); if (R < 2) continue; var mx = cx + RP*Math.cos(e[1]), my = cy - RP*Math.sin(e[1]); g.strokeStyle = 'rgba(255,200,90,' + clamp(0.7 - R/700, 0.08, 0.7) + ')'; g.lineWidth = 1.2; g.beginPath(); g.arc(mx, my, R, 0, TAU); g.stroke(); } g.restore();
+  g.fillStyle = th.lm ? '#8a6a44' : '#4a3520'; g.fillRect(cx - 110, cy - 100, 220, 200); g.fillStyle = th.lm ? '#c8b08c' : '#2a1f14'; g.fillRect(cx - 100, cy - 90, 200, 180); lbl('Leslie cabinet', cx, cy + 116, p, 'center', true, 10);
+  var a = LZ.vph, mx2 = cx + RP*Math.cos(a), my2 = cy - RP*Math.sin(a), dx = cx - RP*Math.cos(a), dy = cy + RP*Math.sin(a);
+  g.strokeStyle = '#999'; g.lineWidth = 8; g.beginPath(); g.moveTo(dx, dy); g.lineTo(mx2, my2); g.stroke(); g.fillStyle = '#ccc'; g.beginPath(); g.arc(cx, cy, 10, 0, TAU); g.fill();
+  g.save(); g.translate(mx2, my2); g.rotate(-a); g.fillStyle = '#e0e0e0'; g.beginPath(); g.moveTo(-6, -5); g.lineTo(14, -14); g.lineTo(14, 14); g.lineTo(-6, 5); g.closePath(); g.fill(); g.restore(); lbl('horn mouth', mx2, my2 - 20, p, 'center', true, 9);
+  g.save(); g.translate(dx, dy); g.rotate(-a + Math.PI); g.fillStyle = '#777'; g.fillRect(-4, -5, 12, 10); g.restore(); lbl('dummy (balance)', dx, dy + 22, p, 'center', false, 8);
+  if (LZ.n > 0.01){ var vx = -Math.sin(a), vy = -Math.cos(a); arrow(mx2, my2, mx2 + vx*40, my2 + vy*40, p.hi, 2.2, 7); g.globalAlpha = 0.5; arrow(mx2, my2, mx2 + vx*40, my2, p.hi, 5, 8); g.globalAlpha = 1; }
+  g.fillStyle = '#f0c8a0'; g.beginPath(); g.arc(700, cy, 14, 0, TAU); g.fill(); g.fillStyle = '#c89878'; g.beginPath(); g.ellipse(686, cy, 4, 7, 0, 0, TAU); g.fill(); lbl('listener', 700, cy + 30, p, 'center', true, 10);
+  var fNow = lzF(LZ.ph); txt(LZ.n < 0.01 ? 'horn stopped' : f(LZ.n, 2) + ' rev/s (' + f(LZ.n*60, 0) + ' rpm)' + (Math.abs(LZ.n - lzTarget()) > 0.01 ? (LZ.n < lzTarget() ? ', speeding up' : ', slowing down') : ''), 470, 60, p.txt, 12, 'left', true); txt('heard now: ' + f(fNow, 1) + ' Hz', 470, 80, p.txt, 11);
+  /* graphs: pitch and loudness against time, last 2 s */
+  var tw = 2, t0 = t - tw, sw2 = Math.max(1.2, LZ.note*TAU*6.7*LZ.R/CA*1.15), pts = LZ.H.filter(function(q){ return q[0] >= t0; });
+  lineGraph(50, 300, 320, 150, 'pitch heard (Hz), last 2 s', [{ d:[[t0, LZ.note], [t, LZ.note]], col:p.dim, w:1, dash:[4, 4] }, { d:pts.map(function(q){ return [q[0], q[1]]; }), col:p.field }], t0, Math.max(t, t0 + 0.01), LZ.note - sw2, LZ.note + sw2, 's', 'Hz', p);
+  lineGraph(430, 300, 320, 150, 'loudness heard (dB), last 2 s', [{ d:pts.map(function(q){ return [q[0], q[2]]; }), col:p.hi }], t0, Math.max(t, t0 + 0.01), 70, 90, 's', 'dB', p);
+  var fmax = LZ.note*CA/(CA - LZ.R*TAU*LZ.n), fmin = LZ.note*CA/(CA + LZ.R*TAU*LZ.n); txt('swing: ' + f(fmin, 2) + ' to ' + f(fmax, 2) + ' Hz', 370, 296, p.txt, 10, 'right', true);
+  if (SND.ctx) SND.gain.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.03); lzAudio(SND.on && U.run); }
+function lzInfo(){ var w = TAU*LZ.n, vm = LZ.R*w, fmax = LZ.note*CA/(CA - vm), fmin = LZ.note*CA/(CA + vm);
+  var cells = [['horn speed', f(LZ.n, 2) + ' rev/s (' + f(LZ.n*60, 0) + ' rpm)'], ['horn radius R', f(LZ.R, 2) + ' m'], ['speed of the mouth', f(vm, 2) + ' m/s'], ['note played', LZ.note + ' Hz'], ['highest pitch heard', f(fmax, 2) + ' Hz'], ['lowest pitch heard', f(fmin, 2) + ' Hz'], ['swing, peak to peak', f(fmax - fmin, 2) + ' Hz (' + f(1200*Math.log(fmax/fmin)/Math.LN2, 0) + ' cents)'], ['wobbles per second', f(LZ.n, 2)]];
+  var st = LZ.n < 0.01 ? 'The horn is still: a plain, steady organ note.' : 'The horn’s mouth swings toward the listener and away again, ' + f(LZ.n, 2) + ' times a second: the pitch rises and falls (vibrato) by ' + f(fmax - fmin, 1) + ' Hz. The loudness also pulses as the horn points toward and away from the listener (tremolo). Together they give the swirling Leslie sound. Note that the pitch is highest a quarter turn before the horn points at the listener, when the mouth moves straight toward the listener.';
+  var eq = 'Mouth speed toward the listener: <b>v<sub>x</sub> = −R ω sin φ</b>, ω = 2πn. Heard: <b>f′ = f c/(c − v<sub>x</sub>)</b>. Swing: <b>Δf<sub>pp</sub> ≈ 2 f R ω/c = 4π f R n/c</b>. Data: Δf<sub>pp</sub> against n has slope 4π f R/c.';
+  return [cells, st, eq]; }
+var LABZ = { title:'Data: the pitch swing against the horn speed', note:'Choose “your own speed”, wait until the horn has reached it, then record. The record stores the rotation rate n and the peak-to-peak swing of the pitch, Δf (±0.05 Hz), read from the graph. Keep the note and the radius the same. The slope is 4π f R/c: work out the horn radius R. The average is R worked out from each record.',
+  xh:'n (rev/s)', yh:'Δf_pp (Hz)', fx:function(v){ return f(v, 2); }, fy:function(v){ return f(v, 2); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'n', Xu:'rev/s', Yn:'Δf', Yu:'Hz', su:'Hz per rev/s', iu:'Hz', an:'horn radius', au:'m', avg:function(r){ return CA*r.y/(4*Math.PI*r.f*r.x); } };
+var MZ = { label:'LESLIE SPEAKER', runLabel:'Play', init:lzReset, reset:lzReset, step:lzStep, draw:drawLZ, info:lzInfo, lab:LABZ, labKey:'leslie', autoRun:true,
+  hint:function(){ return 'top view · tick “sound on” to hear it'; },
+  enter:function(){ return 'A Leslie speaker spins its horn so that the Doppler effect makes the organ’s pitch wobble. Switch between chorale and tremolo and listen.'; },
+  describe:function(){ return 'Top view of a Leslie cabinet with a rotating horn and a listener on the right. Wavefronts spread from the horn’s mouth, crowded on the side where it moves toward the listener. Below, the pitch heard and the loudness heard over the last 2 seconds, both wobbling ' + f(LZ.n, 2) + ' times a second.'; },
+  record:function(){ if (LZ.n < 0.05) return 'Set the horn spinning first.'; if (Math.abs(LZ.n - lzTarget()) > 0.01) return 'Wait until the horn has reached its speed.'; var vm = LZ.R*TAU*LZ.n; return { x:+LZ.n.toFixed(2), y:+(LZ.note*CA/(CA - vm) - LZ.note*CA/(CA + vm) + 0.05*gauss()).toFixed(2), f:LZ.note }; },
+  build:function(){ return ['The horn', sel('zM', 'speed switch', LMODES, LZ.mode) + row('zC', 'your own speed', 0.2, 8, 0.1, LZ.cust, LZ.cust + ' rev/s') + row('zR', 'horn radius', 0.05, 0.3, 0.01, LZ.R, LZ.R + ' m'),
+    'The organ', sel('zN', 'note played', [[220, 'A3, 220 Hz'], [262, 'C4, 262 Hz'], [440, 'A4, 440 Hz'], [523, 'C5, 523 Hz'], [880, 'A5, 880 Hz']], LZ.note) + sndCtl('the organ through the Leslie') + note('Real Leslie horns spin at about 50 rpm (chorale) or 400 rpm (tremolo), and take a moment to change speed: listen to the swirl speed up.')]; },
+  wire:function(){ on('zM', 'change', function(){ LZ.mode = +this.value; }); slide('zC', LZ, 'cust', function(v){ return v + ' rev/s'; }, function(){ LZ.mode = 3; el('zM').value = 3; }); slide('zR', LZ, 'R', function(v){ return v + ' m'; }); on('zN', 'change', function(){ LZ.note = +this.value; LZ.H = []; }); sndWire(); } };
+
+/* ══════════ tab 3: blood flow (Doppler ultrasound) ══════════
+   A probe on the skin sends ultrasound (2 to 10 MHz, c = 1540 m/s in tissue) into an artery at an angle theta to the flow. The moving
+   red blood cells reflect it: df = 2 f v cos(theta)/c, a few kHz, which the scanner plays as sound and draws as a spectral display.
+   Blood is fastest at the centre (parabolic profile), so the cells give every shift from 0 up to the maximum. Colour Doppler paints
+   flow toward the probe red and away blue. */
+var US = { f:5, th:60, vp:0.8, hr:72, vein:false, cbox:true, t:0, S:[], pk:0, cur:0, cyc:0, R:[] };
+function usV(t){ if (US.vein) return 0.18*US.vp; var ph = (t*US.hr/60) % 1; if (ph < 0.32) return US.vp*(0.12 + 0.88*Math.pow(Math.sin(Math.PI*ph/0.32), 2)); if (ph < 0.42) return US.vp*(0.12 - 0.22*Math.sin(Math.PI*(ph - 0.32)/0.1)); return US.vp*0.12*(1 - 0.4*(ph - 0.42)/0.58); }
+function usDf(v){ return 2*US.f*1e6*v*Math.cos(US.th*DEG)/CT*(US.vein ? -1 : 1); }
+function usInit(){ var r = rng(7); US.R = []; for (var i=0; i<90; i++) US.R.push([r()*W, (r()*2 - 1)*0.95]); }
+function usReset(){ US.t = 0; US.S = []; US.pk = 0; US.cur = 0; US.cyc = 0; }
+function usStep(dt){ US.t += dt; var v = usV(US.t), df = usDf(v); US.S.push([US.t, df]); if (US.S.length > 600) US.S.shift();
+  var cy = Math.floor(US.t*US.hr/60); if (cy !== US.cyc){ US.pk = US.cur; US.cur = 0; US.cyc = cy; } US.cur = Math.max(US.cur, Math.abs(df));
+  var pxs = v*5300/40; US.R.forEach(function(q){ q[0] += (US.vein ? -1 : 1)*pxs*(1 - q[1]*q[1])*dt; if (q[0] > W + 4) q[0] -= W + 8; if (q[0] < -4) q[0] += W + 8; }); }
+var VY = 196, VR = 17, SKY = 58;
+function drawUS(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var th0 = US.th*DEG, v = usV(US.t), df = usDf(v);
+  var grd = g.createLinearGradient(0, SKY, 0, 278); grd.addColorStop(0, th.lm ? '#e9c9b6' : '#4a2e2a'); grd.addColorStop(1, th.lm ? '#d7a99a' : '#2a1618'); g.fillStyle = grd; g.fillRect(0, SKY, W, 278 - SKY); g.fillStyle = th.lm ? '#f3dccb' : '#7a5240'; g.fillRect(0, SKY - 4, W, 4);
+  txt('Side view: an ultrasound probe on the skin, aimed at an ' + (US.vein ? 'vein' : 'artery') + ' (blood shown 40× slower)', 10, 18, p.txt, 12, 'left', true); lbl('skin', 30, SKY - 8, p, 'left', true, 10);
+  g.fillStyle = th.lm ? '#b0303c' : '#5a0f18'; g.fillRect(0, VY - VR, W, 2*VR); g.strokeStyle = '#e8b0a0'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, VY - VR); g.lineTo(W, VY - VR); g.moveTo(0, VY + VR); g.lineTo(W, VY + VR); g.stroke();
+  /* colour Doppler box */
+  if (US.cbox){ var bx0 = 250, bx1 = 530, comp = usDf(1) > 0; for (var k = -8; k < 8; k++){ var yy = (k + 0.5)/8, prof = 1 - yy*yy, a = clamp(prof*v/(Math.max(US.vp, 0.05))*Math.abs(Math.cos(th0)), 0, 1); g.fillStyle = (comp ? 'rgba(255,' + Math.round(60 + 180*a*a) + ',40,' : 'rgba(40,' + Math.round(90 + 160*a*a) + ',255,') + (0.25 + 0.7*a) + ')'; g.fillRect(bx0, VY + k*VR/8, bx1 - bx0, VR/8 + 0.5); }
+    g.strokeStyle = p.txt; g.setLineDash([4, 3]); g.lineWidth = 1; g.strokeRect(bx0, VY - 60, bx1 - bx0, 120); g.setLineDash([]); lbl('colour Doppler: red toward the probe, blue away', (bx0 + bx1)/2, VY + 74, p, 'center', true, 10); }
+  US.R.forEach(function(q){ g.fillStyle = '#ff5a5a'; g.beginPath(); g.ellipse(q[0], VY + q[1]*VR*0.92, 3.2, 2, 0, 0, TAU); g.fill(); });
+  arrow(W - 90, VY + VR + 16, W - 90 + (US.vein ? -40 : 40), VY + VR + 16, '#ffb0b0', 2, 6); lbl('flow', W - 90, VY + VR + 32, p, 'center', true, 10);
+  /* probe and beam */
+  var gx = 390, gy = VY, L = (gy - SKY)/Math.sin(th0), px = gx + Math.cos(th0)*L, py = SKY, ux = (gx - px)/L, uy = (gy - py)/L;
+  g.strokeStyle = 'rgba(255,255,200,0.35)'; g.lineWidth = 12; g.beginPath(); g.moveTo(px, py); g.lineTo(gx + ux*40, gy + uy*40); g.stroke(); wave(px, py, gx, gy, 12, perf()/1000*3, 0, 2.5, '#fff8b0');
+  g.save(); g.translate(px, py); g.rotate(Math.atan2(uy, ux)); g.fillStyle = '#c8ccd4'; g.fillRect(-44, -9, 44, 18); g.fillStyle = '#4a5260'; g.fillRect(-4, -9, 4, 18); g.restore(); lbl('probe', px + 34, py - 10, p, 'left', true, 10);
+  g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(gx - 6, gy - 6, 12, 12); lbl('sample volume', gx - 40, gy - 26, p, 'center', true, 9);
+  g.strokeStyle = p.hi; g.lineWidth = 1.5; g.beginPath(); g.arc(gx, gy, 30, -th0, 0); g.stroke(); g.setLineDash([3, 3]); g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + 60, gy); g.stroke(); g.setLineDash([]); lbl('θ = ' + US.th + '°', gx + 44, gy - 12, p, 'left', true, 11);
+  /* spectral display */
+  var sx = 50, sy = 300, sw = 470, sh = 150, Fm = Math.max(1000, 1.25*2*US.f*1e6*Math.max(US.vp, 0.1)*Math.max(Math.abs(Math.cos(th0)), 0.15)/CT), tw = 4, t0 = US.t - tw;
+  plotBox(sx, sy, sw, sh, 'spectral display: Doppler shift (kHz) against time, last 4 s', p); g.fillStyle = '#000'; g.fillRect(sx, sy, sw, sh); var y0 = sy + sh/2;
+  US.S.forEach(function(q){ if (q[0] < t0) return; var X = sx + (q[0] - t0)/tw*sw, Y = y0 - q[1]/Fm*sh/2; var grd2 = g.createLinearGradient(0, y0, 0, Y); grd2.addColorStop(0, 'rgba(255,255,255,0.08)'); grd2.addColorStop(0.75, 'rgba(255,255,255,0.45)'); grd2.addColorStop(1, 'rgba(255,255,255,0.95)'); g.fillStyle = grd2; g.fillRect(X, Math.min(y0, Y), sw/200 + 1, Math.abs(Y - y0) + 1); });
+  g.strokeStyle = '#4af'; g.lineWidth = 1; g.beginPath(); g.moveTo(sx, y0); g.lineTo(sx + sw, y0); g.stroke(); [-1, -0.5, 0.5, 1].forEach(function(k){ txt(sig(k*Fm/1000, 2), sx - 3, y0 - k*sh/2 + 3, p.dim, 9, 'right'); }); txt('0', sx - 3, y0 + 3, p.dim, 9, 'right'); txt('kHz', sx + 4, sy + 10, '#aaa', 9); txt('toward the probe ↑   away ↓', sx + sw - 4, sy + 10, '#aaa', 9, 'right');
+  /* readouts */
+  var rx = 540; panel(rx, 290, 230, 172, p); txt('peak shift, last heartbeat', rx + 10, 310, p.dim, 10); txt(US.pk ? f(US.pk, 0) + ' Hz' : '—', rx + 10, 334, p.txt, 20, 'left', true);
+  txt('peak speed from it (angle-corrected)', rx + 10, 360, p.dim, 10); var ac = Math.abs(Math.cos(th0)) > 0.02 && US.pk ? CT*US.pk/(2*US.f*1e6*Math.abs(Math.cos(th0))) : null; txt(ac ? f(ac, 2) + ' m/s' : (Math.abs(Math.cos(th0)) <= 0.02 ? 'no shift at 90°' : '—'), rx + 10, 384, p.txt, 20, 'left', true);
+  txt('v = c Δf / (2 f cosθ)', rx + 10, 408, p.dim, 10); txt('now: ' + f(df, 0) + ' Hz, centre speed ' + f(v, 2) + ' m/s', rx + 10, 432, p.dim, 10); txt(US.f + ' MHz, c = 1540 m/s in tissue', rx + 10, 452, p.dim, 10);
+  tone(U.run ? Math.abs(df)*0.75 : 0, 0.05 + 0.15*v/Math.max(US.vp, 0.05)); }
+function usInfo(){ var v = usV(US.t), th0 = US.th*DEG;
+  var cells = [['ultrasound frequency f', US.f + ' MHz'], ['wavelength in tissue', f(CT/(US.f*1e6)*1000, 3) + ' mm'], ['angle θ (beam to flow)', US.th + '°'], ['blood speed now (centre)', f(v, 2) + ' m/s'], ['shift now (centre)', f(usDf(v), 0) + ' Hz'], ['peak shift, last beat', US.pk ? f(US.pk, 0) + ' Hz' : '—'], ['set peak speed', US.vein ? f(0.18*US.vp, 2) + ' m/s (steady)' : f(US.vp, 2) + ' m/s'], ['heart rate', US.hr + ' beats/min']];
+  var st = US.th >= 89 ? 'At 90° the blood moves across the beam, neither toward nor away from the probe: no Doppler shift, even though the blood is moving. Sonographers keep the angle below about 60°.' : 'The blood cells reflect the ultrasound with a shift of a few kHz, in the audible range: the scanner plays it as the familiar whooshing sound and draws every shift present as the bright band of the spectral display. It rises with each heartbeat.' + (US.vein ? ' In the vein the blood flows away from the probe, so the shift is negative and the colour is blue.' : '');
+  var eq = 'Reflection from moving blood: <b>Δf = 2 f v cosθ / c</b>, c = 1540 m/s in soft tissue. The scanner corrects for the angle: <b>v = c Δf / (2 f cosθ)</b>. Data: Δf<sub>peak</sub> against cosθ has slope 2 f v<sub>peak</sub>/c.';
+  return [cells, st, eq]; }
+var LABU = { title:'Data: the peak shift against cosθ', note:'Keep the frequency and the blood flow the same; change the angle θ. Wait for a complete heartbeat at each angle, then record the peak shift of the last beat (±1.5 %). The slope of Δf against cosθ is 2 f v<sub>peak</sub>/c: work out the peak blood speed. The average is the angle-corrected speed of each record: compare how much it scatters at large angles.',
+  xh:'cosθ', yh:'Δf (Hz)', fx:function(v){ return f(v, 3); }, fy:function(v){ return f(v, 0); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'cosθ', Xu:'', Yn:'Δf', Yu:'Hz', su:'Hz', iu:'Hz', an:'angle-corrected speed', au:'m/s', avg:function(r){ return CT*r.y/(2*r.f*1e6*r.x); } };
+var MU = { label:'BLOOD FLOW', runLabel:'Scan', init:usInit, reset:usReset, step:usStep, draw:drawUS, info:usInfo, lab:LABU, labKey:'us', autoRun:true,
+  hint:function(){ return 'side view · the ultrasound wavelength is 0.3 mm, drawn much longer'; },
+  enter:function(){ return 'Doppler ultrasound: the shift of the echo from moving blood gives the speed of the blood flow. Change the angle of the probe.'; },
+  describe:function(){ return 'Side view under the skin: a horizontal ' + (US.vein ? 'vein' : 'artery') + ' with red blood cells moving along it, faster in the middle. A probe on the skin sends a beam at ' + US.th + ' degrees to the vessel. ' + (US.cbox ? 'A colour box paints the flow red or blue. ' : '') + 'Below, the spectral display: the Doppler shift against time, rising with each heartbeat, and the readout of the peak shift and the angle-corrected peak speed.'; },
+  record:function(){ if (!US.pk) return 'Scan for at least one complete heartbeat first.'; var c = Math.cos(US.th*DEG); if (c < 0.05) return 'At this angle there is no measurable shift: choose a smaller angle.'; return { x:+c.toFixed(4), y:Math.round(US.pk*(1 + 0.015*gauss())), f:US.f }; },
+  build:function(){ return ['The scan', row('uF', 'ultrasound frequency', 2, 10, 0.5, US.f, US.f + ' MHz') + row('uT', 'angle θ between the beam and the flow', 0, 90, 1, US.th, US.th + '°') + chk('uC', 'colour Doppler box', US.cbox),
+    'The blood', row('uV', 'peak blood speed (systole)', 0.1, 1.6, 0.05, US.vp, US.vp + ' m/s') + row('uH', 'heart rate', 40, 150, 1, US.hr, US.hr + ' /min') + chk('uN', 'a vein (slow, steady, flowing the other way)', US.vein) + sndCtl('the Doppler sound the sonographer hears')]; },
+  wire:function(){ slide('uF', US, 'f', function(v){ return v + ' MHz'; }); slide('uT', US, 'th', function(v){ return v + '°'; }); on('uC', 'change', function(){ US.cbox = this.checked; }); slide('uV', US, 'vp', function(v){ return v + ' m/s'; }); slide('uH', US, 'hr', function(v){ return v + ' /min'; });
+    on('uN', 'change', function(){ US.vein = this.checked; }); sndWire(); } };
+
+
+FH.fhr = clamp(Math.round(FHR), 90, 190);
+var MODS = [MB, MSN, MU, MF, MZ];
+function saveExtra(){ return null; }
+var QS = [
+ [0, 'Bat echolocation', [['Fly the bat at 5 m/s without compensation. Is the echo higher or lower than the call? By how much? Why is the shift doubled?', 'The bat is a moving source on the way out and a moving observer on the way back.'],
+   ['Tick the compensation. What does the bat do to its calls as it flies faster? Why would a bat whose ears are tuned to one frequency do this?', 'Compare the orange and blue bars with the dashed line.'],
+   ['How could the bat know how far away the moth is? How could it know how fast it is closing in?', 'One uses the delay of the echo, the other its frequency.'],
+   ['Record the echo shift for at least six flight speeds (compensation off). Use the slope to find the speed of sound in air.', 'slope = 2f/c.']]],
+ [1, 'Submarine sonar', [['Watch a few pings. What does the delay of the echo tell the sonar operator? What does its frequency tell?', 'R = c Δt/2; u = c Δf/(2f).'],
+   ['Set the course so that the submarine crosses in front of the ship (for example 90° or 270°). What happens to the Doppler shift? Why can the range still change?', 'Only the speed along the line of sight shifts the echo.'],
+   ['Record at least six echoes. Compare the slope of the range against time with the average Doppler closing speed. Should they agree?', 'dR/dt = −u.'],
+   ['A sonar operator hears “up-Doppler”. Is the submarine coming or going? Explain with the formula.', 'Closing: u > 0, f_echo > f.']]],
+ [2, 'Blood flow', [['Describe the spectral display. Why does the shift rise and fall with each heartbeat, and why is there a whole band of shifts rather than a single line?', 'The blood in the middle of the vessel is fastest.'],
+   ['Set θ to 90°. Is the blood still moving? Why is there no Doppler shift?', 'Only the part of the velocity along the beam counts.'],
+   ['Record the peak shift for at least six angles. Plot Δf against cosθ and use the slope to find the peak blood speed. Compare with the set value.', 'slope = 2 f v / c, with c = 1540 m/s.'],
+   ['Compare the spread (standard deviation) of the angle-corrected speeds at small angles and near 90°. Why do sonographers avoid angles above about 60°?', 'A small error in θ matters most where cosθ is small.'],
+   ['Switch to a vein. What changes on the spectral display and in the colour box? Why?', 'Toward the probe: positive shift, red. Away: negative, blue.']]],
+ [3, 'Fetal heart monitor', [['What moves to produce the Doppler signal? Why is the shift only a few hundred Hz, although the probe sends 2 MHz?', 'Δf = 2 f v/c with v about 0.1 m/s.'],
+   ['Record about ten beats over half a minute. Use the slope to find the heart rate. Is it within the normal range of 110 to 160 per minute?', 'Rate = 60/slope.'],
+   ['Use the standard deviation of the instantaneous rates to describe the variability. Set the variability to 0: what changes?', 'A healthy baby’s heart rate varies from beat to beat.'],
+   ['Aim the probe at the mother’s artery, then at both. What does the monitor show? How can a midwife tell that it is counting the wrong heart?', 'Compare with the mother’s own pulse.']]],
+ [4, 'Leslie speaker', [['Switch between chorale and tremolo and listen (tick “sound on”). What changes in the pitch graph? In the loudness graph?', 'The speed of the horn sets how often the pitch wobbles, and how far.'],
+   ['Where is the horn’s mouth when the pitch is highest? When it is loudest? Why are these not the same moment?', 'Pitch depends on the velocity toward you; loudness on which way the horn points.'],
+   ['Record the pitch swing for at least six horn speeds. Use the slope to find the horn radius.', 'slope = 4π f R / c.'],
+   ['Why does a higher note get a larger swing in Hz, but the same swing in cents (musical interval)?', 'Δf is proportional to f, so Δf/f does not depend on f.']]]];
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('saPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('saCtlT').textContent = b[0]; el('saCtl').innerHTML = b[1]; el('saCtl2T').textContent = b[2]; el('saCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('saLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('saLabT').textContent = LAB.title; el('saLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('saRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('saStatus').textContent = r[1]; el('saEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('saT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('saLab').textContent = M.label; cv.style.touchAction = M.touch ? 'none' : ''; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); if (typeof hiQ === 'function') hiQ(); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('saT' + i, 'click', function(){ tab(i); }); })(k0);
+on('saPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('saRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('saSpd', 'input', function(){ U.spd = +this.value; el('saSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('saLbl', 'change', function(){ U.lbl = this.checked; });
+on('saDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('sa_hc'), th.hc); ROOT.classList.toggle(cls('sa_lm'), th.lm); ROOT.classList.toggle(cls('sa_fs1'), th.fs === 1); ROOT.classList.toggle(cls('sa_fs2'), th.fs === 2);
+  [['hc', 'saBtnHC'], ['lm', 'saBtnLM'], ['cb', 'saBtnCB'], ['nr', 'saBtnNR'], ['fs', 'saBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('sa_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('saBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('saBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('saNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'saBtnHC'], ['lm', 'saBtnLM'], ['cb', 'saBtnCB'], ['nr', 'saBtnNR'], ['fs', 'saBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('saDescBtn', 'click', function(){ var d = el('saDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('saHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+if (typeof QS !== 'undefined'){ var qh = '', qcnt = 0; QS.forEach(function(G){ var st = qcnt + 1; qcnt += G[2].length; qh += '<div class="' + cls('sa_qgrp') + '" data-tab="' + G[0] + '"><h4>' + G[1] + '</h4><ol class="' + cls('sa_ql') + '" start="' + st + '">' + G[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('saQ').innerHTML = qh; el('saQBox').style.display = ''; }
+function hiQ(){ if (typeof QS === 'undefined') return; [].forEach.call(el('saQ').querySelectorAll('[data-tab]'), function(d){ d.classList.toggle(cls('sa_qcur'), +d.getAttribute('data-tab') === U.tab); }); }
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('saRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

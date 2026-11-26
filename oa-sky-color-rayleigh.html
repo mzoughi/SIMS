@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+// Configure MathJax to load the AsciiMath input component
+window.MathJax = {
+ loader: { load: ['input/asciimath', 'output/chtml'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Optics: Why Is the Sky Blue? Rayleigh Scattering</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha, Mzoughi, learning, teaching, optics, Rayleigh scattering, blue sky, atmosphere, optical depth, wavelength, simulation">
+<meta name="description" content="Interactive simulation of Rayleigh scattering: why the sky is blue, how the density and composition of the atmosphere change its colour, and Earth seen from space, with spectrometer data collection.">
+<style>
+body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; }
+.page { width:860px; max-width:100%; margin:0 auto; overflow-x:auto; }
+@media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }
+</style>
+<link rel="shortcut icon" href=mzy.ico>  </head>
+<body style=margin:25px>
+<main class="page">
+<div id="skRoot" class="sk_root" role="region" aria-label="Why is the sky blue: Rayleigh scattering, the density and composition of the atmosphere, and the view from space">
+<div class="sk_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="sk_a11ybtn" id="skBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="sk_a11ybtn" id="skBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="sk_a11ybtn" id="skBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="sk_a11ybtn sk_a11yon" id="skBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="sk_header"><p class="sk_h1">Why Is the Sky Blue?</p><p class="sk_sub">rayleigh scattering &middot; density and composition of the air &middot; the view from space</p></div>
+<div class="sk_tabs" role="tablist" aria-label="Steps">
+<button type="button" role="tab" class="sk_tab" id="skTab0" aria-selected="true">1. The sky from the ground</button>
+<button type="button" role="tab" class="sk_tab" id="skTab1" aria-selected="false" tabindex="-1">2. Molecules and 1/&lambda;<sup>4</sup></button>
+<button type="button" role="tab" class="sk_tab" id="skTab2" aria-selected="false" tabindex="-1">3. Earth from space</button>
+</div>
+<div class="sk_diag"><div class="sk_dlabel"><b id="skTitle">SCENE</b><span id="skHint"></span></div><canvas id="skScene" width="780" height="360" tabindex="0" role="img" aria-label="Panorama of the sky seen from the ground, with the Sun and a spectrometer cross; on step 2 a diagram of sunlight scattered by air molecules; on step 3 Earth seen from space. Click the sky or use the arrow keys to point the spectrometer; Enter records a reading." aria-describedby="skStatus"></canvas></div>
+<div class="sk_bbar"><button type="button" class="sk_btn sk_btnon" id="skPlay">&#9654; Run the day</button><button type="button" class="sk_btn" id="skStep">Step &#9656;</button><button type="button" class="sk_btn" id="skReset">Start again</button><label>speed <input type="range" id="skSpd" min="0.05" max="1" step="0.05" value="0.5" style="width:100px"> <span id="skSpdV">0.50&times;</span></label><button type="button" class="sk_btn" id="skDsc" aria-pressed="false">Describe &amp; explain</button></div>
+<div class="sk_bbar" id="skPresets" role="group" aria-label="Presets"><b style="font-size:.74rem">Presets:</b><button type="button" class="sk_btn" data-q="earth">clear Earth day</button><button type="button" class="sk_btn" data-q="moon">no atmosphere (Moon)</button><button type="button" class="sk_btn" data-q="mount">thin air (mountain)</button><button type="button" class="sk_btn" data-q="thick">thick atmosphere (4&times;)</button><button type="button" class="sk_btn" data-q="hazy">hazy day</button><button type="button" class="sk_btn" data-q="co2">CO<sub>2</sub> atmosphere</button><button type="button" class="sk_btn" data-q="he">helium atmosphere</button><button type="button" class="sk_btn" data-q="low">low Sun (3&deg;)</button></div>
+<div class="sk_status" id="skStatus" role="status" aria-live="polite"></div>
+<div class="sk_phys" id="skPhys" role="region" aria-label="The physics of this step" hidden><div class="sk_physhdr"><b id="skPhysT">The physics</b><button type="button" class="sk_btn" id="skPhysX">Hide</button></div><div id="skPhysB"></div></div>
+<div class="sk_diag"><div class="sk_dlabel"><b id="skGTitle">GRAPH</b><span id="skGHint"></span></div><canvas id="skGraph" width="780" height="250" role="img" aria-label="A graph for this step: spectra of sunlight and sky light, optical depth against wavelength, or the overhead sky against the density of the atmosphere."></canvas></div>
+<div class="sk_panels"><div class="sk_panel"><div class="sk_ptitle">Settings</div><div class="sk_pbody" id="skCtl"></div></div>
+<div class="sk_panel"><div class="sk_ptitle">Readout</div><div class="sk_pbody" id="skRead"></div></div></div>
+<div class="sk_eqs" id="skEq"></div>
+<div id="skNar" class="sk_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="sk_lab" role="region" aria-label="Data collection">
+<div class="sk_ptitle">Data collection</div>
+<div class="sk_labbody">
+<div class="sk_brow sk_dsb" id="skDS" role="group" aria-label="Data set"><b>Data set:</b><button type="button" class="sk_btn" data-ds="spec" aria-pressed="true">1. Spectrometer readings</button><button type="button" class="sk_btn" data-ds="atm" aria-pressed="false">2. Comparing atmospheres</button></div>
+<div class="sk_brow" id="skRecCtl"><button type="button" class="sk_btn sk_btnon" id="skRec">Record a reading</button><button type="button" class="sk_btn" id="skSweep">Sweep 400&ndash;700 nm</button></div>
+<div class="sk_brow"><button type="button" class="sk_btn" id="skUndo">Delete the last row</button><button type="button" class="sk_btn" id="skClr">Clear this data set</button><button type="button" class="sk_btn" id="skCsv">&#11015; Download as CSV</button></div>
+<p class="sk_note" id="skDSnote"></p>
+<div class="sk_brow"><label class="sk_ctrlname" for="skYsel">graph</label><select class="sk_sel" id="skYsel" aria-label="Quantity on the vertical axis"></select><span class="sk_ctrlname">against</span><select class="sk_sel" id="skX" aria-label="Quantity on the horizontal axis"></select></div>
+<div class="sk_brow"><label class="sk_chk"><input type="checkbox" id="skFitOn"> show the linear fit</label><span id="skFitRng" class="sk_brow"><span class="sk_ctrlname">fit only where the horizontal value is from</span><input type="number" class="sk_num" id="skFx1" aria-label="Fit from" placeholder="start"><span class="sk_ctrlname">to</span><input type="number" class="sk_num" id="skFx2" aria-label="Fit to" placeholder="end"><span class="sk_note">(empty = all rows)</span></span></div>
+<div class="sk_labgrid"><div class="sk_tbl" id="skTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="sk_lgr" id="skLg" width="400" height="250" role="img" aria-label="Graph of the recorded data as points; with the fit on, the best-fit line, solid over the fitted data and dashed where it is extended across the whole graph; points outside the fit range are hollow."></canvas></div>
+<div class="sk_fit" id="skFit" aria-live="polite"></div>
+<div class="sk_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="sk_btn" id="skSSlope">slope &plusmn; uncertainty</button><button type="button" class="sk_btn" id="skSInt">intercept &plusmn; uncertainty</button><button type="button" class="sk_btn" id="skSAvg">average &plusmn; std. deviation</button><button type="button" class="sk_btn" id="skSData">the data</button></div>
+<div class="sk_msg" id="skLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="sk_qwrap" role="region" aria-labelledby="skQh">
+<div class="sk_qhead"><b id="skQh">Explore: questions to investigate</b></div>
+<p class="sk_note">Use the simulation to answer each question. The questions for the tab you are on are highlighted. Predict first, and open a hint only after you have tried.</p>
+<div id="skQ"></div>
+</div>
+<div class="sk_descwrap">
+<button type="button" class="sk_descbtn" id="skDescBtn" aria-expanded="false" aria-controls="skDesc">&#9656; SIM DESCRIPTION</button>
+<div class="sk_desc" id="skDesc" role="region" aria-labelledby="skDescBtn" style="display:none">
+<p><b>The set-up.</b> Sunlight above the atmosphere contains all visible wavelengths, roughly like a 5800 K black body. On its way down it meets air molecules (mostly `N_2` and `O_2`) that are about a thousand times smaller than the wavelength of light. The oscillating electric field of the light makes the electrons of each molecule oscillate, and the oscillating molecule re-radiates light in all directions: this is <b>Rayleigh scattering</b>. Its strength grows steeply as the wavelength gets shorter: `I_"scattered" prop 1/lambda^4`.</p>
+<p><b>1. The sky from the ground.</b> When you look away from the Sun, the only light reaching you is sunlight that has been scattered toward you by the air. Since blue light (450 nm) is scattered about `(700/450)^4 ~~ 6` times more than red light (700 nm), the scattered light is rich in blue, and the sky is <b>blue</b>. Violet is scattered even more, but sunlight contains less violet, ozone and the upper air remove some of it, and our eyes are much less sensitive to it, so the mix looks sky blue. The light coming straight from the Sun has lost some of its blue, so the Sun looks slightly yellowish. Light from near the horizon crosses much more air (about 38 times as much at the horizon as straight up), so it is scattered many times and loses its blue on the way: the horizon looks paler. With no atmosphere, as on the Moon, the sky is black even in full daylight.</p>
+<p><b>2. Molecules and 1/&lambda;<sup>4</sup>.</b> How much light is scattered out of a beam is measured by the optical depth `tau`: a beam crossing the atmosphere is reduced to `T = e^(-tau m)`, where `m` is the air mass (`m = 1` straight up). For molecules `tau prop N alpha^2 // lambda^4`, where `N` is the number of molecules in the column (proportional to the density) and `alpha` describes how easily each molecule is polarised. Carbon dioxide scatters about 2.4 times more than air per molecule, and helium about 70 times less. Doubling the density doubles `tau`. When `tau` for blue light gets close to 1, blue light is scattered several times and lost before it reaches you, so a very thick atmosphere gives a pale, yellowish sky. Haze particles (dust, smoke, droplets) are about as large as the wavelength: they scatter all colours nearly equally and mostly forward, which whitens the sky and makes a bright glare around the Sun.</p>
+<p><b>3. Earth from space.</b> From space you see sunlight scattered back out of the atmosphere. Looking straight down, the path through the air is short and the blue glow is faint over the surface. At the <b>limb</b>, the edge of the planet, the line of sight grazes through a long path of air, so a thin blue layer is visible. Near the boundary between day and night, sunlight reaches the air only after a long, grazing path through the atmosphere: it has lost its blue, and that band glows orange-red. That is where people are seeing a sunset or sunrise.</p>
+<p><b>Data.</b> Data set 1 records spectrometer readings at the chosen wavelength and pointing: the vertical scattering optical depth `tau` and the sky brightness compared with sunlight, `I//I_0`. Values include about 2% random error. If `tau = C lambda^n`, then `ln tau = n ln lambda + ln C`: graph `ln tau` against `ln lambda` and the slope is `n` (about `-4` for molecules). Data set 2 records the overhead sky for different atmospheres. Model limits: one scattering per ray (single scattering) in flat layers, no ground reflection; colours are approximate and depend on the camera exposure.</p>
+</div></div>
+</div><!-- #skRoot -->
+<style>
+#skRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#skRoot * { box-sizing:border-box; }
+#skRoot [hidden] { display:none !important; }
+#skRoot.sk_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#skRoot.sk_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#skRoot .sk_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#skRoot .sk_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#skRoot .sk_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#skRoot .sk_header { text-align:center; }
+#skRoot .sk_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#skRoot .sk_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#skRoot .sk_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#skRoot .sk_tab { flex:1 1 90px; padding:8px 6px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; min-height:38px; }
+#skRoot .sk_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#skRoot .sk_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#skRoot .sk_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#skRoot .sk_dlabel b { color:var(--c-accent); }
+#skRoot canvas { display:block; width:100%; height:auto; }
+#skRoot #skScene { touch-action:none; cursor:crosshair; }
+#skRoot .sk_bbar { display:flex; flex-wrap:wrap; gap:6px 10px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#skRoot .sk_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#skRoot .sk_btn { padding:7px 11px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#skRoot .sk_btn:hover { border-color:var(--c-accent); }
+#skRoot .sk_btn:disabled { opacity:.4; cursor:not-allowed; }
+#skRoot .sk_btnon, #skRoot .sk_btn[aria-pressed="true"] { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#skRoot select, #skRoot .sk_sel { min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.8rem; }
+#skRoot .sk_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#skRoot .sk_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#skRoot .sk_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#skRoot .sk_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#skRoot .sk_ctrl { display:flex; flex-direction:column; gap:3px; }
+#skRoot .sk_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#skRoot .sk_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#skRoot .sk_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#skRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#skRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#skRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#skRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#skRoot .sk_chk { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--c-text); cursor:pointer; }
+#skRoot .sk_rrow { display:flex; justify-content:space-between; gap:6px; padding:4px 7px; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:3px; font-family:monospace; font-size:.72rem; }
+#skRoot .sk_rkey { color:var(--c-dim); }
+#skRoot .sk_rval { color:var(--c-val); font-weight:bold; text-align:right; }
+#skRoot .sk_sw { display:inline-block; width:1.1em; height:1.1em; border:1px solid var(--c-bd2); vertical-align:middle; border-radius:3px; margin-right:4px; }
+#skRoot .sk_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#skRoot .sk_eqs b { color:var(--c-val); }
+#skRoot .sk_status { padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#skRoot .sk_phys, #skRoot .sk_desc { background:#fbfbf7; color:#1d232a; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:10px 14px; font-size:.9rem; line-height:1.55; }
+#skRoot .sk_phys p, #skRoot .sk_desc p { margin:0 0 8px; }
+#skRoot .sk_physhdr { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+#skRoot .sk_physhdr b { color:#8a4a00; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+#skRoot .sk_physhdr .sk_btn { color:#1d232a; background:#eef1f4; min-height:28px; padding:4px 10px; }
+#skRoot .sk_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#skRoot .sk_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#skRoot .sk_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#skRoot .sk_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:10px; align-items:start; }
+#skRoot .sk_brow { display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; }
+#skRoot .sk_brow button { padding:5px 8px; }
+#skRoot .sk_dsb b { font-size:.78rem; }
+#skRoot .sk_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#skRoot .sk_num { width:80px; min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:3px 5px; font-size:.8rem; }
+#skRoot .sk_tbl { max-height:250px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#skRoot .sk_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.72rem; }
+#skRoot .sk_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 5px; white-space:nowrap; }
+#skRoot .sk_tbl td { text-align:right; padding:2px 5px; color:var(--c-val); border-top:1px solid var(--c-bd); white-space:nowrap; }
+#skRoot .sk_tbl button { min-height:22px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#skRoot .sk_lgr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#skRoot .sk_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#skRoot .sk_fit b { color:var(--c-val); }
+#skRoot .sk_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#skRoot .sk_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#skRoot .sk_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#skRoot .sk_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#skRoot .sk_qgrp.sk_qcur h4 { color:var(--c-accent); }
+#skRoot .sk_qgrp.sk_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#skRoot ol.sk_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#skRoot ol.sk_ql li { font-size:.86rem; line-height:1.45; }
+#skRoot ol.sk_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#skRoot ol.sk_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+#skRoot .sk_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#skRoot .sk_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#skRoot .sk_desc { width:100%; }
+#skRoot button:focus-visible, #skRoot input:focus-visible, #skRoot select:focus-visible, #skRoot summary:focus-visible, #skRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #skRoot .sk_panels, #skRoot .sk_labgrid { grid-template-columns:minmax(0,1fr); } #skRoot .sk_tab { font-size:.66rem; padding:8px 3px; } }
+@media (pointer:coarse) { #skRoot input[type=range] { height:8px; } #skRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #skRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #skRoot .sk_a11ybtn, #skRoot .sk_btn { min-height:42px; } #skRoot input[type=checkbox] { width:22px; height:22px; } }
+</style>
+<!-- ════════ SIMULATION ════════
+Sky colour. Wavelengths 380-720 nm in 10 nm steps; sunlight = 5778 K black body. Colours: CIE 1931 functions (analytic fit) -> linear sRGB, scaled so sunlight above the air is white.
+Vertical optical depths: Rayleigh tau = 0.0088 (lambda/1 um)^-4.05 x density x k(gas); haze 0.6 h (lambda/550)^-1.3; ozone 0.035 exp(-((lambda-600)/80)^2).
+Sky radiance: single scattering, plane-parallel: L = P(theta) m_v e^(-tau m_s)(1 - e^(-tau (m_v - m_s)))/(m_v - m_s); Rayleigh phase 3/4(1 + cos^2), haze Henyey-Greenstein g = 0.7; air mass from Kasten and Young.
+SETTINGS: the answer-box numbers for the data buttons ('001' is [AB1]) are in AB near the top of the kit; an empty string hides that button. No dollar signs or backticks in the code.
+-->
+<script>
+var skSim = (function(){
+var PF = 'sk', QQ = '';
+/* ══════════ kit: helpers ══════════ */
+function el(id){ return document.getElementById(PF + id + QQ); }
+function cls(n){ return PF + n + QQ; }
+var ROOT = el('Root'), DPR = window.devicePixelRatio || 1, DEG = Math.PI/180, TAU = 2*Math.PI;
+function hi(id){ var c = el(id), g = c.getContext('2d'), w = c.width, h = c.height; c.width = w*DPR; c.height = h*DPR; g.scale(DPR, DPR); return { c:c, g:g, W:w, H:h }; }
+var th = { hc:false, lm:false, cb:false, nr:true }, TAB = 0, DIRTY = true;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function f2(v, k){ k = k === undefined ? 2 : k; var x = +v; if (!isFinite(x)) return '\u2014'; if (Math.abs(x) < 0.5*Math.pow(10, -k)) x = 0; return x.toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '\u2014'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '\u00d710^').replace('+', ''); return String(+v.toPrecision(n)); }
+function fm(v, k){ if (v === null || v === undefined) return '\u2014'; if (typeof v === 'string') return v; if (!isFinite(v)) return '\u2014'; if (k === 's') return sig(v, 4); return f2(v, k); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function rnd(v, k){ return +(+v).toPrecision(k); }
+function Tx(g, t, x, y, col, al, font){ g.fillStyle = col; g.font = font || '12px Arial, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y); }
+function Lb(g, t, x, y, al, font, col){ g.font = font || 'bold 12px Arial, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.78)'; g.strokeText(t, x, y); g.fillStyle = col || (th.hc ? '#ffff00' : '#ffffff'); g.fillText(t, x, y); }
+function seg(g, x1, y1, x2, y2, col, w, dash){ g.strokeStyle = col; g.lineWidth = w || 1.5; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arrow(g, x, y, dx, dy, col, w, label){ var L = Math.hypot(dx, dy); if (L < 2) return; seg(g, x, y, x + dx, y + dy, col, w || 3); var a = Math.atan2(dy, dx), h = 9; g.fillStyle = col; g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx - h*Math.cos(a - 0.4), y + dy - h*Math.sin(a - 0.4)); g.lineTo(x + dx - h*Math.cos(a + 0.4), y + dy - h*Math.sin(a + 0.4)); g.fill(); if (label) Tx(g, label, x + dx + (dx >= 0 ? 6 : -6), y + dy, col, dx >= 0 ? 'left' : 'right', 'bold 11px Arial'); }
+function rrow(k, v){ return '<div class="' + cls('_rrow') + '"><span class="' + cls('_rkey') + '">' + k + '</span><span class="' + cls('_rval') + '">' + v + '</span></div>'; }
+function swatch(c){ return '<span class="' + cls('_sw') + '" style="background:' + c + '"></span>'; }
+function say(m){ if (th.nr && m) el('Nar').textContent = m; }
+function pal(){ var p = { bg:'#ffffff', text:'#1d2a36', dim:'#5b6876', grid:'rgba(0,0,0,0.1)', s:['#1f5fd6', '#e07a10', '#c0392b', '#12805a', '#7d3cc8', '#555555'], mark:'#1d2a36', ink:'#1d2a36' };
+  if (th.cb) p.s = ['#0072b2', '#e69f00', '#d55e00', '#009e73', '#cc79a7', '#555555'];
+  if (th.hc){ p.bg = '#000000'; p.text = '#ffffff'; p.dim = '#dddddd'; p.grid = 'rgba(255,255,255,0.25)'; p.s = ['#55aaff', '#ffaa00', '#ff5555', '#00ff88', '#ff66ff', '#ffffff']; p.mark = '#ffff00'; p.ink = '#ffffff'; }
+  return p; }
+/* ══════════ kit: light and colour ══════════ */
+var LAM = []; for (var l0 = 380; l0 <= 720; l0 += 10) LAM.push(l0);
+function gss(l, m, s1, s2){ var s = l < m ? s1 : s2, t = (l - m)/s; return Math.exp(-0.5*t*t); }
+function cmf(l){ return [1.056*gss(l, 599.8, 37.9, 31) + 0.362*gss(l, 442, 16, 26.7) - 0.065*gss(l, 501.1, 20.4, 26.2), 0.821*gss(l, 568.8, 46.9, 40.5) + 0.286*gss(l, 530.9, 16.3, 31.1), 1.217*gss(l, 437, 11.8, 36) + 0.681*gss(l, 459, 26, 13.8)]; }
+function planck(l, T){ var x = l*1e-9; return 1/(Math.pow(x, 5)*(Math.exp(1.4388e-2/(x*T)) - 1)); }
+var XYZ2RGB = [[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.204, 1.057]];
+function mkW(lams){ var sun = lams.map(function(l){ return planck(l, 5778); }), mx = Math.max.apply(null, sun), w = [[], [], [], []], s = [0, 0, 0, 0];
+  lams.forEach(function(l, i){ var c = cmf(l), sv = sun[i]/mx; for (var k=0; k<3; k++){ var v = (XYZ2RGB[k][0]*c[0] + XYZ2RGB[k][1]*c[1] + XYZ2RGB[k][2]*c[2])*sv; w[k][i] = v; s[k] += v; } w[3][i] = c[1]*sv; s[3] += c[1]*sv; });
+  for (var k=0; k<4; k++) w[k] = w[k].map(function(v){ return v/s[k]; }); return { w:w, sun:sun.map(function(v){ return v/mx; }), lam:lams }; }
+var WL = mkW(LAM), SUN = WL.sun;
+/* f[i] = fraction of the sunlight (above the air) at each wavelength. Returns linear [R, G, B, Y]; sunlight in space = [1, 1, 1, 1]. */
+function spec2rgb(f, Wt){ Wt = Wt || WL; var o = [0, 0, 0, 0], n = f.length; for (var k=0; k<4; k++){ var s = 0; for (var i=0; i<n; i++) s += Wt.w[k][i]*f[i]; o[k] = Math.max(0, s); } return o; }
+function gam(v){ v = Math.min(1, Math.max(0, v)); return v <= 0.0031308 ? 12.92*v : 1.055*Math.pow(v, 1/2.4) - 0.055; }
+function tone(v, E){ return 1 - Math.exp(-E*Math.max(0, v)); }
+function css(rgb){ return 'rgb(' + Math.round(255*gam(rgb[0])) + ',' + Math.round(255*gam(rgb[1])) + ',' + Math.round(255*gam(rgb[2])) + ')'; }
+function hue(rgb, b){ var m = Math.max(rgb[0], rgb[1], rgb[2], 1e-30); b = b === undefined ? 0.92 : b; return css([rgb[0]/m*b, rgb[1]/m*b, rgb[2]/m*b]); }
+function lamRGB(l){ var R = 0, G = 0, B = 0; if (l < 440){ R = -(l - 440)/60; B = 1; } else if (l < 490){ G = (l - 440)/50; B = 1; } else if (l < 510){ G = 1; B = -(l - 510)/20; } else if (l < 580){ R = (l - 510)/70; G = 1; } else if (l < 645){ R = 1; G = -(l - 645)/65; } else R = 1;
+  var f = l < 420 ? 0.3 + 0.7*(l - 380)/40 : l > 700 ? 0.3 + 0.7*(780 - l)/80 : 1; return 'rgb(' + [R, G, B].map(function(v){ return Math.round(255*Math.pow(Math.max(0, v*f), 0.8)); }).join(',') + ')'; }
+function cname(c){ var m = Math.max(c[0], c[1], c[2]); if (m < 1e-12) return 'black'; var R = c[0]/m, G = c[1]/m, B = c[2]/m;
+  if (B >= R && B >= G){ if (R > 0.8 && G > 0.8) return 'white'; if (R > 0.62) return 'pale blue'; if (R > 0.4 && R > G*0.95) return 'violet-blue'; return 'blue'; }
+  if (R >= G && R >= B){ if (G > 0.9 && B > 0.8) return 'white'; if (B > R*0.8 && G < 0.75) return 'pink'; if (G > 0.85) return B > 0.55 ? 'yellowish white' : 'pale yellow'; if (G > 0.65) return 'yellow-orange'; if (G > 0.42) return 'orange'; if (G > 0.22) return 'red-orange'; return 'deep red'; }
+  if (B > R) return 'blue-green'; return 'yellow-green'; }
+var GAS = { air:{ k:1, name:'Earth air (N\u2082 + O\u2082)' }, n2:{ k:1.06, name:'pure nitrogen' }, co2:{ k:2.45, name:'pure carbon dioxide' }, ar:{ k:0.9, name:'pure argon' }, he:{ k:0.015, name:'pure helium' } };
+/* vertical optical depths [Rayleigh, haze, ozone] at wavelength l (nm) */
+function taus(A, l){ var tR = 0.0088*Math.pow(l/1000, -4.05)*A.dens*GAS[A.gas].k, tA = A.haze*0.6*Math.pow(l/550, -1.3), tO = A.oz ? 0.035*Math.exp(-Math.pow((l - 600)/80, 2))*Math.min(A.dens, 3) : 0; return [tR, tA, tO]; }
+/* Kasten and Young relative air mass, h = apparent elevation in degrees */
+function airmass(h){ h = Math.max(h, -1.2); return 1/(Math.sin(h*DEG) + 0.50572*Math.pow(h + 6.07995, -1.6364)); }
+function pR(c){ return 0.75*(1 + c*c); }
+function pHG(c, gg){ return (1 - gg*gg)/Math.pow(1 + gg*gg - 2*gg*c, 1.5); }
+/* plane-parallel single scattering: sky radiance (fraction of sunlight) for sun air mass ms, view air mass mv, scattering angle cosine cT */
+function skySpec(A, ms, mv, cT){ return LAM.map(function(l){ var t = taus(A, l), ts = t[0] + t[1], te = ts + t[2]; if (ts < 1e-12) return 0;
+  var P = (t[0]*pR(cT) + t[1]*pHG(cT, 0.7))/ts, d = mv - ms, F = Math.abs(d) < 1e-6 ? mv*te*Math.exp(-te*ms) : mv*Math.exp(-te*ms)*(1 - Math.exp(-te*d))/d; return P*F*ts/te; }); }
+function transSpec(A, m){ return LAM.map(function(l){ var t = taus(A, l); return Math.exp(-(t[0] + t[1] + t[2])*m); }); }
+/* Saemundsson refraction (degrees) for a true elevation h (degrees), scaled with air density */
+function refrDeg(h, dens){ h = Math.max(h, -1.9); return dens*1.02/Math.tan((h + 10.3/(h + 5.11))*DEG)/60; }
+/* ══════════ kit: graph ══════════ */
+var CG;
+function nice(span){ var e = Math.pow(10, Math.floor(Math.log(span/5)/Math.LN10)), m = span/5/e; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10)*e; }
+var SUPN = { '-':'\u207b', '0':'\u2070', '1':'\u00b9', '2':'\u00b2', '3':'\u00b3', '4':'\u2074', '5':'\u2075', '6':'\u2076', '7':'\u2077', '8':'\u2078', '9':'\u2079' };
+function pow10(n){ return '10' + String(n).split('').map(function(c){ return SUPN[c] || c; }).join(''); }
+function plotXY(o){ var g = CG.g, W = CG.W, H = CG.H, p = pal(), LW = o.legendW === undefined ? 180 : o.legendW, X0 = 62, X1 = W - LW, Y0 = H - (o.strip ? 50 : 34), Y1 = 14;
+  var x0 = o.x0, x1 = o.x1, y0 = o.y0, y1 = o.y1;
+  if (y0 === undefined || y1 === undefined){ var mn = Infinity, mx = -Infinity; o.series.forEach(function(s){ s.pts.forEach(function(q){ if (isFinite(q[1])){ mn = Math.min(mn, q[1]); mx = Math.max(mx, q[1]); } }); }); if (!isFinite(mn)){ mn = 0; mx = 1; }
+    if (y0 === undefined) y0 = Math.min(0, mn); if (y1 === undefined) y1 = mx + (mx - y0)*0.08; }
+  if (y1 - y0 < 1e-12) y1 = y0 + 1;
+  function X(v){ return X0 + (v - x0)/(x1 - x0)*(X1 - X0); } function Y(v){ return Y0 - (v - y0)/(y1 - y0)*(Y0 - Y1); }
+  g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
+  (o.bands || []).forEach(function(b){ var a = clamp(X(b.a), X0, X1), c = clamp(X(b.b), X0, X1); g.fillStyle = b.col; g.fillRect(Math.min(a, c), Y1, Math.abs(c - a), Y0 - Y1); if (b.label) Tx(g, b.label, (a + c)/2, Y1 + 9, p.dim, 'center', 'bold 10px Arial'); });
+  var lo = Math.min(x0, x1), hi2 = Math.max(x0, x1), xs = o.xstep || nice(hi2 - lo);
+  for (var t = Math.ceil(lo/xs - 1e-9)*xs; t <= hi2 + 1e-9; t += xs){ seg(g, X(t), Y0, X(t), Y1, p.grid, 1); Tx(g, (o.xfmt ? o.xfmt(t) : sig(+t.toFixed(8), 3)), X(t), Y0 + (o.strip ? 27 : 11), p.dim, 'center', '10px Arial'); }
+  var ys = o.ylog ? 1 : (o.ystep || nice(y1 - y0));
+  for (var v = Math.ceil(y0/ys - 1e-9)*ys; v <= y1 + 1e-9; v += ys){ seg(g, X0, Y(v), X1, Y(v), p.grid, 1); Tx(g, o.ylog ? pow10(Math.round(v)) : sig(+v.toFixed(8), 3), X0 - 5, Y(v), p.dim, 'right', '10px Arial'); }
+  seg(g, X0, Y0, X1, Y0, p.text, 1); seg(g, X0, Y0, X0, Y1, p.text, 1);
+  if (o.strip){ for (var l = Math.max(380, lo); l < Math.min(720, hi2); l += 2){ g.fillStyle = lamRGB(l); g.fillRect(Math.min(X(l), X(l + 2)), Y0 + 2, Math.abs(X(l + 2) - X(l)) + 0.6, 12); } }
+  g.save(); g.beginPath(); g.rect(X0, Y1 - 2, X1 - X0, Y0 - Y1 + 4); g.clip();
+  (o.hlines || []).forEach(function(q){ seg(g, X0, Y(q.y), X1, Y(q.y), q.col || p.dim, 1, [4, 4]); if (q.label) Tx(g, q.label, X0 + 6, Y(q.y) - 8, q.col || p.dim, 'left', '10px Arial'); });
+  o.series.forEach(function(s){ g.strokeStyle = s.col; g.lineWidth = s.w || 2.4; g.setLineDash(s.dash || []); g.beginPath(); var on = false;
+    s.pts.forEach(function(q){ if (!isFinite(q[1])){ on = false; return; } var x = X(q[0]), y = Y(clamp(q[1], y0 - (y1 - y0), y1 + (y1 - y0))); if (on) g.lineTo(x, y); else { g.moveTo(x, y); on = true; } }); g.stroke(); g.setLineDash([]); });
+  (o.vlines || []).forEach(function(q){ seg(g, X(q.x), Y0, X(q.x), Y1, q.col || p.mark, 1.5, [4, 3]); if (q.label) Tx(g, q.label, X(q.x) + 4, Y1 + 22, q.col || p.mark, 'left', 'bold 10px Arial'); });
+  (o.marks || []).forEach(function(q){ if (!isFinite(q.y)) return; g.fillStyle = q.col || p.mark; g.beginPath(); g.arc(X(q.x), Y(q.y), 5, 0, TAU); g.fill(); g.strokeStyle = p.bg; g.lineWidth = 1.5; g.stroke(); });
+  g.restore();
+  var ly = Y1 + 8; o.series.forEach(function(s){ if (!s.label) return; seg(g, X1 + 10, ly, X1 + 28, ly, s.col, s.w || 2.4, s.dash || []); Tx(g, s.label, X1 + 32, ly, s.col, 'left', 'bold 10px Arial'); ly += 17; });
+  (o.notes || []).forEach(function(n){ Tx(g, n, X1 + 10, ly + 4, p.dim, 'left', '10px Arial'); ly += 15; });
+  Tx(g, o.xlab || '', (X0 + X1)/2, H - 8, p.text, 'center', '11px Arial'); g.save(); g.translate(13, (Y0 + Y1)/2); g.rotate(-Math.PI/2); Tx(g, o.ylab || '', 0, 0, p.text, 'center', '11px Arial'); g.restore();
+  if (o.msg) Tx(g, o.msg, (X0 + X1)/2, (Y0 + Y1)/2, p.dim, 'center', '13px Arial');
+  return { X:X, Y:Y }; }
+/* ══════════ kit: data collection ══════════ */
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var DATA = {}, AX = {}, FR = {}, LAB, KEY = PF + 'Saved1' + QQ;
+function labInit(cfg){ LAB = cfg; cfg.sets.forEach(function(k){ DATA[k] = []; AX[k] = cfg.ax[k].slice(); FR[k] = ['', '']; }); U.ds = cfg.sets[0]; }
+function cur(){ return DATA[U.ds]; } function COLS(){ return LAB.cols[U.ds]; }
+function addRow(set, r){ if (DATA[set].length >= 3000) return; DATA[set].push(r); if (set === U.ds) LABDIRTY = true; }
+var LABDIRTY = false;
+function val(r, k){ var v = r[k]; return v === null || v === undefined || typeof v === 'string' ? NaN : +v; }
+function inRange(x){ var F = FR[U.ds], a = F[0] === '' ? -Infinity : +F[0], b = F[1] === '' ? Infinity : +F[1]; return x >= Math.min(a, b) && x <= Math.max(a, b); }
+function pts(all){ var A = AX[U.ds]; return cur().map(function(r){ return [val(r, A[0]), val(r, A[1])]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]) && (all || inRange(q[0])); }); }
+function labFit(){ var Pp = pts(false), n = Pp.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; Pp.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; Pp.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(Math.max(0, s2)/Sxx), sb:Math.sqrt(Math.max(0, s2)*sxx/(n*Sxx)) }; }
+function labStats(){ var v = pts(false).map(function(q){ return q[1]; }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function putBox(num, v){ var box = document.getElementById('qn' + num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('LabMsg').textContent = t; say(t); }
+function unitOf(k){ return COLS()[k][2]; }
+function selOpts(){ var C = COLS(), A = AX[U.ds], o = Object.keys(C).filter(function(k){ return !LAB.nonnum[k]; }).map(function(k){ return '<option value="' + k + '">' + C[k][1] + '</option>'; }).join(''); el('X').innerHTML = o; el('Ysel').innerHTML = o; el('X').value = A[0]; el('Ysel').value = A[1]; el('Fx1').value = FR[U.ds][0]; el('Fx2').value = FR[U.ds][1]; }
+function labRender(){ LABDIRTY = false; var C = COLS(), T = LAB.tbl[U.ds], D = cur(), A = AX[U.ds], Ft = labFit(), St = labStats();
+  [].forEach.call(el('DS').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-ds') === U.ds ? 'true' : 'false'); });
+  el('FitRng').hidden = !U.fit; el('FitOn').checked = U.fit; el('DSnote').textContent = LAB.note[U.ds]; if (LAB.onSet) LAB.onSet(U.ds);
+  var h = '<table><thead><tr><th>#</th>' + T.map(function(k){ return '<th>' + C[k][0] + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+  D.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td>' + T.map(function(k){ return '<td>' + fm(r[k], C[k][3]) + '</td>'; }).join('') + '<td><button type="button" data-del="' + i + '" aria-label="Delete row ' + (i + 1) + '">\u00d7</button></td></tr>'; });
+  if (!D.length) h += '<tr><td colspan="' + (T.length + 2) + '" style="text-align:center;color:var(--c-dim)">' + LAB.empty[U.ds] + '</td></tr>'; el('Tbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('Tbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ cur().splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var su = unitOf(A[0]) ? (unitOf(A[1]) || '1') + '/' + unitOf(A[0]) : unitOf(A[1]), t = D.length + ' row(s). ';
+  if (U.fit) t += Ft.m !== undefined ? 'Linear fit (' + Ft.n + ' points) of ' + C[A[1]][1] + ' against ' + C[A[0]][1] + ': <b>slope = ' + sig(Ft.m, 4) + ' \u00b1 ' + sig(Ft.sm, 2) + '</b> ' + su + ', <b>intercept = ' + sig(Ft.b, 4) + ' \u00b1 ' + sig(Ft.sb, 2) + '</b> ' + unitOf(A[1]) + '. ' : (D.length ? 'The fit needs at least 3 points in range. ' : '');
+  else if (D.length >= 3) t += 'Tick \u201cshow the linear fit\u201d to fit a straight line. ';
+  t += St.n ? 'Average of ' + C[A[1]][1] + ': <b>' + sig(St.mean, 4) + (St.n > 1 ? ' \u00b1 ' + sig(St.sd, 2) : '') + '</b> ' + unitOf(A[1]) + (St.n > 1 ? ' (mean \u00b1 standard deviation, n = ' + St.n + ')' : '') + '.' : '';
+  el('Fit').innerHTML = t; el('SSlope').disabled = el('SInt').disabled = !U.fit || Ft.m === undefined; el('SAvg').disabled = St.n < 2; el('SData').disabled = !D.length; el('Csv').disabled = !D.length; labGraph(Ft); }
+function labGraph(Ft){ var c = el('Lg'), w = 400, h = 250, x = c.getContext('2d'), C = COLS(), A = AX[U.ds], dark = !th.lm && !th.hc; c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var bg = th.hc ? '#000' : (th.lm ? '#fff' : '#0f1520'), tx = th.hc || dark ? '#e6ecf2' : '#1d232a', dm = th.hc || dark ? '#9aa6b5' : '#556070', gr = th.hc || dark ? 'rgba(160,180,200,0.25)' : 'rgba(0,0,0,0.13)';
+  x.fillStyle = bg; x.fillRect(0, 0, w, h);
+  var Pp = pts(true), x0 = 58, y0 = 14, gw = w - 72, gh = h - 52, FtL = U.fit && Ft && Ft.m !== undefined;
+  var xs = Pp.map(function(q){ return q[0]; }), ys = Pp.map(function(q){ return q[1]; }).concat(FtL ? [Ft.b] : []);
+  if (LAB.zero){ xs.push(0); ys.push(0); }
+  var xmn = Math.min.apply(null, xs.length ? xs : [0]), xmx = Math.max.apply(null, xs.length ? xs : [1]), ymn = Math.min.apply(null, ys.length ? ys : [0]), ymx = Math.max.apply(null, ys.length ? ys : [1]);
+  if (xmx - xmn < 1e-12){ xmx += 0.5*Math.abs(xmx || 1); xmn -= 0.5*Math.abs(xmn || 1); } if (ymx - ymn < 1e-12){ ymx += 0.5*Math.abs(ymx || 1); ymn -= 0.5*Math.abs(ymn || 1); }
+  var px = (xmx - xmn)*0.06, py = (ymx - ymn)*0.08; xmx += px; ymx += py; xmn -= px; ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = gr; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = dm; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  if (ymn < 0 && ymx > 0){ x.strokeStyle = dm; x.beginPath(); x.moveTo(x0, Y(0)); x.lineTo(x0 + gw, Y(0)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = tx; x.font = 'bold 11px Arial'; x.fillText(C[A[0]][1] + (unitOf(A[0]) ? ' (' + unitOf(A[0]) + ')' : ''), x0 + gw/2, h - 6); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(C[A[1]][1] + (unitOf(A[1]) ? ' (' + unitOf(A[1]) + ')' : ''), 0, 0); x.restore();
+  if (FtL){ var F = Pp.filter(function(q){ return inRange(q[0]); }).map(function(q){ return q[0]; }), fa = Math.min.apply(null, F), fb = Math.max.apply(null, F); x.save(); x.beginPath(); x.rect(x0, y0, gw, gh); x.clip(); x.strokeStyle = '#e8a020'; x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(X(xmn), Y(Ft.m*xmn + Ft.b)); x.lineTo(X(xmx), Y(Ft.m*xmx + Ft.b)); x.stroke(); x.setLineDash([]); x.lineWidth = 2.4; x.beginPath(); x.moveTo(X(fa), Y(Ft.m*fa + Ft.b)); x.lineTo(X(fb), Y(Ft.m*fb + Ft.b)); x.stroke(); x.restore(); }
+  cur().forEach(function(r){ var q = [val(r, A[0]), val(r, A[1])]; if (!isFinite(q[0]) || !isFinite(q[1])) return; var inr = !U.fit || inRange(q[0]), col = LAB.ptcol ? LAB.ptcol(U.ds, r) : '#3ad08f'; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 3.6, 0, TAU); if (inr){ x.fillStyle = col; x.fill(); } x.strokeStyle = inr ? tx : col; x.lineWidth = inr ? 1 : 1.5; x.stroke(); });
+  if (LAB.legend && LAB.legend[U.ds]){ x.textAlign = 'left'; x.font = '9px Arial'; x.fillStyle = dm; x.fillText(LAB.legend[U.ds], x0 + 4, y0 + 10); }
+  if (!Pp.length){ x.fillStyle = dm; x.font = '12px Arial'; x.textAlign = 'center'; x.fillText('No data yet', x0 + gw/2, y0 + gh/2); } }
+function csv(){ var D = cur(); if (!D.length) return; var C = COLS(), K = LAB.csv[U.ds], head = K.map(function(k){ var c = C[k]; return '"' + c[1] + (c[2] ? ' (' + c[2] + ')' : '') + '"'; }).join(',');
+  var body = D.map(function(r){ return K.map(function(k){ var v = r[k]; return v === null || v === undefined ? '' : String(v); }).join(','); }).join('\r\n');
+  var name = LAB.file[U.ds] + '.csv', blob = new Blob(['\ufeff' + head + '\r\n' + body + '\r\n'], { type:'text/csv;charset=utf-8' });
+  try { if (window.navigator && window.navigator.msSaveOrOpenBlob){ window.navigator.msSaveOrOpenBlob(blob, name); } else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); } labMsg('Downloaded ' + D.length + ' rows as ' + name + '.'); }
+  catch(e){ labMsg('The download did not start in this browser.'); } }
+function on(id, ev, fn){ var e = el(id); if (e) e.addEventListener(ev, fn); }
+function labWire(){
+  [].forEach.call(el('DS').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ U.ds = b.getAttribute('data-ds'); selOpts(); labRender(); save(); }); });
+  on('X', 'change', function(){ AX[U.ds][0] = this.value; labRender(); save(); }); on('Ysel', 'change', function(){ AX[U.ds][1] = this.value; labRender(); save(); });
+  on('FitOn', 'change', function(){ U.fit = this.checked; labRender(); save(); });
+  on('Fx1', 'input', function(){ FR[U.ds][0] = this.value; labRender(); }); on('Fx2', 'input', function(){ FR[U.ds][1] = this.value; labRender(); });
+  on('Undo', 'click', function(){ if (cur().length){ cur().pop(); labRender(); save(); labMsg('Deleted the last row.'); } });
+  on('Clr', 'click', function(){ if (!cur().length) return; DATA[U.ds] = []; labRender(); save(); labMsg('Data set cleared.'); });
+  on('Csv', 'click', csv);
+  on('SSlope', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.slope, p4(Ft.m)) & putBox(AB.slopeUnc, p4(Ft.sm)); labMsg(ok ? 'Sent the slope, ' + p4(Ft.m) + ' \u00b1 ' + p4(Ft.sm) + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('SInt', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.intercept, p4(Ft.b)) & putBox(AB.interceptUnc, p4(Ft.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(Ft.b) + ' \u00b1 ' + p4(Ft.sb) + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('SAvg', 'click', function(){ var St = labStats(); if (St.n < 2) return; var ok = putBox(AB.mean, p4(St.mean)) & putBox(AB.sd, p4(St.sd)); labMsg(ok ? 'Sent the average, ' + p4(St.mean) + ' \u00b1 ' + p4(St.sd) + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('SData', 'click', function(){ var Pp = pts(false); if (!Pp.length) return; var A = AX[U.ds], ok = putBox(AB.data, Pp.map(function(q){ return p4(q[0]) + ',' + p4(q[1]); }).join('\n')); labMsg(ok ? 'Sent ' + Pp.length + ' pairs (' + COLS()[A[0]][1] + ', ' + COLS()[A[1]][1] + '), one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'SSlope'], ['intercept', 'SInt'], ['mean', 'SAvg'], ['data', 'SData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATA, ax:AX, ds:U.ds, fit:U.fit })); } catch(e){} }
+function load(){ try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!sv) return; if (sv.th) th = sv.th;
+  LAB.sets.forEach(function(k){ if (sv.data && sv.data[k]) DATA[k] = sv.data[k]; if (sv.ax && sv.ax[k] && LAB.cols[k][sv.ax[k][0]] && LAB.cols[k][sv.ax[k][1]]) AX[k] = sv.ax[k]; });
+  if (sv.ds && DATA[sv.ds]) U.ds = sv.ds; if (sv.fit) U.fit = true; } catch(e){} }
+/* ══════════ kit: questions, description, theme, controls ══════════ */
+function buildQ(QS){ var h = '', n = 0; QS.forEach(function(Gq){ var st = n + 1; n += Gq[2].length; h += '<div class="' + cls('_qgrp') + '" data-tab="' + Gq[0] + '"><h4>' + Gq[1] + '</h4><ol class="' + cls('_ql') + '" start="' + st + '">' + Gq[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('Q').innerHTML = h; }
+var lastQ = -9; function hiQ(k){ if (k === lastQ) return; lastQ = k; [].forEach.call(el('Q').querySelectorAll('[data-tab]'), function(d){ d.classList.toggle(cls('_qcur'), +d.getAttribute('data-tab') === k); }); }
+var DESC = [].map.call(el('Desc').querySelectorAll('p'), function(q){ return q.innerHTML; }), PHON = false;
+function mj(b){ if (window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([b]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, b]); } }
+function showPhys(){ var b = el('PhysB'); el('Phys').hidden = !PHON; el('Dsc').setAttribute('aria-pressed', PHON ? 'true' : 'false'); if (!PHON) return;
+  el('PhysT').textContent = 'The physics: ' + TABN[TAB]; b.innerHTML = '<p>' + DESC[0] + '</p><p>' + DESC[PK[TAB]] + '</p>'; mj(b); }
+function plain(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent.split(String.fromCharCode(96)).join('').replace(/\s+/g, ' ').trim(); }
+function describe(){ PHON = true; showPhys(); var tmp = document.createElement('div'); tmp.innerHTML = el('Status').innerHTML; say(sceneDesc() + ' ' + tmp.textContent + ' The physics: ' + plain(DESC[PK[TAB]])); }
+function toggleDesc(){ var b = el('DescBtn'), d = el('Desc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION'; if (open) mj(d); }
+function theme(k){ th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); labRender(); DIRTY = true;
+  if (k === 'cb' && th.cb) say('Colour-blind safe colours are used for the graphs and markers; every curve is also labelled. The sky colours themselves are the physical colours.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('_hc'), th.hc); ROOT.classList.toggle(cls('_lm'), th.lm);
+  [['hc', 'BtnHC'], ['lm', 'BtnLM'], ['cb', 'BtnCB'], ['nr', 'BtnNR']].forEach(function(q){ var b = el(q[1]); b.classList.toggle(cls('_a11yon'), th[q[0]]); b.setAttribute('aria-pressed', th[q[0]] ? 'true' : 'false'); });
+  el('BtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('Nar').style.display = th.nr ? '' : 'none'; }
+function row(id, label, min, max, step, v, txt){ return '<div class="' + cls('_ctrl') + '"><div class="' + cls('_ctrlhdr') + '"><label class="' + cls('_ctrlname') + '" for="' + PF + id + QQ + '">' + label + '</label><span class="' + cls('_sval') + '" id="' + PF + id + 'v' + QQ + '">' + txt + '</span></div><input type="range" id="' + PF + id + QQ + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('_chk') + '"><input type="checkbox" id="' + PF + id + QQ + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function selc(id, label, opts, v){ return '<div class="' + cls('_ctrl') + '"><label class="' + cls('_ctrlname') + '" for="' + PF + id + QQ + '">' + label + '</label><select id="' + PF + id + QQ + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function setRange(id, v, txt){ var e = el(id); if (e) e.value = v; var t = el(id + 'v'); if (t) t.textContent = txt; }
+var lastStatus = ''; function setStatus(h){ if (h !== lastStatus){ lastStatus = h; el('Status').innerHTML = h; } }
+function wireTabs(n){ for (var i=0; i<n; i++) (function(i){ var b = el('Tab' + i); b.addEventListener('click', function(){ tab(i); });
+  b.addEventListener('keydown', function(e){ var j = null; if (e.key === 'ArrowRight') j = (i + 1)%n; if (e.key === 'ArrowLeft') j = (i - 1 + n)%n; if (e.key === 'Home') j = 0; if (e.key === 'End') j = n - 1; if (j !== null){ e.preventDefault(); el('Tab' + j).focus(); tab(j); } }); })(i); }
+function tab(k){ TAB = k; for (var i=0; i<TABN.length; i++){ var b = el('Tab' + i); b.setAttribute('aria-selected', i === k ? 'true' : 'false'); b.tabIndex = i === k ? 0 : -1; } if (PHON) showPhys(); if (typeof onTab === 'function') onTab(k); DIRTY = true; drawAll(); info(); say(TABSAY[k]); }
+function wireCommon(){ on('BtnHC', 'click', function(){ theme('hc'); }); on('BtnLM', 'click', function(){ theme('lm'); }); on('BtnCB', 'click', function(){ theme('cb'); }); on('BtnNR', 'click', function(){ theme('nr'); });
+  on('DescBtn', 'click', toggleDesc); on('Dsc', 'click', describe); on('PhysX', 'click', function(){ PHON = false; showPhys(); el('Dsc').focus(); });
+  on('Spd', 'input', function(){ U.spd = +this.value; el('SpdV').textContent = f2(U.spd, 2) + '\u00d7'; }); }
+var lastT = 0, tick = 0;
+function loop(t){ var rdt = lastT ? Math.min(0.05, (t - lastT)/1000) : 0; lastT = t;
+  if (U.play && rdt > 0) advance(rdt*U.spd);
+  if (DIRTY || U.play){ DIRTY = false; drawAll(); }
+  if (++tick % 6 === 0){ info(); if (LABDIRTY) labRender(); }
+  if (tick % 120 === 0) save();
+  requestAnimationFrame(loop); }
+
+/* ══════════ sky: state ══════════ */
+var P = { dens:1, gas:'air', haze:0, oz:true, h:45, phi:60, E:3, lam:450, laz:90, lel:45 };
+var DEF = JSON.parse(JSON.stringify(P));
+var U = { play:false, spd:0.5, ds:'spec', fit:false };
+var S = { dir:1 };
+var TABN = ['the sky from the ground', 'molecules and 1/\u03bb\u2074', 'the view from space'], PK = [1, 2, 3];
+var TABSAY = ['Step 1: the sky seen from the ground. The cross is a spectrometer: click or tap the sky, or use the arrow keys on the picture, to point it.', 'Step 2: the air molecules scatter short wavelengths far more strongly than long ones. Change the gas and the density and watch the scattered arrows.', 'Step 3: Earth seen from space. The thin glowing layer at the edge is the atmosphere. Move the Sun direction to see the day\u2013night boundary.'];
+var CS = hi('Scene'); CG = hi('Graph');
+function A(){ return { dens:P.dens, gas:P.gas, haze:P.haze, oz:P.oz }; }
+function cosT(e, az, h){ return Math.sin(e*DEG)*Math.sin(h*DEG) + Math.cos(e*DEG)*Math.cos(h*DEG)*Math.cos(az*DEG); }
+function skyAt(l, ms, mv, cT){ var t = taus(A(), l), ts = t[0] + t[1], te = ts + t[2]; if (ts < 1e-12) return 0; var Pp = (t[0]*pR(cT) + t[1]*pHG(cT, 0.7))/ts, d = mv - ms, F = Math.abs(d) < 1e-6 ? mv*te*Math.exp(-te*ms) : mv*Math.exp(-te*ms)*(1 - Math.exp(-te*d))/d; return Pp*F*ts/te; }
+function sunAt(l){ return planck(l, 5778)/planck(500, 5778); }
+function zenith(a, h){ return spec2rgb(skySpec(a, airmass(h), 1, Math.sin(h*DEG))); }
+function lookSpec(){ return skySpec(A(), airmass(P.h), airmass(Math.max(P.lel, 0.5)), cosT(P.lel, P.laz, P.h)); }
+var offP = document.createElement('canvas'), offS = document.createElement('canvas'), panoKey = '', spaceKey = '';
+/* ══════════ scene: ground view ══════════ */
+function renderPano(){ var k = [P.dens, P.gas, P.haze, P.oz, P.h, P.E].join('|'); if (k === panoKey) return; panoKey = k;
+  var nx = 90, ny = 40, a = A(), ms = airmass(P.h); offP.width = nx; offP.height = ny; var o = offP.getContext('2d'), img = o.createImageData(nx, ny);
+  for (var j=0; j<ny; j++){ var e = 90*(1 - (j + 0.5)/ny), mv = airmass(Math.max(e, 0.5));
+    for (var i=0; i<nx; i++){ var az = -100 + 200*(i + 0.5)/nx, c = spec2rgb(skySpec(a, ms, mv, cosT(e, az, P.h))), q = 4*(j*nx + i);
+      img.data[q] = 255*gam(tone(c[0], P.E)); img.data[q + 1] = 255*gam(tone(c[1], P.E)); img.data[q + 2] = 255*gam(tone(c[2], P.E)); img.data[q + 3] = 255; } }
+  o.putImageData(img, 0, 0); }
+var SKYH = 300;
+function lookXY(){ return [CS.W/2 + P.laz/100*CS.W/2, SKYH*(1 - P.lel/90)]; }
+function drawGround(){ var g = CS.g, W = CS.W, H = CS.H, a = A(); renderPano(); g.imageSmoothingEnabled = true; g.drawImage(offP, 0, 0, W, SKYH);
+  var T = transSpec(a, airmass(P.h)), sc = spec2rgb(T), mx = Math.max(sc[0], sc[1], sc[2], 1e-9), sx = W/2, sy = SKYH*(1 - P.h/90), sunc = hue(sc, Math.max(0.45, Math.min(1, mx*2)));
+  g.save(); g.globalCompositeOperation = 'screen'; var gr = g.createRadialGradient(sx, sy, 4, sx, sy, 44); gr.addColorStop(0, sunc); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, 44, 0, TAU); g.fill(); g.restore();
+  g.fillStyle = sunc; g.beginPath(); g.arc(sx, sy, 11, 0, TAU); g.fill();
+  var gl = Math.min(1, 0.12 + 0.88*mx*Math.sin(Math.max(P.h, 1)*DEG))*0.6; g.fillStyle = css([0.18*gl, 0.32*gl, 0.12*gl]); g.fillRect(0, SKYH, W, H - SKYH);
+  var L = lookXY(); g.strokeStyle = th.hc ? '#ffff00' : '#ffffff'; g.lineWidth = 2; g.beginPath(); g.arc(L[0], L[1], 10, 0, TAU); g.stroke(); seg(g, L[0] - 17, L[1], L[0] - 5, L[1], g.strokeStyle, 2); seg(g, L[0] + 5, L[1], L[0] + 17, L[1], g.strokeStyle, 2); seg(g, L[0], L[1] - 17, L[0], L[1] - 5, g.strokeStyle, 2); seg(g, L[0], L[1] + 5, L[0], L[1] + 17, g.strokeStyle, 2);
+  Lb(g, 'spectrometer', L[0] + (L[0] > W - 110 ? -14 : 14), L[1] - 16, L[0] > W - 110 ? 'right' : 'left', 'bold 11px Arial');
+  Lb(g, 'zenith (straight up)', 8, 14, 'left'); Lb(g, 'horizon', 8, SKYH - 10, 'left'); Lb(g, 'Sun', sx, sy - 26, 'center');
+  for (var az = -90; az <= 90; az += 30){ var x = W/2 + az/100*W/2; seg(g, x, SKYH, x, SKYH + 6, '#ffffff', 1); Lb(g, (az === 0 ? 'toward the Sun' : (az > 0 ? '+' : '') + az + '\u00b0'), x, SKYH + 18, 'center', '11px Arial'); }
+  for (var e = 30; e < 90; e += 30) Lb(g, e + '\u00b0', W - 6, SKYH*(1 - e/90), 'right', '11px Arial');
+  Lb(g, 'Sun elevation ' + f2(P.h, 0) + '\u00b0 \u00b7 ' + GAS[P.gas].name + ', ' + f2(P.dens, 2) + '\u00d7 Earth density' + (P.haze > 0 ? ' \u00b7 haze ' + f2(P.haze, 2) : ''), W/2, H - 12, 'center', '11px Arial'); }
+/* ══════════ scene: molecules ══════════ */
+var MOL = (function(){ var s = 12345, a = []; function r(){ s = (s*16807)%2147483647; return s/2147483647; } for (var i=0; i<200; i++) a.push([r(), r()]); return a; })();
+function drawMol(){ var g = CS.g, W = CS.W, H = CS.H, p = pal(), a = A(), dk = P.dens*GAS[P.gas].k, bg = th.hc ? '#000' : '#f4f7fa';
+  g.fillStyle = bg; g.fillRect(0, 0, W, H); var gy = 330; g.fillStyle = th.hc ? '#333' : '#cfe3c0'; g.fillRect(0, gy, 580, H - gy);
+  g.fillStyle = 'rgba(80,140,230,' + (0.05 + 0.25*Math.min(1, dk/3)) + ')'; g.fillRect(150, 34, 410, 200); g.strokeStyle = p.dim; g.lineWidth = 1; g.strokeRect(150, 34, 410, 200);
+  Tx(g, 'air: ' + GAS[P.gas].name + ', ' + f2(P.dens, 2) + '\u00d7 Earth density', 156, 26, p.text, 'left', 'bold 11px Arial');
+  var n = Math.round(30*Math.min(dk, 6.5)); g.fillStyle = th.hc ? '#aaa' : '#5b6876'; for (var i=0; i<n && i<200; i++){ g.beginPath(); g.arc(156 + MOL[i][0]*398, 40 + MOL[i][1]*188, 2.2, 0, TAU); g.fill(); }
+  var ms = airmass(P.h), T = spec2rgb(transSpec(a, ms)), endc = hue(T, 0.95), gr = g.createLinearGradient(80, 0, 560, 0); gr.addColorStop(0, '#fffdf2'); gr.addColorStop(1, endc);
+  g.fillStyle = gr; g.fillRect(80, 70, 560, 22); arrow(g, 600, 81, 50, 0, endc, 6); Tx(g, 'light that gets through', 600, 104, p.text, 'left', '11px Arial'); Tx(g, '(the Sun\u2019s colour)', 600, 118, p.dim, 'left', '10px Arial');
+  g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(46, 81, 26, 0, TAU); g.fill(); g.strokeStyle = '#e8a020'; g.lineWidth = 2; g.stroke(); Tx(g, 'sunlight', 46, 122, p.text, 'center', 'bold 11px Arial'); Tx(g, '(all colours)', 46, 136, p.dim, 'center', '10px Arial');
+  var WV = [420, 470, 550, 650], sat = Math.min(1, dk), ang = [55, 80, 105, 130];
+  [230, 350, 470].forEach(function(mx2){ g.fillStyle = p.text; g.beginPath(); g.arc(mx2, 81, 4.5, 0, TAU); g.fill();
+    WV.forEach(function(l, k){ var L = Math.min(115, 75*Math.pow(450/l, 4)*sat); if (L < 2) return; var t = ang[k]*DEG; arrow(g, mx2, 81, L*Math.cos(t), L*Math.sin(t), lamRGB(l), 2.6); }); });
+  Tx(g, 'scattered light: violet and blue arrows are longest', 160, 250, p.text, 'left', '11px Arial');
+  var ex = 350, ey = gy - 14; seg(g, ex, ey - 10, 350, 92, p.dim, 1.2, [4, 4]); g.fillStyle = '#ffffff'; g.strokeStyle = p.text; g.lineWidth = 1.5; g.beginPath(); g.ellipse(ex, ey, 14, 8, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#3a6fb0'; g.beginPath(); g.arc(ex, ey - 1, 5, 0, TAU); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(ex, ey - 1, 2.2, 0, TAU); g.fill();
+  Tx(g, 'observer looking up', ex + 22, ey, p.text, 'left', 'bold 11px Arial');
+  var bx = 600, by = 162, bw = 160, bh = 80, wl = [400, 450, 500, 550, 600, 650, 700]; Tx(g, 'scattering strength \u221d 1/\u03bb\u2074', bx, by - 12, p.text, 'left', 'bold 11px Arial');
+  wl.forEach(function(l, k){ var v = Math.pow(700/l, 4), hgt = v/Math.pow(700/400, 4)*bh, x = bx + k*(bw/7); g.fillStyle = lamRGB(l); g.fillRect(x + 2, by + bh - hgt, bw/7 - 5, hgt); g.strokeStyle = p.dim; g.strokeRect(x + 2, by + bh - hgt, bw/7 - 5, hgt); Tx(g, String(l), x + bw/14, by + bh + 9, p.dim, 'center', '9px Arial'); if (k%2 === 0) Tx(g, '\u00d7' + f2(v, 1), x + bw/14, by + bh - hgt - 7, p.text, 'center', '9px Arial'); });
+  Tx(g, 'wavelength (nm), relative to red 700 nm', bx, by + bh + 22, p.dim, 'left', '9px Arial');
+  var z = zenith(a, P.h), zm = Math.max(z[0], z[1], z[2]); g.fillStyle = zm < 1e-6 ? '#000' : css(z.map(function(v){ return tone(v, P.E); })); g.fillRect(600, 270, 70, 50); g.strokeStyle = p.dim; g.strokeRect(600, 270, 70, 50); Tx(g, 'sky overhead', 635, 330, p.text, 'center', '10px Arial');
+  g.fillStyle = endc; g.fillRect(690, 270, 70, 50); g.strokeRect(690, 270, 70, 50); Tx(g, 'the Sun', 725, 330, p.text, 'center', '10px Arial'); }
+/* ══════════ scene: from space ══════════ */
+function renderSpace(){ var k = [P.dens, P.gas, P.haze, P.oz, P.phi, P.E].join('|'); if (k === spaceKey) return; spaceKey = k;
+  var N = 180, a = A(), R = 0.66, hA = 0.05, Hs = 0.012, sv = [Math.sin(P.phi*DEG), 0, Math.cos(P.phi*DEG)], cT = -sv[2], tz = LAM.map(function(l){ return taus(a, l); });
+  offS.width = N; offS.height = N; var o = offS.getContext('2d'), img = o.createImageData(N, N);
+  for (var j=0; j<N; j++) for (var i=0; i<N; i++){ var x = (i + 0.5)/N*2 - 1, y = 1 - (j + 0.5)/N*2, rr = Math.hypot(x, y), q = 4*(j*N + i), f = null;
+    if (rr < R){ var z = Math.sqrt(R*R - rr*rr)/R, nx = x/R, ny = y/R, mus = nx*sv[0] + z*sv[2], muv = Math.max(z, 0.03), land = (Math.sin(nx*4 + ny*2) + Math.sin(ny*5 - nx*1.5) + 0.6*Math.cos(nx*3*ny + 2)) > 0.9;
+      if (mus > -0.02){ var ms = 1/Math.max(mus, 0.025), mv = 1/muv, sum = ms + mv;
+        f = LAM.map(function(l, ii){ var t = tz[ii], ts = t[0] + t[1], te = ts + t[2], Pp = ts > 1e-9 ? (t[0]*pR(cT) + t[1]*pHG(cT, 0.7))/ts : 0, alb = land ? 0.08 + 0.22*(l - 380)/340 : 0.05;
+          return alb*Math.max(mus, 0)*Math.exp(-te*sum)*1.6 + (te > 1e-9 ? Pp*mv*(1 - Math.exp(-te*sum))/sum*ts/te : 0); }); }
+      else f = LAM.map(function(){ return 0; }); }
+    else if (rr < R + hA){ var zh = rr - R, dn = Math.exp(-zh/Hs), mu2 = (x/rr)*sv[0];
+      if (mu2 > -0.12){ var ms2 = airmass(Math.asin(clamp(mu2, -1, 1))/DEG);
+        f = LAM.map(function(l, ii){ var t = tz[ii], ts = t[0] + t[1], te = ts + t[2]; if (ts < 1e-9) return 0; var Pp = (t[0]*pR(cT) + t[1]*pHG(cT, 0.7))/ts; return Pp*(1 - Math.exp(-te*70*dn))*Math.exp(-te*dn*ms2)*0.9*ts/te; }); } }
+    var c = f ? spec2rgb(f) : [0, 0, 0]; img.data[q] = 255*gam(tone(c[0], P.E)); img.data[q + 1] = 255*gam(tone(c[1], P.E)); img.data[q + 2] = 255*gam(tone(c[2], P.E)); img.data[q + 3] = 255; }
+  o.putImageData(img, 0, 0); }
+function drawSpace(){ var g = CS.g, W = CS.W, H = CS.H; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); renderSpace(); g.imageSmoothingEnabled = true; g.drawImage(offS, 210, 0, 360, 360);
+  var sd = P.phi; Lb(g, 'Sunlight arrives from ' + (sd < 10 ? 'behind you (full Earth)' : sd < 85 ? 'the right and from behind you' : sd <= 95 ? 'the right (half Earth)' : 'the right and from behind Earth'), 10, 16, 'left', 'bold 12px Arial');
+  for (var k=0; k<3; k++) arrow(g, 760, 120 + k*60, -110, 0, '#fff3a0', 3); Lb(g, 'sunlight', 700, 104, 'center', '11px Arial');
+  Lb(g, 'atmosphere thickness exaggerated', 10, H - 12, 'left', '11px Arial');
+  if (P.dens > 0 || P.haze > 0){ var lx = 390 + 0.69*180*Math.cos(0.35), ly = 180 - 0.69*180*Math.sin(0.35); seg(g, lx + 4, ly - 3, lx + 40, ly - 30, '#ffffff', 1); Lb(g, 'glowing limb (edge)', lx + 44, ly - 34, 'left', '11px Arial');
+    if (P.phi > 75){ var tx = 390 + 0.66*180*Math.cos(P.phi*DEG)*0, ty = 180 - 0.70*180; Lb(g, 'day\u2013night boundary \u2193', 390 - 0.66*180*Math.cos(P.phi*DEG) + (P.phi > 90 ? 30 : -30), 30, 'center', '11px Arial'); } } }
+/* ══════════ graphs ══════════ */
+var curveKey = '', curve = null;
+function densCurve(){ var k = [P.gas, P.haze, P.oz, P.h].join('|'); if (k === curveKey) return curve; curveKey = k;
+  var ref = zenith({ dens:1, gas:'air', haze:P.haze, oz:P.oz }, P.h)[3], pY = [], pB = [];
+  for (var i=0; i<=50; i++){ var d = i/10, z = zenith({ dens:d, gas:P.gas, haze:P.haze, oz:P.oz }, P.h); pY.push([d, ref > 0 ? z[3]/ref : 0]); pB.push([d, z[0] > 1e-12 ? z[2]/z[0] : NaN]); }
+  curve = { Y:pY, B:pB }; return curve; }
+function drawGraph(){ var p = pal(), a = A();
+  if (TAB === 0){ var sk = lookSpec(), ss = sk.map(function(v, i){ return v*SUN[i]; }), m = Math.max.apply(null, ss), tr = transSpec(a, airmass(P.h)).map(function(v, i){ return v*SUN[i]; });
+    plotXY({ x0:380, x1:720, y0:0, y1:1.1, strip:true, series:[{ pts:LAM.map(function(l, i){ return [l, SUN[i]]; }), col:p.s[3], label:'sunlight above the air', dash:[2, 4], w:2 }, { pts:LAM.map(function(l){ return [l, Math.pow(380/l, 4)]; }), col:p.s[4], label:'1/\u03bb\u2074 (scaled)', dash:[9, 5], w:1.8 }, { pts:LAM.map(function(l, i){ return [l, tr[i]]; }), col:p.s[1], label:'direct sunlight at ground' }, { pts:LAM.map(function(l, i){ return [l, m > 0 ? ss[i]/m : 0]; }), col:p.s[0], label:'sky light (spectrometer)', dash:[6, 3] }],
+      vlines:[{ x:P.lam, label:'\u03bb = ' + P.lam + ' nm' }], xlab:'wavelength (nm)', ylab:'relative intensity', notes:['sky curve scaled so its', 'peak is 1'], msg:m <= 0 ? 'no sky light: there is nothing to scatter' : '' }); }
+  if (TAB === 1){ var tr2 = LAM.map(function(l){ return taus(a, l); }), ref = LAM.map(function(l){ return taus({ dens:1, gas:'air', haze:0, oz:false }, l)[0]; }), ym = Math.max(0.05, Math.max.apply(null, tr2.map(function(t){ return t[0] + t[1]; }))*1.1, Math.max.apply(null, ref)*1.1);
+    plotXY({ x0:380, x1:720, y0:0, y1:ym, strip:true, series:[{ pts:LAM.map(function(l, i){ return [l, ref[i]]; }), col:p.s[5], label:'Earth air, 1\u00d7 (reference)', dash:[5, 4], w:1.6 }, { pts:LAM.map(function(l, i){ return [l, tr2[i][0]]; }), col:p.s[0], label:'molecules (Rayleigh)' }, { pts:LAM.map(function(l, i){ return [l, tr2[i][1]]; }), col:p.s[1], label:'haze' }, { pts:LAM.map(function(l, i){ return [l, tr2[i][2]]; }), col:p.s[4], label:'ozone (absorbs)', dash:[3, 3] }],
+      vlines:[{ x:P.lam, label:'\u03bb = ' + P.lam + ' nm' }], marks:[{ x:P.lam, y:taus(a, P.lam)[0] }], xlab:'wavelength (nm)', ylab:'vertical optical depth \u03c4' }); }
+  if (TAB === 2){ var cv = densCurve(), z = zenith(a, P.h), ref2 = zenith({ dens:1, gas:'air', haze:P.haze, oz:P.oz }, P.h)[3];
+    plotXY({ x0:0, x1:5, y0:0, y1:Math.max(3, Math.max.apply(null, cv.B.map(function(q){ return isFinite(q[1]) ? q[1] : 0; }))*1.1), series:[{ pts:cv.Y, col:p.s[1], label:'brightness (\u00d7 Earth)' }, { pts:cv.B, col:p.s[0], label:'blue \u00f7 red' }],
+      hlines:[{ y:1, label:'blue = red: white or grey' }], marks:[{ x:P.dens, y:ref2 > 0 ? z[3]/ref2 : 0 }, { x:P.dens, y:z[0] > 1e-12 ? z[2]/z[0] : NaN }], xlab:'density of the atmosphere (\u00d7 Earth)', ylab:'overhead sky', notes:['Sun at ' + f2(P.h, 0) + '\u00b0, ' + GAS[P.gas].name] }); } }
+var TITLES = [['THE SKY FROM THE GROUND', 'SPECTRUM: SUNLIGHT, SKY LIGHT AND DIRECT SUNLIGHT'], ['SUNLIGHT MEETS THE MOLECULES OF THE AIR', 'OPTICAL DEPTH OF THE ATMOSPHERE AGAINST WAVELENGTH'], ['EARTH FROM SPACE', 'THE OVERHEAD SKY AGAINST THE DENSITY OF THE ATMOSPHERE']];
+function drawAll(){ el('Title').textContent = TITLES[TAB][0]; el('GTitle').textContent = TITLES[TAB][1];
+  if (TAB === 0) drawGround(); else if (TAB === 1) drawMol(); else drawSpace(); drawGraph();
+  el('Hint').textContent = TAB === 0 ? 'click the sky to point the spectrometer' : TAB === 2 ? 'sun direction ' + P.phi + '\u00b0' : ''; }
+/* ══════════ readout ══════════ */
+function info(){ var a = A(), rd = '', eq = '', st = '', t45 = taus(a, 450), t65 = taus(a, 650), t55 = taus(a, 550), z = zenith(a, P.h), sunc = spec2rgb(transSpec(a, airmass(P.h))), sk = spec2rgb(lookSpec()), ang = Math.acos(clamp(cosT(P.lel, P.laz, P.h), -1, 1))/DEG;
+  if (TAB === 0){ rd = rrow('Sun elevation', f2(P.h, 1) + '\u00b0') + rrow('air mass toward the Sun m', f2(airmass(P.h), 2)) + rrow('spectrometer: elevation, azimuth', f2(P.lel, 0) + '\u00b0, ' + f2(P.laz, 0) + '\u00b0') + rrow('angle between spectrometer and Sun', f2(ang, 1) + '\u00b0') + rrow('sky colour there', swatch(css(sk.map(function(v){ return tone(v, P.E); }))) + cname(sk)) + rrow('overhead sky', swatch(css(z.map(function(v){ return tone(v, P.E); }))) + cname(z)) + rrow('the Sun', swatch(hue(sunc)) + cname(sunc)) + rrow('direct sunlight reaching the ground (550 nm)', f2(100*Math.exp(-(t55[0] + t55[1] + t55[2])*airmass(P.h)), 1) + '%');
+    eq = 'Light scattered by molecules: <b>I \u221d 1/\u03bb\u2074</b>. Sunlight left after crossing the air: <b>T = e^(\u2212\u03c4m)</b>, where \u03c4 is the vertical optical depth and m the air mass (m = 1 overhead, m \u2248 38 at the horizon).';
+    st = P.dens === 0 && P.haze === 0 ? 'With no atmosphere there is nothing to scatter sunlight toward you: the sky is <b>black</b> in full daylight and the Sun is white, as on the Moon.' : 'The sky away from the Sun is <b>' + cname(z) + '</b> overhead: you see only scattered light, and molecules scatter short wavelengths most. The Sun looks <b>' + cname(sunc) + '</b> because that scattered light has been removed from its direct beam.' + (P.h < 8 ? ' The Sun is low: its light crosses ' + f2(airmass(P.h), 0) + ' times as much air as at the zenith.' : ''); }
+  if (TAB === 1){ rd = rrow('gas', GAS[P.gas].name) + rrow('scattering per molecule (\u00d7 air)', f2(GAS[P.gas].k, 3)) + rrow('Rayleigh \u03c4 at 450 nm', f2(t45[0], 4)) + rrow('Rayleigh \u03c4 at 550 nm', f2(t55[0], 4)) + rrow('Rayleigh \u03c4 at 650 nm', f2(t65[0], 4)) + rrow('\u03c4\u2084\u2085\u2080 / \u03c4\u2086\u2085\u2080', t65[0] > 0 ? f2(t45[0]/t65[0], 2) : '\u2014') + rrow('compare (650/450)\u2074', f2(Math.pow(650/450, 4), 2)) + rrow('haze \u03c4 at 550 nm', f2(t55[1], 3)) + rrow('\u03c4 at the spectrometer \u03bb = ' + P.lam + ' nm', f2(taus(a, P.lam)[0] + taus(a, P.lam)[1], 4));
+    eq = 'Rayleigh optical depth: <b>\u03c4(\u03bb) \u221d n \u03b1\u00b2/\u03bb\u2074</b> (n: number of molecules in the column, \u03b1: how easily each molecule is polarised). Doubling the density doubles \u03c4; halving the wavelength multiplies it by 16.';
+    st = (P.dens*GAS[P.gas].k === 0 ? 'No molecules to scatter: the beam goes straight through, unchanged.' : 'Each molecule sends ' + f2(Math.pow(650/420, 4), 1) + ' times as much violet (420 nm) as red (650 nm) light sideways.') + (P.dens*GAS[P.gas].k > 2.5 ? ' With this much scattering, even red light is scattered on the way; light reaching you from far away has lost its blue, so the sky turns <b>paler and yellowish</b>.' : ''); }
+  if (TAB === 2){ rd = rrow('Sun direction (0\u00b0 = behind you)', f2(P.phi, 0) + '\u00b0') + rrow('overhead sky at Sun elevation ' + f2(P.h, 0) + '\u00b0', cname(z)) + rrow('blue \u00f7 red overhead', z[0] > 1e-12 ? f2(z[2]/z[0], 2) : '\u2014') + rrow('vertical \u03c4 (550 nm)', f2(t55[0] + t55[1], 3));
+    eq = 'From space you see sunlight scattered back out of the atmosphere. Looking straight down the path through the air is short; at the <b>limb</b> (edge) the line of sight grazes through a long path of air, so the thin layer glows.';
+    st = P.dens === 0 && P.haze === 0 ? 'With no air there is no glowing layer: Earth\u2019s edge is sharp against black space.' : (P.phi > 95 ? 'Near the day\u2013night boundary sunlight reaches the air only after a long, grazing path, so the blue has been scattered out: that band glows <b>orange-red</b>. People there are watching a sunset or sunrise.' : 'The sunlit atmosphere glows <b>blue</b>, the same scattered light that makes the sky blue from below.'); }
+  el('Read').innerHTML = rd; el('Eq').innerHTML = eq; setStatus(st); hiQ(TAB); }
+function sceneDesc(){ if (TAB === 0) return 'Panorama of the sky from the horizon to straight overhead, 100 degrees to each side of the Sun. The Sun is at ' + f2(P.h, 0) + ' degrees elevation in the middle. A cross marks the spectrometer pointing ' + f2(P.lel, 0) + ' degrees up and ' + f2(P.laz, 0) + ' degrees from the Sun. Green ground at the bottom.';
+  if (TAB === 1) return 'Diagram: a beam of sunlight from the left passes through a box of air molecules shown as dots. At three molecules, coloured arrows fan downward: violet and blue arrows are long, green shorter, red very short. An observer below looks up. On the right, a bar chart of scattering strength against wavelength, and two colour patches: the sky overhead and the Sun.';
+  return 'Earth seen from space against black, with a thin glowing atmosphere at its edge (exaggerated). Sunlight arrows come from the right.'; }
+/* ══════════ controls ══════════ */
+function build(){
+  el('Ctl').innerHTML = row('Dn', 'density of the atmosphere (\u00d7 Earth)', 0, 5, 0.05, P.dens, f2(P.dens, 2) + '\u00d7') + selc('Gas', 'gas', Object.keys(GAS).map(function(k){ return [k, GAS[k].name]; }), P.gas) + row('Hz', 'haze: dust, smoke, droplets', 0, 1, 0.01, P.haze, f2(P.haze, 2)) + row('H', 'Sun elevation above the horizon', 0, 90, 1, P.h, f2(P.h, 0) + '\u00b0') + row('Lel', 'spectrometer elevation', 1, 90, 1, P.lel, f2(P.lel, 0) + '\u00b0') + row('Laz', 'spectrometer azimuth from the Sun', -100, 100, 1, P.laz, f2(P.laz, 0) + '\u00b0') + row('Lam', 'spectrometer wavelength \u03bb', 400, 700, 5, P.lam, P.lam + ' nm') + row('Phi', 'Sun direction in the space view (0\u00b0 = behind you)', 0, 150, 1, P.phi, P.phi + '\u00b0') + row('E', 'camera exposure', 0.5, 12, 0.5, P.E, f2(P.E, 1)) + chk('Oz', 'include ozone absorption', P.oz);
+  var bind = function(id, key, fmt){ on(id, 'input', function(){ P[key] = +this.value; el(id + 'v').textContent = fmt(P[key]); DIRTY = true; later(); }); };
+  bind('Dn', 'dens', function(v){ return f2(v, 2) + '\u00d7'; }); bind('Hz', 'haze', function(v){ return f2(v, 2); }); bind('H', 'h', function(v){ return f2(v, 0) + '\u00b0'; }); bind('Lel', 'lel', function(v){ return f2(v, 0) + '\u00b0'; }); bind('Laz', 'laz', function(v){ return f2(v, 0) + '\u00b0'; }); bind('Lam', 'lam', function(v){ return v + ' nm'; }); bind('Phi', 'phi', function(v){ return v + '\u00b0'; }); bind('E', 'E', function(v){ return f2(v, 1); });
+  on('Gas', 'change', function(){ P.gas = this.value; DIRTY = true; later(); }); on('Oz', 'change', function(){ P.oz = this.checked; DIRTY = true; later(); }); }
+function syncCtl(){ setRange('Dn', P.dens, f2(P.dens, 2) + '\u00d7'); setRange('Hz', P.haze, f2(P.haze, 2)); setRange('H', P.h, f2(P.h, 0) + '\u00b0'); setRange('Lel', P.lel, f2(P.lel, 0) + '\u00b0'); setRange('Laz', P.laz, f2(P.laz, 0) + '\u00b0'); setRange('Lam', P.lam, P.lam + ' nm'); setRange('Phi', P.phi, P.phi + '\u00b0'); setRange('E', P.E, f2(P.E, 1)); el('Gas').value = P.gas; el('Oz').checked = P.oz; DIRTY = true; }
+var lt = null; function later(){ clearTimeout(lt); lt = setTimeout(function(){ var a = A(), z = zenith(a, P.h); say(GAS[P.gas].name + ' at ' + f2(P.dens, 2) + ' times Earth density' + (P.haze > 0 ? ', haze ' + f2(P.haze, 2) : '') + ', Sun at ' + f2(P.h, 0) + '\u00b0. The overhead sky is ' + cname(z) + '; the Sun looks ' + cname(spec2rgb(transSpec(a, airmass(P.h)))) + '.'); }, 600); }
+var PRE = { earth:{ dens:1, gas:'air', haze:0, h:45 }, moon:{ dens:0, gas:'air', haze:0, h:45 }, mount:{ dens:0.6, gas:'air', haze:0, h:45 }, thick:{ dens:4, gas:'air', haze:0, h:45 }, hazy:{ dens:1, gas:'air', haze:0.6, h:45 }, co2:{ dens:2, gas:'co2', haze:0, h:45 }, he:{ dens:1, gas:'he', haze:0, h:45 }, low:{ dens:1, gas:'air', haze:0.05, h:3 } };
+var PRESAY = { earth:'A clear day on Earth.', moon:'No atmosphere, as on the Moon.', mount:'Thin air, as on a high mountain: 0.6 times sea-level density.', thick:'A thick atmosphere: 4 times Earth\u2019s.', hazy:'A hazy or polluted day.', co2:'A carbon-dioxide atmosphere twice as dense as Earth\u2019s.', he:'An imaginary helium atmosphere.', low:'The Sun 3\u00b0 above the horizon.' };
+function preset(k){ var q = PRE[k]; Object.keys(q).forEach(function(n){ P[n] = q[n]; }); stop(); syncCtl(); say(PRESAY[k] + ' ' + (P.dens === 0 && P.haze === 0 ? 'The sky is black.' : 'The overhead sky is ' + cname(zenith(A(), P.h)) + '.')); }
+/* ══════════ run ══════════ */
+function setPlay(v){ U.play = v; el('Play').innerHTML = v ? '\u2759\u2759 Pause' : '\u25B6 Run the day'; el('Play').classList.toggle(cls('_btnon'), !v); }
+function stop(){ setPlay(false); }
+function advance(dt){ P.h += S.dir*30*dt; if (P.h >= 90){ P.h = 90; S.dir = -1; } if (P.h <= 1){ P.h = 1; S.dir = 1; setPlay(false); say('The Sun has set to 1\u00b0. Press Run to start a new day.'); } setRange('H', Math.round(P.h), f2(P.h, 0) + '\u00b0'); }
+on('Play', 'click', function(){ if (!U.play && P.h <= 1.5){ S.dir = 1; } setPlay(!U.play); if (U.play) say('The Sun ' + (S.dir > 0 ? 'rises' : 'sets') + '. Watch the colours of the sky and of the Sun.'); });
+on('Step', 'click', function(){ setPlay(false); P.h = clamp(Math.round(P.h + S.dir*2), 1, 90); if (P.h >= 90) S.dir = -1; if (P.h <= 1) S.dir = 1; syncCtl(); say('Sun elevation ' + f2(P.h, 0) + '\u00b0.'); });
+on('Reset', 'click', function(){ setPlay(false); Object.keys(DEF).forEach(function(k){ P[k] = DEF[k]; }); S.dir = 1; syncCtl(); say('Back to a clear day on Earth.'); });
+[].forEach.call(el('Presets').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ preset(b.getAttribute('data-q')); }); });
+var cv = CS.c, drag = false;
+function pointAt(e){ if (TAB !== 0) return; var r = cv.getBoundingClientRect(), k = CS.W/r.width, x = (e.clientX - r.left)*k, y = (e.clientY - r.top)*k; if (y > SKYH) y = SKYH;
+  P.laz = clamp(Math.round((x - CS.W/2)/(CS.W/2)*100), -100, 100); P.lel = clamp(Math.round(90*(1 - y/SKYH)), 1, 90); setRange('Laz', P.laz, P.laz + '\u00b0'); setRange('Lel', P.lel, P.lel + '\u00b0'); DIRTY = true; }
+cv.addEventListener('pointerdown', function(e){ if (TAB !== 0) return; drag = true; try { cv.setPointerCapture(e.pointerId); } catch(err){} pointAt(e); });
+cv.addEventListener('pointermove', function(e){ if (drag) pointAt(e); });
+function endDrag(){ if (drag){ drag = false; var sk = spec2rgb(lookSpec()); say('Spectrometer pointed ' + P.lel + '\u00b0 up and ' + P.laz + '\u00b0 from the Sun: the sky there is ' + cname(sk) + '.'); } } cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('keydown', function(e){ var k = e.key; if (TAB === 0){ if (k === 'ArrowUp') P.lel = clamp(P.lel + 2, 1, 90); else if (k === 'ArrowDown') P.lel = clamp(P.lel - 2, 1, 90); else if (k === 'ArrowRight') P.laz = clamp(P.laz + 2, -100, 100); else if (k === 'ArrowLeft') P.laz = clamp(P.laz - 2, -100, 100); else if (k === 'Enter' || k === ' ') { record(); } else return; }
+  else if (TAB === 2){ if (k === 'ArrowRight' || k === 'ArrowUp') P.phi = clamp(P.phi + 2, 0, 150); else if (k === 'ArrowLeft' || k === 'ArrowDown') P.phi = clamp(P.phi - 2, 0, 150); else return; }
+  else return; e.preventDefault(); syncCtl(); later(); });
+/* ══════════ data ══════════ */
+var NSET = 0;
+labInit({ sets:['spec', 'atm'],
+  cols:{ spec:{ lam:['\u03bb (nm)', 'wavelength \u03bb', 'nm', 0], inv4:['\u03bb\u207b\u2074 (\u00b5m\u207b\u2074)', '1/\u03bb\u2074', '\u00b5m\u207b\u2074', 3], lnl:['ln \u03bb', 'ln(\u03bb in nm)', '', 4], tau:['\u03c4', 'vertical scattering optical depth \u03c4', '', 4], lnt:['ln \u03c4', 'ln \u03c4', '', 3], ratio:['I/I\u2080', 'sky brightness \u00f7 sunlight I/I\u2080', '', 's'], lnr:['ln(I/I\u2080)', 'ln(I/I\u2080)', '', 3], lel:['elev (\u00b0)', 'spectrometer elevation', '\u00b0', 0], laz:['az (\u00b0)', 'spectrometer azimuth from the Sun', '\u00b0', 0] },
+    atm:{ n:['#', 'record number', '', 0], dens:['density', 'density (\u00d7 Earth)', '', 2], gas:['gas', 'gas', '', 0], k:['k', 'scattering per molecule (\u00d7 air)', '', 3], haze:['haze', 'haze', '', 2], h:['Sun (\u00b0)', 'Sun elevation', '\u00b0', 0], tau:['\u03c4\u2085\u2085\u2080', 'vertical optical depth at 550 nm', '', 4], Y:['bright.', 'overhead brightness (\u00d7 Earth)', '', 3], BR:['B/R', 'blue \u00f7 red overhead', '', 3], T:['T\u2085\u2085\u2080 (%)', 'direct sunlight transmitted at 550 nm', '%', 1], col:['sky', 'overhead sky colour', '', 0] } },
+  tbl:{ spec:['lam', 'inv4', 'tau', 'lnl', 'lnt', 'ratio'], atm:['dens', 'gas', 'haze', 'h', 'tau', 'Y', 'BR', 'col'] },
+  csv:{ spec:['lam', 'inv4', 'lnl', 'tau', 'lnt', 'ratio', 'lnr', 'lel', 'laz'], atm:['n', 'dens', 'gas', 'k', 'haze', 'h', 'tau', 'Y', 'BR', 'T', 'col'] },
+  ax:{ spec:['lnl', 'lnt'], atm:['dens', 'tau'] }, nonnum:{ gas:1, col:1 }, zero:false,
+  note:{ spec:'Each row is one spectrometer reading at the wavelength \u03bb and pointing chosen in the settings: the vertical optical depth \u03c4 and the sky brightness compared with sunlight. Values include about 2% random error.', atm:'Each row records the overhead sky for the current atmosphere and Sun elevation. Change one setting between rows.' },
+  empty:{ spec:'no readings yet: press \u201cRecord a reading\u201d or \u201cSweep\u201d', atm:'no rows yet: press \u201cRecord a reading\u201d' }, file:{ spec:'sky-spectrometer', atm:'sky-atmospheres' },
+  ptcol:function(s, r){ return s === 'spec' ? lamRGB(r.lam) : '#56b4e9'; }, legend:{ spec:'point colour = wavelength', atm:'' },
+  onSet:function(s){ el('Sweep').hidden = s !== 'spec'; } });
+function measure(l){ var a = A(), t = taus(a, l), tau = (t[0] + t[1])*(1 + 0.02*gauss()), I = skyAt(l, airmass(P.h), airmass(Math.max(P.lel, 0.5)), cosT(P.lel, P.laz, P.h))*(1 + 0.02*gauss());
+  return { lam:l, inv4:rnd(Math.pow(l/1000, -4), 4), lnl:rnd(Math.log(l), 5), tau:rnd(tau, 4), lnt:tau > 0 ? rnd(Math.log(tau), 4) : null, ratio:rnd(I, 4), lnr:I > 0 ? rnd(Math.log(I), 4) : null, lel:P.lel, laz:P.laz }; }
+function record(){ if (U.ds === 'spec'){ addRow('spec', measure(P.lam)); labRender(); save(); labMsg('Recorded at \u03bb = ' + P.lam + ' nm.'); return; }
+  var a = A(), z = zenith(a, P.h), ref = zenith({ dens:1, gas:'air', haze:P.haze, oz:P.oz }, P.h)[3], t = taus(a, 550);
+  addRow('atm', { n:++NSET, dens:P.dens, gas:P.gas, k:GAS[P.gas].k, haze:P.haze, h:P.h, tau:rnd((t[0] + t[1])*(1 + 0.02*gauss()), 4), Y:ref > 0 ? rnd(z[3]/ref*(1 + 0.02*gauss()), 4) : 0, BR:z[0] > 1e-12 ? rnd(z[2]/z[0]*(1 + 0.02*gauss()), 4) : null, T:rnd(100*Math.exp(-(t[0] + t[1] + t[2])*airmass(P.h)), 4), col:cname(z) });
+  labRender(); save(); labMsg('Recorded the overhead sky: ' + cname(z) + '.'); }
+on('Rec', 'click', record);
+on('Sweep', 'click', function(){ for (var l = 400; l <= 700; l += 25) addRow('spec', measure(l)); labRender(); save(); labMsg('Swept the spectrometer from 400 nm to 700 nm: 13 readings.'); });
+/* ══════════ questions ══════════ */
+var QS = [
+ [0, 'The sky from the ground', [['With Earth air and the Sun at 45\u00b0, point the spectrometer near the Sun, then 90\u00b0 away from it. Where is the sky the deepest blue? Compare the sky-light curve in the graph.', 'Near the Sun, haze and forward scattering add light of all colours. Far from the Sun you see mostly molecular (Rayleigh) scattering.'],
+   ['Use the \u201cNo atmosphere\u201d preset. What colour is the sky? What colour is the Sun? Why do astronauts on the Moon see a black sky in daylight?', 'Sky light is scattered sunlight. No scatterers, no sky light.'],
+   ['Point the spectrometer at the zenith, then at 5\u00b0 above the horizon. Why is the horizon paler (whiter) than the zenith?', 'Light from near the horizon crosses about 30 times more air. Its blue gets scattered again on the way to you, and all colours are scattered in.'],
+   ['Lower the Sun from 90\u00b0 to 2\u00b0 (or press \u201cRun the day\u201d). Describe the colour of the Sun and of the sky near it.', 'Watch the \u201cdirect sunlight at ground\u201d curve: which end of the spectrum is lost first?']]],
+ [1, 'Molecules and 1/\u03bb\u2074', [['Read \u03c4 at 450 nm and 650 nm. Check that their ratio is close to (650/450)\u2074. Why is it not exactly equal?', 'The model uses \u03bb\u207b\u2074\u00b7\u2070\u2075: the molecules are slightly easier to polarise at short wavelengths.'],
+   ['Violet light (400 nm) is scattered even more than blue. Why is the sky not violet?', 'Look at the sunlight curve in tab 1 near 400 nm, and think about how sensitive the eye is to violet.'],
+   ['Change the gas to carbon dioxide, then helium, at the same density. Which atmosphere would have the deepest blue sky, and which an almost black one? Why?', 'Scattering per molecule depends on how easily its electrons are pushed around by the light (its polarisability).'],
+   ['Raise the density from 1 to 5. Scattering keeps growing, yet the overhead sky becomes less blue. Explain.', 'When \u03c4 at blue wavelengths approaches 1, blue light is scattered many times and lost before reaching you; red catches up.']]],
+ [2, 'The view from space', [['In the space view, move the Sun direction from 0\u00b0 to 140\u00b0. Where do you see blue, and where orange-red? What are people on the ground seeing at the orange-red band?', 'The orange-red band is where sunlight grazes the Earth before scattering: it is the sunset/sunrise line.'],
+   ['Set the density to 0, then to 4. How does the glowing edge (limb) change?', 'At the limb you look through a long, grazing path of air.'],
+   ['In the graph, find the density that gives the largest blue \u00f7 red ratio overhead. Why does it not keep rising?', 'Compare with your answer to the last question of step 2.']]],
+ [-1, 'Using the data', [['In data set 1, press \u201cSweep\u201d with Earth air and no haze. Graph ln \u03c4 against ln \u03bb and fit a line. What is the slope? What law does it confirm?', 'If \u03c4 = C\u03bb\u207f then ln \u03c4 = n ln \u03bb + ln C. Rayleigh scattering predicts n \u2248 \u22124.'],
+   ['Graph \u03c4 against 1/\u03bb\u2074. Is it a straight line through the origin? Use the slope to predict \u03c4 at 300 nm (ultraviolet).', 'The slope is \u03c4 per unit of 1/\u03bb\u2074; at 300 nm, 1/\u03bb\u2074 = 123 \u00b5m\u207b\u2074.'],
+   ['Add haze 0.5 and sweep again. How does the slope of ln \u03c4 against ln \u03bb change? What does that tell you about scattering by larger particles?', 'Haze particles are comparable to the wavelength: their scattering depends only weakly on \u03bb (\u03bb\u207b\u00b9\u00b7\u00b3 here).'],
+   ['In data set 2, record the overhead sky for densities 0, 0.5, 1, 2, 3, 4, 5. Graph \u03c4\u2085\u2085\u2080 against density, then the blue \u00f7 red ratio against density. Describe both.', '\u03c4 is proportional to the number of molecules; the colour is not.']]]];
+/* ══════════ start ══════════ */
+function onTab(k){ }
+load(); build(); buildQ(QS); labWire(); selOpts(); applyTheme(); labRender(); setPlay(false); wireCommon(); wireTabs(3); tab(0);
+say('A clear day on Earth, Sun at 45\u00b0. Why is the sky blue and the Sun yellowish-white? Point the spectrometer at different parts of the sky, or change the atmosphere.');
+requestAnimationFrame(loop);
+return { tab:tab, theme:theme, toggleDesc:toggleDesc, describe:describe, preset:preset, _P:P, _D:function(){ return DATA; } };
+
+})();
+</script>
+</main>
+</body>
+</html>

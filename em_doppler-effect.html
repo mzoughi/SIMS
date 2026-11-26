@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-EM: The Doppler Effect for Light</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, Doppler effect, light, relativistic Doppler effect, blueshift, redshift, transverse Doppler effect, radar speed gun, cosine effect, exoplanets, radial velocity, Hubble law, Hubble constant, data collection">
+<meta name="description" content="The Doppler effect for light: a lamp moving at a fraction of c with colour-coded wavefronts (relativistic, including the transverse effect), a police radar speed gun, finding exoplanets from a star’s wobble, and Hubble’s law from galaxy redshifts. With data collection and questions.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>SPEED</code>, <code>H0</code>, <code>LAM</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$speed</code>, <code>$h0</code>, <code>$lam</code>. Presets: <a href="?tab=0">moving lamp</a> &middot; <a href="?tab=0&amp;lam=650">a red lamp</a> &middot; <a href="?tab=1">radar gun</a> &middot; <a href="?tab=2">star wobble</a> &middot; <a href="?tab=3">galaxy redshifts</a> &middot; <a href="?tab=3&amp;h0=62">galaxies with H0 = 62</a>. Companions: <a href="sound-doppler-pitch-loudness.html">the Doppler effect: pitch, loudness and motion</a> &middot; <a href="sound-doppler-applications.html">applications of the Doppler effect for sound</a>.</div><div id="edRoot" class="ed_root" role="region" aria-label="The Doppler effect for light: a moving lamp, a radar speed gun, a star’s wobble and galaxy redshifts">
+<div class="ed_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="ed_a11ybtn" id="edBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="ed_a11ybtn" id="edBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="ed_a11ybtn" id="edBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="ed_a11ybtn" id="edBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="ed_a11ybtn ed_a11yon" id="edBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="ed_header"><p class="ed_h1">The Doppler Effect for Light</p><p class="ed_sub">blueshift and redshift &middot; radar speed guns &middot; finding planets &middot; the expanding universe</p></div>
+<div class="ed_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="ed_tab" id="edT0" aria-selected="true">1. Light from a moving source</button>
+<button type="button" role="tab" class="ed_tab" id="edT1" aria-selected="false">2. Radar speed gun</button>
+<button type="button" role="tab" class="ed_tab" id="edT2" aria-selected="false">3. A star’s wobble</button>
+<button type="button" role="tab" class="ed_tab" id="edT3" aria-selected="false">4. Galaxy redshifts</button>
+</div>
+<div class="ed_diag"><div class="ed_dlabel"><b id="edLab"></b><span id="edHint"></span></div>
+<canvas id="edCv" width="780" height="480" role="img" aria-label="The selected part: a moving lamp with coloured wavefronts and three observers; a radar gun and an oncoming car; a star and its planet with the star’s spectrum; or a map of galaxies with their redshifted spectra. The status line, the readout and the narration describe it." aria-describedby="edStatus"></canvas></div>
+<div class="ed_status" id="edStatus" role="status" aria-live="polite"></div>
+<div class="ed_bbar">
+<button type="button" class="ed_btn ed_kick" id="edPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="ed_btn" id="edRst">Restart</button>
+<label>speed <input type="range" id="edSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="edSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="edLbl" checked> labels</label>
+<button type="button" class="ed_btn" id="edDsc">Describe</button>
+</div>
+<div class="ed_panels"><div class="ed_panel"><div class="ed_ptitle" id="edCtlT">Controls</div><div class="ed_pbody" id="edCtl"></div></div>
+<div class="ed_panel"><div class="ed_ptitle" id="edCtl2T">More</div><div class="ed_pbody" id="edCtl2"></div></div></div>
+<div class="ed_read" id="edRead" aria-label="Readout"></div>
+<div class="ed_lab" id="edLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="ed_ptitle" id="edLabT">Data</div>
+<div class="ed_labbody">
+<div class="ed_brow"><button type="button" class="ed_btn ed_kick" id="edRec" aria-pressed="true">Record this measurement</button><button type="button" class="ed_btn" id="edUndo">Delete the last</button><button type="button" class="ed_btn" id="edClr">Clear all</button></div>
+<p class="ed_note" id="edLabNote"></p>
+<div class="ed_labgrid"><div class="ed_tbl" id="edTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="ed_gr" id="edGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="ed_fit" id="edFit" aria-live="polite"></div>
+<div class="ed_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="ed_btn" id="edSSlope">slope &plusmn; uncertainty</button><button type="button" class="ed_btn" id="edSInt">intercept &plusmn; uncertainty</button><button type="button" class="ed_btn" id="edSAvg">average &plusmn; std. deviation</button><button type="button" class="ed_btn" id="edSData">the data</button></div>
+<div class="ed_msg" id="edLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="ed_eqs" id="edEq"></div>
+<div class="ed_qwrap" id="edQBox" role="region" aria-labelledby="edQh" style="display:none"><div class="ed_qhead"><b id="edQh">Explore: questions to investigate</b></div><p class="ed_note">Predict first, then use the simulation to check. The questions for the part you are in are highlighted. Open a hint only after you have tried.</p><div id="edQ"></div></div>
+<div id="edNar" class="ed_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="ed_descwrap">
+<button type="button" class="ed_descbtn" id="edDescBtn" aria-expanded="false" aria-controls="edDesc">&#9656; SIM DESCRIPTION</button>
+<div class="ed_desc" id="edDesc" role="region" aria-labelledby="edDescBtn" style="display:none">
+<p>The Doppler effect is not only for sound. Light from a source moving toward us arrives with a shorter wavelength (a <b>blueshift</b>), and from a source moving away with a longer one (a <b>redshift</b>). Because the shift is proportional to the speed, it is one of the most powerful ways to measure motion, from cars on the road to stars and galaxies. This simulation starts with the effect itself and then explores three applications.</p>
+<p><b>1. Light from a moving source.</b> A lamp moves at a speed `v = beta c`. Each wavefront spreads at `c` from the point where it was emitted, so the wavefronts crowd together ahead of the lamp and spread apart behind it, just as for sound. Light is different in two ways. It needs no medium, so only the relative velocity of source and observer matters: there is no separate &ldquo;moving source&rdquo; and &ldquo;moving observer&rdquo; formula. And the moving lamp's clock runs slow (time dilation), which adds a factor `gamma = 1//sqrt(1 - beta^2)`:</p>
+<p style="text-align:center">`lambda' = gamma lambda (1 - beta cos theta)`,&nbsp;&nbsp;&nbsp;ahead: `lambda' = lambda sqrt((1 - beta)/(1 + beta))`,&nbsp;&nbsp;&nbsp;behind: `lambda' = lambda sqrt((1 + beta)/(1 - beta))`,</p>
+<p>where `theta` is the angle between the lamp's velocity and the direction of the light. Seen exactly from the side (`theta = 90°`) there is still a redshift, `lambda' = gamma lambda`: the <i>transverse Doppler effect</i>, which has no counterpart for sound. Each wavefront in the simulation is painted, direction by direction, in the colour seen from that direction; beyond the visible range it turns grey. For `beta << 1` all of this reduces to the familiar `Delta lambda // lambda ~~ - v_r // c`, which is all the applications below need. Data: the wavelength seen ahead and behind, plotted against `sqrt((1 - beta)/(1 + beta))`, gives a straight line whose slope is the emitted wavelength.</p>
+<p><b>2. The radar speed gun.</b> Radar uses radio waves, which are light too. A police radar sends microwaves (X band 10.5 GHz, K band 24.15 GHz or Ka band 34.7 GHz) at a car. The car receives them at a raised frequency, as a moving observer, then reflects them as a moving source. The shift is therefore doubled:</p>
+<p style="text-align:center">`f_"back" = f (c + u)/(c - u)`,&nbsp;&nbsp;&nbsp;`Delta f = f_"back" - f ~~ (2 f u)/c`,</p>
+<p>where `u = v cos theta` is the part of the car's velocity along the beam. The fractional change is tiny (about `10^-7`), so the gun does not measure the two frequencies separately. It mixes the sent and received waves and counts their beats, at `Delta f`: a few kHz, which many guns play through a speaker. The gun shows `v = c Delta f // (2 f)`. It cannot know the angle `theta`, so off-axis it always reads low: the <i>cosine effect</i>. Data: plotting `Delta f` against `v` gives a straight line of slope `2f//c`, from which you can find the speed of the waves, `c`.</p>
+<p><b>3. A star's wobble.</b> A planet and its star orbit their common centre of mass. Seen edge-on from Earth, the star comes toward us and moves away in turn, with `v_r = K cos(2 pi t // P)`. For light, the shift of each spectral line is</p>
+<p style="text-align:center">`(Delta lambda)/lambda = v_r/c`,&nbsp;&nbsp;&nbsp;`K = ((2 pi G)/P)^(1//3) m/(M + m)^(2//3)`.</p>
+<p>Measuring `K` and `P` gives the planet's mass `m` (for a circular, edge-on orbit). Jupiter makes the Sun move at 12.5 m/s; the Earth only 9 cm/s. The first planet found around a Sun-like star, 51 Pegasi b (1995), was found this way.</p>
+<p><b>4. Galaxy redshifts and Hubble's law.</b> The lines in the spectra of distant galaxies are all shifted toward the red by the same factor, `lambda_"obs" = lambda (1 + z)`. For `z << 1` this redshift can be read as a Doppler shift, `v = c z`. Their distances come from standard candles such as Type Ia supernovae. Plotting `v` against `d` gives Hubble's law, `v = H_0 d`; the slope is the Hubble constant, and `1//H_0` (the Hubble time) estimates the age of the universe. Strictly, cosmological redshift comes from the stretching of space while the light travels, but for nearby galaxies the Doppler reading is an excellent approximation. In the MOM version the value of `H_0` can be set for each student.</p>
+<p><b>Accessibility.</b> Every picture is described by the status line, the readout, the Describe button and narration; colours always come with labels; high-contrast, light, colour-blind and font-size modes are available; the galaxies can be chosen from a list as well as by tapping. Colours are always backed by the wavelength in nm.</p>
+</div></div>
+</div><!-- #edRoot -->
+<style>
+#edRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#edRoot * { box-sizing:border-box; }
+#edRoot.ed_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#edRoot.ed_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#edRoot .ed_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#edRoot .ed_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#edRoot .ed_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#edRoot .ed_header { text-align:center; }
+#edRoot .ed_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#edRoot .ed_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#edRoot .ed_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#edRoot .ed_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#edRoot .ed_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#edRoot .ed_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#edRoot .ed_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#edRoot .ed_dlabel b { color:var(--c-accent); }
+#edRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#edRoot .ed_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#edRoot .ed_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#edRoot .ed_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#edRoot .ed_btn:hover { border-color:var(--c-accent); }
+#edRoot .ed_btn[aria-pressed="true"], #edRoot .ed_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#edRoot .ed_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#edRoot .ed_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#edRoot .ed_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#edRoot .ed_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#edRoot .ed_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#edRoot .ed_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#edRoot .ed_ctrl { display:flex; flex-direction:column; gap:3px; }
+#edRoot .ed_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#edRoot .ed_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#edRoot .ed_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#edRoot .ed_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#edRoot .ed_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#edRoot .ed_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#edRoot .ed_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#edRoot .ed_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#edRoot .ed_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#edRoot .ed_series div.ed_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#edRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#edRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#edRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#edRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#edRoot .ed_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#edRoot .ed_read > div { min-width:0; }
+#edRoot .ed_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#edRoot .ed_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#edRoot .ed_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#edRoot .ed_eqs b { color:var(--c-val); }
+#edRoot .ed_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#edRoot .ed_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#edRoot .ed_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#edRoot .ed_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#edRoot .ed_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#edRoot .ed_desc p { margin:0 0 9px; }
+#edRoot button:focus-visible, #edRoot input:focus-visible, #edRoot select:focus-visible, #edRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #edRoot .ed_panels { grid-template-columns:minmax(0,1fr); } #edRoot .ed_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #edRoot .ed_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #edRoot input[type=range] { height:8px; } #edRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #edRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #edRoot .ed_a11ybtn { min-height:40px; } #edRoot input[type=checkbox] { width:22px; height:22px; } #edRoot .ed_btn { min-height:42px; } }
+#edRoot.ed_fs1 { zoom:1.12; } #edRoot.ed_fs2 { zoom:1.25; }
+#edRoot .ed_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#edRoot .ed_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#edRoot .ed_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#edRoot .ed_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#edRoot .ed_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#edRoot .ed_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#edRoot .ed_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#edRoot .ed_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#edRoot .ed_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#edRoot .ed_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#edRoot .ed_fit b { color:var(--c-val); }
+#edRoot .ed_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#edRoot .ed_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #edRoot .ed_labgrid { grid-template-columns:minmax(0,1fr); } }
+#edRoot .ed_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#edRoot .ed_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#edRoot .ed_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#edRoot .ed_qgrp.ed_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#edRoot .ed_qgrp.ed_qcur h4 { color:var(--c-accent); }
+#edRoot ol.ed_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#edRoot ol.ed_ql li { font-size:.86rem; line-height:1.45; }
+#edRoot ol.ed_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#edRoot ol.ed_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+</style>
+<script>
+var edSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB:   the part shown first: 0 (light from a moving source), 1 (radar speed gun), 2 (a star's wobble), 3 (galaxy redshifts)
+   SPEED: the car's speed for the radar gun, in m/s (0 to 70)
+   H0:    the Hubble constant used to make the galaxies, in km/s per Mpc (40 to 100); give each student a different value
+   LAM:   the wavelength emitted by the moving lamp, in nm (380 to 750)
+   In MOM, the variables $tab, $speed, $h0 and $lam, when set, replace these defaults.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, SPEED = 30, H0 = 70, LAM = 550;
+var MOM = { tab:'', speed:'', h0:'', lam:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('edRoot'), cv = el('edCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('edNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('ed_flabel') + '"' + (/[\u0370-\u03ff\u2080-\u209f\u0300-\u036f]/.test(a) ? ' style="text-transform:none"' : '') + '>' + a + '</div><div class="' + cls('ed_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('ed_ctrl') + '"><div class="' + cls('ed_ctrlhdr') + '"><label class="' + cls('ed_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('ed_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('ed_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('ed_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('ed_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('ed_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('ed_ctrl') + '"><label class="' + cls('ed_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('ed_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('edLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('edTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('edTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('edFit').innerHTML = t; el('edSSlope').disabled = el('edSInt').disabled = F.m === undefined; el('edSAvg').disabled = S.n < 2; el('edSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('edGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('edRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('edUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('edClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('edSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('edSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('edSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('edSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'edSSlope'], ['intercept', 'edSInt'], ['mean', 'edSAvg'], ['data', 'edSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'edSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); SPEED = setting('speed', SPEED, MOM.speed); H0 = setting('h0', H0, MOM.h0); LAM = setting('lam', LAM, MOM.lam);
+/* ══════════ shared pieces ══════════
+   Reflection from a moving target doubles the shift: the target receives f(c + u)/c and re-sends it as a moving source, so
+   f_back = f (c + u)/(c - u), and the beat between sent and received waves is  df = f_back - f = 2 f u/(c - u) ~ 2 f u / c,
+   u the target's velocity component along the beam, toward the transmitter. For light (stars, galaxies): dl/l = v_r/c for v_r << c. */
+var C = 299792458, H0V = clamp(H0, 40, 100), DESEL = 0;
+var SND = { on:false, ctx:null, osc:null, gain:null };
+function audioOn(){ try { if (!SND.ctx){ var AC = window.AudioContext || window.webkitAudioContext; SND.ctx = new AC(); SND.osc = SND.ctx.createOscillator(); SND.gain = SND.ctx.createGain(); SND.gain.gain.value = 0; SND.osc.type = 'triangle'; SND.osc.connect(SND.gain); SND.gain.connect(SND.ctx.destination); SND.osc.start(); } if (SND.ctx.state === 'suspended') SND.ctx.resume(); } catch(e){} }
+function tone(fr, amp){ if (!SND.ctx) return; var now = SND.ctx.currentTime, a = SND.on && fr && isFinite(fr) && fr > 20 ? clamp(amp, 0, 0.25) : 0; if (a) SND.osc.frequency.setTargetAtTime(clamp(fr, 20, 15000), now, 0.02); SND.gain.gain.setTargetAtTime(a, now, 0.03); }
+function sndCtl(what){ return chk('aSnd', 'sound on (' + what + ')', SND.on); }
+function sndWire(){ on('aSnd', 'change', function(){ SND.on = this.checked; if (SND.on) audioOn(); else tone(0, 0); say(SND.on ? 'Sound on.' : 'Sound off.'); }); }
+function rng(seed){ var s = seed >>> 0; return function(){ s = (s*1664525 + 1013904223) % 4294967296; return s/4294967296; }; }
+function wl2rgb(l, k){ var r = 0, gg = 0, b = 0; if (l < 440){ r = (440 - l)/60; b = 1; } else if (l < 490){ gg = (l - 440)/50; b = 1; } else if (l < 510){ gg = 1; b = (510 - l)/20; } else if (l < 580){ r = (l - 510)/70; gg = 1; } else if (l < 645){ r = 1; gg = (645 - l)/65; } else r = 1;
+  var fa = l < 420 ? 0.3 + 0.7*(l - 380)/40 : (l > 700 ? 0.3 + 0.7*(780 - l)/80 : 1); fa = clamp(fa, 0.15, 1)*(k || 1); return 'rgb(' + Math.round(255*clamp(r*fa, 0, 1)) + ',' + Math.round(255*clamp(gg*fa, 0, 1)) + ',' + Math.round(255*clamp(b*fa, 0, 1)) + ')'; }
+var LINES = [[393.4, ''], [396.8, 'Ca K, H'], [486.1, 'Hβ'], [517.3, 'Mg'], [589.3, 'Na'], [656.3, 'Hα']];
+/* a spectrum bar from l0 to l1 nm, its absorption lines at rest*(1 + z) (shown is the factor applied to each rest wavelength) */
+function spectrum(x, y, w, h, l0, l1, fac, p, names, ticks){ for (var i=0; i<w; i++){ g.fillStyle = wl2rgb(l0 + (l1 - l0)*i/w, 0.9); g.fillRect(x + i, y, 1.5, h); }
+  LINES.forEach(function(L){ var lo = L[0]*fac, X = x + (lo - l0)/(l1 - l0)*w; if (X < x || X > x + w) return; g.fillStyle = '#000'; g.fillRect(X - 1.3, y, 2.6, h); if (names && L[1]) lbl(L[1], X, y - 4, p, 'center', true, 9); });
+  g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h);
+  if (ticks) for (var l = Math.ceil(l0/50)*50; l <= l1; l += 50){ var X2 = x + (l - l0)/(l1 - l0)*w; g.strokeStyle = p.dim; g.beginPath(); g.moveTo(X2, y + h); g.lineTo(X2, y + h + 4); g.stroke(); txt(l + '', X2, y + h + 14, p.dim, 9, 'center'); } }
+function panel(x, y, w, h, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.45)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); }
+function lineGraph(x, y, w, h, title, series, x0, x1, y0, y1, xu, yu, p, mark){ plotBox(x, y, w, h, title, p); g.strokeStyle = p.grid; g.lineWidth = 1;
+  for (var i=0; i<=4; i++){ var v = y0 + (y1 - y0)*i/4, yy = y + h - i*h/4; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); txt(sig(v, 3), x - 3, yy + 3, p.dim, 9, 'right'); }
+  txt(sig(x0, 3), x, y + h + 11, p.dim, 9, 'center'); txt(sig(x1, 3) + ' ' + xu, x + w, y + h + 11, p.dim, 9, 'right'); txt(yu, x + 4, y + 10, p.dim, 9);
+  series.forEach(function(S){ g.strokeStyle = S.col; g.lineWidth = S.w || 2; g.setLineDash(S.dash || []); g.beginPath(); var st = false; S.d.forEach(function(q){ if (q[1] === null || !isFinite(q[1]) || q[0] < x0 || q[0] > x1){ st = false; return; } var xx = x + (q[0] - x0)/(x1 - x0)*w, yy = y + h - (clamp(q[1], y0, y1) - y0)/(y1 - y0)*h; if (st) g.lineTo(xx, yy); else { g.moveTo(xx, yy); st = true; } }); g.stroke(); g.setLineDash([]); });
+  if (mark !== undefined && mark >= x0 && mark <= x1){ g.strokeStyle = p.hi; g.lineWidth = 1; g.beginPath(); g.moveTo(x + (mark - x0)/(x1 - x0)*w, y); g.lineTo(x + (mark - x0)/(x1 - x0)*w, y + h); g.stroke(); } }
+function wave(x1, y1, x2, y2, lam, ph, off, amp, col){ var L = Math.hypot(x2 - x1, y2 - y1); if (L < 4) return; var ux = (x2 - x1)/L, uy = (y2 - y1)/L, nx = -uy, ny = ux; g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath();
+  for (var s = 0; s <= L; s += 2){ var a = amp*Math.sin(TAU*(s/lam - ph)), X = x1 + ux*s + nx*(off + a), Y = y1 + uy*s + ny*(off + a); if (s === 0) g.moveTo(X, Y); else g.lineTo(X, Y); } g.stroke(); }
+
+/* ══════════ tab 1: light from a moving source ══════════
+   A lamp moves to the right at speed beta c. Light needs no medium: it leaves every emission point at c in all directions, so each
+   wavefront is a circle centred where the lamp was when it was sent (drawn in the frame of the observers). The wavelength received in
+   the direction theta from the motion is  l' = l gamma (1 - beta cos theta)  (relativistic Doppler effect):
+   ahead l' = l sqrt((1 - beta)/(1 + beta)), behind l' = l sqrt((1 + beta)/(1 - beta)), sideways (theta = 90 deg) l' = gamma l.
+   Each wavefront is painted, direction by direction, in the colour seen from that direction. On screen light moves at 110 px/s. */
+var LT = { b:0.3, lam:clamp(LAM, 380, 750), t:0, hide:false, meas:0 }, CSC = 160, LX0 = 150, LY = 158;
+var OBL = [[748, LY, 'A, ahead'], [28, LY, 'B, behind'], [390, 44, 'C, to the side']];
+function ltG(){ return 1/Math.sqrt(1 - LT.b*LT.b); }
+function ltSrc(te){ return [LX0 + LT.b*CSC*te, LY]; }
+function ltLam(th0){ return LT.lam*ltG()*(1 - LT.b*Math.cos(th0)); }
+function ltClassic(th0){ return LT.lam*(1 - LT.b*Math.cos(th0)); }
+/* the light now reaching observer k left the lamp at te: c (t - te) = |o - xs(te)| */
+function ltSeen(k){ var o = OBL[k], t = LT.t; function F(te){ var s = ltSrc(te); return CSC*(t - te) - Math.hypot(o[0] - s[0], o[1] - s[1]); } if (F(0) < 0) return null; var a = 0, b = t; for (var i=0; i<40; i++){ var m = (a + b)/2; if (F(m) > 0) a = m; else b = m; }
+  var s = ltSrc(a), th0 = Math.atan2(-(o[1] - s[1]), o[0] - s[0]); return { th:Math.abs(th0), lam:ltLam(Math.abs(th0)), te:a }; }
+function ltStep(dt){ LT.t += dt; if (ltSrc(LT.t)[0] > 640){ setRun(false); say('The lamp has crossed the screen. Press Run to send it again.'); } }
+function lamCol(l, a){ if (l < 380 || l > 750) return 'rgba(170,170,170,' + a + ')'; var c = wl2rgb(l); return c.replace('rgb', 'rgba').replace(')', ',' + a + ')'); }
+function lamName(l){ return l < 380 ? 'ultraviolet' : l < 450 ? 'violet' : l < 495 ? 'blue' : l < 570 ? 'green' : l < 590 ? 'yellow' : l < 620 ? 'orange' : l <= 750 ? 'red' : 'infrared'; }
+function drawLT(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); g.fillStyle = th.lm ? '#1a2238' : '#05070d'; g.fillRect(0, 26, W, 252);
+  txt('A lamp moving at ' + f(LT.b, 2) + 'c: each wavefront painted in the colour seen from each direction', 10, 18, p.txt, 12, 'left', true);
+  var t = LT.t, s = ltSrc(t), step = 0.18; g.save(); g.beginPath(); g.rect(0, 26, W, 252); g.clip();
+  for (var te = 0; te <= t; te += step){ var e = ltSrc(te), R = CSC*(t - te); if (R > 900 || R < 1) continue; var al = clamp(1 - R/800, 0.15, 0.9); g.lineWidth = 2;
+    for (var k = 0; k < 36; k++){ var a0 = k*TAU/36, a1 = a0 + TAU/36 + 0.01, am = a0 + TAU/72; g.strokeStyle = lamCol(ltLam(Math.abs(Math.atan2(Math.sin(am), Math.cos(am)))), al); g.beginPath(); g.arc(e[0], e[1], R, -a1, -a0); g.stroke(); } }
+  /* the lamp */
+  g.restore(); var gr = g.createRadialGradient(s[0], s[1], 1, s[0], s[1], 16); gr.addColorStop(0, '#fff'); gr.addColorStop(0.4, lamCol(LT.hide ? 550 : LT.lam, 1)); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(s[0], s[1], 16, 0, TAU); g.fill();
+  if (LT.b > 0) arrow(s[0], s[1] - 22, s[0] + 20 + LT.b*60, s[1] - 22, '#fff', 2, 7); lbl('lamp', s[0], s[1] + 30, p, 'center', true, 10);
+  OBL.forEach(function(o, k){ var q = ltSeen(k); g.fillStyle = q ? lamCol(q.lam, 1) : '#555'; g.beginPath(); g.arc(o[0], o[1], 9, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); lbl(o[2], o[0] + (k === 0 ? -10 : k === 1 ? 10 : 0), o[1] + (k === 2 ? -14 : 26), p, k === 0 ? 'right' : k === 1 ? 'left' : 'center', true, 10);
+    if (q && k === 2){ var e = ltSrc(q.te); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(e[0], e[1]); g.lineTo(o[0], o[1]); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(e[0], e[1], 4, 0, TAU); g.stroke(); } });
+  /* the three observers' panels */
+  OBL.forEach(function(o, k){ var q = ltSeen(k), y = 292 + k*60; panel(14, y, 396, 54, p); txt(o[2], 22, y + 16, p.txt, 11, 'left', true);
+    if (!q){ txt('the light has not arrived yet', 22, y + 38, p.dim, 10); return; } g.fillStyle = lamCol(q.lam, 1); g.fillRect(150, y + 8, 46, 38); g.strokeStyle = p.grid; g.strokeRect(150, y + 8, 46, 38);
+    txt(f(q.lam, 1) + ' nm (' + lamName(q.lam) + ')', 206, y + 22, p.txt, 12, 'left', true); txt(LT.hide ? 'θ = ' + f(q.th/DEG, 0) + '°' : 'f′ = ' + f(C/(q.lam*1e-9)/1e12, 1) + ' THz · θ = ' + f(q.th/DEG, 0) + '° · ' + (Math.abs(q.lam - LT.lam) < 0.05 ? 'no shift' : (q.lam < LT.lam ? 'blueshift' : 'redshift') + ' z = ' + f(q.lam/LT.lam - 1, 3)), 206, y + 40, p.dim, 10);
+    txt(k === 0 ? 'λ√((1−β)/(1+β))' : k === 1 ? 'λ√((1+β)/(1−β))' : 'γλ(1 − β cosθ)', 22, y + 40, p.dim, 10); });
+  /* the wavelength seen in each direction: relativistic and "as for sound" */
+  var gx = 450, gy = 300, gw = 300, gh = 150, l0 = 0, l1 = Math.max(800, LT.lam*1.15*Math.sqrt((1 + LT.b)/(1 - Math.min(LT.b, 0.95))));
+  l1 = LT.hide ? 2000 : Math.min(l1, 3000); var rel = [], cla = []; for (var d = 0; d <= 180; d += 3){ rel.push([d, ltLam(d*DEG)]); cla.push([d, ltClassic(d*DEG)]); }
+  lineGraph(gx, gy, gw, gh, 'wavelength seen (nm) against direction θ', LT.hide ? [] : [{ d:[[0, LT.lam], [180, LT.lam]], col:p.dim, w:1, dash:[4, 4] }, { d:cla, col:p.dim, w:1.5, dash:[2, 3] }, { d:rel, col:p.hi }], 0, 180, l0, l1, '°', 'nm', p);
+  OBL.forEach(function(o, k){ var q = ltSeen(k); if (!q) return; var X = gx + q.th/DEG/180*gw, Y = gy + gh - q.lam/l1*gh; g.fillStyle = lamCol(q.lam, 1); g.beginPath(); g.arc(X, clamp(Y, gy, gy + gh), 5, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke(); txt('ABC'[k], X + 7, clamp(Y, gy + 10, gy + gh) - 4, p.txt, 10, 'left', true); });
+  txt('solid: relativity · dotted: “as for sound” λ(1 − β cosθ) · dashed: emitted', gx, gy + gh + 22, p.dim, 9); }
+function ltInfo(){ var G = ltG(), q = [0, 1, 2].map(ltSeen);
+  var cells = [['speed of the lamp', 'β = ' + f(LT.b, 2) + ', v = ' + f(LT.b, 2) + 'c = ' + Math.round(LT.b*C/1000).toLocaleString() + ' km/s'], ['Lorentz factor', 'γ = ' + f(G, 4)], ['emitted wavelength', LT.hide ? 'hidden' : f(LT.lam, 0) + ' nm (' + lamName(LT.lam) + ')']].concat(q.map(function(Q, k){ return [OBL[k][2], Q ? f(Q.lam, 1) + ' nm, θ = ' + f(Q.th/DEG, 0) + '°' : 'not reached yet']; })).concat([['ahead, if light behaved like sound', LT.hide ? '—' : f(LT.lam*(1 - LT.b), 1) + ' nm (source moving) or ' + f(LT.lam/(1 + LT.b), 1) + ' nm (observer moving)']]);
+  var st = LT.b === 0 ? 'The lamp is at rest: every observer sees the colour it emits.' : 'Ahead of the lamp the waves are squeezed: shorter wavelength, a blueshift. Behind it they are stretched: a redshift. Seen exactly from the side, the light is still redshifted by γ = ' + f(G, 3) + ': the lamp’s clock runs slow (time dilation), which has no counterpart for sound.' + (LT.b > 0.4 ? ' At this speed the colours ahead and behind may leave the visible range (grey).' : '');
+  var eq = 'For light only the relative velocity matters (there is no medium): <b>λ′ = γ λ (1 − β cosθ)</b>, β = v/c. Straight ahead: <b>λ′ = λ√((1 − β)/(1 + β))</b>. For β ≪ 1 this becomes the familiar <b>Δλ/λ ≈ −β cosθ = −v<sub>r</sub>/c</b>, the same as for sound. Data: λ′ against √((1 − β)/(1 + β)) has slope λ.';
+  return [cells, st, eq]; }
+var LABL = { title:'Data: the wavelength seen against the speed', note:'Choose a speed, run until the light reaches the observer, and record. Observer A sees the lamp approaching (β counted positive), observer B sees it moving away (β counted negative). Each record stores β and the wavelength measured by a spectrometer (±0.3 nm). Plotted against √((1 − β)/(1 + β)), the points fall on a straight line through the origin whose slope is the emitted wavelength λ. Tick “hide the emitted colour” to make it a real measurement. The average is λ′ divided by √((1 − β)/(1 + β)) for each record.',
+  xh:'β toward', yh:'λ′ (nm)', fx:function(v){ return f(v, 3); }, fy:function(v){ return f(v, 1); }, Xh:'√((1−β)/(1+β))', Yh:'λ′ (nm)', X:function(r){ return Math.sqrt((1 - r.x)/(1 + r.x)); }, Y:function(r){ return r.y; }, Xn:'√((1−β)/(1+β))', Xu:'', Yn:'λ′', Yu:'nm', su:'nm', iu:'nm', an:'λ = λ′/√((1−β)/(1+β))', au:'nm', avg:function(r){ return r.y/Math.sqrt((1 - r.x)/(1 + r.x)); } };
+var ML = { label:'LIGHT FROM A MOVING SOURCE', runLabel:'Run', init:function(){}, reset:function(){ LT.t = 0; }, step:ltStep, draw:drawLT, info:ltInfo, lab:LABL, labKey:'light', autoRun:true,
+  beforeRun:function(){ if (ltSrc(LT.t)[0] > 639) LT.t = 0; },
+  hint:function(){ return 'on screen, light is slowed to 160 px/s · the lamp switches on at t = 0'; },
+  enter:function(){ return 'A lamp moving at a large fraction of the speed of light. Ahead it looks bluer, behind redder, and even from the side it is slightly redder.'; },
+  describe:function(){ return 'A dark screen with a lamp moving to the right at ' + f(LT.b, 2) + ' times the speed of light. Circular wavefronts spread from where the lamp was when each was sent; they bunch up ahead of the lamp and spread out behind it. Each circle is coloured, direction by direction, with the colour seen from that direction: bluer ahead, redder behind. Three observers, A ahead, B behind and C to the side, show the colour they see. Below, their readings and a graph of the wavelength seen against direction.'; },
+  record:function(){ var k = LT.meas, q = ltSeen(k); if (!q) return 'Run until the light reaches observer ' + 'AB'[k] + '.'; var bt = (k === 0 ? 1 : -1)*LT.b; return { x:+bt.toFixed(4), y:+(ltLam(k === 0 ? 0 : Math.PI) + 0.3*gauss()).toFixed(1) }; },
+  build:function(){ return ['The lamp', row('lB', 'speed β = v/c', 0, 0.9, 0.01, LT.b, f(LT.b, 2) + 'c') + row('lL', 'emitted wavelength', 380, 750, 5, LT.lam, LT.lam + ' nm') + chk('lH', 'hide the emitted colour (find it from the data)', LT.hide),
+    'Measuring', sel('lM', 'record the wavelength seen by', [[0, 'A, ahead (approaching)'], [1, 'B, behind (receding)']], LT.meas) + note('Changing the speed or the colour restarts the run.')]; },
+  wire:function(){ slide('lB', LT, 'b', function(v){ return f(v, 2) + 'c'; }, function(){ LT.t = 0; setRun(true); }); slide('lL', LT, 'lam', function(v){ return v + ' nm'; }, function(){ LT.t = 0; setRun(true); });
+    on('lH', 'change', function(){ LT.hide = this.checked; el('lL').parentNode.style.display = LT.hide ? 'none' : ''; info(); }); if (LT.hide) el('lL').parentNode.style.display = 'none'; on('lM', 'change', function(){ LT.meas = +this.value; }); } };
+
+/* ══════════ tab 1: the radar speed gun ══════════
+   A police radar gun sends microwaves (X, K or Ka band) at a car coming along the road. The car reflects them with a double shift.
+   The gun mixes the sent and returned waves: the mixer output oscillates at df, which is audible (a few kHz), and the gun shows
+   v = c df/(2 f). It cannot know the angle, so it shows the component along the beam: v cos(theta) (the cosine effect). */
+var BANDS = [['X band, 10.525 GHz', 10.525e9], ['K band, 24.150 GHz', 24.150e9], ['Ka band, 34.700 GHz', 34.7e9]];
+var RD = { v:clamp(SPEED, 0, 70), d:4, band:1, dir:1, x:320, t:0, H:[] };
+function rdF(){ return BANDS[RD.band][1]; }
+function rdGeo(){ var th0 = Math.atan2(RD.d, Math.max(RD.x, 0.01)), u = RD.dir*RD.v*Math.cos(th0), fr = rdF(), df = 2*fr*u/(C - u); return { th:th0, u:u, df:df, shown:C*Math.abs(df)/(2*fr) }; }
+function rdReset(){ RD.x = RD.dir > 0 ? 320 : 6; RD.t = 0; RD.H = []; }
+function rdStep(dt){ RD.t += dt; RD.x -= RD.dir*RD.v*dt; var G = rdGeo(); RD.H.push([RD.t, G.shown*3.6]);
+  if (RD.x < 6 || RD.x > 330 || RD.v === 0 && RD.t > 12){ RD.x = clamp(RD.x, 6, 330); setRun(false); say('The car has ' + (RD.dir > 0 ? 'reached' : 'left') + ' the police car. Watch how the reading fell when the car was close and off to the side: the cosine effect.'); } }
+var RLY = 104, RLS = 6;
+function RPX(x){ return 92 + x*2.05; }
+function drawRD(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var G = rdGeo(), gx = RPX(0), gy = RLY + RD.d*RLS, cx = RPX(RD.x), cy = RLY;
+  g.fillStyle = th.lm ? '#cfe3c4' : (th.hc ? '#000' : '#18261a'); g.fillRect(0, 26, W, 252); g.fillStyle = th.lm ? '#9aa1a8' : (th.hc ? '#333' : '#3a3f46'); g.fillRect(0, RLY - 24, W, 48); g.strokeStyle = th.lm ? '#fff' : '#c9c9a0'; g.setLineDash([12, 12]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, RLY + 24 - 24); g.lineTo(W, RLY); g.stroke(); g.setLineDash([]);
+  txt('Top view: a radar gun aimed at an oncoming car (sideways distances stretched 3×)', 10, 18, p.txt, 12, 'left', true);
+  /* police car with the gun */
+  g.fillStyle = '#1b2a4a'; g.fillRect(gx - 34, gy - 7, 30, 14); g.fillStyle = '#f4f4f4'; g.fillRect(gx - 26, gy - 7, 12, 14); g.strokeStyle = '#000'; g.strokeRect(gx - 34, gy - 7, 30, 14); g.fillStyle = '#ff3030'; g.fillRect(gx - 22, gy - 7, 3, 3); g.fillStyle = '#3a6bff'; g.fillRect(gx - 22, gy + 4, 3, 3);
+  g.fillStyle = '#ddd'; g.fillRect(gx - 4, gy - 3, 10, 6); lbl('radar gun', gx - 18, gy + 22, p, 'center', true, 10);
+  /* the car */
+  g.fillStyle = '#d9534f'; g.fillRect(cx - 4, cy - 8, 28, 16); g.fillStyle = '#9fc5e8'; g.fillRect(cx, cy - 6, 6, 12); g.strokeStyle = '#000'; g.lineWidth = 1; g.strokeRect(cx - 4, cy - 8, 28, 16); if (RD.v) arrow(cx + 10, cy - 14, cx + 10 - RD.dir*clamp(RD.v*1.4, 10, 70), cy - 14, p.txt, 2, 7);
+  lbl(f(RD.v*3.6, 0) + ' km/h', cx + 10, cy - 22, p, 'center', true, 10);
+  /* the waves: outgoing (sent) and returning (reflected), the shift exaggerated */
+  var T = perf()/1000, E = 2.5e6, lo = 22, lr = lo/(1 + clamp(E*2*G.u/C, -0.5, 0.9)); wave(gx + 6, gy, cx - 4, cy, lo, T*2.2, -4, 3, p.field); wave(cx - 4, cy, gx + 6, gy, lr, T*2.2*lo/lr, -4, 3, p.hi);
+  lbl('sent: f', (gx + cx)/2, (gy + cy)/2 + 22, p, 'center', true, 10); lbl('reflected: f + Δf (shift exaggerated 2.5 million times)', (gx + cx)/2, (gy + cy)/2 - 14, p, 'center', true, 10);
+  /* the angle */
+  if (RD.d > 0.2){ g.strokeStyle = p.dim; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(gx + 6, gy); g.lineTo(gx + 120, gy); g.stroke(); g.setLineDash([]); lbl('θ = ' + f(G.th/DEG, 1) + '°', gx + 70, gy + 16, p, 'left', true, 10); }
+  /* the gun's display */
+  var dx = W - 214, dy = 168; panel(dx, dy, 204, 100, p); g.fillStyle = '#081208'; g.fillRect(dx + 10, dy + 22, 184, 46); txt('TARGET SPEED', dx + 10, dy + 15, p.dim, 10, 'left', true);
+  txt(f(G.shown*3.6, 0) + ' km/h', dx + 184, dy + 58, '#46ff6a', 30, 'right', true); txt(RD.dir > 0 ? 'approaching' : 'moving away', dx + 10, dy + 84, p.dim, 10); txt(f(G.shown*2.23694, 0) + ' mph', dx + 194, dy + 84, p.dim, 10, 'right');
+  /* graphs: the mixer output (the Doppler signal) over 2 ms, and the reading against time */
+  plotBox(50, 300, 320, 150, 'mixer output in the gun: the Doppler signal, over 2 ms', p); g.strokeStyle = p.grid; g.beginPath(); g.moveTo(50, 375); g.lineTo(370, 375); g.stroke(); g.strokeStyle = p.hi; g.lineWidth = 1.6; g.beginPath();
+  for (var i=0; i<=320; i++){ var tt = i/320*0.002, yv = Math.cos(TAU*G.df*tt); if (i === 0) g.moveTo(50 + i, 375 - 60*yv); else g.lineTo(50 + i, 375 - 60*yv); } g.stroke(); txt('0', 50, 461, p.dim, 9, 'center'); txt('2 ms', 370, 461, p.dim, 9, 'center');
+  txt('Δf = ' + f(Math.abs(G.df), 0) + ' Hz: ' + f(Math.abs(G.df)*0.002, 1) + ' cycles in 2 ms', 56, 314, p.txt, 10, 'left', true);
+  var tm = RD.v > 0 ? 325/RD.v : 12; lineGraph(430, 300, 320, 150, 'speed shown by the gun (km/h) against time', [{ d:[[0, RD.v*3.6], [tm, RD.v*3.6]], col:p.dim, w:1, dash:[4, 4] }, { d:RD.H, col:'#46ff6a' }], 0, tm, 0, Math.max(40, Math.ceil(RD.v*3.6/20)*20 + 20), 's', 'km/h', p, RD.t);
+  txt('dashed: true speed', 436, 446, p.dim, 9); tone(U.run ? Math.abs(G.df) : 0, 0.12); }
+function rdInfo(){ var G = rdGeo(), fr = rdF();
+  var cells = [['radar frequency f', BANDS[RD.band][0]], ['wavelength', f(C/fr*100, 2) + ' cm'], ['true speed v', f(RD.v, 1) + ' m/s (' + f(RD.v*3.6, 0) + ' km/h)'], ['angle θ to the beam', f(G.th/DEG, 1) + '°'], ['along the beam, v cosθ', f(Math.abs(G.u), 2) + ' m/s'], ['Doppler shift Δf', f(G.df, 0) + ' Hz'], ['speed shown', f(G.shown*3.6, 1) + ' km/h'], ['cosine error', f((1 - Math.cos(G.th))*100, 2) + ' % low']];
+  var st = 'The gun counts the beats between the waves it sends and the waves the car reflects: ' + f(Math.abs(G.df), 0) + ' Hz, a sound you could hear. It shows c·Δf/(2f), which is the speed along the beam. ' + (G.th > 0.05 ? 'The car is now well off the beam axis, so the reading is ' + f((1 - Math.cos(G.th))*100, 1) + ' % lower than the true speed (the cosine effect).' : 'Seen almost head-on, the reading is the true speed.');
+  var eq = 'Reflection doubles the shift: <b>f<sub>back</sub> = f (c + u)/(c − u)</b>, so <b>Δf ≈ 2 f u / c</b> with <b>u = v cosθ</b>. The gun shows <b>v<sub>shown</sub> = c Δf/(2f)</b> ≤ v. Data: Δf against v has slope 2f/c, so <b>c = 2f/slope</b>.';
+  return [cells, st, eq]; }
+var LABR = { title:'Data: the Doppler shift against the car’s speed', note:'Aim straight along the road (sideways offset 0) or record while the car is still far away, so that cosθ ≈ 1. Keep the same radar band for all the points. Each record stores the true speed v and the Doppler frequency Δf counted by the gun (±3 Hz). The slope is 2f/c: work out the speed of the waves, c = 2f/slope. The average uses the speed shown by the gun.',
+  xh:'v (m/s)', yh:'Δf (Hz)', fx:function(v){ return f(v, 1); }, fy:function(v){ return f(v, 0); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'v', Xu:'m/s', Yn:'Δf', Yu:'Hz', su:'Hz per m/s', iu:'Hz', an:'speed shown', au:'m/s', avg:function(r){ return C*r.y/(2*r.f); } };
+var MR = { label:'RADAR SPEED GUN', runLabel:'Drive', init:rdReset, reset:rdReset, step:rdStep, draw:drawRD, info:rdInfo, lab:LABR, labKey:'radar',
+  beforeRun:function(){ if (RD.x <= 6.5 && RD.dir > 0 || RD.x >= 329 && RD.dir < 0) rdReset(); },
+  hint:function(){ return 'top view · the waves are drawn far longer than real (1.2 cm) and slowed down'; },
+  enter:function(){ return 'A radar gun measures the speed of a car from the Doppler shift of the reflected microwaves. Press Drive.'; },
+  describe:function(){ return 'Top view of a road. A police car with a radar gun is parked on the left, ' + RD.d + ' m to the side of the lane, and a car drives toward it from the right. Wavy lines show the microwaves sent to the car and reflected back, the reflected ones with a shorter wavelength. A display shows the speed. Below, the gun’s Doppler signal over 2 milliseconds and the speed shown against time.'; },
+  record:function(){ var G = rdGeo(); if (RD.v === 0) return 'Give the car a speed first.'; return { x:RD.v, y:Math.round(Math.abs(G.df) + 3*gauss()), f:rdF() }; },
+  build:function(){ return ['The car and the gun', row('rV', 'car speed', 0, 70, 1, RD.v, RD.v + ' m/s (' + f(RD.v*3.6, 0) + ' km/h)') + sel('rB', 'radar band', BANDS.map(function(b, k){ return [k, b[0]]; }), RD.band) + row('rD', 'sideways offset of the gun from the lane', 0, 15, 0.5, RD.d, RD.d + ' m') + chk('rR', 'the car drives away (receding)', RD.dir < 0),
+    'Listening', sndCtl('the Doppler signal: real radar guns let the officer hear it') + note('Many guns play the Doppler frequency Δf through a speaker: the faster the car, the higher the tone.')]; },
+  wire:function(){ slide('rV', RD, 'v', function(v){ return v + ' m/s (' + f(v*3.6, 0) + ' km/h)'; }, function(){ RD.H = []; RD.t = 0; }); on('rB', 'change', function(){ RD.band = +this.value; }); slide('rD', RD, 'd', function(v){ return v + ' m'; });
+    on('rR', 'change', function(){ RD.dir = this.checked ? -1 : 1; rdReset(); }); sndWire(); } };
+
+/* ══════════ tab 3: a star's wobble ══════════
+   A planet and its star orbit their common centre of mass. Seen edge-on, the star moves toward and away from us with
+   v_r = K cos(2 pi t/P), K = (2 pi G/P)^(1/3) m/(M + m)^(2/3). Its spectral lines shift by dl = l v_r/c: tiny, measured with
+   very stable spectrographs. M = 1 solar mass. */
+var GG = 6.674e-11, MSUN = 1.989e30, MJ = 1.898e27, DAY = 86400, AU = 1.496e11;
+var SYS = [['Earth around the Sun', 0.003146, 365.25], ['Jupiter around the Sun', 1, 4332.6], ['51 Pegasi b (the first “hot Jupiter”)', 0.46, 4.23], ['a brown dwarf companion', 40, 100], ['a red dwarf star companion', 314, 30]];
+var SW = { sys:2, m:0.46, P:4.23, t:0, H:[] };
+function swK(){ var m = SW.m*MJ; return Math.pow(TAU*GG/(SW.P*DAY), 1/3)*m/Math.pow(MSUN + m, 2/3); }
+function swA(){ return Math.pow(GG*(MSUN + SW.m*MJ)*Math.pow(SW.P*DAY, 2)/(TAU*TAU), 1/3); }
+function swVr(t){ return swK()*Math.cos(TAU*t/SW.P); }
+function swReset(){ SW.t = 0; SW.H = []; }
+function swStep(dt){ SW.t += dt*SW.P/8; SW.H.push([SW.t, swVr(SW.t)]); if (SW.t > 2*SW.P){ SW.t -= 2*SW.P; SW.H = []; } }
+function drawSW(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); g.fillStyle = th.lm ? '#1a2238' : '#04060c'; g.fillRect(0, 26, W, 252); var r = rng(3); for (var i=0; i<90; i++){ g.fillStyle = 'rgba(255,255,255,' + (0.2 + 0.6*r()) + ')'; g.fillRect(r()*W, 26 + r()*252, 1.3, 1.3); }
+  txt('A star and its companion, seen edge-on from Earth (the orbit drawn from above)', 10, 18, p.txt, 12, 'left', true);
+  var K = swK(), vr = swVr(SW.t), ph = TAU*SW.t/SW.P, cx = 190, cy = 140, Rp = 95, q = SW.m*MJ/(MSUN + SW.m*MJ), Rs = Math.max(5, Math.min(60, Rp*q*(q < 0.01 ? 800 : 1)));
+  g.strokeStyle = 'rgba(200,200,255,0.25)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, Rp, 0, TAU); g.stroke(); g.beginPath(); g.arc(cx, cy, Rs, 0, TAU); g.stroke();
+  var sx = cx - Rs*Math.cos(ph), sy = cy - Rs*Math.sin(ph), plx = cx + Rp*Math.cos(ph), ply = cy + Rp*Math.sin(ph);
+  var sgr = g.createRadialGradient(sx, sy, 2, sx, sy, 22); sgr.addColorStop(0, '#fff8d0'); sgr.addColorStop(0.5, '#ffd060'); sgr.addColorStop(1, 'rgba(255,180,40,0)'); g.fillStyle = sgr; g.beginPath(); g.arc(sx, sy, 22, 0, TAU); g.fill();
+  g.fillStyle = SW.m > 100 ? '#ff7050' : (SW.m > 13 ? '#a05a3a' : '#c8a070'); g.beginPath(); g.arc(plx, ply, SW.m > 100 ? 9 : 5, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, 1.8, 0, TAU); g.fill(); lbl('centre of mass', cx, cy + 16, p, 'center', false, 9);
+  var vx = Math.sin(ph), vy = -Math.cos(ph); arrow(sx, sy, sx + vx*40, sy + vy*40, '#fff', 2, 7); arrow(sx + 26, sy, sx + 26, sy + vy*40, vr > 0 ? '#ff6050' : '#50a0ff', 3, 8);
+  lbl(vr > 0 ? 'moving away: redshift' : 'coming toward us: blueshift', sx + 32, sy + vy*20, p, 'left', true, 10); arrow(cx, 248, cx, 272, p.dim, 1.5, 6); txt('to Earth', cx + 8, 268, p.dim, 10);
+  lbl('the star’s orbit is drawn enlarged: its real radius is ' + sig(q*swA()/1000, 2) + ' km', cx, 44, p, 'center', true, 9);
+  /* the spectrum and the zoom on H alpha */
+  var dl = 656.28*vr/C, dmax = 656.28*K/C, ex = Math.pow(10, Math.round(Math.log10(4/Math.max(dmax, 1e-12))));
+  txt('the star’s spectrum (line shifts exaggerated ' + ex.toLocaleString() + ' times)', 400, 38, p.txt, 10, 'left', true); spectrum(400, 62, 360, 24, 380, 720, 1 + clamp(ex*vr/C, -0.05, 0.05), p, true, true);
+  var zx = 400, zy = 130, zw = 360, zh = 70, wd = Math.max(1.8*dmax, 1e-12); txt('zoom on the Hα line (656.28 nm): ±' + sig(wd*1000, 2) + ' pm', zx, zy - 8, p.txt, 10, 'left', true);
+  g.fillStyle = wl2rgb(656, 0.95); g.fillRect(zx, zy, zw, zh); var lx = zx + zw/2 + dl/wd*zw/2; for (var k = -14; k <= 14; k++){ g.fillStyle = 'rgba(0,0,0,' + (0.9*Math.exp(-k*k/40)) + ')'; g.fillRect(lx + k, zy, 1.2, zh); }
+  g.strokeStyle = '#fff'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(zx + zw/2, zy - 2); g.lineTo(zx + zw/2, zy + zh + 2); g.stroke(); g.setLineDash([]); txt('lab (at rest)', zx + zw/2, zy + zh + 12, p.dim, 9, 'center'); txt('−' + sig(wd*1000, 2) + ' pm', zx, zy + zh + 12, p.dim, 9); txt('+' + sig(wd*1000, 2) + ' pm', zx + zw, zy + zh + 12, p.dim, 9, 'right');
+  txt('Δλ = ' + sig(dl*1000, 3) + ' pm  →  v_r = c Δλ/λ = ' + sig(vr, 3) + ' m/s', zx, zy + zh + 34, p.txt, 11, 'left', true);
+  lineGraph(50, 300, 700, 150, 'the star’s radial velocity (m/s, positive = away from us) against time', [{ d:[[0, 0], [2*SW.P, 0]], col:p.dim, w:1, dash:[3, 3] }, { d:SW.H, col:vr > 0 ? '#ff6050' : '#50a0ff' }], 0, 2*SW.P, -1.3*K, 1.3*K, 'days', 'm/s', p, SW.t); }
+function swInfo(){ var K = swK(), a = swA(), vr = swVr(SW.t), q = SW.m*MJ/(MSUN + SW.m*MJ);
+  var cells = [['companion mass', sig(SW.m, 3) + ' Jupiter masses (' + sig(SW.m*317.8, 3) + ' Earths)'], ['orbital period P', sig(SW.P, 3) + ' days'], ['orbit size', sig(a/AU, 3) + ' AU'], ['star’s speed K', sig(K, 3) + ' m/s'], ['companion’s speed', sig(K/q*(1 - q), 3) + ' m/s'], ['largest Hα shift', sig(656.28*K/C*1000, 3) + ' pm'], ['radial velocity now', sig(vr, 3) + ' m/s'], ['star', '1 solar mass']];
+  var st = 'The companion pulls the star round a small orbit. Seen from Earth, the star comes toward us and moves away again every ' + sig(SW.P, 3) + ' days, so its lines are blueshifted and redshifted in turn. ' + (K < 1 ? 'A speed of ' + sig(K, 2) + ' m/s is slower than walking: far below what spectrographs can measure today (about 0.3 m/s at best).' : 'Measuring K and P gives the companion’s mass.');
+  var eq = 'For light, <b>Δλ/λ = v<sub>r</sub>/c</b>. Star’s speed (circular orbit, seen edge-on): <b>K = (2πG/P)<sup>1/3</sup> m/(M + m)<sup>2/3</sup></b>, so measuring K and P gives the companion’s mass m.';
+  return [cells, st, eq]; }
+var MS = { label:'A STAR’S WOBBLE', runLabel:'Run', init:swReset, reset:swReset, step:swStep, draw:drawSW, info:swInfo, autoRun:true,
+  hint:function(){ return 'one orbit takes 8 s on screen'; },
+  enter:function(){ return 'Finding planets with the Doppler effect: a planet makes its star wobble, and the star’s spectral lines shift back and forth.'; },
+  describe:function(){ return 'Left: the orbits of a star and its companion around their centre of mass, seen from above, with Earth toward the bottom. Arrows show the star’s velocity and its part toward or away from Earth. Right: the star’s spectrum and a zoom on the hydrogen alpha line, moving left and right of the lab position. Below, the star’s radial velocity against time: a sine curve.'; },
+  build:function(){ return ['The system', sel('sS', 'example', SYS.map(function(s, k){ return [k, s[0]]; }).concat([[9, 'your own']]), SW.sys) + row('sM', 'companion mass (log scale)', -2.6, 2.6, 0.01, Math.log10(SW.m), sig(SW.m, 3) + ' M_J') + row('sP', 'orbital period (log scale)', 0, 3.7, 0.01, Math.log10(SW.P), sig(SW.P, 3) + ' days'), 'Notes', note('M<sub>J</sub> = mass of Jupiter = 318 Earth masses. A red dwarf companion of 314 M<sub>J</sub> is 0.3 solar masses. The orbit is assumed circular and seen edge-on.')]; },
+  wire:function(){ on('sS', 'change', function(){ SW.sys = +this.value; if (SW.sys < 9){ var s = SYS[SW.sys]; SW.m = s[1]; SW.P = s[2]; el('sM').value = Math.log10(SW.m); el('sMv').textContent = sig(SW.m, 3) + ' M_J'; el('sP').value = Math.log10(SW.P); el('sPv').textContent = sig(SW.P, 3) + ' days'; } swReset(); });
+    on('sM', 'input', function(){ SW.m = Math.pow(10, +this.value); el('sMv').textContent = sig(SW.m, 3) + ' M_J'; SW.sys = 9; el('sS').value = 9; SW.H = []; });
+    on('sP', 'input', function(){ SW.P = Math.pow(10, +this.value); el('sPv').textContent = sig(SW.P, 3) + ' days'; SW.sys = 9; el('sS').value = 9; swReset(); }); } };
+
+/* ══════════ tab 4: the expanding universe ══════════
+   Galaxies recede with v = H0 d (plus a small random motion of their own). For z << 1 the redshift z = dl/l gives v = c z.
+   Distances come from standard candles (Type Ia supernovae) with about 7 % uncertainty. H0 is set by the teacher ($h0). */
+var HB = { sel:0, a:1, arrows:true, G:[] };
+function hbInit(){ var r = rng(1000 + Math.round(H0V*10)); function gs(){ var u = 1 - r(), v = r(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); } HB.G = [];
+  var NM = 'ABCDEFGHJKLMNPQR';
+  for (var i=0; i<16; i++){ var d = 18 + 420*Math.pow((i + r())/16, 1.2), ang = r()*TAU, pv = 280*gs(); HB.G.push({ name:'galaxy ' + NM[i], d:d, ang:ang, pv:pv, dm:d*(1 + 0.07*gs()), v:H0V*d + pv, tilt:r()*Math.PI, sz:3 + 5*r(), rec:false }); }
+  HB.G.sort(function(a, b){ return a.d - b.d; }); HB.G.forEach(function(G, k){ G.name = 'galaxy ' + NM[k]; }); }
+hbInit();
+function hbPos(G){ return [390 + Math.cos(G.ang)*G.d*0.8*HB.a, 152 + Math.sin(G.ang)*G.d*0.27*HB.a]; }
+function hbStep(dt){ HB.a += dt*0.08; if (HB.a >= 1){ HB.a = 1; setRun(false); say('Today. Every galaxy moves away from us, and the farther it is, the faster: v = H₀ d.'); } }
+function drawHB(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); g.fillStyle = th.lm ? '#1a2238' : '#04060c'; g.fillRect(0, 26, W, 252); var r = rng(11); for (var i=0; i<140; i++){ g.fillStyle = 'rgba(255,255,255,' + (0.15 + 0.5*r()) + ')'; g.fillRect(r()*W, 26 + r()*252, 1, 1); }
+  txt('Galaxies around the Milky Way (distances squeezed vertically)' + (HB.a < 1 ? ': the past, ' + f((1 - HB.a)*100, 0) + ' % smaller' : ''), 10, 18, p.txt, 12, 'left', true);
+  var me = [390, 152]; g.fillStyle = '#9fd8ff'; g.beginPath(); g.ellipse(me[0], me[1], 9, 3.5, 0.3, 0, TAU); g.fill(); lbl('us (Milky Way)', me[0], me[1] + 18, p, 'center', true, 10);
+  var S = HB.G[HB.sel], ps = hbPos(S); g.strokeStyle = p.hi; g.setLineDash([4, 4]); g.lineWidth = 1; g.beginPath(); g.moveTo(me[0], me[1]); g.lineTo(ps[0], ps[1]); g.stroke(); g.setLineDash([]);
+  HB.G.forEach(function(G, k){ var q = hbPos(G), sel = k === HB.sel, gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], G.sz*2); gr.addColorStop(0, 'rgba(255,240,220,0.95)'); gr.addColorStop(1, 'rgba(200,180,255,0)'); g.fillStyle = gr; g.save(); g.translate(q[0], q[1]); g.rotate(G.tilt); g.scale(1, 0.45); g.beginPath(); g.arc(0, 0, G.sz*2, 0, TAU); g.fill(); g.restore();
+    if (HB.arrows){ var dx = q[0] - me[0], dy = q[1] - me[1], L = Math.hypot(dx, dy) || 1, al = G.v/1000*1.6; arrow(q[0], q[1], q[0] + dx/L*al, q[1] + dy/L*al, 'rgba(255,120,90,0.85)', 1.5, 5); }
+    if (sel){ g.strokeStyle = p.hi; g.lineWidth = 2; g.beginPath(); g.arc(q[0], q[1], G.sz*2 + 5, 0, TAU); g.stroke(); } if (sel || U.lbl) lbl(G.name.replace('galaxy ', '') + (G.rec ? ' ✓' : ''), q[0], q[1] - G.sz - 8, p, 'center', true, sel ? 11 : 9); });
+  if (HB.arrows) txt('arrows: speed away from us (to scale with each other)', W - 10, 270, '#ff8a70', 9, 'right');
+  /* spectra */
+  var z = S.v/(C/1000); txt('lab', 50, 316, p.dim, 10, 'left', true); txt('(at rest)', 50, 328, p.dim, 9); spectrum(130, 306, 400, 22, 370, 760, 1, p, true, false); txt(S.name.replace('galaxy ', 'galaxy '), 50, 364, p.hi, 10, 'left', true); txt('(shifted)', 50, 376, p.dim, 9); spectrum(130, 354, 400, 22, 370, 760, 1 + z, p, false, true);
+  LINES.forEach(function(L){ var x1 = 130 + (L[0] - 370)/390*400, x2 = 130 + (L[0]*(1 + z) - 370)/390*400; if (x2 > 530) return; g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x1, 328); g.lineTo(x2, 354); g.stroke(); });
+  txt('wavelength (nm)', 330, 404, p.dim, 9, 'center'); txt('The shift Δλ grows with λ: every line is stretched by the same factor 1 + z.', 50, 424, p.dim, 10);
+  var rx = 548; panel(rx, 290, 222, 172, p); var la = 656.3*(1 + z); txt(S.name, rx + 10, 308, p.hi, 12, 'left', true); txt('Hα observed at ' + f(la, 1) + ' nm', rx + 10, 328, p.txt, 11); txt('z = Δλ/λ = ' + f(z, 4), rx + 10, 348, p.txt, 11); txt('v = c z = ' + Math.round(S.v).toLocaleString() + ' km/s', rx + 10, 368, p.txt, 12, 'left', true);
+  txt('distance (Type Ia supernova):', rx + 10, 394, p.dim, 10); txt(f(S.dm, 0) + ' ± ' + f(0.07*S.dm, 0) + ' Mpc', rx + 10, 414, p.txt, 12, 'left', true); txt('1 Mpc = 3.26 million light years', rx + 10, 436, p.dim, 9); txt('tap a galaxy, or use the list', rx + 10, 452, p.dim, 9); }
+function hbInfo(){ var S = HB.G[HB.sel], z = S.v/(C/1000), n = HB.G.filter(function(G){ return G.rec; }).length;
+  var cells = [['selected', S.name], ['Hα observed', f(656.3*(1 + z), 1) + ' nm (rest 656.3 nm)'], ['redshift z', f(z, 4)], ['recession speed v = cz', Math.round(S.v) + ' km/s'], ['distance (measured)', f(S.dm, 0) + ' ± ' + f(0.07*S.dm, 0) + ' Mpc'], ['v/d for this galaxy', f(S.v/S.dm, 1) + ' km/s per Mpc'], ['galaxies recorded', n + ' of ' + HB.G.length]];
+  var st = 'Light from distant galaxies arrives stretched: all their lines are shifted toward the red by the same factor 1 + z. Read as a Doppler shift, it means the galaxy is moving away. The farther the galaxy, the larger its redshift: the universe is expanding.';
+  var eq = 'Redshift <b>z = Δλ/λ</b>; for z ≪ 1, <b>v = c z</b>. Hubble’s law: <b>v = H₀ d</b>. The slope of v against d is H₀; the Hubble time <b>1/H₀ ≈ 978/H₀ Gyr</b> (H₀ in km/s per Mpc) estimates the age of the universe.';
+  return [cells, st, eq]; }
+var LABH = { title:'Data: Hubble’s law', note:'Select a galaxy (tap it, or use the list) and record it. Each record stores its distance from a Type Ia supernova (±7 %) and its recession speed v = cz from the redshift. The slope of v against d is the Hubble constant H₀ (km/s per Mpc). The average is the Hubble time d/v of each galaxy, in billions of years: an estimate of the age of the universe.',
+  xh:'d (Mpc)', yh:'v (km/s)', fx:function(v){ return f(v, 0); }, fy:function(v){ return f(v, 0); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'d', Xu:'Mpc', Yn:'v', Yu:'km/s', su:'km/s per Mpc', iu:'km/s', an:'Hubble time d/v', au:'Gyr', avg:function(r){ return 977.8*r.x/r.y; } };
+function hbSel(k){ HB.sel = clamp(k, 0, HB.G.length - 1); var s = el('hG'); if (s) s.value = HB.sel; var G = HB.G[HB.sel]; say(G.name + ': redshift ' + f(G.v/(C/1000), 4) + ', ' + Math.round(G.v) + ' km/s, ' + f(G.dm, 0) + ' Mpc away.'); }
+var MG = { label:'GALAXY REDSHIFTS', runLabel:'Expand', touch:false, reset:function(){ HB.a = 1; }, step:hbStep, draw:drawHB, info:hbInfo, lab:LABH, labKey:'hubble',
+  init:function(){ cv.addEventListener('pointerdown', function(e){ if (U.tab !== 3) return; var rc = cv.getBoundingClientRect(), x = (e.clientX - rc.left)*W/rc.width, y = (e.clientY - rc.top)*H/rc.height, best = -1, bd = 22; HB.G.forEach(function(G, k){ var q = hbPos(G), d = Math.hypot(q[0] - x, q[1] - y); if (d < bd){ bd = d; best = k; } }); if (best >= 0) hbSel(best); }); },
+  beforeRun:function(){ HB.a = 0.3; },
+  hint:function(){ return 'top view of nearby space · press Expand to replay the expansion'; },
+  enter:function(){ return 'The redshift of galaxies: select a galaxy, read its redshift and distance, and record it. Together the records give Hubble’s law.'; },
+  describe:function(){ var S = HB.G[HB.sel]; return 'A map of 16 galaxies around the Milky Way, each with an arrow pointing away from us, longer for farther galaxies. ' + S.name + ' is selected. Below, the lab spectrum and the galaxy’s spectrum, with the same dark lines shifted toward the red, and a readout of the redshift, speed and distance.'; },
+  record:function(){ var S = HB.G[HB.sel]; if (S.rec) return S.name + ' is already recorded: choose another galaxy.'; S.rec = true; saveH(); return { x:+S.dm.toFixed(1), y:Math.round(S.v + 20*gauss()) }; },
+  build:function(){ return ['Galaxies', sel('hG', 'galaxy', HB.G.map(function(G, k){ return [k, G.name + (G.rec ? ' ✓' : '')]; }), HB.sel) + brow(btn('hN', 'Next galaxy') + btn('hU', 'Unmark all')) + chk('hA', 'show the speed arrows', HB.arrows), 'Notes', note('The ✓ marks galaxies already recorded. The Expand button replays the expansion up to today; measurements are always today’s.')]; },
+  wire:function(){ on('hG', 'change', function(){ hbSel(+this.value); }); on('hN', 'click', function(){ hbSel((HB.sel + 1) % HB.G.length); }); on('hA', 'change', function(){ HB.arrows = this.checked; }); on('hU', 'click', function(){ HB.G.forEach(function(G){ G.rec = false; }); saveH(); build(); say('All galaxies unmarked.'); }); } };
+function saveH(){ try { save(); } catch(e){} }
+function saveExtra(){ return { rec:HB.G.map(function(G){ return G.rec ? 1 : 0; }) }; }
+function loadExtra(x){ if (x && x.rec) x.rec.forEach(function(v, k){ if (HB.G[k]) HB.G[k].rec = !!v; }); }
+var MODS = [ML, MR, MS, MG];
+var QS = [
+ [0, 'Light from a moving source', [['Set β = 0.3. Which colour does each observer see? Why does C, at the side, see light that is slightly redder than the lamp emits?', 'Sideways, β cosθ = 0 but γ is still larger than 1: the moving lamp’s clock runs slow.'],
+   ['For sound, a moving source and a moving observer give different shifts. Compare the two “as for sound” values given in the readout with the relativistic value. Why can light not tell which one is moving?', 'Light needs no medium: there is no “air” to be at rest in.'],
+   ['How fast must a red lamp (700 nm) approach you to look green (530 nm)? Check with the simulation.', 'λ′/λ = √((1 − β)/(1 + β)).'],
+   ['Tick “hide the emitted colour”. Record the wavelength seen by A and by B for at least six speeds and find the emitted wavelength from the slope.', 'Plot λ′ against √((1 − β)/(1 + β)).'],
+   ['At β = 0.02, compare the relativistic shift ahead with the “as for sound” value. When can the simple formula Δλ/λ = v/c be used?', 'Both agree when β ≪ 1.']]],
+ [1, 'Radar speed gun', [['Run it with the gun aimed straight along the road (offset 0). Compare the speed shown with the true speed. Then set an offset of 10 m and run it again. When is the reading wrong, and is it too high or too low?', 'Watch the angle θ as the car gets close.'],
+   ['Why is the Doppler shift of a reflected wave twice the shift you would get from a source moving at the car’s speed?', 'The car first receives a shifted wave, then sends it back as a moving source.'],
+   ['The Doppler shift of a K-band radar for a car at 100 km/h is a few kHz, although the radar frequency is 24 GHz. How does the gun manage to measure such a tiny fractional change?', 'Look at the mixer output: it beats the sent wave against the received one.'],
+   ['Record Δf for at least six speeds (offset 0). Use the slope to find the speed of the radar waves. What kind of waves are they?', 'slope = 2f/c.']]],
+ [2, 'A star’s wobble', [['Choose 51 Pegasi b. How large is the star’s speed K, and how large is the shift of the Hα line? Compare it with the width of an atom.', '1 pm = 10⁻¹² m; an atom is about 100 pm across.'],
+   ['Choose Earth around the Sun. Could astronomers on another planet find the Earth with this method today (best precision about 0.3 m/s)?', 'Compare K with 0.3 m/s.'],
+   ['With the same period, how does K change when the companion mass is doubled? Use the formula and check with the simulation.', 'K is nearly proportional to m when m ≪ M.'],
+   ['Why does the method find massive planets close to their star most easily?', 'K grows with m and with 1/P^(1/3).']]],
+ [3, 'Galaxy redshifts', [['Compare the lab spectrum with the spectrum of a far galaxy. Is every line shifted by the same number of nanometres? By the same factor?', 'Compare the shifts of Ca K (393 nm) and Hα (656 nm).'],
+   ['Record at least eight galaxies. Use the slope of v against d to find H₀ with its uncertainty.', 'Pick galaxies near and far.'],
+   ['Use the average Hubble time d/v to estimate the age of the universe. Why is the scatter larger for the nearest galaxies?', 'Each galaxy also has its own random motion of a few hundred km/s.'],
+   ['Every galaxy moves away from us. Does that mean we are at the centre of the universe? (Think of raisins in a rising loaf.)', 'From any raisin, the others recede faster the farther they are.']]]];
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('edPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('edCtlT').textContent = b[0]; el('edCtl').innerHTML = b[1]; el('edCtl2T').textContent = b[2]; el('edCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('edLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('edLabT').textContent = LAB.title; el('edLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('edRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('edStatus').textContent = r[1]; el('edEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('edT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('edLab').textContent = M.label; cv.style.touchAction = M.touch ? 'none' : ''; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); if (typeof hiQ === 'function') hiQ(); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('edT' + i, 'click', function(){ tab(i); }); })(k0);
+on('edPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('edRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('edSpd', 'input', function(){ U.spd = +this.value; el('edSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('edLbl', 'change', function(){ U.lbl = this.checked; });
+on('edDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('ed_hc'), th.hc); ROOT.classList.toggle(cls('ed_lm'), th.lm); ROOT.classList.toggle(cls('ed_fs1'), th.fs === 1); ROOT.classList.toggle(cls('ed_fs2'), th.fs === 2);
+  [['hc', 'edBtnHC'], ['lm', 'edBtnLM'], ['cb', 'edBtnCB'], ['nr', 'edBtnNR'], ['fs', 'edBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('ed_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('edBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('edBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('edNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'edBtnHC'], ['lm', 'edBtnLM'], ['cb', 'edBtnCB'], ['nr', 'edBtnNR'], ['fs', 'edBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('edDescBtn', 'click', function(){ var d = el('edDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('edHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+if (typeof QS !== 'undefined'){ var qh = '', qcnt = 0; QS.forEach(function(G){ var st = qcnt + 1; qcnt += G[2].length; qh += '<div class="' + cls('ed_qgrp') + '" data-tab="' + G[0] + '"><h4>' + G[1] + '</h4><ol class="' + cls('ed_ql') + '" start="' + st + '">' + G[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('edQ').innerHTML = qh; el('edQBox').style.display = ''; }
+function hiQ(){ if (typeof QS === 'undefined') return; [].forEach.call(el('edQ').querySelectorAll('[data-tab]'), function(d){ d.classList.toggle(cls('ed_qcur'), +d.getAttribute('data-tab') === U.tab); }); }
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('edRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

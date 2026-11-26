@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Rotation: The Spinning Bicycle Wheel (Lift and Rope)</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, bicycle wheel, angular momentum, torque, moment of inertia, gyroscopic effect, precession, nutation, rope, space station, zero gravity, 3D, data collection">
+<meta name="description" content="A spinning bicycle wheel: lifting its axle needs an extra twisting torque, tau = dL/dt; hung from a rope tied to its axle it precesses instead of falling. Mass, radius, spin and g can be changed; data collection and questions.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div style="max-width:860px;margin:0 auto 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px;color:#1d232a">Settings at the top of the script: <code>TAB</code>, <code>SPIN</code>, <code>G</code>, and the answer-box numbers <code>AB</code>; in MOM, <code>$tab</code>, <code>$spin</code>, <code>$g</code>. Presets: <a href="?tab=0&amp;spin=0">lift, not spinning</a> &middot; <a href="?tab=0&amp;spin=5">lift, spinning</a> &middot; <a href="?tab=0&amp;spin=5&amp;g=0">lift in the space station</a> &middot; <a href="?tab=1&amp;spin=5">rope</a> &middot; <a href="?tab=1&amp;spin=0">rope, not spinning</a> &middot; <a href="?tab=1&amp;spin=5&amp;g=1.62">rope on the Moon</a>. Companions: <a href="amomentum-angular-amomentum-bicycle-wheel.html">the wheel on a turning stool</a> &middot; <a href="amomentum-rot-gyroscope-3d.html">the gyroscope</a>.</div><div id="whRoot" class="wh_root" role="region" aria-label="The spinning bicycle wheel: lifting its axle and hanging it from a rope">
+<div class="wh_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="wh_a11ybtn" id="whBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="wh_a11ybtn" id="whBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="wh_a11ybtn" id="whBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="wh_a11ybtn" id="whBtnFS" aria-pressed="false">FONT: NORMAL</button>
+<button type="button" class="wh_a11ybtn wh_a11yon" id="whBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="wh_header"><p class="wh_h1">The Spinning Bicycle Wheel</p><p class="wh_sub">&tau; = dL/dt &middot; changing the direction of L takes a torque &middot; precession</p></div>
+<div class="wh_tabs" role="tablist" aria-label="Parts of the simulation">
+<button type="button" role="tab" class="wh_tab" id="whT0" aria-selected="true">1. Lifting the axle</button>
+<button type="button" role="tab" class="wh_tab" id="whT1" aria-selected="false">2. Hanging from a rope</button>
+</div>
+<div class="wh_diag"><div class="wh_dlabel"><b id="whLab"></b><span id="whHint"></span></div>
+<canvas id="whCv" width="780" height="480" role="img" aria-label="The selected part of the simulation: a person lifting a bicycle wheel by its axle, or a bicycle wheel hanging from a rope tied to one end of its axle, with angular momentum, torque and force arrows. The status line, the readout and the narration describe it. Drag to turn the 3D view." aria-describedby="whStatus"></canvas></div>
+<div class="wh_status" id="whStatus" role="status" aria-live="polite"></div>
+<div class="wh_bbar">
+<button type="button" class="wh_btn wh_kick" id="whPlay" aria-pressed="false">&#9654; Run</button>
+<button type="button" class="wh_btn" id="whRst">Restart</button>
+<label>speed <input type="range" id="whSpd" min="0.1" max="2" step="0.1" value="1" style="width:100px"> <span id="whSpdV">1.0&times;</span></label>
+<label><input type="checkbox" id="whLbl" checked> labels</label>
+<button type="button" class="wh_btn" id="whDsc">Describe</button>
+</div>
+<div class="wh_panels"><div class="wh_panel"><div class="wh_ptitle" id="whCtlT">Controls</div><div class="wh_pbody" id="whCtl"></div></div>
+<div class="wh_panel"><div class="wh_ptitle" id="whCtl2T">More</div><div class="wh_pbody" id="whCtl2"></div></div></div>
+<div class="wh_read" id="whRead" aria-label="Readout"></div>
+<div class="wh_lab" id="whLabBox" role="region" aria-label="Data table, graph and fit" style="display:none">
+<div class="wh_ptitle" id="whLabT">Data</div>
+<div class="wh_labbody">
+<div class="wh_brow"><button type="button" class="wh_btn wh_kick" id="whRec" aria-pressed="true">Record this measurement</button><button type="button" class="wh_btn" id="whUndo">Delete the last</button><button type="button" class="wh_btn" id="whClr">Clear all</button></div>
+<p class="wh_note" id="whLabNote"></p>
+<div class="wh_labgrid"><div class="wh_tbl" id="whTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="wh_gr" id="whGr" width="400" height="250" role="img" aria-label="Graph of the recorded data with the best-fit line"></canvas></div>
+<div class="wh_fit" id="whFit" aria-live="polite"></div>
+<div class="wh_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="wh_btn" id="whSSlope">slope &plusmn; uncertainty</button><button type="button" class="wh_btn" id="whSInt">intercept &plusmn; uncertainty</button><button type="button" class="wh_btn" id="whSAvg">average &plusmn; std. deviation</button><button type="button" class="wh_btn" id="whSData">the data</button></div>
+<div class="wh_msg" id="whLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="wh_eqs" id="whEq"></div>
+<div class="wh_qwrap" id="whQBox" role="region" aria-labelledby="whQh" style="display:none"><div class="wh_qhead"><b id="whQh">Explore: questions to investigate</b></div><p class="wh_note">Predict first, then use the simulation to check. The questions for the part you are in are highlighted. Open a hint only after you have tried.</p><div id="whQ"></div></div>
+<div id="whNar" class="wh_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="wh_descwrap">
+<button type="button" class="wh_descbtn" id="whDescBtn" aria-expanded="false" aria-controls="whDesc">&#9656; SIM DESCRIPTION</button>
+<div class="wh_desc" id="whDesc" role="region" aria-labelledby="whDescBtn" style="display:none">
+<p>A spinning bicycle wheel, held by its axle, is one of the most striking demonstrations of angular momentum. Here the wheel is a rim of mass `m` and radius `R`, so its moment of inertia about the axle is `I_s = m R^2` (about a diameter, `I_t = m R^2 // 2`). Spinning at `omega_s`, it has an angular momentum along the axle, `L = I_s omega_s`, pointing the way the right-hand rule gives. Newton's second law for rotation says that only a torque can change it, in size or in <i>direction</i>:</p>
+<p style="text-align:center">`vec tau = (d vec L)/(dt)`.</p>
+<p><b>1. Lifting the axle.</b> Holding a wheel that is not spinning by both ends of its axle, turning the axle from horizontal to vertical is easy: the hands support the weight and give a small torque `I_t alpha` to start and stop the turn. With the wheel spinning, the same lift turns `vec L` from horizontal to vertical. The change `Delta vec L` points from the old `vec L` to the new one, and the hands must supply a torque in that direction, of size `|d vec L // dt| = I_s omega_s omega`, where `omega` is the rate at which the axle turns. That torque is at right angles to the plane in which the hands are pushing up and down: the hands must <i>twist</i> the axle, one pushing forward and the other back, with forces `F = I_s omega_s omega // d`, where `d` is the distance between the hands. This is the extra effort felt in the demonstration: at 5 rev/s and a one-second lift it is more than twice the weight each hand carries. If the hands give only the lifting push (the push that would lift a wheel that is not spinning), the spinning wheel does not go up: the push adds angular momentum at right angles to `vec L`, and the axle swings sideways instead. The twisting force does not depend on gravity: in the space station it is still there.</p>
+<p><b>2. Hanging from a rope.</b> A rope is tied to one end of the axle and held up; the other end is let go. Gravity acts at the centre of the wheel, a distance `ell` from the rope, and exerts a torque `vec tau = vec r xx m vec g` of size `m g ell`, horizontal and at right angles to the axle. Without spin, this torque simply makes the wheel swing down. With spin, `d vec L = vec tau dt` is at right angles to `vec L`: it changes the direction of `vec L` and not its size, so the axle swings around the rope in a horizontal circle (<b>precession</b>) at</p>
+<p style="text-align:center">`Omega = (m g ell)/(I_s omega_s)`.</p>
+<p>The faster the spin, the slower the precession; for a rim wheel the mass cancels, `Omega = g ell // (R^2 omega_s)`. Released from rest, the wheel first dips and nods a little (nutation) as it picks up the motion it needs to precess; released with just the right sideways push, it precesses smoothly. Friction slowly reduces the spin, so the precession speeds up and the axle droops. With `g = 0` there is no torque, and the wheel just stays where it was let go.</p>
+<p><b>Data.</b> In part 1, the largest twisting force is recorded against the spin; in part 2, the precession rate is recorded against the spin and plotted against `1//omega_s`. Each part keeps its own table, with the slope and its uncertainty and the average with its standard deviation, which can be sent to the answer boxes; the data are kept when the MOM page is submitted or reloaded. The model: the axle is 36 cm long (`ell` = 18 cm), the rope acts as a pivot at its end, and the equations of rigid-body motion are solved numerically. The spokes are drawn turning more slowly than the real spin so that the motion stays visible.</p>
+
+</div></div>
+</div><!-- #whRoot -->
+<style>
+#whRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#whRoot * { box-sizing:border-box; }
+#whRoot.wh_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#whRoot.wh_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#whRoot .wh_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#whRoot .wh_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#whRoot .wh_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#whRoot .wh_header { text-align:center; }
+#whRoot .wh_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#whRoot .wh_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#whRoot .wh_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#whRoot .wh_tab { flex:1 1 90px; padding:8px 4px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; min-height:38px; }
+#whRoot .wh_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#whRoot .wh_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#whRoot .wh_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#whRoot .wh_dlabel b { color:var(--c-accent); }
+#whRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#whRoot .wh_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#whRoot .wh_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#whRoot .wh_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#whRoot .wh_btn:hover { border-color:var(--c-accent); }
+#whRoot .wh_btn[aria-pressed="true"], #whRoot .wh_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#whRoot .wh_kick { background:var(--c-accent); color:#1a1f24 !important; border-color:var(--c-accent); font-weight:bold; }
+#whRoot .wh_kick[aria-pressed="false"] { background:var(--c-hi); color:var(--c-text) !important; }
+#whRoot .wh_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#whRoot .wh_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#whRoot .wh_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#whRoot .wh_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#whRoot .wh_ctrl { display:flex; flex-direction:column; gap:3px; }
+#whRoot .wh_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#whRoot .wh_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#whRoot .wh_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#whRoot .wh_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#whRoot .wh_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#whRoot .wh_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#whRoot .wh_sel { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#whRoot .wh_series { display:flex; flex-direction:column; gap:1px; font-family:monospace; font-size:.72rem; }
+#whRoot .wh_series div { display:flex; justify-content:space-between; padding:1px 6px; border-radius:2px; color:var(--c-dim); }
+#whRoot .wh_series div.wh_hit { background:rgba(232,160,32,.18); color:var(--c-val); font-weight:bold; }
+#whRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#whRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#whRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#whRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#whRoot .wh_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#whRoot .wh_read > div { min-width:0; }
+#whRoot .wh_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#whRoot .wh_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#whRoot .wh_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#whRoot .wh_eqs b { color:var(--c-val); }
+#whRoot .wh_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#whRoot .wh_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#whRoot .wh_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#whRoot .wh_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#whRoot .wh_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#whRoot .wh_desc p { margin:0 0 9px; }
+#whRoot button:focus-visible, #whRoot input:focus-visible, #whRoot select:focus-visible, #whRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #whRoot .wh_panels { grid-template-columns:minmax(0,1fr); } #whRoot .wh_read { grid-template-columns:repeat(2, minmax(0,1fr)); } #whRoot .wh_tab { font-size:.62rem; flex-basis:30%; } }
+@media (pointer:coarse) { #whRoot input[type=range] { height:8px; } #whRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #whRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #whRoot .wh_a11ybtn { min-height:40px; } #whRoot input[type=checkbox] { width:22px; height:22px; } #whRoot .wh_btn { min-height:42px; } }
+#whRoot.wh_fs1 { zoom:1.12; } #whRoot.wh_fs2 { zoom:1.25; }
+#whRoot .wh_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#whRoot .wh_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#whRoot .wh_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; align-items:start; }
+#whRoot .wh_tbl { max-height:230px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#whRoot .wh_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.76rem; }
+#whRoot .wh_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 6px; }
+#whRoot .wh_tbl td { text-align:right; padding:2px 6px; color:var(--c-val); border-top:1px solid var(--c-bd); }
+#whRoot .wh_tbl button { min-height:24px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#whRoot .wh_gr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; cursor:default; }
+#whRoot .wh_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#whRoot .wh_fit b { color:var(--c-val); }
+#whRoot .wh_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#whRoot .wh_txt { width:100%; min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.85rem; }
+@media (max-width:640px) { #whRoot .wh_labgrid { grid-template-columns:minmax(0,1fr); } }
+#whRoot .wh_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#whRoot .wh_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#whRoot .wh_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#whRoot .wh_qgrp.wh_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#whRoot .wh_qgrp.wh_qcur h4 { color:var(--c-accent); }
+#whRoot ol.wh_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#whRoot ol.wh_ql li { font-size:.86rem; line-height:1.45; }
+#whRoot ol.wh_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#whRoot ol.wh_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+</style>
+<script>
+var whSim = (function(){
+/* ══════════ SETTINGS ══════════
+   TAB:  the part shown first: 0 (lifting the axle), 1 (hanging from a rope)
+   SPIN: the wheel's spin in rev/s (-12 to 12)
+   G:    gravity in m/s^2 (0 for the space station, 1.62 Moon, 3.71 Mars, 9.81 Earth)
+   In MOM, the variables $tab, $spin and $g, when set, replace these defaults.
+   Answer boxes for the data buttons: '001' is [AB1], and so on; an empty string hides that button.
+   The data are sent as x,y pairs, one per line. The recorded data, the theme and the message persist when the MOM page is submitted or reloaded.
+*/
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var TAB = 0, SPIN = 5, GRAV = 9.81;
+var MOM = { tab:'', spin:'', g:'' };
+function txt_(s){ return typeof s === 'string' && s.length && s.indexOf('$') < 0 ? s : null; }
+var QUERY = {}; try { (location.search || '').slice(1).split('&').forEach(function(kv){ var q = kv.split('='); if (q[0]) QUERY[q[0]] = decodeURIComponent(q[1] || ''); }); } catch(e){}
+function setting(name, def, momVal){ var v = def; if (QUERY[name] !== undefined && QUERY[name] !== '') v = typeof def === 'number' ? +QUERY[name] : QUERY[name]; var m = txt_(momVal); if (m) v = typeof def === 'number' ? +m : m; if (typeof def === 'number' && !isFinite(v)) v = def; return v; }
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('whRoot'), cv = el('whCv'), g = cv.getContext('2d'), W = 780, H = 480, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var TAU = 2*Math.PI, DEG = Math.PI/180, EPS0 = 8.854e-12, KC = 8.988e9;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); } function rnd(a, b){ return a + (b - a)*Math.random(); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function f(v, k){ if (!isFinite(v)) return '—'; return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '—'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '×10^').replace('+', ''); return String(+v.toPrecision(n)); }
+function perf(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var th = { hc:false, lm:false, cb:false, nr:true, fs:0 };
+var U = { tab:0, run:false, spd:1, lbl:true };
+function pal(){ var hc = th.hc, lm = th.lm, cb = th.cb;
+  return { hc:hc, lm:lm, cb:cb, bg:hc ? '#000' : (lm ? '#eef2f6' : '#0b0e14'), panel:hc ? '#000' : (lm ? '#fff' : '#141922'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.12)' : 'rgba(120,140,170,0.2)'),
+    neg:cb ? '#0072b2' : (hc ? '#6fb8ff' : '#3a8bff'), pos:cb ? '#d55e00' : (hc ? '#ff6060' : '#ff3b3b'), hi:hc ? '#ffd700' : (cb ? '#e69f00' : '#e8a020'), ground:cb ? '#009e73' : '#7ac943', field:cb ? '#56b4e9' : (hc ? '#9fd8ff' : '#7fd3ff'),
+    metal:lm ? '#8d96a0' : '#aab3bd', dark:lm ? '#c9d0d8' : '#2b2f36', glow:cb ? '#cc79a7' : '#b48cff', air:lm ? 'rgba(80,120,170,0.25)' : 'rgba(150,190,230,0.18)', good:cb ? '#009e73' : '#3ad08f', bad:cb ? '#d55e00' : '#ff5a4a' }; }
+function sgnDot(x, y, sign, r, p){ g.fillStyle = sign > 0 ? p.pos : p.neg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (r < 2.5) return; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r*0.32); g.beginPath(); g.moveTo(x - r*0.55, y); g.lineTo(x + r*0.55, y); if (sign > 0){ g.moveTo(x, y - r*0.55); g.lineTo(x, y + r*0.55); } g.stroke(); }
+function lbl(t, x, y, p, al, force, size){ if (!U.lbl && !force) return; g.font = 'bold ' + (size || 11) + 'px Arial'; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)'; g.strokeText(t, x, y); g.fillStyle = p.txt; g.fillText(t, x, y); }
+function txt(t, x, y, col, size, al, bold){ g.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; g.textAlign = al || 'left'; g.fillStyle = col; g.fillText(t, x, y); }
+function arrow(x1, y1, x2, y2, col, w, hd){ var a = Math.atan2(y2 - y1, x2 - x1), h = hd || 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4)); g.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+function plotBox(x, y, w, h, title, p){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, h); g.strokeStyle = p.grid; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (title) txt(title, x + 4, y - 4, p.dim, 10, 'left', true); }
+function say(m){ if (th.nr && m) el('whNar').textContent = m; }
+function card(a, b){ return '<div><div class="' + cls('wh_flabel') + '">' + a + '</div><div class="' + cls('wh_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function row(id, label, min, max, step, val, txtv){ return '<div class="' + cls('wh_ctrl') + '"><div class="' + cls('wh_ctrlhdr') + '"><label class="' + cls('wh_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('wh_sval') + '" id="' + id + 'v">' + txtv + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('wh_chk') + '"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function btn(id, t, pressed){ return '<button type="button" class="' + cls('wh_btn') + '" id="' + id + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + t + '</button>'; }
+function brow(h){ return '<div class="' + cls('wh_brow') + '">' + h + '</div>'; }
+function note(h){ return '<p class="' + cls('wh_note') + '">' + h + '</p>'; }
+function sel(id, label, opts, v){ return '<div class="' + cls('wh_ctrl') + '"><label class="' + cls('wh_ctrlname') + '" for="' + id + '">' + label + '</label><select class="' + cls('wh_sel') + '" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function on(id, evn, fn){ var e = el(id); if (e) e.addEventListener(evn, fn); }
+function slide(id, obj, key, fmt, after){ on(id, 'input', function(){ obj[key] = +this.value; el(id + 'v').textContent = fmt(obj[key]); if (after) after(); }); }
+/* ══════════ the data table, the fit and the answer boxes ══════════ */
+var DATA = [], DATASETS = { main:DATA };
+function labKey(){ return MODS[U.tab].labKey || 'main'; }
+function labFit(){ var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), n = P.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; P.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; P.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(s2/Sxx), sb:Math.sqrt(s2*sxx/(n*Sxx)), P:P }; }
+function labStats(){ var v = DATA.map(function(r){ return LAB.avg(r); }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN, sem:n > 1 ? Math.sqrt(s/(n - 1))/Math.sqrt(n) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function getAnswerBox(num){ var id = 'qn' + num; return document.getElementById(id); }
+function putBox(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('whLabMsg').textContent = t; say(t); }
+function labRender(){ if (typeof LAB === 'undefined') return; var L = LAB, F = labFit(), S = labStats(), h = '<table><thead><tr><th>#</th><th>' + L.xh + '</th><th>' + L.yh + '</th>' + (L.Xh ? '<th>' + L.Xh + '</th><th>' + L.Yh + '</th>' : '') + '<th></th></tr></thead><tbody>';
+  DATA.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td><td>' + L.fx(r.x) + '</td><td>' + L.fy(r.y) + '</td>' + (L.Xh ? '<td>' + sig(L.X(r), 4) + '</td><td>' + sig(L.Y(r), 4) + '</td>' : '') + '<td><button type="button" data-del="' + i + '" aria-label="Delete measurement ' + (i + 1) + '">×</button></td></tr>'; });
+  if (!DATA.length) h += '<tr><td colspan="6" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>'; el('whTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('whTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ DATA.splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var t = DATA.length + ' measurement(s). ';
+  t += F.m !== undefined ? 'Fit of ' + L.Yn + ' against ' + L.Xn + ': <b>slope = ' + sig(F.m, 4) + ' ± ' + sig(F.sm, 2) + '</b> ' + L.su + ', <b>intercept = ' + sig(F.b, 4) + ' ± ' + sig(F.sb, 2) + '</b> ' + L.iu + '. ' : (DATA.length ? 'The fit needs at least 3 measurements. ' : '');
+  t += S.n ? 'Average of ' + L.an + ': <b>' + sig(S.mean, 4) + (S.n > 1 ? ' ± ' + sig(S.sd, 2) : '') + '</b> ' + L.au + (S.n > 1 ? ' (mean ± standard deviation, n = ' + S.n + '; standard error ' + sig(S.sem, 2) + ')' : ' (one value: no standard deviation yet)') + '.' : '';
+  el('whFit').innerHTML = t; el('whSSlope').disabled = el('whSInt').disabled = F.m === undefined; el('whSAvg').disabled = S.n < 2; el('whSData').disabled = !DATA.length;
+  labGraph(F); }
+function labGraph(F){ var c = el('whGr'), w = 400, h = 250, x = c.getContext('2d'), p = pal(); c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var L = LAB, P = DATA.map(function(r){ return [L.X(r), L.Y(r)]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]); }), x0 = 56, y0 = 18, gw = w - 72, gh = h - 58;
+  var xs = P.map(function(q){ return q[0]; }).concat([0]), ys = P.map(function(q){ return q[1]; }).concat([0]), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.08, py = (ymx - ymn)*0.1; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(L.Xn + (L.Xu ? ' (' + L.Xu + ')' : ''), x0 + gw/2, h - 8); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(L.Yn + (L.Yu ? ' (' + L.Yu + ')' : ''), 0, 0); x.restore();
+  if (F && F.m !== undefined){ x.strokeStyle = p.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(X(xmn), Y(F.m*xmn + F.b)); x.lineTo(X(xmx), Y(F.m*xmx + F.b)); x.stroke(); }
+  P.forEach(function(q){ x.fillStyle = p.field; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, TAU); x.fill(); x.strokeStyle = p.txt; x.lineWidth = 1; x.stroke(); });
+  if (!P.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('Record measurements to plot them here', x0 + gw/2, y0 + gh/2); } }
+function labWire(){ on('whRec', 'click', function(){ var M = MODS[U.tab]; if (!M.record) return; var r = M.record(); if (typeof r === 'string'){ labMsg(r); return; } DATA.push(r); labRender(); save(); labMsg('Recorded: ' + LAB.xh + ' = ' + LAB.fx(r.x) + ', ' + LAB.yh + ' = ' + LAB.fy(r.y) + '.'); });
+  on('whUndo', 'click', function(){ if (DATA.length){ DATA.pop(); labRender(); save(); labMsg('Deleted the last measurement.'); } });
+  on('whClr', 'click', function(){ if (!DATA.length) return; DATA = []; DATASETS[labKey()] = DATA; labRender(); save(); labMsg('All measurements cleared.'); });
+  on('whSSlope', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.slope, p4(F.m)) & putBox(AB.slopeUnc, p4(F.sm)); labMsg(ok ? 'Sent the slope, ' + p4(F.m) + ' ± ' + p4(F.sm) + ' ' + LAB.su + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('whSInt', 'click', function(){ var F = labFit(); if (F.m === undefined) return; var ok = putBox(AB.intercept, p4(F.b)) & putBox(AB.interceptUnc, p4(F.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(F.b) + ' ± ' + p4(F.sb) + ' ' + LAB.iu + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('whSAvg', 'click', function(){ var S = labStats(); if (S.n < 2) return; var ok = putBox(AB.mean, p4(S.mean)) & putBox(AB.sd, p4(S.sd)); labMsg(ok ? 'Sent the average, ' + p4(S.mean) + ' ± ' + p4(S.sd) + ' ' + LAB.au + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('whSData', 'click', function(){ if (!DATA.length) return; var ok = putBox(AB.data, DATA.map(function(r){ return LAB.fx(r.x) + ',' + LAB.fy(r.y); }).join('\n')); labMsg(ok ? 'Sent ' + DATA.length + ' measurement(s), ' + LAB.xh + ',' + LAB.yh + ', one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'whSSlope'], ['intercept', 'whSInt'], ['mean', 'whSAvg'], ['data', 'whSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+var KEY = 'whSaved_';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATASETS, tab:U.tab, extra:(typeof saveExtra === 'function' ? saveExtra() : null) })); } catch(e){} }
+
+TAB = setting('tab', TAB, MOM.tab); SPIN = setting('spin', SPIN, MOM.spin); GRAV = setting('g', GRAV, MOM.g);
+/* ══════════ the wheel (shared by both tabs) ══════════
+   A rim wheel: I_s = m R^2 about the axle, I_t = m R^2/2 about a diameter (both about the centre). The axle is 2 x HA long; the hands (tab 1) hold
+   its two ends; the rope (tab 2) is tied to one end, a distance ELL = HA from the centre. */
+var WH = { m:2.2, R:0.33, rps:clamp(SPIN, -15, 15), g:clamp(GRAV, 0, 25) };
+var HA = 0.18, ELL = HA, I3F = 0.002;
+function Is(){ return WH.m*WH.R*WH.R; } function It(){ return 0.5*WH.m*WH.R*WH.R + 0.002; } function Ls(){ return Is()*TAU*WH.rps; }
+/* ══════════ vectors, quaternions, a small 3D renderer ══════════ */
+function v3(a, b){ return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; } function s3(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; } function m3(a, k){ return [a[0]*k, a[1]*k, a[2]*k]; }
+function d3(a, b){ return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; } function c3(a, b){ return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]; }
+function l3(a){ return Math.sqrt(d3(a, a)); } function n3(a){ var l = l3(a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; } function pp3(a){ var t = Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]; return n3(c3(a, t)); }
+function qmul(a, b){ return [a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3], a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2], a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1], a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0]]; }
+function qn(q){ var l = Math.sqrt(q[0]*q[0] + q[1]*q[1] + q[2]*q[2] + q[3]*q[3]) || 1; return [q[0]/l, q[1]/l, q[2]/l, q[3]/l]; }
+function qmat(q){ var w = q[0], x = q[1], y = q[2], z = q[3]; return [[1 - 2*(y*y + z*z), 2*(x*y - z*w), 2*(x*z + y*w)], [2*(x*y + z*w), 1 - 2*(x*x + z*z), 2*(y*z - x*w)], [2*(x*z - y*w), 2*(y*z + x*w), 1 - 2*(x*x + y*y)]]; }
+function mv(R, v){ return [R[0][0]*v[0] + R[0][1]*v[1] + R[0][2]*v[2], R[1][0]*v[0] + R[1][1]*v[1] + R[1][2]*v[2], R[2][0]*v[0] + R[2][1]*v[1] + R[2][2]*v[2]]; }
+function mtv(R, v){ return [R[0][0]*v[0] + R[1][0]*v[1] + R[2][0]*v[2], R[0][1]*v[0] + R[1][1]*v[1] + R[2][1]*v[2], R[0][2]*v[0] + R[1][2]*v[1] + R[2][2]*v[2]]; }
+function qFromTo(a, b){ var d = d3(a, b); if (d < -0.999999){ var p = pp3(a); return [0, p[0], p[1], p[2]]; } var c = c3(a, b); return qn([1 + d, c[0], c[1], c[2]]); }
+function axisOf(q){ var R = qmat(q); return [R[0][2], R[1][2], R[2][2]]; }
+var CAM = { yaw:-30, pitch:14, s:230, T:[0, 1.15, 0], D:6 }, polys = [], labels3 = [];
+function view(p){ var a = CAM.yaw*DEG, e = CAM.pitch*DEG, x0 = p[0] - CAM.T[0], y0 = p[1] - CAM.T[1], z0 = p[2] - CAM.T[2], x1 = x0*Math.cos(a) + z0*Math.sin(a), z1 = -x0*Math.sin(a) + z0*Math.cos(a); return [x1, y0*Math.cos(e) - z1*Math.sin(e), y0*Math.sin(e) + z1*Math.cos(e)]; }
+function proj(v){ var k = CAM.D/Math.max(0.5, CAM.D - v[2]); return [W*0.42 + v[0]*CAM.s*k, H*0.52 - v[1]*CAM.s*k]; }
+function scr(p){ return proj(view(p)); }
+function poly(pts, col){ polys.push({ p:pts, c:col }); }
+var LIGHT = n3([-0.35, 0.65, 0.68]), HALF = n3(v3(LIGHT, [0, 0, 1]));
+function flush(){ var list = polys.map(function(q){ var v = q.p.map(view), z = 0; v.forEach(function(t){ z += t[2]; }); return { v:v, z:z/v.length, c:q.c }; }); list.sort(function(A, B){ return A.z - B.z; });
+  list.forEach(function(q){ var n = q.v.length > 2 ? n3(c3(s3(q.v[1], q.v[0]), s3(q.v[2], q.v[0]))) : [0, 0, 1]; if (n[2] < 0) n = m3(n, -1); var k = 0.36 + 0.64*Math.max(0, d3(n, LIGHT)), sp = Math.pow(Math.max(0, d3(n, HALF)), 22)*0.28;
+    g.fillStyle = 'rgb(' + Math.min(255, Math.round(q.c[0]*k + 255*sp)) + ',' + Math.min(255, Math.round(q.c[1]*k + 255*sp)) + ',' + Math.min(255, Math.round(q.c[2]*k + 255*sp)) + ')'; g.strokeStyle = g.fillStyle; g.lineWidth = 0.6;
+    g.beginPath(); q.v.forEach(function(t, i){ var s = proj(t); if (i) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.closePath(); g.fill(); g.stroke(); }); polys = []; }
+function tube(p0, p1, r, col, n){ n = n || 8; var ax = n3(s3(p1, p0)), u = pp3(ax), v = c3(ax, u); for (var i=0; i<n; i++){ var a0 = TAU*i/n, a1 = TAU*(i + 1)/n;
+  poly([v3(p0, v3(m3(u, r*Math.cos(a0)), m3(v, r*Math.sin(a0)))), v3(p0, v3(m3(u, r*Math.cos(a1)), m3(v, r*Math.sin(a1)))), v3(p1, v3(m3(u, r*Math.cos(a1)), m3(v, r*Math.sin(a1)))), v3(p1, v3(m3(u, r*Math.cos(a0)), m3(v, r*Math.sin(a0))))], col); } }
+function cone(b, tip, r, col, n){ n = n || 10; var ax = n3(s3(tip, b)), u = pp3(ax), v = c3(ax, u); for (var i=0; i<n; i++){ var a0 = TAU*i/n, a1 = TAU*(i + 1)/n, q0 = v3(b, v3(m3(u, r*Math.cos(a0)), m3(v, r*Math.sin(a0)))), q1 = v3(b, v3(m3(u, r*Math.cos(a1)), m3(v, r*Math.sin(a1)))); poly([q0, q1, tip], col); poly([q0, q1, b], col); } }
+function ball(c, r, col){ var nu = 10, nv = 6; for (var j=0; j<nv; j++) for (var i=0; i<nu; i++){ var u0 = TAU*i/nu, u1 = TAU*(i + 1)/nu, w0 = Math.PI*j/nv, w1 = Math.PI*(j + 1)/nv; function P(u, w){ return [c[0] + r*Math.sin(w)*Math.cos(u), c[1] + r*Math.cos(w), c[2] + r*Math.sin(w)*Math.sin(u)]; } poly([P(u0, w0), P(u1, w0), P(u1, w1), P(u0, w1)], col); } }
+function arr3(o, d, L, col, label, w){ if (Math.abs(L) < 0.015) return; w = w || 1; var u = n3(d); if (L < 0){ u = m3(u, -1); L = -L; } var tip = v3(o, m3(u, L)), neck = v3(o, m3(u, Math.max(0.005, L - 0.08*w))); tube(o, neck, 0.012*w, col, 6); cone(neck, tip, 0.035*w, col, 8); if (label) labels3.push([v3(tip, m3(u, 0.07)), label, col]); }
+function drawLabels(p){ labels3.forEach(function(l){ var s = scr(l[0]); g.font = 'bold 13px Arial'; g.textAlign = 'center'; g.lineWidth = 3.5; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.8)'; g.strokeText(l[1], s[0], s[1] + 4); g.fillStyle = 'rgb(' + l[2].join(',') + ')'; g.fillText(l[1], s[0], s[1] + 4); }); labels3 = []; }
+function cols(){ var cb = th.cb, hc = th.hc; return { tire:[38, 38, 40], rim:hc ? [200, 200, 220] : [190, 196, 206], spoke:[150, 155, 165], mark:[245, 200, 40], axle:[110, 115, 125], grip:[200, 60, 50], skin:[226, 190, 150], shirt:[70, 112, 186], rope:[205, 175, 120],
+  L:cb ? [0, 158, 115] : [60, 210, 110], tq:cb ? [204, 121, 167] : [255, 110, 200], W:cb ? [230, 159, 0] : [255, 170, 40], F:cb ? [86, 180, 233] : [90, 170, 255], Om:cb ? [213, 94, 0] : [255, 90, 70], dL:hc ? [255, 255, 0] : [250, 230, 120] }; }
+/* the wheel, centred at C with its axle along a, the rim turned by the angle psi */
+function drawWheel(C, a, psi, c, axLen){ var u = pp3(a), v = c3(a, u), R = WH.R, n = 28, i;
+  function P(t, r){ return v3(C, v3(m3(u, r*Math.cos(t + psi)), m3(v, r*Math.sin(t + psi)))); }
+  for (i=0; i<n; i++){ tube(P(TAU*i/n, R), P(TAU*(i + 1)/n, R), 0.022, i === 0 || i === 1 ? c.mark : c.tire, 5); tube(P(TAU*i/n, R*0.93), P(TAU*(i + 1)/n, R*0.93), 0.008, c.rim, 4); }
+  for (i=0; i<12; i++){ var side = i % 2 ? 0.025 : -0.025; tube(v3(C, m3(a, side)), P(TAU*i/12, R*0.93), 0.003, c.spoke, 3); }
+  tube(v3(C, m3(a, -0.04)), v3(C, m3(a, 0.04)), 0.03, c.axle, 8); tube(v3(C, m3(a, -axLen)), v3(C, m3(a, axLen)), 0.011, c.axle, 6); }
+function drawFloor(p, y){ var n = 8, s = 0.4; g.strokeStyle = p.grid; g.lineWidth = 1; for (var i=-n/2; i<=n/2; i++){ var a = scr([i*s, y, -n/2*s]), b = scr([i*s, y, n/2*s]), c = scr([-n/2*s, y, i*s]), d = scr([n/2*s, y, i*s]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.moveTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.stroke(); } }
+var VMAX = 0.25;
+/* ══════════ tab 1: lifting the axle ══════════
+   The axle turns in the vertical plane in front of the person, about the forward horizontal axis z: a(theta) = (cos theta, sin theta, 0), theta from 0
+   (horizontal) to 90 degrees (vertical) over the lift time, with a smooth (cosine) profile.
+   GUIDED: the hands make the axle follow this path. The torque they must exert about the centre is dL/dt = I_t theta'' z + L_s theta' (z x a):
+   the first part tips the axle; the second (spin only) is perpendicular to the axle in the plane of the turn and must be made by the hands pushing
+   one forward and one back, force F = L_s theta'/d with d = 2 HA. Each hand also carries half the weight.
+   FREE: the hands give only the torque that would lift a wheel that is not spinning (I_t theta'' along z); the wheel answers by turning sideways. */
+var LF = { T:1.0, mode:'guided', t:-1, th:0, done:false, psi:0, vpsi:0, Fpk:0, hist:[], q:null, L:null, h:0, trace:[] };
+function lfTh(t){ return t <= 0 ? 0 : t >= LF.T ? Math.PI/2 : Math.PI/4*(1 - Math.cos(Math.PI*t/LF.T)); }
+function lfThd(t){ return t <= 0 || t >= LF.T ? 0 : Math.PI/4*Math.PI/LF.T*Math.sin(Math.PI*t/LF.T); }
+function lfThdd(t){ return t <= 0 || t >= LF.T ? 0 : Math.PI/4*Math.pow(Math.PI/LF.T, 2)*Math.cos(Math.PI*t/LF.T); }
+function lfReset(){ LF.t = -1; LF.th = 0; LF.done = false; LF.Fpk = 0; LF.hist = []; LF.trace = []; LF.q = qFromTo([0, 0, 1], [1, 0, 0]); LF.h = Ls(); LF.L = [LF.h, 0, 0]; }
+function lfForces(t){ var th0 = lfTh(t), a = [Math.cos(th0), Math.sin(th0), 0], thd = lfThd(t), thdd = lfThdd(t), tilt = It()*thdd, gyro = Ls()*thd, d = 2*HA;
+  return { a:a, thd:thd, tauTilt:tilt, tauGyro:gyro, Ftilt:tilt/d, Fgyro:gyro/d, Wh:WH.m*WH.g/2, tauDir:c3([0, 0, 1], a) }; }
+/* rigid-body step for a gyrostat (frame + spinning rotor h about the frame's z axis): RK4 on the orientation q and the angular momentum L */
+function rk4g(S, dt, I1, tf){ function om(q, L){ var R = qmat(q), Lb = mtv(R, L); return mv(R, [Lb[0]/I1, Lb[1]/I1, (Lb[2] - S.h)/I3F]); }
+  function der(q, L){ var w = om(q, L), dq = qmul([0, w[0], w[1], w[2]], q); return [[dq[0]/2, dq[1]/2, dq[2]/2, dq[3]/2], tf(q)]; }
+  var q = S.q, L = S.L, k1 = der(q, L), k2 = der(qa(q, k1[0], dt/2), v3(L, m3(k1[1], dt/2))), k3 = der(qa(q, k2[0], dt/2), v3(L, m3(k2[1], dt/2))), k4 = der(qa(q, k3[0], dt), v3(L, m3(k3[1], dt))), nq = [], i;
+  for (i=0; i<4; i++) nq.push(q[i] + dt/6*(k1[0][i] + 2*k2[0][i] + 2*k3[0][i] + k4[0][i])); S.q = qn(nq); S.L = v3(L, m3(v3(v3(k1[1], m3(k2[1], 2)), v3(m3(k3[1], 2), k4[1])), dt/6)); }
+function lfOmega(q, L){ var R = qmat(q), Lb = mtv(R, L), I = It(); return mv(R, [Lb[0]/I, Lb[1]/I, (Lb[2] - LF.h)/I3F]); }
+function lfStep(dt){ var t0 = LF.t; if (t0 < 0) return; var T = dt, rate = 2*Math.abs(LF.h)/It() + Math.abs(LF.h)/I3F*0 + 50, n = Math.max(1, Math.ceil(T*rate/0.03)), h = T/n, k;
+  for (k=0; k<n; k++){ var tt = LF.t; if (LF.mode === 'guided'){ LF.th = lfTh(tt); }
+    else rk4g(LF, h, It(), function(){ return [0, 0, It()*lfThdd(tt)]; });
+    LF.psi += TAU*WH.rps*h; LF.t += h; }
+  var F = lfForces(LF.t), a = LF.mode === 'guided' ? F.a : axisOf(LF.q); if (LF.mode === 'guided') LF.Fpk = Math.max(LF.Fpk, Math.abs(F.Fgyro));
+  LF.hist.push([LF.t, LF.mode === 'guided' ? F.Fgyro : 0, F.Ftilt, Math.asin(clamp(a[1], -1, 1))/DEG]); LF.trace.push(v3([0, 1.1, 0], m3(a, HA + 0.06))); if (LF.trace.length > 600) LF.trace.shift();
+  if (LF.t >= LF.T + 0.6 && !LF.done){ LF.done = true; setRun(false); lfReport(); } }
+function lfAxis(){ return LF.t < 0 ? [1, 0, 0] : (LF.mode === 'guided' ? lfForces(LF.t).a : axisOf(LF.q)); }
+function lfReport(){ var a = axisOf(LF.q), Fp = Ls()*Math.PI/4*Math.PI/LF.T/(2*HA);
+  if (LF.mode === 'guided') say(Math.abs(WH.rps) < 0.05 ? 'With the wheel not spinning, lifting the axle only takes the force to hold it up and a small push to start and stop the turn.' : 'To turn the spinning wheel’s axle up in ' + f(LF.T, 1) + ' s, the hands had to push sideways, one forward and one back, with up to ' + f(LF.Fpk, 0) + ' N each: about ' + f(LF.Fpk/(WH.m*Math.max(WH.g, 0.01)/2), 1) + ' times the weight each hand carries. Press Record to keep this measurement.');
+  else say(Math.abs(WH.rps) < 0.05 ? 'Not spinning: the lift alone was enough; the axle is now vertical.' : 'With only the lifting push, the spinning wheel did not go up: its axle swung sideways instead, and ended ' + f(Math.asin(clamp(a[1], -1, 1))/DEG, 0) + '° above horizontal. A spinning wheel needs a twist from the hands (forward with one hand, back with the other) to turn its axle up.'); }
+function drawLF(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var c = cols(), C = [0, 1.1, 0], a = lfAxis(), F = lfForces(Math.max(0, LF.t)), i;
+  CAM.T = [0, 1.15, 0]; CAM.s = 260; drawFloor(p, 0.35);
+  /* the person, facing the viewer, behind the wheel */ ball([0, 1.62, -0.42], 0.1, c.skin); tube([0, 1.05, -0.42], [0, 1.47, -0.42], 0.13, c.shirt, 10);
+  var hands = [v3(C, m3(a, HA)), v3(C, m3(a, -HA))]; [0.2, -0.2].forEach(function(sx, k){ var sh = [sx, 1.42, -0.42], hd = hands[sx > 0 ? 0 : 1], elb = v3(m3(v3(sh, hd), 0.5), [sx*0.12, -0.1, 0.02]); tube(sh, elb, 0.04, c.skin, 6); tube(elb, hd, 0.035, c.skin, 6); ball(hd, 0.045, c.skin); });
+  LF.vpsi += clamp(TAU*WH.rps*0.016, -VMAX, VMAX)*(U.run ? 1 : 0.3); drawWheel(C, a, LF.vpsi, c, HA);
+  /* arrows */ var Lv = m3(a, Ls()*0.06); if (Math.abs(WH.rps) > 0.05) arr3(C, a, Ls()*0.06, c.L, 'L');
+  if (LF.mode === 'guided' && LF.t > 0 && LF.t < LF.T){ var tg = F.tauDir; if (Math.abs(F.tauGyro) > 0.05) arr3(C, tg, F.tauGyro*0.02, c.tq, 'τ = dL/dt'); arr3(C, [0, 0, 1], F.thd*0.15, c.Om, 'ω of the axle');
+    var sF = 0.006; if (Math.abs(F.Fgyro) > 0.5){ arr3(hands[0], [0, 0, -1], F.Fgyro*sF, c.F, 'F'); arr3(hands[1], [0, 0, 1], F.Fgyro*sF, c.F, 'F'); } }
+  if (WH.g > 0.05){ arr3(hands[0], [0, 1, 0], F.Wh*0.008, c.W); arr3(hands[1], [0, 1, 0], F.Wh*0.008, c.W); }
+  flush();
+  if (LF.trace.length > 1){ g.strokeStyle = p.hi; g.lineWidth = 1.5; g.beginPath(); LF.trace.forEach(function(q, k){ var s = scr(q); if (k) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.stroke(); }
+  drawLabels(p);
+  /* the force graph */ var gx = 560, gy = 40, gw = 200, gh = 140; plotBox(gx, gy, gw, gh, 'forces at each hand (N) during the lift', p); var fm = Math.max(20, F.Wh*1.3, Ls()*Math.PI*Math.PI/(4*LF.T)/(2*HA)*1.15), tm = LF.T + 0.6;
+  g.strokeStyle = p.grid; g.beginPath(); g.moveTo(gx, gy + gh/2); g.lineTo(gx + gw, gy + gh/2); g.stroke();
+  [[1, p.field, 'twisting (forward/back)'], [2, p.dim, 'tipping']].forEach(function(s, k){ g.strokeStyle = s[1]; g.lineWidth = 2; g.beginPath(); LF.hist.forEach(function(h, j){ var x = gx + h[0]/tm*gw, y = gy + gh/2 - h[s[0]]/fm*gh/2; if (j) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); txt(s[2], gx + 4, gy + gh + 12 + k*12, s[1], 10); });
+  if (WH.g > 0.05){ var yw = gy + gh/2 - F.Wh/fm*gh/2; g.strokeStyle = 'rgb(' + c.W.join(',') + ')'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(gx, yw); g.lineTo(gx + gw, yw); g.stroke(); g.setLineDash([]); txt('weight carried by each hand', gx + gw - 2, yw - 3, 'rgb(' + c.W.join(',') + ')', 9, 'right'); }
+  txt('±' + f(fm, 0) + ' N', gx - 3, gy + 8, p.dim, 9, 'right');
+  /* the diagram: what changes */ var dx = 560, dy = 250; plotBox(dx, dy, 200, 190, 'angular momentum, seen from the front', p); var cx = dx + 100, cy = dy + 140, Lsc = 70;
+  if (Math.abs(WH.rps) > 0.05){ var L1 = [Lsc, 0], L2 = [0, -Lsc]; arrow(cx, cy, cx + L1[0], cy, 'rgba(' + c.L.join(',') + ',0.45)', 2); txt('L before', cx + Lsc - 4, cy + 14, p.dim, 10, 'right'); arrow(cx, cy, cx, cy - Lsc, 'rgb(' + c.L.join(',') + ')', 2.5); txt('L after', cx + 6, cy - Lsc + 4, p.txt, 10);
+    arrow(cx + Lsc, cy, cx + 3, cy - Lsc + 4, 'rgb(' + c.dL.join(',') + ')', 2.5); txt('ΔL = ∫τ dt', cx + Lsc/2 + 8, cy - Lsc/2 - 4, 'rgb(' + c.dL.join(',') + ')', 10, 'left', true);
+    var an = Math.atan2(a[1], a[0]); arrow(cx, cy, cx + Lsc*0.85*Math.cos(an), cy - Lsc*0.85*Math.sin(an), p.hi, 1.5); txt('the change of L must come from a torque on the wheel', dx + 100, dy + 180, p.dim, 9, 'center'); }
+  else { txt('Not spinning: L = 0.', cx, cy - 50, p.txt, 11, 'center', true); txt('Turning the axle only needs', cx, cy - 30, p.dim, 10, 'center'); txt('the small torque Iₜα to start and stop.', cx, cy - 16, p.dim, 10, 'center'); } }
+function lfInfo(){ var F = lfForces(Math.max(0, LF.t)), Fp = Ls()*Math.PI*Math.PI/(4*LF.T)/(2*HA), a = lfAxis();
+  var cells = [['spin', f(WH.rps, 1) + ' rev/s'], ['Iₛ = mR²', f(Is(), 3) + ' kg·m²'], ['spin angular momentum L', f(Ls(), 2) + ' kg·m²/s'], ['axle above horizontal', f(Math.asin(clamp(a[1], -1, 1))/DEG, 0) + '°'], ['axle turning rate now', f(F.thd, 2) + ' rad/s'], ['twisting force at each hand now', LF.mode === 'guided' ? f(Math.abs(F.Fgyro), 1) + ' N' : 'none (not twisting)'], ['largest twisting force (predicted)', f(Fp, 1) + ' N'], ['weight carried by each hand', f(F.Wh, 1) + ' N']];
+  var st = LF.t < 0 ? 'Holding the axle horizontal. Press Lift' + (LF.mode === 'free' ? ' (lifting push only, no twist)' : '') + '.' : LF.mode === 'guided' ? (Math.abs(WH.rps) < 0.05 ? 'Not spinning: the axle tips up easily.' : 'Turning L from horizontal to vertical needs a torque along ΔL. The hands supply it as a twist: one pushes forward, the other back.') : 'Only the lifting push: the spinning wheel answers by turning its axle sideways, at right angles to the push.';
+  var eq = 'Torque needed: <b>τ = dL/dt</b>. Turning the axle at rate ω changes the spin angular momentum at the rate <b>|dL/dt| = Lω = Iₛωₛω</b>, at right angles to L. The hands, d = ' + f(2*HA*100, 0) + ' cm apart, make it with forces <b>F = Iₛωₛω/d</b>, forward and back. Peak here: ω = π²/(4T) = ' + f(Math.PI*Math.PI/(4*LF.T), 2) + ' rad/s.';
+  return [cells, st, eq]; }
+var LAB1 = { title:'Data: largest twisting force against spin', note:'Each measurement records the spin and the largest forward/back force each hand had to give during the lift (guided lift; read to about 3%, as from a force sensor). For a given lift time the force is proportional to the spin: slope = Iₛ·2π·ω_max/d.',
+  xh:'fₛ (rev/s)', yh:'F (N)', fx:function(v){ return f(v, 1); }, fy:function(v){ return f(v, 2); }, X:function(r){ return r.x; }, Y:function(r){ return r.y; }, Xn:'spin', Xu:'rev/s', Yn:'largest twisting force', Yu:'N', su:'N per rev/s', iu:'N', an:'F', au:'N', avg:function(r){ return r.y; } };
+var M0 = { label:'LIFTING THE AXLE', runLabel:'Lift', init:lfReset, reset:lfReset, step:lfStep, draw:drawLF, info:lfInfo, lab:LAB1, labKey:'lift', touch:true,
+  beforeRun:function(){ if (LF.t >= 0) lfReset(); LF.t = 0; },
+  hint:function(){ return (LF.mode === 'guided' ? 'guided lift' : 'lifting push only') + ' · spin ' + f(WH.rps, 1) + ' rev/s · g = ' + f(WH.g, 2) + ' m/s²'; },
+  enter:function(){ return 'Lifting the axle. Lift it first with the wheel not spinning, then spin the wheel and lift again: watch the forces the hands need.'; },
+  describe:function(){ return 'A person faces you holding a bicycle wheel by both ends of its axle, axle horizontal. Lifting turns the axle up to vertical. Arrows: green L along the axle, pink torque, blue forces at the hands, orange weight support. On the right, a graph of the forces and a diagram of how L changes.'; },
+  record:function(){ if (LF.mode !== 'guided') return 'Use the guided lift to measure the force.'; if (!LF.done) return 'Lift the wheel first, then record.'; return { x:WH.rps, y:+(LF.Fpk*(1 + 0.03*gauss())).toFixed(2) }; },
+  build:function(){ return ['The lift', sel('lfM', 'how the hands lift', [['guided', 'Guided: the hands make the axle go straight up'], ['free', 'Lifting push only: no twist']], LF.mode) + row('lfT', 'time to lift the axle', 0.3, 3, 0.1, LF.T, f(LF.T, 1) + ' s') + note('Drag the view to see the forward/back forces at the hands from the side.'), 'The wheel', wheelCtl()]; },
+  wire:function(){ on('lfM', 'change', function(){ LF.mode = this.value; lfReset(); say(LF.mode === 'guided' ? 'Guided lift: the simulation works out the forces the hands must give.' : 'Lifting push only: the hands give exactly the push that would lift a wheel that is not spinning, and no twist. Spin the wheel and press Lift.'); });
+    slide('lfT', LF, 'T', function(v){ return f(v, 1) + ' s'; }, lfReset); wheelWire(lfReset); } };
+/* ══════════ tab 2: hanging from a rope ══════════
+   The rope, tied to one end of the axle, is held above it: the end of the axle acts as a pivot (a short rope). Gravity acts at the centre, ELL from
+   the pivot: torque tau = r x m g, horizontal, at right angles to the axle. dL/dt = tau turns L sideways: precession at Omega = m g ELL/(I_s omega_s).
+   The frame is a gyrostat (as in the gyroscope simulation): rotor spin h = I_s omega_s; frame I1 = I_t + m ELL^2 about the pivot. */
+var HG = { q:null, L:null, h:0, held:true, t:0, hist:[], trace:[], psi:0, vpsi:0, fr:0, rel:'rest' };
+var PIV = [0, 1.25, 0];
+function I1P(){ return It() + WH.m*ELL*ELL; }
+function hgOmega(q, L){ var R = qmat(q), Lb = mtv(R, L), I = I1P(); return mv(R, [Lb[0]/I, Lb[1]/I, (Lb[2] - HG.h)/I3F]); }
+function hgTorque(q){ var a = axisOf(q); return c3(m3(a, ELL), [0, -WH.m*WH.g, 0]); }
+function hgDeriv(q, L){ var w = hgOmega(q, L), dq = qmul([0, w[0], w[1], w[2]], q); return [[dq[0]/2, dq[1]/2, dq[2]/2, dq[3]/2], hgTorque(q)]; }
+function qa(q, d, k){ return [q[0] + d[0]*k, q[1] + d[1]*k, q[2] + d[2]*k, q[3] + d[3]*k]; }
+function hgRk4(dt){ var q = HG.q, L = HG.L, k1 = hgDeriv(q, L), k2 = hgDeriv(qa(q, k1[0], dt/2), v3(L, m3(k1[1], dt/2))), k3 = hgDeriv(qa(q, k2[0], dt/2), v3(L, m3(k2[1], dt/2))), k4 = hgDeriv(qa(q, k3[0], dt), v3(L, m3(k3[1], dt))), nq = [], i;
+  for (i=0; i<4; i++) nq.push(q[i] + dt/6*(k1[0][i] + 2*k2[0][i] + 2*k3[0][i] + k4[0][i])); HG.q = qn(nq); HG.L = v3(L, m3(v3(v3(k1[1], m3(k2[1], 2)), v3(m3(k3[1], 2), k4[1])), dt/6)); }
+function hgReset(){ HG.q = qFromTo([0, 0, 1], [1, 0, 0]); HG.h = Ls(); HG.L = [HG.h, 0, 0]; HG.held = true; HG.t = 0; HG.hist = []; HG.trace = []; HG.az = []; HG.reported = false; }
+function hgRelease(){ var a = axisOf(HG.q); HG.held = false; HG.hist = []; HG.trace = []; HG.az = []; HG.reported = false;
+  if (HG.rel === 'steady' && Math.abs(HG.h) > 1e-6){ var Om = WH.m*WH.g*ELL/HG.h, w = [0, Om, 0], wa = d3(w, a), wp = s3(w, m3(a, wa)); HG.L = v3(m3(wp, I1P()), m3(a, I3F*wa + HG.h)); } else HG.L = m3(a, HG.h); }
+function hgStep(dt){ if (HG.held){ HG.psi += TAU*WH.rps*dt; return; } var w = hgOmega(HG.q, HG.L), rate = l3(w) + 2*Math.abs(HG.h)/I1P() + Math.sqrt(WH.m*Math.max(WH.g, 0.01)*ELL/I1P()) + 1, n = Math.min(3000, Math.max(1, Math.ceil(dt*rate/0.03))), h = dt/n, i;
+  for (i=0; i<n; i++) hgRk4(h);
+  if (HG.fr > 0 && Math.abs(HG.h) > 1e-9){ var nh = HG.h*Math.exp(-HG.fr*0.01*dt); HG.L = v3(HG.L, m3(axisOf(HG.q), nh - HG.h)); HG.h = nh; }
+  HG.psi += HG.h/Is()*dt; HG.t += dt; var a = axisOf(HG.q), ph = Math.atan2(-a[2], a[0]);
+  if (HG.az.length){ var pr = HG.az[HG.az.length - 1], dd = ph - pr[2]; while (dd > Math.PI) dd -= TAU; while (dd < -Math.PI) dd += TAU; HG.az.push([HG.t, pr[1] + dd, ph]); } else HG.az.push([HG.t, ph, ph]); while (HG.az.length > 2 && HG.t - HG.az[0][0] > 3) HG.az.shift();
+  HG.trace.push(v3(PIV, m3(a, 2*ELL + WH.R*0.2))); if (HG.trace.length > 2500) HG.trace.shift();
+  var tl = HG.hist[HG.hist.length - 1]; if (!tl || HG.t - tl[0] > 0.05){ HG.hist.push([HG.t, Math.asin(clamp(a[1], -1, 1))/DEG, hgRate()]); if (HG.hist.length > 400) HG.hist.shift(); }
+  if (!HG.reported && HG.t > 3){ HG.reported = true; hgReport(); } }
+function hgRate(){ var z = HG.az; if (!z || z.length < 2) return null; var a = z[0], b = z[z.length - 1]; if (b[0] - a[0] < 1) return null; return (b[1] - a[1])/(b[0] - a[0]); }
+function hgReport(){ var a = axisOf(HG.q), Om = hgRate(), pred = Math.abs(HG.h) > 1e-6 ? WH.m*WH.g*ELL/HG.h : null;
+  if (WH.g < 0.05) say('With no gravity there is no torque: the wheel just stays where it was let go, its axle fixed in direction.');
+  else if (Math.abs(WH.rps) < 0.05) say('Not spinning: gravity’s torque simply swings the wheel down; it hangs from the rope.');
+  else say('Instead of falling, the wheel swings around the rope (precession) at ' + f(Math.abs(Om || 0), 2) + ' rad/s; m g ℓ/(Iₛωₛ) predicts ' + f(Math.abs(pred), 2) + ' rad/s. Its axle is now ' + f(-Math.asin(clamp(a[1], -1, 1))/DEG, 1) + '° below horizontal.'); }
+function drawHG(p){ g.fillStyle = p.bg; g.fillRect(0, 0, W, H); var c = cols(), a = axisOf(HG.q), C = v3(PIV, m3(a, ELL)), Om = HG.held ? 0 : hgRate(), i;
+  CAM.T = [0, 1.1, 0]; CAM.s = 230; drawFloor(p, 0.2);
+  /* hand and rope */ var hand = [0, 1.62, 0]; ball(hand, 0.05, c.skin); tube([0, 1.66, 0], [-0.15, 1.95, 0.1], 0.04, c.skin, 6); tube(hand, PIV, 0.006, c.rope, 5);
+  if (HG.held){ var h2 = v3(PIV, m3(a, 2*ELL)); ball(h2, 0.045, c.skin); tube(h2, [0.5, 1.6, 0.15], 0.035, c.skin, 6); }
+  HG.vpsi += clamp((HG.h/Is())*0.016, -VMAX, VMAX); drawWheel(C, a, HG.vpsi, c, ELL);
+  var W0 = WH.m*WH.g; if (W0 > 0.05) arr3(C, [0, -1, 0], W0*0.012, c.W, 'mg');
+  if (Math.abs(WH.rps) > 0.05) arr3(PIV, a, Ls()*0.05, c.L, 'L');
+  var tq = hgTorque(HG.q), tm = l3(tq); if (tm > 0.01) arr3(PIV, tq, tm*0.06, c.tq, 'τ');
+  if (Om !== null && Math.abs(Om) > 0.02) arr3(v3(PIV, [0, 0.12, 0]), [0, 1, 0], clamp(Om*0.4, -0.4, 0.4), c.Om, 'Ω');
+  if (!HG.held && W0 > 0.05) arr3(v3(PIV, [0, 0.02, 0]), [0, 1, 0], W0*0.012, c.F, 'T');
+  flush();
+  if (HG.trace.length > 1){ g.strokeStyle = p.hi; g.lineWidth = 1.4; g.globalAlpha = 0.8; g.beginPath(); HG.trace.forEach(function(q, k){ var s = scr(q); if (k) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.stroke(); g.globalAlpha = 1; }
+  drawLabels(p);
+  /* top view: L, tau dt and the precession */ var dx = 560, dy = 40, cx = dx + 100, cy = dy + 100; plotBox(dx, dy, 200, 190, 'seen from above', p);
+  g.fillStyle = p.dim; g.beginPath(); g.arc(cx, cy, 4, 0, TAU); g.fill(); txt('rope', cx + 6, cy - 6, p.dim, 9);
+  var ha = [a[0], -a[2]], hl = Math.hypot(ha[0], ha[1]) || 1, ux = ha[0]/hl, uy = ha[1]/hl, Ll = 70;
+  if (Math.abs(WH.rps) > 0.05){ arrow(cx, cy, cx + ux*Ll*Math.sign(WH.rps), cy - uy*Ll*Math.sign(WH.rps), 'rgb(' + c.L.join(',') + ')', 2.5); txt('L', cx + ux*(Ll + 10)*Math.sign(WH.rps), cy - uy*(Ll + 10)*Math.sign(WH.rps) + 4, 'rgb(' + c.L.join(',') + ')', 12, 'center', true);
+    if (WH.g > 0.05){ var tx = -uy, ty = -ux, tip = [cx + ux*Ll*Math.sign(WH.rps), cy - uy*Ll*Math.sign(WH.rps)]; arrow(tip[0], tip[1], tip[0] + tx*26, tip[1] + ty*26, 'rgb(' + c.dL.join(',') + ')', 2); txt('ΔL = τΔt', tip[0] + tx*30, tip[1] + ty*30 - 4, 'rgb(' + c.dL.join(',') + ')', 10, 'center', true); } }
+  arrow(cx, cy, cx + ux*40, cy - uy*40, p.dim, 1); g.strokeStyle = 'rgba(' + c.tq.join(',') + ',0.9)'; g.lineWidth = 2; if (WH.g > 0.05) arrow(cx, cy, cx - uy*35, cy - ux*35, 'rgb(' + c.tq.join(',') + ')', 2);
+  txt('τ is horizontal and at right angles to the axle', dx + 100, dy + 182, p.dim, 9, 'center');
+  /* tilt against time */ var gx = 560, gy = 270, gw = 200, gh = 150; plotBox(gx, gy, gw, gh, 'axle angle below horizontal (°) against time', p); g.strokeStyle = p.hi; g.lineWidth = 2; g.beginPath(); var t0 = HG.hist.length ? HG.hist[0][0] : 0;
+  HG.hist.forEach(function(h2, k){ var x = gx + (h2[0] - t0)/Math.max(5, HG.t - t0)*gw, y = gy + clamp(-h2[1]/90, -0.1, 1)*gh; if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); txt('0°', gx - 3, gy + 6, p.dim, 9, 'right'); txt('90°', gx - 3, gy + gh, p.dim, 9, 'right'); }
+function hgInfo(){ var a = axisOf(HG.q), Om = HG.held ? null : hgRate(), pred = Math.abs(HG.h) > 1e-6 ? WH.m*WH.g*ELL/HG.h : null, tau = WH.m*WH.g*ELL*Math.sqrt(1 - a[1]*a[1]);
+  var cells = [['spin now', f(HG.h/Is()/TAU, 2) + ' rev/s'], ['spin angular momentum L', f(HG.h, 2) + ' kg·m²/s'], ['torque of gravity m g ℓ', f(tau, 2) + ' N·m'], ['precession, measured', Om === null ? (HG.held ? '—' : '…') : f(Om, 3) + ' rad/s'], ['m g ℓ/(Iₛωₛ)', pred === null ? '∞ (no spin)' : f(pred, 3) + ' rad/s'], ['period of one turn', pred === null || WH.g < 0.05 ? '—' : f(TAU/Math.abs(pred), 1) + ' s'], ['axle below horizontal', f(-Math.asin(clamp(a[1], -1, 1))/DEG, 1) + '°'], ['rope to centre ℓ', f(ELL*100, 0) + ' cm']];
+  var st = HG.held ? 'Both hands hold the axle level: one by the rope, one by the free end. Press Let go.' : WH.g < 0.05 ? 'No gravity, no torque: nothing changes L, so the wheel stays put.' : Math.abs(HG.h) < 1e-3 ? 'No spin: the torque of gravity just makes the wheel swing down under the rope.' : 'Gravity pulls down at the centre, but the spinning wheel does not fall: the torque turns L sideways, so the axle swings around the rope.';
+  var eq = 'Torque about the rope: <b>τ = r × mg</b>, |τ| = m g ℓ. In a time Δt it adds <b>ΔL = τΔt</b>, at right angles to L: L turns by Δφ = τΔt/L, so <b>Ω = m g ℓ/(Iₛωₛ)</b>. Faster spin: slower precession. No spin: the wheel just falls.';
+  return [cells, st, eq]; }
+var LAB2 = { title:'Data: precession rate against spin', note:'Each measurement records the spin and the precession rate measured over the last few seconds (about 2% uncertainty). The graph plots Ω against 1/ωₛ: by Ω = m g ℓ/(Iₛωₛ) the slope is m g ℓ/Iₛ. Change the spin between measurements (the wheel starts again).',
+  xh:'ωₛ (rad/s)', yh:'Ω (rad/s)', fx:function(v){ return f(v, 2); }, fy:function(v){ return f(v, 4); }, Xh:'1/ωₛ (s/rad)', Yh:'Ω (rad/s)', X:function(r){ return 1/r.x; }, Y:function(r){ return r.y; }, Xn:'1/ωₛ', Xu:'s/rad', Yn:'Ω', Yu:'rad/s', su:'rad²/s²', iu:'rad/s', an:'Ω', au:'rad/s', avg:function(r){ return r.y; } };
+var M1 = { label:'HANGING FROM A ROPE', runLabel:'Run', init:hgReset, reset:hgReset, step:hgStep, draw:drawHG, info:hgInfo, autoRun:true, lab:LAB2, labKey:'prec', touch:true,
+  hint:function(){ return (HG.held ? 'held level' : 'let go') + ' · spin ' + f(WH.rps, 1) + ' rev/s · g = ' + f(WH.g, 2) + ' m/s²'; },
+  enter:function(){ return 'The wheel hangs from a rope tied to one end of its axle. Spin it, then let go of the other end: does it fall?'; },
+  describe:function(){ return 'A hand holds a rope tied to one end of the wheel’s axle; the wheel, axle level, is held at the other end until let go. Arrows: green L along the axle, pink torque of gravity, orange weight, blue tension, red precession. On the right, a top view of L and its change, and a graph of the axle’s angle.'; },
+  record:function(){ var Om = hgRate(); if (HG.held || Om === null) return 'Let go, and wait a few seconds for the precession to be measured.'; if (Math.abs(WH.rps) < 0.05 || WH.g < 0.05) return 'Measure with the wheel spinning and gravity on.'; return { x:+(HG.h/Is()).toFixed(3), y:+(Math.abs(Om)*(1 + 0.02*gauss())).toFixed(4) }; },
+  build:function(){ return ['Letting go', brow(btn('hgGo', 'Let go of the free end') + btn('hgHold', 'Hold it level again')) + sel('hgRel', 'let go', [['rest', 'from rest (it dips and nods)'], ['steady', 'with just the right sideways push (smooth)']], HG.rel) + row('hgF', 'spin loss to friction', 0, 20, 1, HG.fr, HG.fr ? HG.fr + '% per s' : 'none'), 'The wheel', wheelCtl()]; },
+  wire:function(){ on('hgGo', 'click', function(){ if (HG.held){ hgRelease(); if (!U.run) setRun(true); say(Math.abs(WH.rps) < 0.05 ? 'Let go: with no spin, watch it fall.' : 'Let go: watch the wheel swing around the rope instead of falling.'); } });
+    on('hgHold', 'click', function(){ hgReset(); say('Held level again. The spin is ' + f(WH.rps, 1) + ' rev/s.'); }); on('hgRel', 'change', function(){ HG.rel = this.value; });
+    slide('hgF', HG, 'fr', function(v){ return v ? v + '% per s' : 'none'; }); wheelWire(hgReset); } };
+/* ══════════ the wheel's controls ══════════ */
+function wheelCtl(){ return row('whS', 'spin (negative: the other way)', -12, 12, 0.5, WH.rps, f(WH.rps, 1) + ' rev/s') + row('whM', 'mass of the wheel', 0.5, 5, 0.1, WH.m, f(WH.m, 1) + ' kg') + row('whR', 'radius', 0.15, 0.4, 0.01, WH.R, f(WH.R*100, 0) + ' cm')
+  + row('whG', 'gravity g', 0, 25, 0.01, WH.g, f(WH.g, 2) + ' m/s²') + brow(btn('whE', 'Earth') + btn('whMo', 'Moon') + btn('whMa', 'Mars') + btn('whZ', 'Zero (space station)')); }
+function wheelWire(rs){ function ch(){ rs(); save(); } slide('whS', WH, 'rps', function(v){ return f(v, 1) + ' rev/s'; }, ch); slide('whM', WH, 'm', function(v){ return f(v, 1) + ' kg'; }, ch); slide('whR', WH, 'R', function(v){ return f(v*100, 0) + ' cm'; }, ch); slide('whG', WH, 'g', function(v){ return f(v, 2) + ' m/s²'; }, ch);
+  [['whE', 9.81, 'Earth'], ['whMo', 1.62, 'the Moon'], ['whMa', 3.71, 'Mars'], ['whZ', 0, 'zero gravity']].forEach(function(q){ on(q[0], 'click', function(){ WH.g = q[1]; el('whG').value = q[1]; el('whGv').textContent = f(q[1], 2) + ' m/s²'; ch(); say('Gravity set to ' + q[2] + ': g = ' + f(q[1], 2) + ' m/s².'); }); }); }
+var MODS = [M0, M1];
+function saveExtra(){ return { m:WH.m, R:WH.R }; }
+function loadExtra(x){ if (x && x.m){ WH.m = x.m; WH.R = x.R; } }
+var QS = [
+ [0, 'Lifting the axle', [['Lift the axle with the wheel not spinning. Which forces do the hands need? Now spin the wheel at 5 rev/s and lift it again in the same time. What extra force does each hand need, and in which direction?', 'Turn the view to look from the side: the blue arrows at the hands point forward and back.'],
+   ['The spin angular momentum points along the axle. Draw L before and after the lift, and the change ΔL. Which way must the torque from the hands point? How does a forward push with one hand and a backward push with the other give that torque?', 'τ = dL/dt: the torque points along ΔL. Use τ = r × F for each hand.'],
+   ['Record the largest twisting force for several spins (same lift time). What does the slope of F against the spin tell you? Compare with F = Iₛωₛω/d.', 'For the smooth lift used here, the largest axle turning rate is ω = π²/(4T).'],
+   ['Predict how the twisting force changes if you lift twice as fast, or use a wheel twice as heavy, or twice as large (same mass). Test your predictions.', 'F ∝ Iₛ ωₛ/T, and Iₛ = mR².'],
+   ['Choose “lifting push only” and lift the spinning wheel. What does the axle do instead of going up? Explain using ΔL = τΔt.', 'The lifting torque points forward (along z); it adds ΔL forward, so the axle turns toward the viewer.'],
+   ['Set g to zero (space station). Does lifting the spinning wheel get easier? Which force disappears, and which one stays? Why?', 'The weight goes; the twisting force comes from changing the direction of L, not from gravity.']]],
+ [1, 'Hanging from a rope', [['Without spin, what happens when you let go of the free end? With the wheel spinning, what happens instead?', 'Compare the torque arrow and the L arrow: with spin, ΔL is sideways.'],
+   ['Use the top view: which way does the torque of gravity point? Which way does L turn? Reverse the spin: what changes?', 'τ = r × mg is horizontal, at right angles to the axle.'],
+   ['Record the precession rate for at least five spins. Plot Ω against 1/ωₛ. Use the slope to find m g ℓ/Iₛ and compare with the values in the simulation.', 'Ω = m g ℓ/(Iₛωₛ): a straight line through the origin.'],
+   ['Does doubling the mass change the precession rate? Does doubling the radius? Explain with Ω = m g ℓ/(m R² ωₛ).', 'The mass cancels for a rim wheel; the radius does not.'],
+   ['Try the Moon and Mars. Then set g to zero and let go. What happens, and why?', 'No torque, no change of L.'],
+   ['Let go from rest, then with “just the right sideways push”. Why does the wheel first dip and nod when let go from rest?', 'Precession needs some angular momentum about the vertical, which the wheel gets by dropping a little at first (nutation).'],
+   ['Turn on spin loss to friction. What happens to the precession rate and to the axle as the spin slows down?', 'Ω grows as ωₛ falls, and the axle droops.']]]];
+
+/* ══════════ wiring ══════════ */
+var NT = MODS.length;
+function setRun(v){ U.run = v; var b = el('whPlay'), M = MODS[U.tab]; b.innerHTML = v ? '❙❙ Pause' : '▶ ' + (M.runLabel || 'Run'); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
+function build(){ var M = MODS[U.tab], b = M.build(); el('whCtlT').textContent = b[0]; el('whCtl').innerHTML = b[1]; el('whCtl2T').textContent = b[2]; el('whCtl2').innerHTML = b[3]; if (M.wire) M.wire();
+  var lab = !!M.record; el('whLabBox').style.display = lab ? '' : 'none'; if (lab){ if (M.lab) LAB = M.lab; DATA = DATASETS[labKey()] || (DATASETS[labKey()] = []); el('whLabT').textContent = LAB.title; el('whLabNote').innerHTML = LAB.note; labRender(); } }
+function info(){ var M = MODS[U.tab], r = M.info(); el('whRead').innerHTML = r[0].map(function(c){ return card(c[0], c[1]); }).join(''); el('whStatus').textContent = r[1]; el('whEq').innerHTML = r[2]; return r[1]; }
+function tab(i){ i = clamp(Math.round(i) || 0, 0, NT - 1); U.tab = i; for (var k=0; k<NT; k++) el('whT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false'); var M = MODS[i]; el('whLab').textContent = M.label; cv.style.touchAction = M.touch ? 'none' : ''; setRun(!!M.autoRun); build(); info(); say(M.enter ? M.enter() : ''); if (typeof hiQ === 'function') hiQ(); save(); }
+for (var k0=0; k0<NT; k0++) (function(i){ on('whT' + i, 'click', function(){ tab(i); }); })(k0);
+on('whPlay', 'click', function(){ var M = MODS[U.tab]; if (!U.run && M.beforeRun) M.beforeRun(); setRun(!U.run); });
+on('whRst', 'click', function(){ var M = MODS[U.tab]; if (M.reset) M.reset(); setRun(!!M.autoRun && false); info(); say('Restarted.'); });
+on('whSpd', 'input', function(){ U.spd = +this.value; el('whSpdV').textContent = U.spd.toFixed(1) + '×'; });
+on('whLbl', 'change', function(){ U.lbl = this.checked; });
+on('whDsc', 'click', function(){ var M = MODS[U.tab]; say((M.describe ? M.describe() + ' ' : '') + info()); });
+function theme(k){ if (k === 'fs') th.fs = (th.fs + 1) % 3; else th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); if (MODS[U.tab].record) labRender(); if (k === 'cb' && th.cb) say('Colour-blind safe colours: positive charges vermillion, negative charges blue; colours are always backed by labels.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('wh_hc'), th.hc); ROOT.classList.toggle(cls('wh_lm'), th.lm); ROOT.classList.toggle(cls('wh_fs1'), th.fs === 1); ROOT.classList.toggle(cls('wh_fs2'), th.fs === 2);
+  [['hc', 'whBtnHC'], ['lm', 'whBtnLM'], ['cb', 'whBtnCB'], ['nr', 'whBtnNR'], ['fs', 'whBtnFS']].forEach(function(q){ var b = el(q[1]), o = q[0] === 'fs' ? th.fs > 0 : th[q[0]]; b.classList.toggle(cls('wh_a11yon'), !!o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+  el('whBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('whBtnFS').textContent = 'FONT: ' + ['NORMAL', 'LARGE', 'XL'][th.fs]; el('whNar').style.display = th.nr ? '' : 'none'; }
+[['hc', 'whBtnHC'], ['lm', 'whBtnLM'], ['cb', 'whBtnCB'], ['nr', 'whBtnNR'], ['fs', 'whBtnFS']].forEach(function(q){ on(q[1], 'click', function(){ theme(q[0]); }); });
+on('whDescBtn', 'click', function(){ var d = el('whDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); this.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* restore what was saved (the theme and the data survive a MOM submission or a reload) */
+var startTab = TAB;
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.data){ if (sv.data.length) DATASETS.main = sv.data; else if (typeof sv.data === 'object') for (var dk in sv.data) if (sv.data[dk] && sv.data[dk].length) DATASETS[dk] = sv.data[dk]; DATA = DATASETS.main || (DATASETS.main = []); } if (sv.extra && typeof loadExtra === 'function') loadExtra(sv.extra); } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+labWire();
+var last = 0, tick = 0;
+function advance(T){ var M = MODS[U.tab], dt = T*U.spd; if (M.always) M.always(dt); if (U.run && M.step) M.step(dt); }
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t; if (rdt > 0) advance(rdt); var M = MODS[U.tab]; M.draw(pal()); el('whHint').textContent = M.hint ? M.hint() : ''; if (++tick % 10 === 0) info(); requestAnimationFrame(loop); }
+MODS.forEach(function(M){ if (M.init) M.init(); });
+if (typeof QS !== 'undefined'){ var qh = '', qcnt = 0; QS.forEach(function(G){ var st = qcnt + 1; qcnt += G[2].length; qh += '<div class="' + cls('wh_qgrp') + '" data-tab="' + G[0] + '"><h4>' + G[1] + '</h4><ol class="' + cls('wh_ql') + '" start="' + st + '">' + G[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('whQ').innerHTML = qh; el('whQBox').style.display = ''; }
+function hiQ(){ if (typeof QS === 'undefined') return; [].forEach.call(el('whQ').querySelectorAll('[data-tab]'), function(d){ d.classList.toggle(cls('wh_qcur'), +d.getAttribute('data-tab') === U.tab); }); }
+applyTheme(); tab(startTab); requestAnimationFrame(loop);
+return { tab:tab, mods:MODS, data:function(){ return DATA; }, _adv:function(sec, h){ h = h || 0.02; var k = Math.round(sec/h); for (var i=0; i<k; i++) advance(h); }, _run:setRun, _rec:function(){ el('whRec').click(); } };
+
+})();
+</script>
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

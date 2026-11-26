@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.MathJax = { loader: { load: ['input/asciimath', 'output/chtml'] } };</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Forces: Raindrops and Hailstones</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha Mzoughi, raindrop, hail, hailstone, updraft, air resistance, drag, terminal speed, terminal velocity, free-body diagram, Newton's laws, 3D, data collection">
+<meta name="description" content="A falling raindrop or hailstone: held up by the updraft, speeding up, terminal speed and impact; free-body diagram, graphs and data collection.">
+<style>body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; } @media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<div id="prRoot" class="pr_root" role="region" aria-label="A falling raindrop or hailstone: held up by the updraft, speeding up, terminal speed and hitting the ground">
+<div class="pr_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="pr_a11ybtn" id="prBtnHC" onclick="prSim.theme('hc')" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="pr_a11ybtn" id="prBtnLM" onclick="prSim.theme('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="pr_a11ybtn" id="prBtnCB" onclick="prSim.theme('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="pr_a11ybtn pr_a11yon" id="prBtnNR" onclick="prSim.theme('nr')" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="pr_header"><p class="pr_h1">Raindrops and Hailstones</p><p class="pr_sub">weight &middot; air resistance &middot; updrafts &middot; terminal speed &middot; impact</p></div>
+<div class="pr_bbar" id="prObj" role="group" aria-label="What falls"><b style="font-size:.8rem">What falls:</b><button type="button" class="pr_btn" data-o="rain" aria-pressed="true">&#128167; Raindrop</button><button type="button" class="pr_btn" data-o="hail" aria-pressed="false">&#10052; Hailstone</button></div>
+<div class="pr_diag"><div class="pr_dlabel"><b id="prLab">IN THE CLOUD</b><span id="prHint"></span></div>
+<canvas id="prCv" width="780" height="440" tabindex="0" role="img" aria-label="Left: a magnified three-dimensional close-up of the raindrop or hailstone with force arrows and streaks of air flowing past it, and a scale bar. Right: the whole fall from the cloud to the ground, with the height. Drag the close-up, or use the arrow keys, to turn the view; R releases, P pauses." aria-describedby="prStatus"></canvas></div>
+<div class="pr_status" id="prStatus"></div>
+<div class="pr_phys" id="prPhys" role="region" aria-label="The physics of this part of the fall" hidden><div class="pr_physhdr"><b id="prPhysT">The physics</b><button type="button" class="pr_btn" id="prPhysX">Hide</button></div><div id="prPhysB"></div></div>
+<div class="pr_bbar">
+<button type="button" class="pr_btn pr_main" id="prRel">Release: the updraft stops</button>
+<button type="button" class="pr_btn" id="prReset">Start again</button>
+<button type="button" class="pr_btn pr_btnon" id="prPlay">&#10073;&#10073; Pause</button>
+<label>time speed <input type="range" id="prSpd" min="0.1" max="50" step="0.1" value="5" style="width:110px"> <span id="prSpdV">5.0&times;</span></label>
+<label><input type="checkbox" id="prFor" checked> force arrows</label>
+<button type="button" class="pr_btn" id="prVStd">Standard view</button>
+<button type="button" class="pr_btn" id="prVSide">Side view</button>
+<span class="pr_brow" id="prFr" role="group" aria-label="Show the motion relative to"><b style="font-size:.74rem">Motion relative to:</b><button type="button" class="pr_btn" data-f="ground" aria-pressed="true">the ground</button><button type="button" class="pr_btn" data-f="air" aria-pressed="false">the air</button></span>
+<button type="button" class="pr_btn" id="prDsc" aria-pressed="false">Describe &amp; explain</button>
+</div>
+<div class="pr_shp"><div class="pr_panel"><div class="pr_ptitle" id="prShT">Shape of the drop (side view, magnified)</div><canvas id="prShp" width="780" height="230" role="img" aria-label="A magnified side view of the drop as it falls: its outline with its width and height in millimetres, the air flowing up past it, and a dashed circle of the same volume for comparison. The shape is described in the text below the drawing."></canvas><div class="pr_note" id="prShTxt" style="padding:4px 12px 8px" aria-live="polite"></div></div></div>
+<div class="pr_two">
+<div class="pr_panel"><div class="pr_ptitle">Free-body diagram</div><canvas id="prFbd" width="300" height="300" role="img" aria-label="Free-body diagram: the weight, the air resistance (drag), the normal force from the ground during the impact, the net force and the velocity. The values are listed in the readout."></canvas></div>
+<div class="pr_panel"><div class="pr_ptitle pr_gtitle"><span>Graph against time</span><span class="pr_gbtns" id="prGB" role="group" aria-label="Quantity to graph"><button type="button" data-g="y" aria-pressed="true">height</button><button type="button" data-g="v" aria-pressed="false">velocity</button><button type="button" data-g="a" aria-pressed="false">acceleration</button></span></div><canvas id="prGr" width="470" height="300" role="img" aria-label="Graph against time since the release of the height, the vertical velocity or the vertical acceleration, with the parts of the fall coloured along the bottom and the recorded measurements as dots."></canvas></div>
+</div>
+<div class="pr_read" id="prRead" aria-label="Readout"></div>
+<div class="pr_panels"><div class="pr_panel"><div class="pr_ptitle" id="prPT1">The raindrop</div><div class="pr_pbody" id="prCtl1"></div></div>
+<div class="pr_panel"><div class="pr_ptitle">The fall and the air</div><div class="pr_pbody" id="prCtl2"></div></div></div>
+<div class="pr_eqs" id="prEq"></div>
+<div id="prNar" class="pr_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="pr_lab" role="region" aria-label="Data collection">
+<div class="pr_ptitle">Data collection</div>
+<div class="pr_labbody">
+<div class="pr_brow pr_dsb" id="prDS" role="group" aria-label="Data set"><b>Data set:</b><button type="button" class="pr_btn" data-ds="run" aria-pressed="true">1. During the fall</button><button type="button" class="pr_btn" data-ds="sum" aria-pressed="false">2. Summary of each fall</button></div>
+<div class="pr_brow" id="prRunCtl"><label class="pr_chk"><input type="checkbox" id="prAuto" checked> record during the fall, every</label><select class="pr_sel pr_selsm" id="prAutoDt" aria-label="Time between measurements"><option value="0.05">0.05 s</option><option value="0.1">0.1 s</option><option value="0.2">0.2 s</option><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="2">2 s</option><option value="5">5 s</option><option value="10">10 s</option></select></div>
+<div class="pr_brow"><button type="button" class="pr_btn" id="prUndo">Delete the last row</button><button type="button" class="pr_btn" id="prClr">Clear this data set</button><button type="button" class="pr_btn" id="prCsv">&#11015; Download as CSV</button></div>
+<p class="pr_note" id="prDSnote"></p>
+<div class="pr_brow"><label class="pr_ctrlname" for="prYsel">graph</label><select class="pr_sel pr_selsm" id="prYsel" aria-label="Quantity on the vertical axis"></select><span class="pr_ctrlname">against</span><select class="pr_sel pr_selsm" id="prX" aria-label="Quantity on the horizontal axis"></select></div>
+<div class="pr_brow"><label class="pr_chk"><input type="checkbox" id="prFitOn"> show the linear fit</label><span id="prFitRng" class="pr_brow"><span class="pr_ctrlname">fit only where the horizontal value is from</span><input type="number" class="pr_num" id="prFx1" aria-label="Fit from" placeholder="start"><span class="pr_ctrlname">to</span><input type="number" class="pr_num" id="prFx2" aria-label="Fit to" placeholder="end"><span class="pr_note">(empty = all rows)</span></span></div>
+<div class="pr_labgrid"><div class="pr_tbl" id="prTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="pr_lgr" id="prLg" width="400" height="250" role="img" aria-label="Graph of the recorded data as points; with the fit on, the best-fit line, solid over the fitted data and dashed where it is extended across the whole graph, and points outside the fit range hollow"></canvas></div>
+<div class="pr_fit" id="prFit" aria-live="polite"></div>
+<div class="pr_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="pr_btn" id="prSSlope">slope &plusmn; uncertainty</button><button type="button" class="pr_btn" id="prSInt">intercept &plusmn; uncertainty</button><button type="button" class="pr_btn" id="prSAvg">average &plusmn; std. deviation</button><button type="button" class="pr_btn" id="prSData">the data</button></div>
+<div class="pr_msg" id="prLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="pr_qwrap" role="region" aria-labelledby="prQh">
+<div class="pr_qhead"><b id="prQh">Explore: questions to investigate</b></div>
+<p class="pr_note">Use the simulation to answer each question. The questions for the part of the fall you are in are highlighted. Open a hint only after you have tried.</p>
+<div id="prQ"></div>
+</div>
+<div class="pr_descwrap">
+<button type="button" class="pr_descbtn" id="prDescBtn" aria-expanded="false" aria-controls="prDesc" onclick="prSim.toggleDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="pr_desc" id="prDesc" role="region" aria-labelledby="prDescBtn" style="display:none">
+<p>Two forces act on a falling raindrop or hailstone: its <b>weight</b> `W = m g`, and the <b>air resistance</b> (drag), opposite to its velocity relative to the air. For a sphere of diameter `d` and density `rho_s`, `m = rho_s pi d^3 // 6` and the area facing the air is `A = pi d^2 // 4`. The drag is</p>
+<p class="pr_eq">`F_D = 1/2 rho C A v^2`,</p>
+<p>where `rho` is the density of the air and `C` the drag coefficient. For hailstones `C ~~ 0.6`. For small raindrops `C` is larger and changes with the speed (the air is more &ldquo;sticky&rdquo; at their scale), so the simulation uses the standard sphere drag curve; large raindrops flatten, which increases their drag. Taking down as positive, `m a = m g - F_D`.</p>
+<p><b>1. In the cloud.</b> Drops and hailstones form inside clouds, where rising air (an <b>updraft</b>) flows past them. A drop that stays at the same height has zero acceleration, so the forces are balanced: the drag of the rising air pushes up with a force equal to the weight. The updraft needed is exactly the terminal speed. Strong thunderstorm updrafts (20 to 50 m/s) can hold up large hailstones while they grow layer by layer.</p>
+<p><b>2. Falling, speeding up.</b> When the updraft stops (or the drop grows too heavy), it falls. At first the speed is small, so the drag is small and the acceleration is nearly `g`. As the speed grows, the drag grows and the acceleration decreases. A small raindrop reaches its terminal speed within a second; a large hailstone takes several seconds.</p>
+<p><b>3. Terminal speed.</b> When the drag equals the weight, the net force is zero and the speed stays constant: `v_t = sqrt((2 m g)/(rho C A)) = sqrt((4 rho_s g d)/(3 rho C))`. Bigger drops fall faster: a 0.5 mm drizzle drop at about 2 m/s, a 2 mm drop at about 6.5 m/s, a 5 mm drop at about 9 m/s. Real raindrops are not tear-shaped (see the shape panel): small ones are spheres, large ones are flattened underneath like a hamburger bun, and drops larger than about 5 mm break apart. Hailstones, being bigger, fall much faster: about 20 m/s for a 2.5 cm stone and 40 m/s for a 10 cm one.</p>
+<p><b>Wind.</b> A falling drop is carried along with the air. Relative to the air it falls straight down, so at terminal speed the drag is still vertical and balances the weight; but relative to the ground it also moves sideways at the wind speed `w`. Its velocity relative to the ground is slanted at an angle `theta` from the vertical with `tan theta = w // v_t`, so rain hits the ground (and windows) at an angle. The view buttons switch between the two descriptions: relative to the ground (slanted velocity, the wind blowing) and relative to the air (velocity straight down, the ground sliding by). The forces are the same in both views, because the drag depends only on the motion relative to the air; there is a sideways &ldquo;wind force&rdquo; only while the drop is not yet moving sideways with the wind. Small, slow drops are slanted the most: in a 10 m/s wind a 0.5 mm drizzle drop moves almost horizontally (about 78&deg;), a 5 mm drop at about 47&deg;, and a 5 cm hailstone at only about 17&deg;.</p>
+<p><b>4. Hitting the ground.</b> The ground stops the drop over a very short distance `s`, so the force is much larger than the weight: `F = m (g + v^2//(2 s))`. A raindrop spreads out over about its own diameter and splashes; a hailstone, being hard, stops over a much shorter distance and bounces. The kinetic energy `1/2 m v^2` measures the damage it can do: tiny for a raindrop, enough for a large hailstone to dent a car.</p>
+<p><b>Data.</b> Data set 1 records the motion at regular intervals during the fall; each new fall starts a new set. Data set 2 adds one row per completed fall: the diameter, the mass, when and at what speed terminal speed was reached, the landing speed, the impact force and the kinetic energy. All measured values include random &ldquo;experimental&rdquo; errors (height &plusmn;(0.5 m + 0.2%), velocity &plusmn;(0.02 m/s + 1%), acceleration &plusmn;(0.05 m/s&sup2; + 3%), summary times &plusmn;0.05 s, speeds &plusmn;1.5%, forces &plusmn;5%). Either data set can be downloaded as a CSV file.</p>
+<p>Values: water 1000 kg/m&sup3;, hail ice 900 kg/m&sup3;, air viscosity 1.8&times;10<sup>&minus;5</sup> Pa&middot;s; drag curve `C = 24/(Re)(1 + 0.15 Re^0.687) + 0.42//(1 + 42500 Re^(-1.16))` with `Re = rho v d // mu`, the drawn shape uses the measured axis ratio `b//a = 1.0048 + 0.0057 d - 2.628 d^2 + 3.682 d^3 - 1.677 d^4` (d in cm) for drops at terminal speed, rounder when slower; the drag is multiplied for raindrops larger than 2 mm by `1 + 0.6 (d - 2 "mm")//(3 "mm")` (flattening), and at least 0.6 for hail. Impact stopping distance: one diameter for rain, a tenth of a diameter for hail. With the option on, the air density falls with height as `rho = rho_0 e^(-h//8500 "m")`. The impact is shown in slow motion and the simulation stops when the drop has landed. The close-up is magnified (see the scale bar); the overview on the right shows the whole fall.</p>
+</div></div>
+</div><!-- #prRoot -->
+<style>
+#prRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#prRoot * { box-sizing:border-box; }
+#prRoot [hidden] { display:none !important; }
+#prRoot.pr_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#prRoot.pr_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#prRoot .pr_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#prRoot .pr_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#prRoot .pr_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#prRoot .pr_header { text-align:center; }
+#prRoot .pr_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--c-accent); }
+#prRoot .pr_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#prRoot .pr_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#prRoot .pr_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#prRoot .pr_dlabel b { color:var(--c-accent); }
+#prRoot canvas { display:block; width:100%; height:auto; }
+#prRoot #prCv { touch-action:none; cursor:grab; }
+#prRoot .pr_bbar { display:flex; flex-wrap:wrap; gap:6px 10px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#prRoot .pr_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#prRoot .pr_btn { padding:7px 11px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#prRoot .pr_btn:hover { border-color:var(--c-accent); }
+#prRoot .pr_btn:disabled { opacity:.4; cursor:not-allowed; }
+#prRoot .pr_btnon, #prRoot .pr_btn[aria-pressed="true"] { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#prRoot .pr_main { border-color:var(--c-accent); }
+#prRoot .pr_shp .pr_panel { width:100%; }
+#prRoot .pr_two { display:grid; grid-template-columns:minmax(0,0.9fr) minmax(0,1.45fr); gap:10px; align-items:start; }
+#prRoot .pr_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#prRoot .pr_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#prRoot .pr_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--c-dim); }
+#prRoot .pr_gtitle { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; padding:4px 8px 4px 12px; }
+#prRoot .pr_gbtns { display:flex; gap:3px; }
+#prRoot .pr_gbtns button { padding:3px 7px; font-family:monospace; font-size:.62rem; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:26px; }
+#prRoot .pr_gbtns button[aria-pressed="true"] { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#prRoot .pr_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#prRoot .pr_ctrl { display:flex; flex-direction:column; gap:3px; }
+#prRoot .pr_ctrl.pr_off { opacity:.4; }
+#prRoot .pr_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#prRoot .pr_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#prRoot .pr_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#prRoot .pr_brow { display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; }
+#prRoot .pr_brow button { padding:5px 8px; }
+#prRoot .pr_dsb b { font-size:.78rem; }
+#prRoot .pr_chk { display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--c-text); cursor:pointer; }
+#prRoot .pr_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#prRoot .pr_sel { min-height:32px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px; font-size:.8rem; }
+#prRoot .pr_selsm { width:auto; }
+#prRoot .pr_num { width:80px; min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:3px 5px; font-size:.8rem; }
+#prRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#prRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#prRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#prRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#prRoot .pr_read { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#prRoot .pr_read > div { min-width:0; }
+#prRoot .pr_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#prRoot .pr_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#prRoot .pr_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#prRoot .pr_eqs b { color:var(--c-val); }
+#prRoot .pr_status { padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#prRoot .pr_phys, #prRoot .pr_desc { background:#fbfbf7; color:#1d232a; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:10px 14px; font-size:.9rem; line-height:1.55; }
+#prRoot .pr_phys p, #prRoot .pr_desc p { margin:0 0 8px; }
+#prRoot .pr_physhdr { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+#prRoot .pr_physhdr b { color:#8a4a00; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+#prRoot .pr_physhdr .pr_btn { color:#1d232a; background:#eef1f4; min-height:28px; padding:4px 10px; }
+#prRoot .pr_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#prRoot .pr_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#prRoot .pr_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#prRoot .pr_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:10px; align-items:start; }
+#prRoot .pr_tbl { max-height:250px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#prRoot .pr_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.72rem; }
+#prRoot .pr_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 5px; white-space:nowrap; }
+#prRoot .pr_tbl td { text-align:right; padding:2px 5px; color:var(--c-val); border-top:1px solid var(--c-bd); white-space:nowrap; }
+#prRoot .pr_tbl button { min-height:22px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#prRoot .pr_lgr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#prRoot .pr_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#prRoot .pr_fit b { color:var(--c-val); }
+#prRoot .pr_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#prRoot .pr_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#prRoot .pr_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#prRoot .pr_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#prRoot .pr_qgrp.pr_qcur h4 { color:var(--c-accent); }
+#prRoot .pr_qgrp.pr_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#prRoot ol.pr_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#prRoot ol.pr_ql li { font-size:.86rem; line-height:1.45; }
+#prRoot ol.pr_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#prRoot ol.pr_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+#prRoot .pr_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#prRoot .pr_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#prRoot .pr_desc { width:100%; }
+#prRoot .pr_eq { text-align:center; font-size:1rem; }
+#prRoot button:focus-visible, #prRoot input:focus-visible, #prRoot select:focus-visible, #prRoot summary:focus-visible, #prRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #prRoot .pr_panels, #prRoot .pr_two, #prRoot .pr_labgrid { grid-template-columns:minmax(0,1fr); } #prRoot .pr_read { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@media (pointer:coarse) { #prRoot input[type=range] { height:8px; } #prRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #prRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #prRoot .pr_a11ybtn, #prRoot .pr_btn { min-height:42px; } #prRoot input[type=checkbox] { width:22px; height:22px; } }
+</style>
+<!-- ════════ SIMULATION ════════
+Units SI, y up (height above the ground). The wind blows along +z. Sphere: m = rho_s pi d^3/6, A = pi d^2/4.
+Drag D = -1/2 rho C A |v - w| (v - w), C(Re) from the sphere curve (rain: times 1 + 0.6 max(0, (d - 2 mm)/3 mm); hail: at least 0.6).
+In the cloud: the drop is at rest and the updraft equals its terminal speed (drag = weight). Release: the updraft stops.
+Impact: stopping distance s = d (rain) or 0.1 d (hail); F = m (g + v^2/(2 s)); shown as a slow-motion animation; then the run stops.
+Data set 1 every dt of time since the release, Gaussian errors (y: 0.5 m + 0.2 %, v: 0.02 m/s + 1 %, a: 0.05 m/s^2 + 3 %, F_D: 2 %).
+Data set 2 one row per fall; terminal speed reached when |a_y| < 0.02 g. No dollar signs or backticks in the code.
+SETTINGS: the answer-box numbers for the data buttons ('001' is [AB1]); an empty string hides that button.
+-->
+<script>
+var prSim = (function(){
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+function el(id){ return document.getElementById(id + ''); }
+function cls(n){ return n + ''; }
+var ROOT = el('prRoot'), cv = el('prCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var fb = el('prFbd'), gf = fb.getContext('2d'), FW = fb.width, FH = fb.height; fb.width = FW*DPR; fb.height = FH*DPR; gf.scale(DPR, DPR);
+var gr = el('prGr'), gg = gr.getContext('2d'), GW = gr.width, GH = gr.height; gr.width = GW*DPR; gr.height = GH*DPR; gg.scale(DPR, DPR);
+var DEG = Math.PI/180, TAU = 2*Math.PI, GA = 9.8, MU = 1.8e-5, CW = 590;
+function add(a, b){ return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; } function sub(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function mul(a, k){ return [a[0]*k, a[1]*k, a[2]*k]; } function dot(a, b){ return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+function cross(a, b){ return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]; }
+function len(a){ return Math.sqrt(dot(a, a)); } function nrm(a){ var l = len(a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }
+function perp(a){ var t = Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]; return nrm(cross(a, t)); }
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function f(v, k){ if (v === null || v === undefined || typeof v === 'string') return v === null || v === undefined ? '\u2014' : v; if (!isFinite(v)) return '\u2014'; if (k === 's') return sig(v, 4); return (Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v).toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '\u2014'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '\u00d710^').replace('+', ''); return String(+v.toPrecision(n)); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function rnd(v, k){ return +(+v).toPrecision(k); }
+function hash(i, j){ var x = Math.sin(i*127.1 + j*311.7)*43758.5453; return x - Math.floor(x); }
+/* ══════════ parameters ══════════ */
+var OB = { rain:{ name:'raindrop', rs:1000, dmin:0.2, dmax:5, d:2 }, hail:{ name:'hailstone', rs:900, dmin:5, dmax:100, d:25 } };
+var P = { obj:'rain', d:{ rain:2, hail:25 }, rho:1.2, wind:0, H0:1500, altRho:false };
+var U = { play:true, spd:5, yaw:-35, pitch:14, zoom:1, forces:true, gmode:'y', ev:{}, auto:true, autoDt:1, ds:'run', fit:false, frame:'ground' };
+var th = { hc:false, lm:false, cb:false, nr:true };
+function O(){ return OB[P.obj]; } function dmm(){ return P.d[P.obj]; } function dm(){ return dmm()/1000; }
+function mass(){ return O().rs*Math.PI*Math.pow(dm(), 3)/6; } function area(){ return Math.PI*dm()*dm()/4; }
+function rhoAt(y){ return P.rho*(P.altRho ? Math.exp(-Math.max(0, y)/8500) : 1); }
+function Cof(v, y){ var Re = Math.max(1e-6, rhoAt(y)*v*dm()/MU), c = 24/Re*(1 + 0.15*Math.pow(Re, 0.687)) + 0.42/(1 + 42500*Math.pow(Re, -1.16));
+  return P.obj === 'rain' ? c*(1 + 0.6*Math.max(0, (dmm() - 2)/3)) : Math.max(c, 0.6); }
+function vtAt(y){ var m = mass(), A = area(), v = 1, i; for (i=0; i<60; i++){ var nv = Math.sqrt(2*m*GA/(rhoAt(y)*Cof(v, y)*A)); v = 0.5*(v + nv); } return v; }
+var S;
+function fresh(){ return { t:0, ph:'cloud', y:P.H0, x:0, z:0, v:[0, 0, 0], a:[0, 0, 0], D:[0, mass()*GA, 0], N:0, hist:[], ht:0, tRel:-1, done:false, anim:0, landV:0, F:0, KE:0, tT:null, vT:null, hT:null, tLand:-1, vImp:[0, 0, 0], ang:0, nextRec:0, air:mkAir(), sObj:P.obj, sd:dmm(), sm:mass(), sH:P.H0, srho:P.rho }; }
+function mkAir(){ var a = [], i; for (i=0; i<45; i++) a.push([Math.random()*8 - 4, Math.random()*8 - 4, Math.random()*8 - 4]); return a; }
+function relV(){ return sub(S.v, [0, 0, P.wind]); }
+function tj(){ return S.tRel >= 0 ? S.t - S.tRel : 0; }
+S = fresh();
+/* ══════════ physics ══════════ */
+function step(dt){ var s = S, m = mass();
+  if (s.ph === 'cloud'){ s.v = [0, 0, 0]; s.a = [0, 0, 0]; s.D = [0, m*GA, 0]; s.N = 0; s.t += dt; return; }
+  if (s.ph !== 'fall') return;
+  var rv = relV(), sp = len(rv), C = Cof(sp, s.y);
+  s.D = mul(rv, -0.5*rhoAt(s.y)*C*area()*sp); s.N = 0;
+  s.a = add(mul(s.D, 1/m), [0, -GA, 0]); s.v = add(s.v, mul(s.a, dt)); s.y += s.v[1]*dt; s.x += s.v[0]*dt; s.z += s.v[2]*dt; s.t += dt;
+  if (s.tT === null && tj() > 0.05 && Math.abs(s.a[1]) < 0.02*GA){ s.tT = tj(); s.vT = -s.v[1]; s.hT = s.y; }
+  if (!U.ev.vt && Math.abs(s.a[1]) < 0.02*GA && tj() > 0.05){ U.ev.vt = 1; say('Terminal speed: about ' + f(-s.v[1], 1) + ' m/s (' + f(-s.v[1]*3.6, 0) + ' km/h), reached ' + f(tj(), 1) + ' s after the release. The air resistance now equals the weight: zero net force, constant speed.'); }
+  if (s.y <= 0){ s.y = 0; var v0 = -s.v[1], sd = P.obj === 'rain' ? dm() : 0.1*dm(); s.landV = v0; s.F = m*(GA + v0*v0/(2*sd)); s.KE = 0.5*m*len(s.v)*len(s.v); s.vImp = s.v.slice(); s.ang = Math.atan2(Math.hypot(s.v[0], s.v[2]), v0)/DEG; s.ph = 'impact'; s.anim = 0; s.tLand = s.t; s.v = [0, 0, 0]; s.N = s.F; s.a = [0, s.F/m - GA, 0]; s.D = [0, 0, 0];
+    say(P.obj === 'rain' ? 'Splash! The drop hits the ground at ' + f(v0, 1) + ' m/s and spreads out over about its own diameter. The ground pushes on it with about ' + f(s.F/(m*GA), 0) + ' times its weight, for only ' + sig(2*sd/v0*1000, 2) + ' ms. Its kinetic energy is only ' + sig(s.KE, 2) + ' J. Shown in slow motion.' : 'The hailstone hits the ground at ' + f(v0, 1) + ' m/s (' + f(v0*3.6, 0) + ' km/h). Being hard, it stops over a tiny distance: the force is about ' + f(s.F, 0) + ' N, ' + f(s.F/(m*GA), 0) + ' times its weight, and it bounces. Kinetic energy ' + sig(s.KE, 2) + ' J. Shown in slow motion.'); } }
+function release(){ if (S.ph !== 'cloud' || S.done) return; S.ph = 'fall'; S.tRel = S.t; S.v = [0, 0, P.wind]; S.nextRec = 0; S.sObj = P.obj; S.sd = dmm(); S.sm = mass(); S.sH = P.H0; S.srho = P.rho;
+  U.ev = {}; if (!U.play) setPlay(true); sync(); if (U.auto){ RUN = []; labRender(); save(); }
+  say('Released: the updraft stops, and the ' + O().name + ' starts to fall. At first it is slow, so the air resistance is small and the acceleration is nearly g.'); }
+function finishRun(){ var s = S; if (s.done) return; s.done = true; setPlay(false); sync();
+  var r = { n:SUM.length + 1, type:s.sObj, d:s.sd, m:rnd(s.sm*1000, 4), rho:s.srho, H:s.sH, tT:s.tT === null ? null : +(s.tT + 0.05*gauss()).toFixed(2), vT:s.vT === null ? null : rnd(s.vT*(1 + 0.015*gauss()), 3), hT:s.hT === null ? null : Math.round(s.hT + 2*gauss()),
+    vL:rnd(s.landV*(1 + 0.015*gauss()), 3), F:rnd(s.F*(1 + 0.05*gauss()), 3), FW:rnd(s.F/(s.sm*GA)*(1 + 0.05*gauss()), 3), KE:rnd(s.KE*(1 + 0.03*gauss()), 3), tt:+(s.tLand - s.tRel + 0.1*gauss()).toFixed(1), drift:Math.round(Math.abs(Math.hypot(s.x, s.z) + gauss())), wind:P.wind, ang:+(s.ang + 0.5*gauss()).toFixed(1) };
+  r.v2 = r.vT === null ? null : rnd(r.vT*r.vT, 4);
+  SUM.push(r); labRender(); save();
+  say('Landed: the fall is complete and the simulation has stopped. Fall ' + r.n + ' (' + r.type + ', ' + r.d + ' mm): terminal speed ' + f(r.vT, 2) + ' m/s reached ' + f(r.tT, 2) + ' s after the release; landing speed ' + f(r.vL, 2) + ' m/s; impact force ' + sig(r.F, 3) + ' N; total time ' + f(r.tt, 0) + ' s. The row was added to data set 2. Press Start again for another fall.'); }
+/* ══════════ 3D close-up (units: mm, origin at the object) ══════════ */
+var polys = [], labels = [], cam = {}, PA = 1, camS = 30;
+function setCam(){ var a = U.yaw*DEG, e = U.pitch*DEG, tgt = 70/dmm()*U.zoom; camS += (tgt - camS)*0.15; cam = { ca:Math.cos(a), sa:Math.sin(a), ce:Math.cos(e), se:Math.sin(e), s:camS, D:60*dmm(), T:[0, camT, 0] }; }
+var camT = 0;
+function view(p){ var x0 = p[0] - cam.T[0], y0 = p[1] - cam.T[1], z0 = p[2] - cam.T[2], x1 = x0*cam.ca + z0*cam.sa, z1 = -x0*cam.sa + z0*cam.ca; return [x1, y0*cam.ce - z1*cam.se, y0*cam.se + z1*cam.ce]; }
+function proj(v){ var k = cam.D/Math.max(1e-6, cam.D - v[2]); return [CW/2 + v[0]*cam.s*k, H*0.5 - v[1]*cam.s*k]; }
+function poly(pts, col){ polys.push({ p:pts, c:col, a:PA }); }
+var LIGHT = nrm([-0.35, 0.65, 0.68]), HALF = nrm(add(LIGHT, [0, 0, 1]));
+function flush(){ var list = polys.map(function(q){ var v = q.p.map(view), z = 0; v.forEach(function(t){ z += t[2]; }); return { v:v, z:z/v.length, c:q.c, a:q.a }; });
+  list.sort(function(A, B2){ return A.z - B2.z; });
+  list.forEach(function(q){ if (q.v.some(function(t){ return cam.D - t[2] < cam.D*0.02; })) return;
+    var n = q.v.length > 2 ? nrm(cross(sub(q.v[1], q.v[0]), sub(q.v[2], q.v[0]))) : [0, 0, 1]; if (n[2] < 0) n = mul(n, -1);
+    var k = 0.42 + 0.58*Math.max(0, dot(n, LIGHT)), spec = Math.pow(Math.max(0, dot(n, HALF)), 30)*0.6;
+    var r = Math.min(255, Math.round(q.c[0]*k + 255*spec)), gq = Math.min(255, Math.round(q.c[1]*k + 255*spec)), b = Math.min(255, Math.round(q.c[2]*k + 255*spec));
+    g.fillStyle = 'rgba(' + r + ',' + gq + ',' + b + ',' + q.a + ')'; g.strokeStyle = g.fillStyle; g.lineWidth = 0.6;
+    g.beginPath(); q.v.forEach(function(t, i){ var s2 = proj(t); if (i) g.lineTo(s2[0], s2[1]); else g.moveTo(s2[0], s2[1]); }); g.closePath(); g.fill(); g.stroke(); });
+  polys = []; }
+function ellipsoid(c, A, B2, C, col, nu, nv, bump){
+  function Pt(u, v){ var k = bump ? 1 + bump*(hash(Math.round(u*7), Math.round(v*7)) - 0.5) : 1; return add(add(add(c, mul(A, k*Math.sin(v)*Math.cos(u))), mul(B2, k*Math.cos(v))), mul(C, k*Math.sin(v)*Math.sin(u))); }
+  for (var j=0; j<nv; j++) for (var i=0; i<nu; i++){ var u0 = TAU*i/nu, u1 = TAU*(i + 1)/nu, v0 = Math.PI*j/nv, v1 = Math.PI*(j + 1)/nv; poly([Pt(u0, v0), Pt(u1, v0), Pt(u1, v1), Pt(u0, v1)], col); } }
+function tube(p0, p1, r0, r1, col, n){ var ax = nrm(sub(p1, p0)), u = perp(ax), v = cross(ax, u);
+  function Rp(p, r, a){ return add(p, add(mul(u, r*Math.cos(a)), mul(v, r*Math.sin(a)))); }
+  for (var i=0; i<n; i++){ var a0 = TAU*i/n, a1 = TAU*(i + 1)/n; poly([Rp(p0, r0, a0), Rp(p0, r0, a1), Rp(p1, r1, a1), Rp(p1, r1, a0)], col); } }
+function cone(b, tip, r, col, n){ var ax = nrm(sub(tip, b)), u = perp(ax), v = cross(ax, u);
+  for (var i=0; i<n; i++){ var a0 = TAU*i/n, a1 = TAU*(i + 1)/n, q0 = add(b, add(mul(u, r*Math.cos(a0)), mul(v, r*Math.sin(a0)))), q1 = add(b, add(mul(u, r*Math.cos(a1)), mul(v, r*Math.sin(a1)))); poly([q0, q1, tip], col); poly([q0, q1, b], col); } }
+function arrow3(o, d, L, col, label, w){ if (L < 0.02*w) return; var u = nrm(d), hl = Math.min(0.45*w, 0.5*L), tip = add(o, mul(u, L)), neck = add(o, mul(u, L - hl));
+  tube(o, neck, 0.06*w, 0.06*w, col, 8); cone(neck, tip, 0.17*w, col, 10); if (label) labels.push({ p:add(o, mul(u, L + 0.45*w)), t:label, c:col }); }
+function line3(a, b){ var va = view(a), vb = view(b); if (cam.D - va[2] < 1e-3 || cam.D - vb[2] < 1e-3) return; var A = proj(va), B2 = proj(vb); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B2[0], B2[1]); g.stroke(); }
+function pal(){ var cb = th.cb, hc = th.hc, lm = th.lm;
+  return { txt:hc ? '#fff' : (lm ? '#1d232a' : '#dbe5ec'), dim:hc ? '#ddd' : (lm ? '#556070' : '#8f9cad'), grid:hc ? 'rgba(255,255,255,0.4)' : (lm ? 'rgba(0,0,0,0.13)' : 'rgba(120,140,170,0.2)'), panel:hc ? '#000' : (lm ? '#ffffff' : '#0f1520'),
+    water:[120, 180, 235], ice:[225, 232, 240], ground:lm ? [150, 140, 125] : [90, 84, 76], grass:lm ? [130, 180, 105] : [60, 105, 60],
+    W:cb ? [213, 94, 0] : [255, 120, 70], D:cb ? [0, 158, 115] : [60, 215, 120], N:cb ? [86, 180, 233] : [90, 165, 255], net:cb ? [204, 121, 167] : [200, 140, 255], vel:[200, 200, 210] }; }
+function rgb(c, a){ return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a === undefined ? 1 : a) + ')'; }
+function txt(c, t, x, y, col, size, al, bold){ c.font = (bold ? 'bold ' : '') + (size || 11) + 'px Arial'; c.textAlign = al || 'left'; c.fillStyle = col; c.fillText(t, x, y); }
+var PHN = ['In the cloud: held up by the updraft', 'Falling: speeding up', 'Falling: terminal speed', 'Hitting the ground', 'On the ground'];
+var PCOL = ['#8a94a3', '#ff7a45', '#e8a020', '#ff4a4a', '#3ad08f'];
+function phaseIdx(){ var s = S; if (s.ph === 'cloud') return 0; if (s.ph === 'fall') return Math.abs(s.a[1]) > 0.03*GA ? 1 : 2; if (s.ph === 'impact') return 3; return 4; }
+/* animation of the landing (k = 0..1) */
+var AN = 1.8;
+function landShape(){ var s = S, d = dmm(), r = d/2, tn = clamp(Math.tan(s.ang*DEG), 0, 3), hz = s.vImp[2] >= 0 ? 1 : -1, k = s.ph === 'landed' ? 1 : s.anim/AN, o = { pos:[0, r, 0], rx:r, ry:r, drops:[], chips:[], spot:0 };
+  if (s.ph !== 'impact' && s.ph !== 'landed'){ o.pos = [0, 0, 0]; return o; }
+  if (P.obj === 'rain'){ if (k < 0.15){ var u0 = (0.15 - k)/0.15*3*d; o.pos = [0, r + u0, -hz*u0*tn]; } else { var q = clamp((k - 0.15)/0.2, 0, 1); o.rx = r*(1 + 2.2*q); o.ry = r*(1 - 0.8*q); o.pos = [0, o.ry*0.5, 0]; o.spot = q;
+      if (k > 0.25){ var t2 = (k - 0.25)/0.75, n = 12, i; for (i=0; i<n; i++){ var an = TAU*i/n + 0.2, vh = 2.6*d, vv = 3.2*d, tt = t2*1.6, x = Math.cos(an)*(o.rx + vh*tt), z = Math.sin(an)*(o.rx + vh*tt) + hz*tn*1.2*d*tt*(1 + Math.sin(an)), y = Math.max(0.12*d, 0.3*d + vv*tt - 3.6*d*tt*tt); o.drops.push([x, y, z, 0.13*d*(1 - 0.3*t2)]); }
+        o.rx *= 1 + 0.4*t2; o.ry *= 1 - 0.4*t2; } } }
+  else { var hb = 1.4*d; if (k < 0.15){ var u1 = (0.15 - k)/0.15*3*d; o.pos = [0, r + u1, -hz*u1*tn]; } else { var t3 = (k - 0.15)/0.85, b1 = clamp(t3/0.55, 0, 1), b2 = clamp((t3 - 0.55)/0.3, 0, 1), y2 = r;
+      if (t3 < 0.55) y2 = r + hb*4*b1*(1 - b1); else if (t3 < 0.85) y2 = r + 0.25*hb*4*b2*(1 - b2); o.pos = [tn < 0.05 ? 0.6*d*Math.min(1, t3*1.4) : 0, y2, tn < 0.05 ? 0 : hz*d*(0.4 + 1.6*Math.min(tn, 1.2))*Math.min(1, t3*1.4)];
+      if (t3 < 0.5){ for (var j=0; j<8; j++){ var a2 = TAU*j/8 + 0.4, tt2 = t3*1.8; o.chips.push([Math.cos(a2)*(r*0.8 + 1.8*d*tt2), Math.max(0.03*d, 0.1*d + 2*d*tt2 - 4*d*tt2*tt2), Math.sin(a2)*(r*0.8 + 1.8*d*tt2), 0.07*d]); } } } }
+  return o; }
+function drawGround(p, sh){ var d = dmm(), R = 7*d, i, j, n = 8; var col = P.obj === 'rain' ? p.ground : p.grass;
+  for (i=-n; i<n; i++) for (j=-n; j<n; j++) poly([[i*R/n, 0, j*R/n], [(i + 1)*R/n, 0, j*R/n], [(i + 1)*R/n, 0, (j + 1)*R/n], [i*R/n, 0, (j + 1)*R/n]], (i + j) % 2 ? col : [col[0] - 8, col[1] - 8, col[2] - 8]);
+  flush(); if (P.obj === 'rain' && sh.spot > 0){ var c = proj(view([0, 0.001, 0])), rr = sh.rx*1.4*cam.s; g.fillStyle = 'rgba(70,110,160,0.35)'; g.beginPath(); g.ellipse(c[0], c[1], rr, rr*Math.max(0.15, Math.sin(U.pitch*DEG)), 0, 0, TAU); g.fill(); } }
+function drawObj(p, sh){ var c = sh.pos, d = dmm(), r = d/2;
+  if (P.obj === 'rain'){ var fl = Math.max(0, Math.min(1, (d - 2)/3)), sp0 = shapeNow(), ry = S.ph === 'impact' || S.ph === 'landed' ? sh.ry : sh.ry*sp0.ar, cc = add(c, [0, 0, 0]); PA = 0.88; ellipsoid(cc, [sh.rx, 0, 0], [0, ry, 0], [0, 0, sh.rx], p.water, 30, 16);
+    if (sp0.ar < 0.9 && S.ph !== 'impact' && S.ph !== 'landed'){ PA = 0.88; poly([add(cc, [-sh.rx*0.95, -ry*0.75, 0]), add(cc, [0, -ry*0.75, -sh.rx*0.95]), add(cc, [sh.rx*0.95, -ry*0.75, 0]), add(cc, [0, -ry*0.75, sh.rx*0.95])], p.water); }
+    flush(); if (S.ph !== 'landed'){ var hc2 = proj(view(add(cc, [-sh.rx*0.35, ry*0.45, sh.rx*0.3]))), hr = Math.max(2, 0.22*sh.rx*cam.s); var hg = g.createRadialGradient(hc2[0], hc2[1], 0, hc2[0], hc2[1], hr); hg.addColorStop(0, 'rgba(255,255,255,0.85)'); hg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hg; g.beginPath(); g.arc(hc2[0], hc2[1], hr, 0, TAU); g.fill(); }
+    PA = 1; sh.drops.forEach(function(q){ ellipsoid([q[0], q[1], q[2]], [q[3], 0, 0], [0, q[3], 0], [0, 0, q[3]], p.water, 6, 4); }); }
+  else { PA = 1; ellipsoid(c, [r, 0, 0], [0, r*0.95, 0], [0, 0, r], p.ice, 24, 14, 0.08); sh.chips.forEach(function(q){ ellipsoid([q[0], q[1], q[2]], [q[3], 0, 0], [0, q[3], 0], [0, 0, q[3]], p.ice, 4, 3); }); } }
+function drawForces(p, sh){ if (!U.forces) return; var s = S, d = dmm(), c = sh.pos, Wn = mass()*GA, k = 1.6*d/Wn, Lmax = 4.5*d, w = 0.55*d;
+  function L(v){ return Math.min(Lmax, v*k); }
+  arrow3(add(c, [0.75*d, 0, 0]), [0, -1, 0], L(Wn), p.W, 'W', w);
+  var Dm = len(s.D); if (Dm > 0.02*Wn) arrow3(add(c, [-0.75*d, 0, 0]), s.D, L(Dm), p.D, s.ph === 'cloud' ? 'F_D (updraft)' : 'F_D', w);
+  if (s.ph === 'impact' && s.anim/AN > 0.15 && s.anim/AN < 0.45) arrow3(add(c, [0, -0.5*d, 0.6*d]), [0, 1, 0], 3*d, p.N, 'N (shortened)', w);
+  if (s.ph === 'landed' || (s.ph === 'impact' && s.anim/AN >= 0.45)) arrow3(add(c, [-0.75*d, -0.3*d, 0]), [0, 1, 0], L(Wn), p.N, 'N', w); }
+function streakV(){ var s = S; if (!airV()) return [0, 0, -P.wind]; return s.ph === 'cloud' ? [0, -vtAt(s.y), 0] : relV(); }
+function drawAir(p){ var s = S, d = dmm(); if (s.ph === 'impact' || s.ph === 'landed') return; if (!airV() && P.wind <= 0) return; var rv = streakV(), sp = len(rv), vt = vtAt(s.y), rn = sp > 1e-6 ? nrm(rv) : [0, -1, 0], Lw = d*(0.12 + 0.55*Math.min(1.5, sp/vt));
+  g.strokeStyle = th.lm ? 'rgba(60,80,120,0.5)' : 'rgba(220,230,255,0.5)'; g.lineWidth = 1.3;
+  s.air.forEach(function(q){ var pnt = mul(q, d); line3(pnt, add(pnt, mul(rn, -Lw))); }); }
+function advAir(dt){ var s = S, rv = streakV(), sp = len(rv), vt = vtAt(s.y), rn = sp > 1e-6 ? nrm(rv) : [0, -1, 0], k = 3*Math.min(1.5, sp/vt);
+  s.air.forEach(function(q){ for (var i=0; i<3; i++){ q[i] -= rn[i]*k*dt; if (q[i] > 4) q[i] -= 8; if (q[i] < -4) q[i] += 8; } }); }
+function screenDir(v){ var a = U.yaw*DEG, e = U.pitch*DEG, x1 = v[0]*Math.cos(a) + v[2]*Math.sin(a), z1 = -v[0]*Math.sin(a) + v[2]*Math.cos(a), y1 = v[1]*Math.cos(e) - z1*Math.sin(e), L = Math.hypot(x1, y1) || 1; return [x1/L, -y1/L]; }
+function airV(){ return U.frame === 'air'; }
+function vFr(v){ return airV() ? [v[0], v[1], v[2] - P.wind] : v; }
+function frName(){ return airV() ? 'the air' : 'the ground'; }
+function angNow(){ var s = S, v = vFr(s.ph === 'fall' ? s.v : s.vImp); if (s.ph === 'cloud') return 0; return Math.atan2(Math.hypot(v[0], v[2]), Math.max(1e-9, -v[1]))/DEG; }
+function drawVel(p, sh){ var s = S, d = dmm(); if (s.ph !== 'fall' && s.ph !== 'impact') return; if (s.ph === 'impact' && s.anim/AN > 0.15) return; var v = vFr(s.ph === 'fall' ? s.v : s.vImp), vs = len(v); if (vs < 0.05) return; var u = mul(v, 1/vs), c = sh.pos, L = 2.4*d, tip = add(c, mul(u, L + 0.6*d));
+  var A = proj(view(add(c, mul(u, 0.6*d)))), B = proj(view(tip)), V = proj(view(add(c, [0, -(L + 0.6*d), 0]))), O0 = proj(view(c)); g.save(); g.setLineDash([4, 3]); g.strokeStyle = 'rgba(220,220,230,0.6)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(O0[0], O0[1]); g.lineTo(V[0], V[1]); g.stroke(); g.restore();
+  var dx = B[0] - A[0], dy = B[1] - A[1], Ln = Math.hypot(dx, dy) || 1; dx /= Ln; dy /= Ln; g.strokeStyle = rgb(p.vel); g.fillStyle = rgb(p.vel); g.lineWidth = 3; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0] - dx*8, B[1] - dy*8); g.stroke(); g.beginPath(); g.moveTo(B[0], B[1]); g.lineTo(B[0] - dx*13 - dy*6, B[1] - dy*13 + dx*6); g.lineTo(B[0] - dx*13 + dy*6, B[1] - dy*13 - dx*6); g.closePath(); g.fill();
+  var an = angNow(); txt(g, 'v (relative to ' + frName() + ')', B[0] + 8, B[1] + 4, rgb(p.vel), 11, 'left', true); if (airV() && P.wind > 0) txt(g, 'straight down', B[0] + 8, B[1] + 18, '#ffd23f', 11, 'left', true); else if (an > 0.5) txt(g, f(an, 1) + '\u00b0 from vertical', B[0] + 8, B[1] + 18, '#ffd23f', 11, 'left', true); }
+function drawClose(p){ var s = S, d = dmm(), sh = landShape();
+  g.save(); g.beginPath(); g.rect(0, 0, CW, H); g.clip();
+  setCam(); var inC = s.ph === 'cloud' || s.y > P.H0 - 30, gr2 = g.createLinearGradient(0, 0, 0, H);
+  if (th.hc){ g.fillStyle = '#000'; g.fillRect(0, 0, CW, H); } else { if (inC){ gr2.addColorStop(0, th.lm ? '#c9ced6' : '#4a5160'); gr2.addColorStop(1, th.lm ? '#b4bbc6' : '#353b47'); } else { gr2.addColorStop(0, th.lm ? '#a9c4df' : '#2a3a52'); gr2.addColorStop(1, th.lm ? '#d8e4ef' : '#3e4f66'); } g.fillStyle = gr2; g.fillRect(0, 0, CW, H); }
+  if (!inC && P.obj === 'rain' && s.ph === 'fall'){ g.strokeStyle = th.lm ? 'rgba(70,90,130,0.25)' : 'rgba(180,200,240,0.18)'; g.lineWidth = 1; var sv = screenDir(vFr(s.v)); for (var i=0; i<40; i++){ var x = ((hash(i, 1)*CW + s.t*600*(0.6 + hash(i, 4))*sv[0]) % CW + CW) % CW, y = ((hash(i, 3)*H + s.t*600*(0.6 + hash(i, 4))*sv[1]) % H + H) % H; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14*sv[0], y + 14*sv[1]); g.stroke(); } }
+  camT += ((s.ph === 'impact' || s.ph === 'landed' ? 1.2*d : 0) - camT)*0.2;
+  if (s.ph === 'impact' || s.ph === 'landed') drawGround(p, sh);
+  drawObj(p, sh); drawForces(p, sh); flush(); drawAir(p); drawVel(p, sh); if (s.ph === 'fall' || s.ph === 'cloud') txt(g, airV() ? 'grey streaks: the air flowing past the drop' : (P.wind > 0 ? 'grey streaks: the wind, air moving at ' + f(P.wind, 1) + ' m/s relative to the ground' : 'no wind: the air is still relative to the ground'), 14, 70, p.dim, 10, 'left'); txt(g, 'view: motion relative to ' + frName(), 14, 84, '#ffd23f', 10, 'left', true);
+  labels.forEach(function(l){ var v = view(l.p); var s2 = proj(v); g.font = 'bold 13px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(l.t, s2[0], s2[1]); g.fillStyle = rgb(l.c); g.fillText(l.t, s2[0], s2[1]); }); labels = []; g.textBaseline = 'alphabetic';
+  if (s.ph === 'cloud'){ g.strokeStyle = th.lm ? 'rgba(40,60,100,0.5)' : 'rgba(230,240,255,0.45)'; g.lineWidth = 2; for (var j=0; j<5; j++){ var xa = 40 + j*30, ya = H - 60 - ((s.t*60 + j*25) % 120); g.beginPath(); g.moveTo(xa, ya + 30); g.lineTo(xa, ya); g.lineTo(xa - 5, ya + 8); g.moveTo(xa, ya); g.lineTo(xa + 5, ya + 8); g.stroke(); } txt(g, 'updraft ' + f(vtAt(s.y), 1) + ' m/s', 30, H - 20, p.txt, 12, 'left', true); }
+  var bar = 10*Math.pow(10, Math.floor(Math.log(dmm()*1.2)/Math.LN10)) / 10, px = bar*cam.s; if (px < 40){ bar *= 2; px *= 2; } if (px > 160){ bar /= 2; px /= 2; }
+  g.strokeStyle = p.txt; g.lineWidth = 2; g.beginPath(); g.moveTo(CW - 30 - px, H - 22); g.lineTo(CW - 30, H - 22); g.moveTo(CW - 30 - px, H - 27); g.lineTo(CW - 30 - px, H - 17); g.moveTo(CW - 30, H - 27); g.lineTo(CW - 30, H - 17); g.stroke(); txt(g, (bar >= 10 ? f(bar/10, 1) + ' cm' : f(bar, bar < 1 ? 1 : 0) + ' mm'), CW - 30 - px/2, H - 30, p.txt, 11, 'center', true);
+  txt(g, 'close-up (magnified)', CW - 12, 20, p.dim, 10, 'right');
+  var ph = phaseIdx(); g.fillStyle = th.lm ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.5)'; g.fillRect(8, 8, 360, 46); g.fillStyle = PCOL[ph]; g.fillRect(8, 8, 6, 46);
+  txt(g, PHN[ph], 22, 26, p.txt, 13, 'left', true); txt(g, s.ph === 'cloud' ? 'at rest, ' + f(s.y, 0) + ' m above the ground' : 'speed ' + f(len(vFr(s.v)), 2) + ' m/s (' + f(len(vFr(s.v))*3.6, 0) + ' km/h) rel. to ' + (airV() ? 'air' : 'ground') + ' \u00b7 t = ' + f(tj(), 1) + ' s', 22, 44, p.dim, 11);
+  if (s.ph === 'impact') txt(g, 'SLOW MOTION', CW/2, H - 18, '#ffd23f', 16, 'center', true);
+  if (s.done){ g.fillStyle = th.lm ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.6)'; g.fillRect(CW/2 - 150, H - 52, 300, 36); txt(g, 'Landed \u2014 press Start again', CW/2, H - 29, '#ffd23f', 14, 'center', true); }
+  g.restore(); }
+function drawOverview(p){ var s = S, x0 = CW + 4, w = W - CW - 4, top = 28, bot = H - 34, hmax = P.H0*1.12;
+  function Y(h){ return bot - h/hmax*(bot - top); }
+  var gr3 = g.createLinearGradient(0, top, 0, bot); gr3.addColorStop(0, th.lm ? '#9cbbe0' : '#1a2840'); gr3.addColorStop(1, th.lm ? '#dbe8f3' : '#33465e'); g.fillStyle = th.hc ? '#000' : gr3; g.fillRect(x0, 0, w, H);
+  txt(g, 'the whole fall', x0 + w/2, 16, p.dim, 10, 'center', true);
+  for (var i=0; i<9; i++){ var cx = x0 + 12 + i*20, cy = Y(P.H0) - 6 + 8*hash(i, 5); g.fillStyle = th.lm ? 'rgba(150,158,170,0.9)' : 'rgba(150,160,175,0.85)'; g.beginPath(); g.arc(cx, cy, 13 + 5*hash(i, 7), 0, TAU); g.fill(); g.beginPath(); g.arc(cx, cy - 10, 10, 0, TAU); g.fill(); }
+  txt(g, 'cloud', x0 + 8, Y(P.H0) - 22, p.txt, 10, 'left', true);
+  g.fillStyle = P.obj === 'rain' ? '#5d6b55' : '#4a6b44'; g.fillRect(x0, bot, w, H - bot); txt(g, 'ground', x0 + 6, bot + 14, '#e6eee0', 10, 'left', true);
+  g.strokeStyle = p.dim; g.lineWidth = 1; g.font = '9px Arial'; g.fillStyle = p.dim; g.textAlign = 'right'; var stp = hmax > 3000 ? 1000 : 500;
+  for (var hh = 0; hh <= hmax; hh += stp){ g.beginPath(); g.moveTo(x0 + w - 6, Y(hh)); g.lineTo(x0 + w, Y(hh)); g.stroke(); g.fillText(hh + ' m', x0 + w - 8, Y(hh) + 3); }
+  var kpx = (bot - top)/hmax, sx0 = x0 + 40, AW = airV() ? P.wind : 0, zc = s.ph === 'cloud' ? 0 : s.z - AW*tj(), off = Math.max(0, sx0 + zc*kpx - (x0 + w - 64)); function XX(z){ return sx0 + z*kpx - off; }
+  g.save(); g.beginPath(); g.rect(x0, top - 20, w, bot - top + 20); g.clip();
+  if (P.wind > 0){ g.strokeStyle = th.lm ? 'rgba(40,60,100,0.35)' : 'rgba(220,230,255,0.3)'; g.lineWidth = 1; var sl = airV() ? 0 : P.wind/Math.max(0.2, vtAt(0)); for (var k2=0; k2<14; k2++){ var rx = x0 + ((hash(k2, 9)*w + s.t*30) % w), ry = top + 40 + ((hash(k2, 8)*(bot - top - 40) + s.t*60) % (bot - top - 40)); g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx + 10*sl/Math.hypot(1, sl), ry + 10/Math.hypot(1, sl)); g.stroke(); } }
+  if (s.hist.length > 1){ g.strokeStyle = th.cb ? '#56b4e9' : '#3ad08f'; g.lineWidth = 1.8; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(XX(0), Y(P.H0)); s.hist.forEach(function(q){ g.lineTo(XX((q[5] || 0) - AW*q[0]), Y(q[1])); }); g.stroke(); g.setLineDash([]); }
+  if (off > 0){ txt(g, '\u2190 path continues', x0 + 6, Y(P.H0) + 22, p.dim, 9, 'left', true); }
+  var yy = Y(Math.max(0, s.y)), xx = XX(zc); g.fillStyle = P.obj === 'rain' ? '#7fc0ff' : '#ffffff'; g.beginPath(); g.arc(xx, yy, 5, 0, TAU); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1; g.stroke(); g.restore();
+  txt(g, f(s.y, 0) + ' m', Math.min(xx + 10, x0 + w - 44), yy - 8, p.txt, 11, 'left', true);
+  if (P.wind > 0 || s.z > 0.5){ var an2 = angNow(); txt(g, 'same scale across and down', x0 + w/2, bot - 36, p.dim, 9, 'center'); if (s.ph !== 'cloud') txt(g, airV() ? 'relative to the air: straight down' : 'drift ' + f(Math.abs(s.z), 0) + ' m \u00b7 ' + f(an2, 1) + '\u00b0 from vertical', x0 + w/2, bot - 48, '#ffd23f', 10, 'center', true); if (airV() && P.wind > 0) txt(g, 'ground slides by at ' + f(P.wind, 1) + ' m/s', x0 + w/2, bot - 60, p.dim, 9, 'center'); } }
+function draw(){ var p = pal(); drawClose(p); drawOverview(p); el('prHint').textContent = S.done ? 'stopped: landed' : 'time speed ' + f(effSpd(), 2) + '\u00d7 \u00b7 drag the close-up to turn it'; }
+/* ══════════ 2D shape of the drop ══════════ */
+var sc2 = el('prShp'), gs2 = sc2.getContext('2d'), SW2 = sc2.width, SH2 = sc2.height; sc2.width = SW2*DPR; sc2.height = SH2*DPR; gs2.scale(DPR, DPR);
+function arEq(d){ var x = d/10; return d < 0.28 ? 1 : clamp(1.0048 + 0.0057*x - 2.628*x*x + 3.682*x*x*x - 1.677*x*x*x*x, 0.45, 1); }
+function shapeNow(){ var s = S, d = dmm(), v = s.ph === 'cloud' ? vtAt(s.y) : len(relV()), vt = vtAt(s.y), k = s.ph === 'cloud' ? 1 : clamp(v*v/(vt*vt), 0, 1.2);
+  if (P.obj !== 'rain') return { ar:1, k:k, dim:0 }; var ar = 1 - (1 - arEq(d))*k; return { ar:ar, k:k, dim:clamp((d - 3.5)/1.5, 0, 1)*k }; }
+function profile(a, b, dim, flatB){ var pts = [], n = 120, i; for (i=0; i<=n; i++){ var t = Math.PI*i/n, sn = Math.sin(t), cs = Math.cos(t), x = a*sn, y;
+    if (cs >= 0) y = b*Math.pow(cs, 0.92); else { y = -b*Math.pow(-cs, flatB); y += dim*0.07*b*Math.exp(-Math.pow(x/(0.45*a), 2)); }
+    pts.push([x, y]); } return pts; }
+function drawShape(){ var p = pal(), c = gs2, s = S, d = dmm(), r = d/2, cx = SW2*0.36, cy = SH2*0.52, ph = phaseIdx(), i;
+  c.fillStyle = p.panel; c.fillRect(0, 0, SW2, SH2);
+  var land = ph >= 3, rain = P.obj === 'rain', sp = shapeNow(), sh = land ? landShape() : null;
+  var a, b, scale = 75/(rain ? r*1.25 : r), dim = 0, flatB = 1;
+  if (land && rain){ a = sh.rx; b = sh.ry/2; scale = 75/(Math.max(a, r)*1.15); } else if (rain){ var V = r*r*r, ar = sp.ar; a = Math.cbrt(V/ar); b = a*ar; dim = sp.dim; flatB = 1 - 0.55*(1 - ar)/(1 - 0.5); flatB = clamp(flatB, 0.45, 1); } else { a = r; b = r; }
+  var gy = land ? cy + 70 : null;
+  /* air flowing up past it (relative wind) */ if (ph <= 2){ var vr = ph === 0 ? vtAt(s.y) : Math.max(0, -s.v[1]), kk = clamp(vr/vtAt(s.y), 0, 1.2); c.strokeStyle = th.lm ? 'rgba(60,90,140,0.45)' : 'rgba(170,200,240,0.45)'; c.lineWidth = 1.4;
+    for (i=-4; i<=4; i++){ var x0 = cx + i*28, off = ((s.t*90*kk) % 40); for (var j=0; j<5; j++){ var y1 = SH2 - 4 - ((j*45 + off) % 225); if (Math.abs(x0 - cx) < a*scale + 8 && y1 > cy - b*scale - 22 && y1 < cy + b*scale + 10) continue; var bend = 0; c.beginPath(); c.moveTo(x0 + bend, y1); c.lineTo(x0 + bend, y1 - 12*kk - 3); c.stroke(); } }
+    c.fillStyle = p.dim; c.font = '10px Arial'; c.textAlign = 'left'; c.fillText('air flows up past it at ' + f(vr, 1) + ' m/s', 10, SH2 - 8); }
+  if (land){ c.fillStyle = rain ? (th.lm ? '#9a8f7c' : '#5a544c') : (th.lm ? '#7fae68' : '#3d6b3d'); c.fillRect(0, gy, SW2*0.72, SH2 - gy); }
+  /* equal-volume sphere */ if (rain && !land){ c.setLineDash([4, 3]); c.strokeStyle = p.dim; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, r*scale, 0, TAU); c.stroke(); c.setLineDash([]); }
+  /* the shape */ c.save(); if (land) c.translate(0, gy - cy - (rain ? b*scale : (sh.pos[1])*scale));
+  if (rain){ var pts = profile(a, b, dim, flatB); c.beginPath(); pts.forEach(function(q, k){ var X = cx + q[0]*scale, Y = cy - q[1]*scale; if (k) c.lineTo(X, Y); else c.moveTo(X, Y); }); for (i=pts.length - 1; i>=0; i--) c.lineTo(cx - pts[i][0]*scale, cy - pts[i][1]*scale); c.closePath();
+    var gd = c.createLinearGradient(cx - a*scale, cy - b*scale, cx + a*scale, cy + b*scale); gd.addColorStop(0, 'rgba(170,215,255,0.95)'); gd.addColorStop(1, 'rgba(60,130,210,0.95)'); c.fillStyle = gd; c.fill(); c.strokeStyle = th.lm ? '#1d4f8a' : '#cfe6ff'; c.lineWidth = 2; c.stroke();
+    if (land) sh.drops.forEach(function(q){ c.fillStyle = 'rgba(90,160,230,0.9)'; c.beginPath(); c.arc(cx + q[0]*scale, cy + b*scale - q[1]*scale, Math.max(2, q[3]*scale), 0, TAU); c.fill(); }); }
+  else { c.beginPath(); for (i=0; i<=60; i++){ var t2 = TAU*i/60, rr = r*(1 + 0.06*(hash(i % 60, 3) - 0.5)); var X2 = cx + rr*Math.cos(t2)*scale, Y2 = cy - rr*Math.sin(t2)*scale; if (i) c.lineTo(X2, Y2); else c.moveTo(X2, Y2); } c.closePath();
+    var gi = c.createRadialGradient(cx - r*scale*0.3, cy - r*scale*0.3, 2, cx, cy, r*scale); gi.addColorStop(0, '#ffffff'); gi.addColorStop(1, '#b9c6d4'); c.fillStyle = gi; c.fill(); c.strokeStyle = th.lm ? '#456' : '#e8eef5'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(120,140,160,0.6)'; c.lineWidth = 1; [0.35, 0.65].forEach(function(q){ c.beginPath(); c.arc(cx, cy, r*q*scale, 0, TAU); c.stroke(); }); }
+  c.restore();
+  /* dimensions */ if (!land || rain){ var W2 = 2*a*scale, H2 = 2*(rain && land ? b : b)*scale, top = land ? gy - (rain ? 2*b*scale : 0) : cy - b*scale, bot = land ? gy : cy + (rain ? b*Math.pow(1, flatB) : b)*scale, lx = cx - a*scale, rx = cx + a*scale;
+    c.strokeStyle = '#ffd23f'; c.fillStyle = '#ffd23f'; c.lineWidth = 1.2; function dimL(x1, y1, x2, y2){ c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+    var yd = (land ? gy : bot) + 16; if (yd > SH2 - 18) yd = top - 12; dimL(lx, yd, rx, yd); dimL(lx, yd - 4, lx, yd + 4); dimL(rx, yd - 4, rx, yd + 4); c.font = 'bold 11px Arial'; c.textAlign = 'center'; c.fillText(f(2*a, 2) + ' mm wide', cx, yd + (yd > top ? 14 : -5));
+    var xd = rx + 16; dimL(xd, top, xd, land ? gy : bot); dimL(xd - 4, top, xd + 4, top); dimL(xd - 4, land ? gy : bot, xd + 4, land ? gy : bot); c.textAlign = 'left'; c.fillText(f(rain ? 2*b : 2*a, 2) + ' mm tall', xd + 6, ((top + (land ? gy : bot))/2) + 4); }
+  /* scale bar and labels */ var bar = d > 2 ? 1 : 0.5; if (!rain) bar = d >= 40 ? 10 : d >= 15 ? 5 : 2; var bpx = bar*scale; c.strokeStyle = p.txt; c.lineWidth = 2; c.beginPath(); c.moveTo(SW2*0.72 - 20 - bpx, SH2 - 14); c.lineTo(SW2*0.72 - 20, SH2 - 14); c.stroke(); c.fillStyle = p.txt; c.font = 'bold 10px Arial'; c.textAlign = 'center'; c.fillText(bar + ' mm', SW2*0.72 - 20 - bpx/2, SH2 - 20);
+  c.textAlign = 'left'; c.fillStyle = p.dim; c.font = '10px Arial'; c.fillText('\u00d7' + f(scale*0.2646, 0) + ' magnified', 10, 16);
+  /* side panel: reference shapes */ var x0 = SW2*0.74, iw = SW2 - x0 - 10; c.fillStyle = th.lm ? '#f1f4f7' : '#151c28'; c.fillRect(x0, 8, iw, SH2 - 16); c.strokeStyle = p.grid; c.strokeRect(x0, 8, iw, SH2 - 16);
+  c.fillStyle = p.txt; c.font = 'bold 11px Arial'; c.textAlign = 'center'; c.fillText(rain ? 'real raindrop shapes' : 'hailstones', x0 + iw/2, 24);
+  if (rain){ [[1, '1 mm'], [2.5, '2.5 mm'], [4, '4 mm'], [5, '5 mm']].forEach(function(q, k){ var dd = q[0], ar = arEq(dd), aa = Math.cbrt(Math.pow(dd/2, 3)/ar), bb = aa*ar, sc3 = 6.5, px = x0 + 26 + k*((iw - 52)/3), py = 72, fb2 = clamp(1 - 0.55*(1 - ar)/0.5, 0.45, 1), pts2 = profile(aa, bb, clamp((dd - 3.5)/1.5, 0, 1), fb2);
+      c.beginPath(); pts2.forEach(function(q2, m){ var X = px + q2[0]*sc3, Y = py - q2[1]*sc3; if (m) c.lineTo(X, Y); else c.moveTo(X, Y); }); for (var m2 = pts2.length - 1; m2>=0; m2--) c.lineTo(px - pts2[m2][0]*sc3, py - pts2[m2][1]*sc3); c.closePath(); c.fillStyle = Math.abs(dd - d) < 0.4 ? 'rgba(255,210,63,0.9)' : 'rgba(110,170,235,0.9)'; c.fill();
+      c.fillStyle = p.dim; c.font = '9px Arial'; c.fillText(q[1], px, 106); });
+    c.strokeStyle = '#ff6b6b'; c.lineWidth = 1.5; var tx = x0 + iw/2, ty = 160; c.beginPath(); c.moveTo(tx, ty - 26); c.quadraticCurveTo(tx + 16, ty, tx + 12, ty + 8); c.arc(tx, ty + 8, 12, 0, Math.PI); c.quadraticCurveTo(tx - 16, ty, tx, ty - 26); c.stroke();
+    c.beginPath(); c.moveTo(tx - 20, ty - 26); c.lineTo(tx + 20, ty + 24); c.moveTo(tx + 20, ty - 26); c.lineTo(tx - 20, ty + 24); c.stroke(); c.fillStyle = '#ff8a8a'; c.font = 'bold 10px Arial'; c.fillText('NOT a teardrop', tx, ty + 40); }
+  else { c.fillStyle = p.dim; c.font = '10px Arial'; ['Hail is hard ice: the air', 'cannot change its shape.', 'Large stones are lumpy and', 'show growth layers inside,', 'one for each trip up and', 'down in the updraft.'].forEach(function(t3, k){ c.fillText(t3, x0 + iw/2, 50 + k*15); }); }
+  var tx2 = rain ? (land ? (ph === 3 ? 'Splash: the drop flattens into a pancake ' + f(2*a, 1) + ' mm wide and throws off a ring of droplets.' : 'The drop has spread into a thin film on the ground.') : (d < 1.2 ? 'A small drop: surface tension keeps it a perfect sphere.' : 'Width ' + f(2*a, 2) + ' mm, height ' + f(2*b, 2) + ' mm (axis ratio ' + f(sp.ar, 2) + '). The air pressure under the drop flattens its bottom' + (dim > 0.2 ? ', and even pushes in a dent' : '') + '; surface tension keeps the top round.' + (ph === 1 && sp.k < 0.8 ? ' It is still slow, so it is rounder than it will be at terminal speed.' : ''))) : 'A hailstone keeps its shape: diameter ' + f(d, 1) + ' mm.';
+  el('prShTxt').textContent = tx2; el('prShT').textContent = rain ? 'Shape of the raindrop (side view, magnified)' : 'Shape of the hailstone (side view, magnified)'; }
+/* ══════════ free-body diagram ══════════ */
+function arrow2(c, x1, y1, x2, y2, col, w, dash){ var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 3) return; var ux = dx/L, uy = dy/L; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w || 3; c.setLineDash(dash || []);
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - ux*9, y2 - uy*9); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - ux*12 - uy*6, y2 - uy*12 + ux*6); c.lineTo(x2 - ux*12 + uy*6, y2 - uy*12 - ux*6); c.closePath(); c.fill(); }
+function fN(v){ return Math.abs(v) >= 1 ? f(v, 2) + ' N' : Math.abs(v) >= 1e-3 ? f(v*1000, 2) + ' mN' : f(v*1e6, 1) + ' \u00b5N'; }
+function drawFBD(){ var p = pal(), c = gf, s = S, Wn = mass()*GA, cx = FW/2, cy = FH/2 + 6, k = 55/Wn, Lm = 115, ph = phaseIdx();
+  c.fillStyle = p.panel; c.fillRect(0, 0, FW, FH); txt(c, PHN[ph], cx, 18, PCOL[ph], 11, 'center', true);
+  var rv = relV(), hu = Math.hypot(rv[0], rv[2]) > 0.05 ? nrm([rv[0], 0, rv[2]]) : [0, 0, 1]; if (P.wind > 0 && Math.hypot(rv[0], rv[2]) <= 0.05) hu = [0, 0, 1]; function h2(v){ return v[0]*hu[0] + v[2]*hu[2]; }
+  function A(fx, fy, col, lab, val2){ var L = Math.hypot(fx, fy)*k, sc = L > Lm ? Lm/L : 1, ex = cx + fx*k*sc, ey = cy - fy*k*sc; arrow2(c, cx, cy, ex, ey, col, 3.5); var ox = Math.abs(fx) < 1e-12 ? 10 : (fx > 0 ? 6 : -6), oy = fy > 0 ? -6 : 14;
+    txt(c, lab + (sc < 1 ? '\u2009(\u2702)' : ''), ex + ox, ey + oy, col, 12, fx < 0 ? 'right' : 'left', true); txt(c, fN(val2), ex + ox, ey + oy + 13, p.dim, 10, fx < 0 ? 'right' : 'left'); }
+  c.fillStyle = P.obj === 'rain' ? '#5a8fc8' : '#c8d0da'; c.beginPath(); c.arc(cx, cy, 12, 0, TAU); c.fill();
+  A(0, -Wn, rgb(p.W), 'W', Wn); if (len(s.D) > 0.01*Wn) A(h2(s.D), s.D[1], rgb(p.D), 'F_D', len(s.D)); var Nn = s.ph === 'impact' && s.anim/AN > 0.15 && s.anim/AN < 0.45 ? s.F : (s.ph === 'landed' || (s.ph === 'impact' && s.anim/AN >= 0.45) ? Wn : 0); if (Nn > 0) A(0, Nn, rgb(p.N), 'N', Nn);
+  var net = [s.D[0], s.D[1] + Nn - Wn, s.D[2]], nh = h2(net), nm = Math.hypot(nh, net[1]);
+  if (nm > 0.03*Wn){ var ux = nh/nm, uy = net[1]/nm, x0 = 50, y0 = FH - 56; arrow2(c, x0, y0, x0 + ux*40, y0 - uy*40, rgb(p.net), 3, [5, 3]); txt(c, 'net force ' + fN(nm), 14, FH - 14, rgb(p.net), 11, 'left', true); txt(c, net[1] > 0 ? 'upward' : 'downward', 14, FH - 2, p.dim, 10); }
+  else txt(c, 'forces balanced: net force \u2248 0', 14, FH - 10, rgb(p.net), 11, 'left', true);
+  var vv = vFr(s.v), vs = len(vv); if (vs > 0.02 && s.ph === 'fall'){ var vl = Math.min(36, 10 + vs), ux2 = (vv[0]*hu[0] + vv[2]*hu[2])/vs, uy2 = vv[1]/vs; arrow2(c, FW - 46, FH - 52, FW - 46 + ux2*vl, FH - 52 - uy2*vl, rgb(p.vel), 2); txt(c, 'v ' + f(vs, 2) + ' m/s', FW - 8, FH - 6, p.dim, 10, 'right'); txt(c, 'rel. to ' + (airV() ? 'air' : 'ground'), FW - 8, FH - 82, p.dim, 9, 'right'); }
+  txt(c, '(\u2702 = arrow shortened)', FW - 8, 34, p.dim, 9, 'right'); }
+/* ══════════ graph against time ══════════ */
+function drawGraph(){ var p = pal(), c = gg, s = S, Hh = s.hist, L = 52, R = GW - 12, T = 14, B = GH - 34, i;
+  c.fillStyle = p.panel; c.fillRect(0, 0, GW, GH);
+  var tmax = Math.max(10, s.tRel >= 0 ? tj()*1.08 + 1 : 10); var st0 = [1, 2, 5, 10, 20, 50, 100, 200]; var tst = 1; for (i=0; i<st0.length; i++){ tst = st0[i]; if (tmax/tst <= 8) break; } tmax = Math.ceil(tmax/tst)*tst;
+  var md = U.gmode, lo, hi, lab, idx, vtm = vtAt(0);
+  if (md === 'y'){ lo = 0; hi = P.H0*1.05; lab = 'height y (m)'; idx = 1; } else if (md === 'v'){ lo = -vtm*1.15; hi = vtm*0.1; lab = 'vertical velocity v_y (m/s)'; idx = 2; } else { lo = -11; hi = 2; lab = 'vertical acceleration a_y (m/s\u00b2)'; idx = 3; }
+  function X(t){ return L + t/tmax*(R - L); } function Y(v){ return B - (v - lo)/(hi - lo)*(B - T); }
+  c.strokeStyle = p.grid; c.lineWidth = 1; c.font = '10px Arial'; c.fillStyle = p.dim;
+  for (i=0; i<=tmax + 1e-9; i += tst){ c.beginPath(); c.moveTo(X(i), T); c.lineTo(X(i), B); c.stroke(); c.textAlign = 'center'; c.fillText(i + ' s', X(i), B + 12); }
+  for (i=0; i<=5; i++){ var v = lo + (hi - lo)*i/5; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(R, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(f(v, Math.abs(hi - lo) < 30 ? 1 : 0), L - 4, Y(v) + 3); }
+  if (lo < 0 && hi > 0){ c.strokeStyle = p.dim; c.beginPath(); c.moveTo(L, Y(0)); c.lineTo(R, Y(0)); c.stroke(); }
+  if (md === 'a'){ c.setLineDash([4, 3]); c.strokeStyle = rgb(p.W); c.beginPath(); c.moveTo(L, Y(-GA)); c.lineTo(R, Y(-GA)); c.stroke(); c.setLineDash([]); c.fillStyle = rgb(p.W); c.textAlign = 'right'; c.fillText('\u2212g', R - 2, Y(-GA) - 3); }
+  c.save(); c.translate(12, (T + B)/2); c.rotate(-Math.PI/2); c.fillStyle = p.txt; c.textAlign = 'center'; c.font = 'bold 10px Arial'; c.fillText(lab, 0, 0); c.restore(); c.textAlign = 'center'; c.fillStyle = p.dim; c.fillText('time since the release (s)', (L + R)/2, GH - 4);
+  for (i=1; i<Hh.length; i++){ c.fillStyle = PCOL[Hh[i][4]]; c.fillRect(X(Hh[i - 1][0]), B + 15, Math.max(1, X(Hh[i][0]) - X(Hh[i - 1][0]) + 0.5), 5); }
+  c.save(); c.beginPath(); c.rect(L, T - 2, R - L, B - T + 4); c.clip(); c.lineWidth = 2.2; c.strokeStyle = th.cb ? '#56b4e9' : '#3ad08f'; c.beginPath();
+  for (i=0; i<Hh.length; i++){ var xx = X(Hh[i][0]), yy = Y(clamp(Hh[i][idx], lo - 5, hi + 5)); if (i) c.lineTo(xx, yy); else c.moveTo(xx, yy); } c.stroke();
+  RUN.forEach(function(r){ var v2 = md === 'y' ? r.y : md === 'v' ? r.vy : r.a; c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(X(r.tj), Y(v2), 2.6, 0, TAU); c.fill(); });
+  if (s.tRel >= 0 && Hh.length){ var q = Hh[Hh.length - 1]; c.fillStyle = p.txt; c.beginPath(); c.arc(X(q[0]), Y(clamp(q[idx], lo, hi)), 4.5, 0, TAU); c.fill(); }
+  c.restore(); if (s.tRel < 0){ c.fillStyle = p.dim; c.textAlign = 'center'; c.font = '12px Arial'; c.fillText('The graph starts at the release.', (L + R)/2, (T + B)/2); } }
+/* ══════════ readout ══════════ */
+function card(a, b){ return '<div><div class="' + cls('pr_flabel') + '">' + a + '</div><div class="' + cls('pr_fvalue') + '" title="' + b + '">' + b + '</div></div>'; }
+function mTxt(m){ return m >= 1e-3 ? sig(m*1000, 3) + ' g' : sig(m*1e6, 3) + ' mg'; }
+function info(){ var s = S, m = mass(), Wn = m*GA, ph = phaseIdx(), Dm = len(s.D), vt = vtAt(s.y), C = Cof(Math.max(len(relV()), s.ph === 'cloud' ? vt : 0), s.y), st, eq;
+  var cells = [['diameter d', f(dmm(), dmm() < 1 ? 2 : 1) + ' mm'], ['mass m', mTxt(m)], ['weight W = mg', fN(Wn)], ['height', f(s.y, s.y < 10 ? 2 : 0) + ' m'],
+    ['vertical velocity v_y', f(s.v[1], 2) + ' m/s'], ['acceleration a_y', f(s.a[1], 2) + ' m/s\u00b2'], ['air resistance F_D', fN(Dm)], ['terminal speed here', f(vt, 2) + ' m/s (' + f(vt*3.6, 0) + ' km/h)'], ['horizontal velocity (rel. to ' + (airV() ? 'air' : 'ground') + ')', f(s.ph === 'fall' ? Math.hypot(vFr(s.v)[0], vFr(s.v)[2]) : (s.ph === 'cloud' ? (airV() ? 0 : P.wind) : Math.hypot(vFr(s.vImp)[0], vFr(s.vImp)[2])), 2) + ' m/s'], ['speed (rel. to ' + (airV() ? 'air' : 'ground') + ')', f(s.ph === 'fall' ? len(vFr(s.v)) : len(vFr(s.vImp)), 2) + ' m/s'], ['angle from vertical', s.ph === 'cloud' ? '\u2014' : f(angNow(), 1) + '\u00b0'], ['drift over the ground', f(Math.abs(s.z), 0) + ' m']];
+  st = ['The ' + O().name + ' is held at the same height by air rising at ' + f(vt, 2) + ' m/s. Zero acceleration, so the forces are balanced: the drag of the rising air equals the weight.',
+    'Speeding up: the air resistance is smaller than the weight, so the net force points down. As the speed grows, the drag grows and the acceleration shrinks.',
+    'Terminal speed: the drag equals the weight. Zero net force, so the speed stays constant at ' + f(-s.v[1], 2) + ' m/s even though the ' + O().name + ' is still falling.' + (P.wind > 0 ? ' The wind carries it sideways at ' + f(P.wind, 1) + ' m/s, so relative to the ground it moves at ' + f(angNow(), 0) + '\u00b0 from vertical.' : '') + (P.altRho ? ' (In thinner air higher up the terminal speed is larger, so it slowly decreases as it falls.)' : ''),
+    (P.wind > 0 ? 'Hitting the ground at ' + f(S.ang, 0) + '\u00b0 from vertical. ' : '') + 'Hitting the ground: the ground pushes up with about ' + fN(s.F) + ', ' + f(s.F/Wn, 0) + ' times the weight, for a very short time.',
+    'On the ground. Landing speed ' + f(s.landV, 2) + ' m/s, impact force ' + fN(s.F) + ' (' + f(s.F/Wn, 0) + ' W), kinetic energy ' + sig(s.KE, 3) + ' J, total time ' + f(s.tLand - s.tRel, 0) + ' s. The run has stopped; the summary is in data set 2.'][ph];
+  if (ph <= 2) eq = 'F_D = \u00bd\u03c1CAv\u00b2 with C = ' + f(C, 2) + ', A = \u03c0d\u00b2/4 = ' + sig(area()*1e6, 3) + ' mm\u00b2. ' + (ph === 0 ? 'Balanced: <b>\u00bd\u03c1CAv\u00b2 = mg</b> when the updraft is ' : 'Terminal speed ') + '<b>v_t = \u221a(2mg/(\u03c1CA)) = ' + f(vt, 2) + ' m/s</b>. For a sphere v_t = \u221a(4\u03c1_s g d/(3\u03c1C)): it grows with \u221ad.';
+  else eq = 'Stopping over s = ' + (P.obj === 'rain' ? 'd' : '0.1 d') + ': <b>F = m(g + v\u00b2/2s)</b> = ' + fN(s.F) + '. Kinetic energy <b>\u00bdmv\u00b2 = ' + sig(s.KE, 3) + ' J</b>.';
+  el('prRead').innerHTML = cells.map(function(q){ return card(q[0], q[1]); }).join(''); el('prStatus').textContent = st; el('prEq').innerHTML = eq; el('prLab').textContent = PHN[ph].toUpperCase(); hiQ(ph); return st; }
+function say(m){ if (th.nr && m) el('prNar').textContent = m; }
+/* ══════════ data collection ══════════ */
+var CR = { tj:['t (s)', 'time since the release t', 's', 2], y:['y (m)', 'height y', 'm', 1], vy:['v_y (m/s)', 'vertical velocity v_y', 'm/s', 3], x:['x (m)', 'horizontal drift x', 'm', 1], v:['|v| (m/s)', 'speed relative to the ground |v|', 'm/s', 3], v2:['v\u00b2', 'speed squared v\u00b2', 'm\u00b2/s\u00b2', 's'],
+  a:['a_y (m/s\u00b2)', 'acceleration a_y', 'm/s\u00b2', 2], FD:['F_D (N)', 'air resistance F_D', 'N', 's'], d:['d (mm)', 'diameter d', 'mm', 2], m:['m (g)', 'mass m', 'g', 's'] };
+var CS = { n:['#', 'fall number', '', 0], type:['type', 'type', '', 0], d:['d (mm)', 'diameter d', 'mm', 2], m:['m (g)', 'mass m', 'g', 's'], rho:['\u03c1', 'air density \u03c1', 'kg/m\u00b3', 2], H:['H (m)', 'height of the release H', 'm', 0],
+  tT:['t_t (s)', 'time to terminal speed', 's', 2], vT:['v_t (m/s)', 'terminal speed', 'm/s', 2], v2:['v_t\u00b2', 'terminal speed squared', 'm\u00b2/s\u00b2', 's'], hT:['h_t (m)', 'height when terminal speed was reached', 'm', 0],
+  vL:['v_land (m/s)', 'landing speed', 'm/s', 2], F:['F (N)', 'impact force F', 'N', 's'], FW:['F/W', 'impact force / weight', '', 's'], KE:['KE (J)', 'kinetic energy at impact', 'J', 's'], tt:['t_total (s)', 'total time of the fall', 's', 1], drift:['drift (m)', 'drift', 'm', 0], wind:['wind (m/s)', 'wind speed', 'm/s', 1], ang:['\u03b8 (\u00b0)', 'impact angle from vertical', '\u00b0', 1] };
+var TR = ['tj', 'y', 'x', 'vy', 'a', 'FD'], TS = ['n', 'type', 'd', 'tT', 'vT', 'wind', 'ang', 'vL', 'F', 'KE', 'tt', 'drift'];
+var CSVR = ['tj', 'y', 'x', 'vy', 'v', 'a', 'FD', 'd', 'm'], CSVS = ['n', 'type', 'd', 'm', 'rho', 'H', 'wind', 'tT', 'vT', 'hT', 'vL', 'ang', 'F', 'FW', 'KE', 'tt', 'drift'];
+var RUN = [], SUM = [], KEY = 'prSaved1', AX = { run:['tj', 'y'], sum:['d', 'v2'] }, FR = { run:['', ''], sum:['', ''] };
+function cur(){ return U.ds === 'run' ? RUN : SUM; } function COLS(){ return U.ds === 'run' ? CR : CS; }
+function record(){ var s = S, y = s.y, vy = s.v[1], hv = Math.hypot(s.v[0], s.v[2]);
+  var yN = Math.max(0, y + gauss()*(0.5 + 0.002*y)), vyN = vy + gauss()*(0.02 + 0.01*Math.abs(vy)), aN = s.a[1] + gauss()*(0.05 + 0.03*Math.abs(s.a[1])), spN = Math.hypot(vyN, hv);
+  return { tj:+tj().toFixed(3), y:+yN.toFixed(1), vy:+vyN.toFixed(3), v:+spN.toFixed(3), v2:rnd(spN*spN, 4), a:+aN.toFixed(3), x:+(s.z + gauss()*(0.5 + 0.002*Math.abs(s.z))).toFixed(1), FD:rnd(len(s.D)*(1 + 0.02*gauss()), 4), d:dmm(), m:rnd(mass()*1000, 4), ph:phaseIdx() }; }
+function val(r, k){ var v = r[k]; return v === null || v === undefined || typeof v === 'string' ? NaN : +v; }
+function inRange(x){ var F = FR[U.ds], a = F[0] === '' ? -Infinity : +F[0], b = F[1] === '' ? Infinity : +F[1]; return x >= Math.min(a, b) && x <= Math.max(a, b); }
+function pts(all){ var A = AX[U.ds]; return cur().map(function(r){ return [val(r, A[0]), val(r, A[1])]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]) && (all || inRange(q[0])); }); }
+function labFit(){ var Pp = pts(false), n = Pp.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; Pp.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; Pp.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(Math.max(0, s2)/Sxx), sb:Math.sqrt(Math.max(0, s2)*sxx/(n*Sxx)) }; }
+function labStats(){ var v = pts(false).map(function(q){ return q[1]; }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function putBox(num, v){ var box = document.getElementById('qn' + num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('prLabMsg').textContent = t; say(t); }
+function unitOf(k){ return COLS()[k][2]; }
+function selOpts(){ var C = COLS(), A = AX[U.ds], o = Object.keys(C).filter(function(k){ return k !== 'type'; }).map(function(k){ return '<option value="' + k + '">' + C[k][1] + '</option>'; }).join(''); el('prX').innerHTML = o; el('prYsel').innerHTML = o; el('prX').value = A[0]; el('prYsel').value = A[1]; el('prFx1').value = FR[U.ds][0]; el('prFx2').value = FR[U.ds][1]; }
+function labRender(){ var C = COLS(), T = U.ds === 'run' ? TR : TS, D = cur(), A = AX[U.ds], Ft = labFit(), St = labStats();
+  [].forEach.call(el('prDS').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-ds') === U.ds ? 'true' : 'false'); });
+  el('prRunCtl').hidden = U.ds !== 'run'; el('prFitRng').hidden = !U.fit; el('prFitOn').checked = U.fit;
+  el('prDSnote').textContent = U.ds === 'run' ? 'Recorded automatically at regular times during the fall. Each new fall starts a new set. Use short intervals (0.05 to 0.2 s) to see a small raindrop speed up. Values include random measurement errors.' : 'One row is added automatically each time a fall is completed. Change one setting between falls (for example the diameter) to study its effect.';
+  var h = '<table><thead><tr><th>#</th>' + T.map(function(k){ return '<th>' + C[k][0] + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+  D.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td>' + T.map(function(k){ return '<td>' + f(r[k], C[k][3]) + '</td>'; }).join('') + '<td><button type="button" data-del="' + i + '" aria-label="Delete row ' + (i + 1) + '">\u00d7</button></td></tr>'; });
+  if (!D.length) h += '<tr><td colspan="' + (T.length + 2) + '" style="text-align:center;color:var(--c-dim)">' + (U.ds === 'run' ? 'no data yet: release with recording on' : 'no completed falls yet') + '</td></tr>'; el('prTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('prTbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ cur().splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var su = (unitOf(A[1]) || '1') + '/' + (unitOf(A[0]) || '1'), t = D.length + ' row(s). ';
+  if (U.fit) t += Ft.m !== undefined ? 'Linear fit (' + Ft.n + ' points) of ' + C[A[1]][1] + ' against ' + C[A[0]][1] + ': <b>slope = ' + sig(Ft.m, 4) + ' \u00b1 ' + sig(Ft.sm, 2) + '</b> ' + su + ', <b>intercept = ' + sig(Ft.b, 4) + ' \u00b1 ' + sig(Ft.sb, 2) + '</b> ' + unitOf(A[1]) + '. ' : (D.length ? 'The fit needs at least 3 points in range. ' : '');
+  else if (D.length >= 3) t += 'Tick \u201cshow the linear fit\u201d to fit a straight line. ';
+  t += St.n ? 'Average of ' + C[A[1]][1] + ': <b>' + sig(St.mean, 4) + (St.n > 1 ? ' \u00b1 ' + sig(St.sd, 2) : '') + '</b> ' + unitOf(A[1]) + (St.n > 1 ? ' (mean \u00b1 standard deviation, n = ' + St.n + ')' : '') + '.' : '';
+  el('prFit').innerHTML = t; el('prSSlope').disabled = el('prSInt').disabled = !U.fit || Ft.m === undefined; el('prSAvg').disabled = St.n < 2; el('prSData').disabled = !D.length; el('prCsv').disabled = !D.length; labGraph(Ft); }
+function labGraph(Ft){ var c = el('prLg'), w = 400, h = 250, x = c.getContext('2d'), p = pal(), C = COLS(), A = AX[U.ds]; c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = p.panel; x.fillRect(0, 0, w, h);
+  var Pp = pts(true), x0 = 58, y0 = 14, gw = w - 72, gh = h - 52, FtL = U.fit && Ft && Ft.m !== undefined;
+  var xs = Pp.map(function(q){ return q[0]; }).concat([0]), ys = Pp.map(function(q){ return q[1]; }).concat([0]).concat(FtL ? [Ft.b] : []), xmn = Math.min.apply(null, xs), xmx = Math.max.apply(null, xs), ymn = Math.min.apply(null, ys), ymx = Math.max.apply(null, ys);
+  if (xmx - xmn < 1e-12) xmx = xmn + 1; if (ymx - ymn < 1e-12) ymx = ymn + 1; var px = (xmx - xmn)*0.06, py = (ymx - ymn)*0.08; xmx += px; ymx += py; if (xmn < 0) xmn -= px; if (ymn < 0) ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = p.grid; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = p.dim; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = p.txt; x.font = 'bold 11px Arial'; x.fillText(C[A[0]][1] + (unitOf(A[0]) ? ' (' + unitOf(A[0]) + ')' : ''), x0 + gw/2, h - 6); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(C[A[1]][1] + (unitOf(A[1]) ? ' (' + unitOf(A[1]) + ')' : ''), 0, 0); x.restore();
+  if (FtL){ var F = Pp.filter(function(q){ return inRange(q[0]); }).map(function(q){ return q[0]; }), fa = Math.min.apply(null, F), fb2 = Math.max.apply(null, F); x.save(); x.beginPath(); x.rect(x0, y0, gw, gh); x.clip(); x.strokeStyle = '#e8a020'; x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(X(xmn), Y(Ft.m*xmn + Ft.b)); x.lineTo(X(xmx), Y(Ft.m*xmx + Ft.b)); x.stroke(); x.setLineDash([]); x.lineWidth = 2.4; x.beginPath(); x.moveTo(X(fa), Y(Ft.m*fa + Ft.b)); x.lineTo(X(fb2), Y(Ft.m*fb2 + Ft.b)); x.stroke(); x.restore(); }
+  cur().forEach(function(r){ var q = [val(r, A[0]), val(r, A[1])]; if (!isFinite(q[0]) || !isFinite(q[1])) return; var inr = !U.fit || inRange(q[0]), col = U.ds === 'run' ? PCOL[r.ph || 0] : (r.type === 'hail' ? '#e8eef5' : '#7fc0ff'); x.beginPath(); x.arc(X(q[0]), Y(q[1]), 3.6, 0, TAU); if (inr){ x.fillStyle = col; x.fill(); } x.strokeStyle = inr ? p.txt : col; x.lineWidth = inr ? 1 : 1.5; x.stroke(); });
+  if (!Pp.length){ x.fillStyle = p.dim; x.font = '12px Arial'; x.fillText('No data yet', x0 + gw/2, y0 + gh/2); } }
+function csv(){ var D = cur(); if (!D.length) return; var C = COLS(), K = U.ds === 'run' ? CSVR : CSVS, head = K.map(function(k){ var c = C[k]; return '"' + c[1] + (c[2] ? ' (' + c[2] + ')' : '') + '"'; }).join(',');
+  var body = D.map(function(r){ return K.map(function(k){ var v = r[k]; return v === null || v === undefined ? '' : String(v); }).join(','); }).join('\r\n');
+  var name = (U.ds === 'run' ? 'falling-drop-data' : 'falling-drop-summary') + '.csv', blob = new Blob(['\ufeff' + head + '\r\n' + body + '\r\n'], { type:'text/csv;charset=utf-8' });
+  try { if (window.navigator && window.navigator.msSaveOrOpenBlob){ window.navigator.msSaveOrOpenBlob(blob, name); } else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); } labMsg('Downloaded ' + D.length + ' rows as ' + name + '.'); }
+  catch(e){ labMsg('The download did not start in this browser.'); } }
+function labWire(){
+  [].forEach.call(el('prDS').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ U.ds = b.getAttribute('data-ds'); selOpts(); labRender(); save(); }); });
+  on('prX', 'change', function(){ AX[U.ds][0] = this.value; labRender(); save(); }); on('prYsel', 'change', function(){ AX[U.ds][1] = this.value; labRender(); save(); });
+  on('prFitOn', 'change', function(){ U.fit = this.checked; labRender(); save(); });
+  on('prFx1', 'input', function(){ FR[U.ds][0] = this.value; labRender(); }); on('prFx2', 'input', function(){ FR[U.ds][1] = this.value; labRender(); });
+  on('prAuto', 'change', function(){ U.auto = this.checked; if (U.auto && S.tRel >= 0) S.nextRec = Math.ceil(tj()/U.autoDt)*U.autoDt; labMsg(U.auto ? 'Recording every ' + U.autoDt + ' s of the fall.' : 'Recording during the fall is off.'); });
+  on('prAutoDt', 'change', function(){ U.autoDt = +this.value; if (S.tRel >= 0) S.nextRec = Math.ceil(tj()/U.autoDt)*U.autoDt; });
+  on('prUndo', 'click', function(){ if (cur().length){ cur().pop(); labRender(); save(); labMsg('Deleted the last row.'); } });
+  on('prClr', 'click', function(){ if (!cur().length) return; if (U.ds === 'run') RUN = []; else SUM = []; labRender(); save(); labMsg('Data set cleared.'); });
+  on('prCsv', 'click', csv);
+  on('prSSlope', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.slope, p4(Ft.m)) & putBox(AB.slopeUnc, p4(Ft.sm)); labMsg(ok ? 'Sent the slope, ' + p4(Ft.m) + ' \u00b1 ' + p4(Ft.sm) + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('prSInt', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.intercept, p4(Ft.b)) & putBox(AB.interceptUnc, p4(Ft.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(Ft.b) + ' \u00b1 ' + p4(Ft.sb) + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('prSAvg', 'click', function(){ var St = labStats(); if (St.n < 2) return; var ok = putBox(AB.mean, p4(St.mean)) & putBox(AB.sd, p4(St.sd)); labMsg(ok ? 'Sent the average, ' + p4(St.mean) + ' \u00b1 ' + p4(St.sd) + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('prSData', 'click', function(){ var Pp = pts(false); if (!Pp.length) return; var A = AX[U.ds], ok = putBox(AB.data, Pp.map(function(q){ return p4(q[0]) + ',' + p4(q[1]); }).join('\n')); labMsg(ok ? 'Sent ' + Pp.length + ' pairs (' + COLS()[A[0]][1] + ', ' + COLS()[A[1]][1] + '), one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'prSSlope'], ['intercept', 'prSInt'], ['mean', 'prSAvg'], ['data', 'prSData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, run:RUN, sum:SUM, ax:AX, ds:U.ds, fit:U.fit })); } catch(e){} }
+/* ══════════ questions (15) ══════════ */
+var QS = [
+ [0, 'In the cloud', [['A drop that stays at the same height in a cloud has zero acceleration. Which force balances its weight? Compare the speed of the updraft with the drop\u2019s terminal speed.', 'Look at the free-body diagram: the rising air flows past the drop just as still air flows past a falling drop.'],
+  ['Make the hailstone bigger while it is in the cloud. How strong must the updraft be to hold a 5 cm hailstone? Why are large hailstones only found in strong thunderstorms?', 'Read the updraft speed in the close-up; it equals the terminal speed.']]],
+ [1, 'Falling: speeding up', [['Just after the release, what is the acceleration? Why does it shrink?', 'Use the acceleration graph and compare a_y with \u2212g.'],
+  ['Compare how long a 0.5 mm drizzle drop, a 5 mm raindrop and a 5 cm hailstone take to reach terminal speed. Why the difference?', 'Data set 2 lists t_t. A larger object has more weight per unit of area.']]],
+ [2, 'Falling: terminal speed', [['At terminal speed the net force is zero, yet the drop keeps falling. How can that be?', 'Newton\u2019s first law: zero net force means constant velocity, not zero velocity.'],
+  ['Zoom in on a 0.5 mm drop and a 4.5 mm drop. What shape do they have? Are raindrops really tear-shaped?', 'Small drops are spheres; large ones are flattened underneath by the air.'],
+  ['Predict what happens to the terminal speed of a hailstone when its diameter is doubled, then test it.', 'm \u221d d\u00b3 and A \u221d d\u00b2, so v_t\u00b2 \u221d d: doubling d multiplies v_t by \u221a2.'],
+  ['Turn on \u201cthinner air higher up\u201d and release a hailstone from 5000 m. Why does its speed decrease slowly during the fall even after it reached terminal speed?', 'v_t \u221d 1/\u221a\u03c1, and \u03c1 increases as it descends.']]],
+ [3, 'Hitting the ground', [['Compare the impact force and kinetic energy of a 2 mm raindrop and a 3 cm hailstone. Why does hail dent cars while rain does not?', 'Data set 2 lists F and KE. KE = \u00bdmv\u00b2: both m and v are much larger for hail.'],
+  ['The impact force is much larger than the weight. Use F = m(g + v\u00b2/2s) to explain why, and why the hailstone\u2019s force is so much larger for its weight than the raindrop\u2019s.', 'Hail stops over about a tenth of its diameter; rain spreads over its whole diameter.']]],
+ [4, 'Using the data', [['In data set 1, graph y against t, turn on the linear fit and fit the part after terminal speed. Compare the slope with v_t.', 'The slope of a height\u2013time graph is the vertical velocity.'],
+  ['Drop hailstones of 5 or more different diameters. In data set 2, graph v_t\u00b2 against d with the fit. Is it a straight line? From the slope, find the drag coefficient C.', 'v_t\u00b2 = (4\u03c1_s g/(3\u03c1C)) d, with \u03c1_s = 900 kg/m\u00b3.'],
+  ['Do the same for raindrops from 0.2 mm to 5 mm. Is v_t\u00b2 against d still a straight line? Download the data as CSV and explain the shape.', 'For small drops C grows as the speed falls; large drops flatten. Neither happens for hail.'],
+  ['Set a sideways wind. At what angle from the vertical does a 1 mm drop hit the ground? A 5 mm drop? A 3 cm hailstone? Check tan \u03b8 = w/v_t, Switch the view to \u201crelative to the air\u201d: which way does the drag point, and why? Explain why the small drop also drifts the farthest.', 'Relative to the air the drop falls straight down, so the drag (which opposes the velocity relative to the air) is vertical; relative to the ground it also moves sideways at the wind speed. The slower drop is slanted more and spends longer in the air.']]]];
+function buildQ(){ var h = '', n = 0; QS.forEach(function(G){ var start = n + 1; n += G[2].length; h += '<div class="' + cls('pr_qgrp') + '" data-ph="' + G[0] + '"><h4>' + G[1] + '</h4><ol class="' + cls('pr_ql') + '" start="' + start + '">' + G[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('prQ').innerHTML = h; }
+var lastQ = -1; function hiQ(ph){ if (ph === lastQ) return; lastQ = ph; [].forEach.call(el('prQ').querySelectorAll('[data-ph]'), function(d){ d.classList.toggle(cls('pr_qcur'), +d.getAttribute('data-ph') === ph); }); }
+/* ══════════ physics panel ══════════ */
+var DESC = [].map.call(el('prDesc').querySelectorAll('p'), function(q){ return q.innerHTML; });
+var PHON = false, PK = [3, 4, 5, 7, 7];
+function showPhys(){ var b = el('prPhysB'); el('prPhys').hidden = !PHON; el('prDsc').setAttribute('aria-pressed', PHON ? 'true' : 'false'); if (!PHON) return; var ph = phaseIdx();
+  el('prPhysT').textContent = 'The physics: ' + PHN[ph].toLowerCase(); b.innerHTML = '<p>' + DESC[0] + '</p><p class="' + cls('pr_eq') + '">' + DESC[1] + '</p><p>' + DESC[PK[ph]] + '</p>' + (P.wind > 0 && ph >= 1 ? '<p>' + DESC[6] + '</p>' : '');
+  if (window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([b]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, b]); } }
+function plain(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent.split(String.fromCharCode(96)).join('').replace(/\s+/g, ' ').trim(); }
+function describe(){ var ph = phaseIdx(), d = dmm(), sh = P.obj === 'rain' ? (d > 2.5 ? 'a flattened drop of water, round on top and flat underneath like a hamburger bun' : 'a round drop of water') : 'a lumpy white ball of ice';
+  var t = ['The close-up shows ' + sh + ' inside a grey cloud, with streaks of rising air flowing up past it. ', 'The close-up shows ' + sh + ' falling below the cloud, with streaks of air rushing up past it. ', 'The close-up shows ' + sh + ' falling at a steady speed. ', P.obj === 'rain' ? 'The drop hits the ground, flattens and splashes into a ring of droplets. ' : 'The hailstone hits the grass, sends ice chips flying and bounces. ', 'The ' + O().name + ' lies on the ground. '][ph];
+  PHON = true; showPhys(); say(t + 'A scale bar shows its real size, ' + f(d, 1) + ' mm. Below, a magnified side view shows its shape: ' + el('prShTxt').textContent + ' The panel on the right shows the whole fall from the cloud at ' + P.H0 + ' m to the ground. ' + info() + ' The physics: ' + plain(DESC[PK[ph]])); }
+/* ══════════ controls ══════════ */
+function row(id, label, min, max, step, val2, t2){ return '<div class="' + cls('pr_ctrl') + '"><div class="' + cls('pr_ctrlhdr') + '"><label class="' + cls('pr_ctrlname') + '" for="' + id + '">' + label + '</label><span class="' + cls('pr_sval') + '" id="' + id + 'v">' + t2 + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val2 + '"></div>'; }
+function on(id, ev, fn){ var e = el(id); if (e) e.addEventListener(ev, fn); }
+var lt = null; function later(){ clearTimeout(lt); lt = setTimeout(function(){ say(info()); }, 600); }
+function d2x(d){ var o = O(); return Math.round(1000*Math.log(d/o.dmin)/Math.log(o.dmax/o.dmin)); } function x2d(x){ var o = O(), d = o.dmin*Math.pow(o.dmax/o.dmin, x/1000); return +(d < 1 ? d.toFixed(2) : d < 10 ? d.toFixed(1) : d.toFixed(0)); }
+function dTxt(d){ return (d < 1 ? f(d, 2) : d < 10 ? f(d, 1) : f(d, 0)) + ' mm' + (d >= 10 ? ' (' + f(d/10, 1) + ' cm)' : ''); }
+function build(){ var o = O(); el('prPT1').textContent = P.obj === 'rain' ? 'The raindrop' : 'The hailstone';
+  el('prCtl1').innerHTML = row('prD', 'diameter d', 0, 1000, 1, d2x(dmm()), dTxt(dmm())) + '<p class="' + cls('pr_note') + '" id="prDn"></p>';
+  el('prCtl2').innerHTML = row('prH0', 'release height (applies on Start again)', 300, 5000, 50, P.H0, P.H0 + ' m') + row('prRho', 'air density \u03c1 (near the ground)', 0.6, 1.4, 0.01, P.rho, f(P.rho, 2) + ' kg/m\u00b3') + row('prWind', 'wind speed (sideways)', 0, 15, 0.5, P.wind, f(P.wind, 1) + ' m/s')
+    + '<label class="' + cls('pr_chk') + '"><input type="checkbox" id="prAlt"' + (P.altRho ? ' checked' : '') + '> thinner air higher up</label>';
+  dNote();
+  on('prD', 'input', function(){ P.d[P.obj] = x2d(+this.value); el('prDv').textContent = dTxt(dmm()); dNote(); if (S.ph === 'cloud') S.D = [0, mass()*GA, 0]; later(); });
+  on('prH0', 'input', function(){ P.H0 = +this.value; el('prH0v').textContent = P.H0 + ' m'; if (S.ph === 'cloud' && S.tRel < 0){ S.y = P.H0; } later(); });
+  on('prRho', 'input', function(){ P.rho = +this.value; el('prRhov').textContent = f(P.rho, 2) + ' kg/m\u00b3'; later(); });
+  on('prWind', 'input', function(){ P.wind = +this.value; el('prWindv').textContent = f(P.wind, 1) + ' m/s'; later(); });
+  on('prAlt', 'change', function(){ P.altRho = this.checked; say(P.altRho ? 'The air is now thinner higher up: at ' + f(S.y, 0) + ' m the density is ' + f(rhoAt(S.y), 3) + ' kg/m\u00b3.' : 'Uniform air density.'); }); }
+function dNote(){ var o = O(), d = dmm(); el('prDn').textContent = P.obj === 'rain' ? ('Raindrops range from about 0.2 mm (drizzle) to 5 mm; larger drops break apart as they fall. ' + (d > 2.5 ? 'At this size the drop is flattened underneath.' : 'At this size the drop is a sphere.') + ' Mass ' + mTxt(mass()) + ', terminal speed about ' + f(vtAt(0), 1) + ' m/s.') : ('Hailstones range from pea size (5 mm) to grapefruit size (10 cm). Mass ' + mTxt(mass()) + ', terminal speed about ' + f(vtAt(0), 1) + ' m/s (' + f(vtAt(0)*3.6, 0) + ' km/h).'); }
+function sync(){ el('prRel').disabled = S.ph !== 'cloud' || S.done; el('prPlay').disabled = S.done; [].forEach.call(el('prObj').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-o') === P.obj ? 'true' : 'false'); b.disabled = S.ph !== 'cloud'; }); }
+function setPlay(v){ if (S.done) v = false; U.play = v; el('prPlay').innerHTML = v ? '\u2759\u2759 Pause' : '\u25B6 Play'; el('prPlay').classList.toggle(cls('pr_btnon'), v); }
+function reset(){ S = fresh(); U.ev = {}; sync(); setPlay(true); say('A ' + O().name + ' of ' + dTxt(dmm()) + ' held in the cloud by the updraft at ' + P.H0 + ' m. Press Release to let it fall.'); }
+[].forEach.call(el('prObj').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ if (S.ph !== 'cloud') return; P.obj = b.getAttribute('data-o'); if (P.obj === 'hail' && P.H0 < 2000){ P.H0 = 3000; } build(); S = fresh(); sync(); camS = 70/dmm(); say((P.obj === 'rain' ? 'A raindrop' : 'A hailstone') + ' of ' + dTxt(dmm()) + ', held in the cloud by an updraft of ' + f(vtAt(S.y), 1) + ' m/s.'); }); });
+on('prRel', 'click', release); on('prReset', 'click', reset); on('prPlay', 'click', function(){ setPlay(!U.play); });
+on('prSpd', 'input', function(){ U.spd = +this.value; el('prSpdV').textContent = U.spd.toFixed(1) + '\u00d7'; });
+on('prFor', 'change', function(){ U.forces = this.checked; });
+[].forEach.call(el('prFr').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ U.frame = b.getAttribute('data-f'); [].forEach.call(el('prFr').querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+  say(P.wind <= 0 ? 'With no wind the air is at rest relative to the ground, so the two views are the same. Set a wind speed to see the difference.' : (airV() ? 'Relative to the air: the air is at rest, and the ' + O().name + ' falls straight down through it. The drag opposes this velocity, so it points straight up. The cloud and the ground slide past at ' + f(P.wind, 1) + ' m/s.' : 'Relative to the ground: the air (the wind) moves sideways at ' + f(P.wind, 1) + ' m/s, and the ' + O().name + ' moves with it, so its velocity is slanted at ' + f(angNow(), 0) + '\u00b0 from vertical. The forces do not change: the drag depends only on the motion relative to the air.')); }); });
+on('prVStd', 'click', function(){ U.yaw = -35; U.pitch = 14; U.zoom = 1; }); on('prVSide', 'click', function(){ U.yaw = 0; U.pitch = 2; });
+on('prDsc', 'click', describe); on('prPhysX', 'click', function(){ PHON = false; showPhys(); el('prDsc').focus(); });
+[].forEach.call(el('prGB').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ U.gmode = b.getAttribute('data-g'); [].forEach.call(el('prGB').querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }); });
+var drag = null;
+cv.addEventListener('pointerdown', function(e){ drag = { x:e.clientX, y:e.clientY, yaw:U.yaw, pitch:U.pitch }; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+cv.addEventListener('pointermove', function(e){ if (!drag) return; var r = cv.getBoundingClientRect(), k = W/r.width; U.yaw = drag.yaw + (e.clientX - drag.x)*k*0.45; U.pitch = clamp(drag.pitch + (e.clientY - drag.y)*k*0.35, -60, 85); });
+function endDrag(){ drag = null; } cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('wheel', function(e){ e.preventDefault(); U.zoom = clamp(U.zoom*(e.deltaY < 0 ? 1.1 : 1/1.1), 0.3, 3); }, { passive:false });
+cv.addEventListener('keydown', function(e){ var k = e.key;
+  if (k === 'ArrowLeft') U.yaw -= 5; else if (k === 'ArrowRight') U.yaw += 5; else if (k === 'ArrowUp') U.pitch = clamp(U.pitch + 5, -60, 85); else if (k === 'ArrowDown') U.pitch = clamp(U.pitch - 5, -60, 85);
+  else if (k === '+' || k === '=') U.zoom = Math.min(3, U.zoom*1.2); else if (k === '-') U.zoom = Math.max(0.3, U.zoom/1.2);
+  else if (k === 'r' || k === 'R') release(); else if (k === 'p' || k === 'P') setPlay(!U.play); else return; e.preventDefault(); });
+function theme(k){ th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); labRender();
+  if (k === 'cb' && th.cb) say('Colour-blind safe colours: weight vermillion, air resistance bluish green, normal force sky blue, net force pink; every arrow is also labelled.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('pr_hc'), th.hc); ROOT.classList.toggle(cls('pr_lm'), th.lm);
+  [['hc', 'prBtnHC'], ['lm', 'prBtnLM'], ['cb', 'prBtnCB'], ['nr', 'prBtnNR']].forEach(function(q){ var b = el(q[1]); b.classList.toggle(cls('pr_a11yon'), th[q[0]]); b.setAttribute('aria-pressed', th[q[0]] ? 'true' : 'false'); });
+  el('prBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('prNar').style.display = th.nr ? '' : 'none'; }
+function toggleDesc(){ var b = el('prDescBtn'), d = el('prDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+  if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } }
+/* ══════════ loop ══════════ */
+function effSpd(){ var s = S; if (s.ph === 'fall' && tj() < 1.5*vtAt(s.y)/GA) return Math.min(U.spd, 0.5); return U.spd; }
+function advance(T){ var n = Math.max(1, Math.ceil(T/0.002)), dt = T/n, i;
+  for (i=0; i<n; i++){ if (S.ph !== 'fall' && S.ph !== 'cloud') return; step(dt);
+    if (S.tRel >= 0){ var t2 = tj(); if (t2 - S.ht >= 0.02 || S.ph !== 'fall'){ S.ht = t2; S.hist.push([t2, S.y, S.v[1], S.a[1], phaseIdx(), S.z]); }
+      if (U.auto && S.ph === 'fall' && t2 >= S.nextRec && RUN.length < 3000){ var r = record(); r.tj = +S.nextRec.toFixed(3); RUN.push(r); S.nextRec += U.autoDt; RECD = true; } } } }
+var RECD = false, last = 0, tick = 0, prevPh = 0;
+function loop(t){ var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t;
+  if (U.play && rdt > 0){ if (S.ph === 'impact'){ S.anim += rdt; if (S.anim >= AN){ S.ph = 'landed'; finishRun(); } } else advance(rdt*effSpd()); advAir(rdt); }
+  var ph = phaseIdx(); if (ph !== prevPh){ prevPh = ph; sync(); if (PHON) showPhys(); }
+  draw(); drawFBD(); drawShape(); if (tick % 2 === 0) drawGraph(); if (++tick % 8 === 0){ info(); if (RECD){ RECD = false; if (U.ds === 'run') labRender(); } }
+  if (tick % 120 === 0 && RUN.length) save();
+  requestAnimationFrame(loop); }
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv){ if (sv.th) th = sv.th; if (sv.run) RUN = sv.run; if (sv.sum) SUM = sv.sum; if (sv.ax){ if (sv.ax.run && CR[sv.ax.run[0]] && CR[sv.ax.run[1]]) AX.run = sv.ax.run; if (sv.ax.sum && CS[sv.ax.sum[0]] && CS[sv.ax.sum[1]]) AX.sum = sv.ax.sum; } if (sv.ds) U.ds = sv.ds; if (sv.fit) U.fit = true; } } catch(e){}
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save);
+camS = 70/dmm(); build(); buildQ(); labWire(); selOpts(); applyTheme(); labRender(); setPlay(true); sync(); info();
+say('A 2 mm raindrop is held in the cloud by an updraft of ' + f(vtAt(P.H0), 1) + ' m/s. Look at the free-body diagram, then press Release.');
+requestAnimationFrame(loop);
+return { theme:theme, toggleDesc:toggleDesc, describe:describe, release:release, reset:reset, _S:function(){ return S; }, _P:P, _U:U, _adv:advance, _vt:vtAt, _run:function(){ return RUN; }, _sum:function(){ return SUM; }, _fin:function(){ S.anim = AN; S.ph = 'landed'; finishRun(); }, _fit:labFit };
+})();
+</script>
+
+<div style="max-width:860px;margin:10px auto;padding:10px 12px;background:#f6f6f0;border:1px solid #ccc;border-radius:4px;font-size:13px;color:#1d232a" aria-label="Demonstration answer boxes"><b>Demonstration answer boxes</b> (in MOM, the buttons fill the question's answer boxes; the numbers are set at the top of the script):<br><label style="display:inline-block;margin:4px 10px 4px 0">slope <input id="qn001" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn002" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">intercept <input id="qn003" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">&plusmn; <input id="qn004" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">average <input id="qn005" size="10"></label><label style="display:inline-block;margin:4px 10px 4px 0">std. dev. <input id="qn006" size="10"></label><br><label>data <textarea id="qn007" rows="3" cols="30"></textarea></label></div>
+</body>
+</html>

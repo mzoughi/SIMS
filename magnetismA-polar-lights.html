@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+// Configure MathJax to load the AsciiMath input component
+window.MathJax = {
+ loader: { load: ['input/asciimath', 'output/chtml'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Electricity and Magnetism: Polar Lights: the Aurora</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics, Taha, Mzoughi, learning, teaching, aurora, polar lights, aurora borealis, aurora australis, magnetic force, Lorentz force, gyroradius, pitch angle, magnetic mirror, loss cone, auroral oval, Kp index, oxygen emission, simulation">
+<meta name="description" content="Interactive simulation of the polar lights: what the aurora is, charged particles spiralling in magnetic fields, Earth's magnetic bottle and the loss cone, the colours of the aurora and their altitude, the auroral oval and how it moves with Kp, with data collection.">
+<style>
+body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; }
+.page { width:860px; max-width:100%; margin:0 auto; overflow-x:auto; }
+@media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }
+</style>
+<link rel="shortcut icon" href=mzy.ico>  </head>
+<body style=margin:25px>
+<main class="page">
+<div id="auRoot" class="au_root" role="region" aria-label="Polar lights: what the aurora is, the aurora from the ground, charged particles in magnetic fields, the magnetic bottle, colours and altitude, and the auroral oval">
+<div class="au_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="au_a11ybtn" id="auBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="au_a11ybtn" id="auBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="au_a11ybtn" id="auBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="au_a11ybtn au_a11yon" id="auBtnNR" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="au_header"><p class="au_h1">Polar Lights: the Aurora</p><p class="au_sub">charged particles &middot; earth&rsquo;s magnetic bottle &middot; oxygen and nitrogen glow &middot; the auroral oval</p></div>
+<div class="au_tabs" role="tablist" aria-label="Steps">
+<button type="button" role="tab" class="au_tab" id="auTab0" aria-selected="true">Start here</button>
+<button type="button" role="tab" class="au_tab" id="auTab1" aria-selected="false" tabindex="-1">1. From the ground</button>
+<button type="button" role="tab" class="au_tab" id="auTab2" aria-selected="false" tabindex="-1">2. Particle in a B field</button>
+<button type="button" role="tab" class="au_tab" id="auTab3" aria-selected="false" tabindex="-1">3. Magnetic bottle</button>
+<button type="button" role="tab" class="au_tab" id="auTab4" aria-selected="false" tabindex="-1">4. Colours and altitude</button>
+<button type="button" role="tab" class="au_tab" id="auTab5" aria-selected="false" tabindex="-1">5. Oval from space</button>
+</div>
+<div class="au_diag"><div class="au_dlabel"><b id="auTitle">SCENE</b><span id="auHint"></span></div><canvas id="auScene" width="780" height="440" tabindex="0" role="img" aria-label="Start: a labelled picture of an aurora. Step 1: a night-sky panorama with aurora curtains. Step 2: an electron or proton spiralling along a magnetic field, with a pitch-angle diagram. Step 3: the Earth with its field lines, a bouncing particle, the loss cone and a speed gauge. Step 4: an auroral curtain against altitude with an oxygen energy-level diagram. Step 5: the auroral oval seen from above the magnetic pole. Arrow keys change Kp, the pitch angle or the energy; Enter runs or pauses." aria-describedby="auStatus"></canvas></div>
+<div class="au_intro" id="auIntro" role="region" aria-label="Introduction"><h3>What is an aurora?</h3>
+<p>The Sun sends out a steady stream of charged particles, mostly electrons and protons. Earth&rsquo;s magnetic field steers some of them down toward the regions around the magnetic poles. When fast electrons hit the thin air 100 to 300 km up, they give energy to oxygen atoms and nitrogen molecules, and those give it back as light. That light is the <b>aurora</b>: the <i>aurora borealis</i> (northern lights) and the <i>aurora australis</i> (southern lights).</p>
+<p>The picture above shows four things to notice. Each one is explained in another tab; click a card to go there.</p>
+<div class="au_map">
+<button type="button" class="au_card" data-go="1"><b>1. From the ground &rarr;</b>Where in the sky the aurora appears, how high it is, and why a camera sees more colour than your eye.<i>Look for: label 4, why it is low in the north.</i></button>
+<button type="button" class="au_card" data-go="2"><b>2. A particle in a magnetic field &rarr;</b>A magnetic force always pushes sideways, so a charged particle spirals around a field line instead of crossing it.<i>Look for: label 1, why the curtains follow the field.</i></button>
+<button type="button" class="au_card" data-go="3"><b>3. The magnetic bottle &rarr;</b>Near the Earth the field gets stronger and pushes most particles back. Only those moving almost straight along the field reach the air.<i>Look for: why aurora is rare and patchy, and where the particles land.</i></button>
+<button type="button" class="au_card" data-go="4"><b>4. Colours and altitude &rarr;</b>Which atoms glow which colour, and why the red light comes only from very high up.<i>Look for: labels 2 and 3, the green glow and the red top.</i></button>
+<button type="button" class="au_card" data-go="5"><b>5. The oval from space &rarr;</b>Seen from space the aurora is a ring around each magnetic pole. In a storm the ring grows toward the equator.<i>Look for: why Alaska sees aurora often and Georgia almost never.</i></button>
+</div>
+<h3>Words you will meet</h3>
+<dl class="au_gl">
+<dt>magnetic field line</dt><dd>a line that shows the direction of the magnetic field at each point, like the patterns iron filings make around a magnet.</dd>
+<dt>electron-volt (eV)</dt><dd>a small unit of energy: 1 eV = 1.6&times;10<sup>&minus;19</sup> J. Auroral electrons have about 100 to 10&thinsp;000 eV.</dd>
+<dt>pitch angle &alpha;</dt><dd>the angle between a particle&rsquo;s velocity and the magnetic field. &alpha; = 0&deg;: it slides straight along the field line. &alpha; = 90&deg;: it just goes round in circles.</dd>
+<dt>loss cone</dt><dd>the small range of pitch angles (only a few degrees) for which a particle reaches the air instead of being pushed back. Only these particles make aurora.</dd>
+<dt>Kp index</dt><dd>a number from 0 (quiet) to 9 (extreme storm) that measures how disturbed Earth&rsquo;s magnetic field is.</dd>
+<dt>geomagnetic latitude</dt><dd>latitude measured from the magnetic poles instead of the geographic ones. Aurora depends on this one.</dd>
+</dl>
+<p style="margin-top:10px"><button type="button" class="au_btn" id="auIPause" aria-pressed="false">&#10073;&#10073; Pause the animation</button></p></div>
+<div class="au_bbar" id="auRunBar"><button type="button" class="au_btn au_btnon" id="auPlay">&#9654; Run</button><button type="button" class="au_btn" id="auStep">Step &#9656;</button><button type="button" class="au_btn" id="auReset">Start again</button><label>speed <input type="range" id="auSpd" min="0.05" max="1" step="0.05" value="0.5" style="width:100px"> <span id="auSpdV">0.50&times;</span></label><button type="button" class="au_btn" id="auDsc" aria-pressed="false">Describe &amp; explain</button></div>
+<div class="au_bbar" id="auPresets" role="group" aria-label="Presets"><b style="font-size:.74rem">Presets:</b><button type="button" class="au_btn" data-q="quiet">quiet night, Fairbanks (Kp 1)</button><button type="button" class="au_btn" data-q="storm">storm, Fairbanks (Kp 6)</button><button type="button" class="au_btn" data-q="great">extreme storm, Atlanta (Kp 9)</button><button type="button" class="au_btn" data-q="tro">Troms&oslash; (Kp 2)</button><button type="button" class="au_btn" data-q="eB">electron in 50 &micro;T</button><button type="button" class="au_btn" data-q="pB">proton in 50 &micro;T</button><button type="button" class="au_btn" data-q="trap">trapped particle (&alpha; = 40&deg;)</button><button type="button" class="au_btn" data-q="lose">particle in the loss cone (&alpha; = 1.5&deg;)</button><button type="button" class="au_btn" data-q="red">soft electrons: red aurora</button><button type="button" class="au_btn" data-q="pink">hard electrons: pink edge</button></div>
+<div class="au_status" id="auStatus" role="status" aria-live="polite"></div>
+<div class="au_phys" id="auPhys" role="region" aria-label="The physics of this step" hidden><div class="au_physhdr"><b id="auPhysT">The physics</b><button type="button" class="au_btn" id="auPhysX">Hide</button></div><div id="auPhysB"></div></div>
+<div class="au_diag" id="auGWrap"><div class="au_dlabel"><b id="auGTitle">GRAPH</b><span id="auGHint"></span></div><canvas id="auGraph" width="780" height="250" role="img" aria-label="A graph for this step: where the arc appears in the sky against latitude, gyroradius against speed, how much stronger the field gets along a field line, light emitted against altitude, or the oval against Kp."></canvas><div class="au_note" id="auGNote" style="padding:6px 12px"></div></div>
+<div class="au_panels" id="auPanels"><div class="au_panel"><div class="au_ptitle">Settings</div><div class="au_pbody" id="auCtl"></div></div>
+<div class="au_panel"><div class="au_ptitle">Readout</div><div class="au_pbody" id="auRead"></div></div></div>
+<div class="au_eqs" id="auEq"></div>
+<div id="auNar" class="au_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="au_lab" id="auLabWrap" role="region" aria-label="Data collection">
+<div class="au_ptitle">Data collection</div>
+<div class="au_labbody">
+<div class="au_brow au_dsb" id="auDS" role="group" aria-label="Data set"><b>Data set:</b><button type="button" class="au_btn" data-ds="sky" aria-pressed="true">1. Where is the aurora?</button><button type="button" class="au_btn" data-ds="gyro" aria-pressed="false">2. Gyration</button><button type="button" class="au_btn" data-ds="mir" aria-pressed="false">3. Mirror and loss cone</button></div>
+<div class="au_brow" id="auRecCtl"><button type="button" class="au_btn au_btnon" id="auRec">Record a reading</button></div>
+<div class="au_brow"><button type="button" class="au_btn" id="auUndo">Delete the last row</button><button type="button" class="au_btn" id="auClr">Clear this data set</button><button type="button" class="au_btn" id="auCsv">&#11015; Download as CSV</button></div>
+<p class="au_note" id="auDSnote"></p>
+<div class="au_brow"><label class="au_ctrlname" for="auYsel">graph</label><select class="au_sel" id="auYsel" aria-label="Quantity on the vertical axis"></select><span class="au_ctrlname">against</span><select class="au_sel" id="auX" aria-label="Quantity on the horizontal axis"></select></div>
+<div class="au_brow"><label class="au_chk"><input type="checkbox" id="auFitOn"> show the linear fit</label><span id="auFitRng" class="au_brow"><span class="au_ctrlname">fit only where the horizontal value is from</span><input type="number" class="au_num" id="auFx1" aria-label="Fit from" placeholder="start"><span class="au_ctrlname">to</span><input type="number" class="au_num" id="auFx2" aria-label="Fit to" placeholder="end"><span class="au_note">(empty = all rows)</span></span></div>
+<div class="au_labgrid"><div class="au_tbl" id="auTbl" tabindex="0" aria-label="Recorded data"></div><canvas class="au_lgr" id="auLg" width="400" height="250" role="img" aria-label="Graph of the recorded data as points; with the fit on, the best-fit line, solid over the fitted data and dashed where it is extended across the whole graph; points outside the fit range are hollow."></canvas></div>
+<div class="au_fit" id="auFit" aria-live="polite"></div>
+<div class="au_brow"><b style="font-size:.78rem;align-self:center">Send to the answer boxes:</b>
+<button type="button" class="au_btn" id="auSSlope">slope &plusmn; uncertainty</button><button type="button" class="au_btn" id="auSInt">intercept &plusmn; uncertainty</button><button type="button" class="au_btn" id="auSAvg">average &plusmn; std. deviation</button><button type="button" class="au_btn" id="auSData">the data</button></div>
+<div class="au_msg" id="auLabMsg" role="status" aria-live="polite"></div>
+</div></div>
+<div class="au_qwrap" role="region" aria-labelledby="auQh">
+<div class="au_qhead"><b id="auQh">Explore: questions to investigate</b></div>
+<p class="au_note">Use the simulation to answer each question. The questions for the tab you are on are highlighted. Predict first, and open a hint only after you have tried.</p>
+<div id="auQ"></div>
+</div>
+<div class="au_descwrap">
+<button type="button" class="au_descbtn" id="auDescBtn" aria-expanded="false" aria-controls="auDesc">&#9656; SIM DESCRIPTION</button>
+<div class="au_desc" id="auDesc" role="region" aria-labelledby="auDescBtn" style="display:none">
+<p><b>The set-up.</b> The Sun blows a stream of charged particles, the solar wind, past the Earth. The Earth&rsquo;s magnetic field holds most of it off, but it stores energy and particles in the region around the Earth controlled by its field (the magnetosphere). When that energy is released, mostly on the night side, electrons with energies of about 0.1&ndash;20 keV are pushed down along the magnetic field lines into the upper atmosphere near the magnetic poles. There they collide with oxygen atoms and nitrogen molecules, excite them, and the atoms and molecules give the energy back as light: the <b>aurora</b> (aurora borealis in the north, aurora australis in the south). Geomagnetic activity is measured by the <b>Kp index</b>, from 0 (quiet) to 9 (extreme storm).</p>
+<p><b>1. From the ground.</b> Aurora appears where the magnetic field lines that carry the electrons reach the atmosphere, in a ring around each geomagnetic pole. From the ground it looks like curtains that hang along the magnetic field, from a lower edge near 100 km up to 200&ndash;400 km, stretched east&ndash;west and folded by electric currents. Because it is so high, it can be seen from far away: the top of a 250 km arc is still above the horizon about `R arccos(R/(R+h)) ~~ 1800 " km"` away, so during big storms it is seen low on the horizon from places far from the oval. Faint aurora looks grey or pale green to the eye, because the cones of the retina, which see colour, need more light than the rods; a camera collecting light for several seconds records the colours.</p>
+<p><b>2. A charged particle in a magnetic field.</b> A magnetic field pushes on a moving charge with the force `vec F = q vec v xx vec B`. The force is perpendicular to the velocity, so it never changes the speed; it only bends the path. The <b>pitch angle</b> `alpha` is the angle between the velocity and the field. It splits the velocity into two parts: `v_(||) = v cos alpha` along the field, which the field does not affect, and `v_(_|_) = v sin alpha` across the field, which is turned into a circle. The magnetic force provides the centripetal force, `|q| v_(_|_) B = m v_(_|_)^2 / r`, so the radius is `r = m v_(_|_)/(|q|B)` and the period is `T = 2 pi m/(|q|B)`, the same for every speed. The combined motion is a <b>helix</b> wrapped around a field line: with `alpha = 90&deg;` it is a circle, with `alpha = 0&deg;` it is a straight line along the field. A 1 keV electron in a 50 &micro;T field circles with a radius of about 2 m, about 1.4 million times per second; a 1 keV proton circles with a radius of about 90 m. Electrons and protons turn in opposite directions. This is why charged particles follow magnetic field lines down to the polar atmosphere.</p>
+<p><b>3. Earth&rsquo;s magnetic bottle.</b> Earth&rsquo;s field lines leave the southern hemisphere, loop out into space and come back in the northern hemisphere. Near the Earth they crowd together, so the field there is much stronger, hundreds to thousands of times stronger than where the same line crosses the equator. A particle spiralling into this stronger field keeps the same speed, but more and more of that speed goes into circling and less into sliding along the line (the pitch angle grows). When nothing is left for sliding, the particle turns back: this point is called a <b>mirror point</b>. The particle then bounces back and forth between the two hemispheres and stays trapped; this is how the radiation belts hold particles. Only particles that start out moving <i>almost exactly</i> along the field line (a very small pitch angle) still have some sliding speed left when they reach the air. That small range of pitch angles is the <b>loss cone</b>: picture a narrow cone around the field direction, only a few degrees wide (about 2.5&deg; for a line that crosses the equator 6.6 Earth radii away). Particles inside the cone are &ldquo;lost&rdquo; into the atmosphere and make aurora. In formulas, `sin^2 alpha // B` stays constant along the line, so the particle mirrors where `B_m = B_(eq)/sin^2 alpha_(eq)`, and the loss cone is `sin^2 alpha_(lc) = B_(eq)/B_(air)`. The graph uses a logarithmic scale (each step up is 10 times stronger) because the field changes so much that an ordinary scale would hide most of the curve. The field lines that reach the atmosphere at 66&deg;&ndash;72&deg; latitude cross the equator 6 to 10 Earth radii away: that is where the auroral oval comes from. During storms, electric fields push many more electrons into the loss cone and the aurora brightens.</p>
+<p><b>4. Colours and altitude.</b> An electron loses its energy in many collisions and stops where the air becomes dense enough. Energetic electrons reach lower: about 155 km at 1 keV, 105 km at 10 keV. Each emitter has its own colour. The bright <b>green</b> line at 557.7 nm comes from oxygen atoms dropping from the `""^1S` state (4.19 eV) to the `""^1D` state (1.97 eV): `lambda = hc/Delta E = (1240 " eV nm")/(2.22 " eV") ~~ 558 " nm"`. The <b>red</b> line at 630.0 nm comes from `""^1D` to the ground state. These states live a long time: about 0.7 s for `""^1S` and about 110 s for `""^1D`. Below roughly 200 km an excited atom collides with a molecule long before 110 s and gives away its energy without light, so red light comes only from high up; green is quenched below about 95 km. Ionised nitrogen `N_2^+` emits <b>blue-violet</b> light (391.4 and 427.8 nm), and molecular nitrogen glows in <b>red bands</b> (650&ndash;690 nm) that give the pink-red lower edge of bright, energetic aurora. Soft electrons (below about 0.5 keV) produce mostly red aurora high up.</p>
+<p><b>5. The auroral oval from space.</b> Seen from space, the aurora forms a ring, the <b>auroral oval</b>, around each geomagnetic pole. It is not centred on the pole: it is closer to the pole on the day side (about 75&deg;&ndash;78&deg;) and farther on the night side (about 65&deg;&ndash;67&deg;). As the Earth turns, places pass under it, most often near local midnight. When activity increases the oval widens and moves toward the equator: here the night-side equatorward edge is modelled as `lambda ~~ 66.5&deg; - 2&deg; xx Kp`, so Kp 9 brings it to about 48&deg;. Aurora depends on <i>geomagnetic</i> latitude: the north geomagnetic pole is near northern Canada and Greenland, so North America sees aurora at lower geographic latitudes than Europe or Asia. The southern oval mirrors the northern one.</p>
+<p><b>Data.</b> Data set 1 records where the brightest arc appears for the current place, Kp and electron energy. Data set 2 records the gyroradius and period from step 2 (about 1% random error): graph `r` against `v_(_|_)`; the slope is `m/(|q|B)`. Data set 3 records the mirror point, loss cone and footprint from step 3; graph `1/cos^2 lambda_f` against `L`. <i>Model limits:</i> dipole field for the bottle (the geomagnetic latitudes of places are approximate), a single electron energy instead of a spectrum, a simplified emission and quenching model, oval boundaries from a rough linear rule in Kp, and curtains whose shape is decorative. Brightness (in kilorayleighs, kR) and colours are approximate.</p>
+</div></div>
+</div><!-- #auRoot -->
+<style>
+#auRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#auRoot * { box-sizing:border-box; }
+#auRoot [hidden] { display:none !important; }
+#auRoot.au_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#auRoot.au_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#auRoot .au_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#auRoot .au_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#auRoot .au_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#auRoot .au_header { text-align:center; }
+#auRoot .au_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#auRoot .au_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#auRoot .au_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#auRoot .au_tab { flex:1 1 90px; padding:8px 6px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; min-height:38px; }
+#auRoot .au_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#auRoot .au_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#auRoot .au_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#auRoot .au_dlabel b { color:var(--c-accent); }
+#auRoot canvas { display:block; width:100%; height:auto; }
+#auRoot #auScene { touch-action:none; cursor:crosshair; }
+#auRoot .au_bbar { display:flex; flex-wrap:wrap; gap:6px 10px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#auRoot .au_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#auRoot .au_btn { padding:7px 11px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#auRoot .au_btn:hover { border-color:var(--c-accent); }
+#auRoot .au_btn:disabled { opacity:.4; cursor:not-allowed; }
+#auRoot .au_btnon, #auRoot .au_btn[aria-pressed="true"] { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#auRoot select, #auRoot .au_sel { min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:4px 6px; font-size:.8rem; }
+#auRoot .au_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+#auRoot .au_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#auRoot .au_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#auRoot .au_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#auRoot .au_ctrl { display:flex; flex-direction:column; gap:3px; }
+#auRoot .au_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#auRoot .au_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#auRoot .au_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#auRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#auRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#auRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#auRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#auRoot .au_chk { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--c-text); cursor:pointer; }
+#auRoot .au_rrow { display:flex; justify-content:space-between; gap:6px; padding:4px 7px; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:3px; font-family:monospace; font-size:.72rem; }
+#auRoot .au_rkey { color:var(--c-dim); }
+#auRoot .au_rval { color:var(--c-val); font-weight:bold; text-align:right; }
+#auRoot .au_sw { display:inline-block; width:1.1em; height:1.1em; border:1px solid var(--c-bd2); vertical-align:middle; border-radius:3px; margin-right:4px; }
+#auRoot .au_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#auRoot .au_eqs b { color:var(--c-val); }
+#auRoot .au_status { padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); min-height:3.3em; }
+#auRoot .au_phys, #auRoot .au_desc { background:#fbfbf7; color:#1d232a; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:10px 14px; font-size:.9rem; line-height:1.55; }
+#auRoot .au_phys p, #auRoot .au_desc p { margin:0 0 8px; }
+#auRoot .au_physhdr { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+#auRoot .au_physhdr b { color:#8a4a00; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+#auRoot .au_physhdr .au_btn { color:#1d232a; background:#eef1f4; min-height:28px; padding:4px 10px; }
+#auRoot .au_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#auRoot .au_lab { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; }
+#auRoot .au_labbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#auRoot .au_labgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:10px; align-items:start; }
+#auRoot .au_brow { display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; }
+#auRoot .au_brow button { padding:5px 8px; }
+#auRoot .au_dsb b { font-size:.78rem; }
+#auRoot .au_note { margin:0; font-size:.74rem; color:var(--c-dim); line-height:1.4; }
+#auRoot .au_num { width:80px; min-height:30px; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:3px 5px; font-size:.8rem; }
+#auRoot .au_tbl { max-height:250px; overflow:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#auRoot .au_tbl table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.72rem; }
+#auRoot .au_tbl th { position:sticky; top:0; background:var(--c-lo); color:var(--c-dim); font-weight:normal; text-align:right; padding:3px 5px; white-space:nowrap; }
+#auRoot .au_tbl td { text-align:right; padding:2px 5px; color:var(--c-val); border-top:1px solid var(--c-bd); white-space:nowrap; }
+#auRoot .au_tbl button { min-height:22px; padding:0 6px; font-size:.7rem; cursor:pointer; background:var(--c-hi); color:var(--c-dim); border:1px solid var(--c-bd2); border-radius:3px; }
+#auRoot .au_lgr { width:100%; height:auto; border:1px solid var(--c-bd); border-radius:4px; }
+#auRoot .au_fit { font-family:monospace; font-size:.78rem; color:var(--c-text); line-height:1.6; }
+#auRoot .au_fit b { color:var(--c-val); }
+#auRoot .au_msg { font-size:.78rem; color:var(--c-green); min-height:1.2em; }
+#auRoot .au_qwrap { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+#auRoot .au_qhead b { color:var(--c-accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#auRoot .au_qgrp h4 { margin:8px 0 4px; font-size:.78rem; color:var(--c-dim); letter-spacing:.06em; text-transform:uppercase; }
+#auRoot .au_qgrp.au_qcur h4 { color:var(--c-accent); }
+#auRoot .au_qgrp.au_qcur { border-left:3px solid var(--c-accent); padding-left:8px; }
+#auRoot ol.au_ql { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; }
+#auRoot ol.au_ql li { font-size:.86rem; line-height:1.45; }
+#auRoot ol.au_ql summary { cursor:pointer; color:var(--c-accent); font-size:.76rem; }
+#auRoot ol.au_ql details p { margin:4px 0 0; font-size:.8rem; color:var(--c-dim); }
+#auRoot .au_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#auRoot .au_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#auRoot .au_desc { width:100%; }
+#auRoot .au_intro { background:var(--c-panel); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:6px; padding:12px 16px; font-size:.9rem; line-height:1.55; color:var(--c-text); }
+#auRoot .au_intro h3 { margin:2px 0 6px; font-size:.86rem; color:var(--c-accent); letter-spacing:.08em; text-transform:uppercase; }
+#auRoot .au_intro p { margin:0 0 8px; }
+#auRoot .au_intro b { color:var(--c-val); }
+#auRoot .au_map { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:8px; margin:6px 0 10px; }
+#auRoot .au_card { text-align:left; background:var(--c-lo); border:1px solid var(--c-bd2); border-radius:5px; padding:8px 10px; color:var(--c-text); font-size:.84rem; line-height:1.4; cursor:pointer; font-family:Arial, sans-serif; }
+#auRoot .au_card:hover { border-color:var(--c-accent); }
+#auRoot .au_card b { color:var(--c-accent); display:block; margin-bottom:3px; font-size:.86rem; }
+#auRoot .au_card i { color:var(--c-dim); display:block; margin-top:4px; font-size:.78rem; }
+#auRoot dl.au_gl { display:grid; grid-template-columns:max-content 1fr; gap:4px 12px; margin:4px 0 0; font-size:.84rem; }
+#auRoot dl.au_gl dt { font-weight:bold; color:var(--c-val); }
+#auRoot dl.au_gl dd { margin:0; }
+#auRoot button:focus-visible, #auRoot input:focus-visible, #auRoot select:focus-visible, #auRoot summary:focus-visible, #auRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #auRoot .au_panels, #auRoot .au_labgrid { grid-template-columns:minmax(0,1fr); } #auRoot .au_tab { font-size:.66rem; padding:8px 3px; } #auRoot dl.au_gl { grid-template-columns:1fr; } }
+@media (pointer:coarse) { #auRoot input[type=range] { height:8px; } #auRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #auRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #auRoot .au_a11ybtn, #auRoot .au_btn { min-height:42px; } #auRoot input[type=checkbox] { width:22px; height:22px; } }
+</style>
+<!-- ════════ SIMULATION ════════
+Aurora. Emission model on a 2 km grid from 80 to 400 km: energy deposition peaks at an altitude interpolated from the electron energy (0.1 keV 250 km, 1 keV 155 km, 10 keV 105 km),
+Gaussian below the peak and a stretched exponential above. Oxygen fraction 0.05 + 0.9/(1+exp(-(z-190)/40)); density from the US Standard Atmosphere.
+Lines: 557.7 nm (O, quenched as 1/(1+n/n(97 km))), 630.0 nm (O, quenched as 1/(1+n/n(240 km))), 427.8 nm (N2+), N2 first positive red bands. Colours from CIE functions.
+Sky: line-of-sight integration through curtains that follow the field (dip tan I = 2 tan lambda). Oval midnight edge 66.5 - 2.04 Kp deg, width 6 + 0.6 Kp deg; noon edge 77 - 1.2 Kp deg.
+Gyration: r = gamma m v_perp/(|q| B), T = 2 pi gamma m/(|q| B). Dipole: B = B0 sqrt(1+3 sin^2 lat)/(L^3 cos^6 lat), B0 = 30 uT; bounce period integrated numerically.
+Local pitch angle along the line: sin^2 alpha = sin^2 alpha_eq x B/B_eq. Geomagnetic latitudes of places: approximate corrected geomagnetic values, rounded.
+SETTINGS: the answer-box numbers for the data buttons ('001' is [AB1]) are in AB near the top of the kit; an empty string hides that button. No dollar signs or backticks in the code.
+-->
+<script>
+var auSim = (function(){
+var PF = 'au', QQ = '';
+/* ══════════ kit: helpers ══════════ */
+function el(id){ return document.getElementById(PF + id + QQ); }
+function cls(n){ return PF + n + QQ; }
+var ROOT = el('Root'), DPR = window.devicePixelRatio || 1, DEG = Math.PI/180, TAU = 2*Math.PI;
+function hi(id){ var c = el(id), g = c.getContext('2d'), w = c.width, h = c.height; c.width = w*DPR; c.height = h*DPR; g.scale(DPR, DPR); return { c:c, g:g, W:w, H:h }; }
+var th = { hc:false, lm:false, cb:false, nr:true }, TAB = 0, DIRTY = true;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function f2(v, k){ k = k === undefined ? 2 : k; var x = +v; if (!isFinite(x)) return '\u2014'; if (Math.abs(x) < 0.5*Math.pow(10, -k)) x = 0; return x.toFixed(k); }
+function sig(v, n){ if (!isFinite(v)) return '\u2014'; if (v === 0) return '0'; var a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(n - 1).replace('e', '\u00d710^').replace('+', ''); return String(+v.toPrecision(n)); }
+function fm(v, k){ if (v === null || v === undefined) return '\u2014'; if (typeof v === 'string') return v; if (!isFinite(v)) return '\u2014'; if (k === 's') return sig(v, 4); return f2(v, k); }
+function gauss(){ var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+function rnd(v, k){ return +(+v).toPrecision(k); }
+function Tx(g, t, x, y, col, al, font){ g.fillStyle = col; g.font = font || '12px Arial, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y); }
+function Lb(g, t, x, y, al, font, col){ g.font = font || 'bold 12px Arial, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.78)'; g.strokeText(t, x, y); g.fillStyle = col || (th.hc ? '#ffff00' : '#ffffff'); g.fillText(t, x, y); }
+function seg(g, x1, y1, x2, y2, col, w, dash){ g.strokeStyle = col; g.lineWidth = w || 1.5; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arrow(g, x, y, dx, dy, col, w, label){ var L = Math.hypot(dx, dy); if (L < 2) return; seg(g, x, y, x + dx, y + dy, col, w || 3); var a = Math.atan2(dy, dx), h = 9; g.fillStyle = col; g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx - h*Math.cos(a - 0.4), y + dy - h*Math.sin(a - 0.4)); g.lineTo(x + dx - h*Math.cos(a + 0.4), y + dy - h*Math.sin(a + 0.4)); g.fill(); if (label) Tx(g, label, x + dx + (dx >= 0 ? 6 : -6), y + dy, col, dx >= 0 ? 'left' : 'right', 'bold 11px Arial'); }
+function rrow(k, v){ return '<div class="' + cls('_rrow') + '"><span class="' + cls('_rkey') + '">' + k + '</span><span class="' + cls('_rval') + '">' + v + '</span></div>'; }
+function swatch(c){ return '<span class="' + cls('_sw') + '" style="background:' + c + '"></span>'; }
+function say(m){ if (th.nr && m) el('Nar').textContent = m; }
+function pal(){ var p = { bg:'#ffffff', text:'#1d2a36', dim:'#5b6876', grid:'rgba(0,0,0,0.1)', s:['#1f5fd6', '#e07a10', '#c0392b', '#12805a', '#7d3cc8', '#555555'], mark:'#1d2a36', ink:'#1d2a36' };
+  if (th.cb) p.s = ['#0072b2', '#e69f00', '#d55e00', '#009e73', '#cc79a7', '#555555'];
+  if (th.hc){ p.bg = '#000000'; p.text = '#ffffff'; p.dim = '#dddddd'; p.grid = 'rgba(255,255,255,0.25)'; p.s = ['#55aaff', '#ffaa00', '#ff5555', '#00ff88', '#ff66ff', '#ffffff']; p.mark = '#ffff00'; p.ink = '#ffffff'; }
+  return p; }
+/* ══════════ kit: light and colour ══════════ */
+function gss(l, m, s1, s2){ var s = l < m ? s1 : s2, t = (l - m)/s; return Math.exp(-0.5*t*t); }
+function cmf(l){ return [1.056*gss(l, 599.8, 37.9, 31) + 0.362*gss(l, 442, 16, 26.7) - 0.065*gss(l, 501.1, 20.4, 26.2), 0.821*gss(l, 568.8, 46.9, 40.5) + 0.286*gss(l, 530.9, 16.3, 31.1), 1.217*gss(l, 437, 11.8, 36) + 0.681*gss(l, 459, 26, 13.8)]; }
+var XYZ2RGB = [[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.204, 1.057]];
+function gam(v){ v = Math.min(1, Math.max(0, v)); return v <= 0.0031308 ? 12.92*v : 1.055*Math.pow(v, 1/2.4) - 0.055; }
+function tone(v, E){ return 1 - Math.exp(-E*Math.max(0, v)); }
+function css(rgb){ return 'rgb(' + Math.round(255*gam(rgb[0])) + ',' + Math.round(255*gam(rgb[1])) + ',' + Math.round(255*gam(rgb[2])) + ')'; }
+function hue(rgb, b){ var m = Math.max(rgb[0], rgb[1], rgb[2], 1e-30); b = b === undefined ? 0.92 : b; return css([rgb[0]/m*b, rgb[1]/m*b, rgb[2]/m*b]); }
+function lamRGB(l){ var R = 0, G = 0, B = 0; if (l < 440){ R = -(l - 440)/60; B = 1; } else if (l < 490){ G = (l - 440)/50; B = 1; } else if (l < 510){ G = 1; B = -(l - 510)/20; } else if (l < 580){ R = (l - 510)/70; G = 1; } else if (l < 645){ R = 1; G = -(l - 645)/65; } else R = 1;
+  var f = l < 420 ? 0.3 + 0.7*(l - 380)/40 : l > 700 ? 0.3 + 0.7*(780 - l)/80 : 1; return 'rgb(' + [R, G, B].map(function(v){ return Math.round(255*Math.pow(Math.max(0, v*f), 0.8)); }).join(',') + ')'; }
+function cname(c){ var m = Math.max(c[0], c[1], c[2]); if (m < 1e-12) return 'black'; var R = c[0]/m, G = c[1]/m, B = c[2]/m;
+  if (B >= R && B >= G){ if (R > 0.8 && G > 0.8) return 'white'; if (R > 0.62) return 'pale blue'; if (R > 0.4 && R > G*0.95) return 'violet-blue'; return 'blue'; }
+  if (R >= G && R >= B){ if (G > 0.9 && B > 0.8) return 'white'; if (B > R*0.8 && G < 0.75) return 'pink'; if (G > 0.85) return B > 0.55 ? 'yellowish white' : 'pale yellow'; if (G > 0.65) return 'yellow-orange'; if (G > 0.42) return 'orange'; if (G > 0.22) return 'red-orange'; return 'deep red'; }
+  if (B > R) return 'blue-green'; return G > 1.6*R ? 'green' : 'yellow-green'; }
+/* ══════════ kit: graph ══════════ */
+var CG;
+function nice(span){ var e = Math.pow(10, Math.floor(Math.log(span/5)/Math.LN10)), m = span/5/e; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10)*e; }
+var SUPN = { '-':'\u207b', '0':'\u2070', '1':'\u00b9', '2':'\u00b2', '3':'\u00b3', '4':'\u2074', '5':'\u2075', '6':'\u2076', '7':'\u2077', '8':'\u2078', '9':'\u2079' };
+function pow10(n){ return '10' + String(n).split('').map(function(c){ return SUPN[c] || c; }).join(''); }
+function plotXY(o){ var g = CG.g, W = CG.W, H = CG.H, p = pal(), LW = o.legendW === undefined ? 180 : o.legendW, X0 = 62, X1 = W - LW, Y0 = H - (o.strip ? 50 : 34), Y1 = 14;
+  var x0 = o.x0, x1 = o.x1, y0 = o.y0, y1 = o.y1;
+  if (y0 === undefined || y1 === undefined){ var mn = Infinity, mx = -Infinity; o.series.forEach(function(s){ s.pts.forEach(function(q){ if (isFinite(q[1])){ mn = Math.min(mn, q[1]); mx = Math.max(mx, q[1]); } }); }); if (!isFinite(mn)){ mn = 0; mx = 1; }
+    if (y0 === undefined) y0 = Math.min(0, mn); if (y1 === undefined) y1 = mx + (mx - y0)*0.08; }
+  if (y1 - y0 < 1e-12) y1 = y0 + 1;
+  function X(v){ return X0 + (v - x0)/(x1 - x0)*(X1 - X0); } function Y(v){ return Y0 - (v - y0)/(y1 - y0)*(Y0 - Y1); }
+  g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
+  (o.bands || []).forEach(function(b){ var a = clamp(X(b.a), X0, X1), c = clamp(X(b.b), X0, X1); g.fillStyle = b.col; g.fillRect(Math.min(a, c), Y1, Math.abs(c - a), Y0 - Y1); if (b.label) Tx(g, b.label, (a + c)/2, Y1 + 9, p.dim, 'center', 'bold 10px Arial'); });
+  var lo = Math.min(x0, x1), hi2 = Math.max(x0, x1), xs = o.xstep || nice(hi2 - lo);
+  for (var t = Math.ceil(lo/xs - 1e-9)*xs; t <= hi2 + 1e-9; t += xs){ seg(g, X(t), Y0, X(t), Y1, p.grid, 1); Tx(g, (o.xfmt ? o.xfmt(t) : sig(+t.toFixed(8), 3)), X(t), Y0 + (o.strip ? 27 : 11), p.dim, 'center', '10px Arial'); }
+  var ys = o.ylog ? 1 : (o.ystep || nice(y1 - y0));
+  for (var v = Math.ceil(y0/ys - 1e-9)*ys; v <= y1 + 1e-9; v += ys){ seg(g, X0, Y(v), X1, Y(v), p.grid, 1); Tx(g, o.yfmt ? o.yfmt(v) : o.ylog ? pow10(Math.round(v)) : sig(+v.toFixed(8), 3), X0 - 5, Y(v), p.dim, 'right', '10px Arial'); }
+  seg(g, X0, Y0, X1, Y0, p.text, 1); seg(g, X0, Y0, X0, Y1, p.text, 1);
+  g.save(); g.beginPath(); g.rect(X0, Y1 - 2, X1 - X0, Y0 - Y1 + 4); g.clip();
+  (o.hlines || []).forEach(function(q){ seg(g, X0, Y(q.y), X1, Y(q.y), q.col || p.dim, 1.2, [4, 4]); if (q.label) Tx(g, q.label, q.right ? X1 - 6 : X0 + 6, Y(q.y) - 8, q.col || p.dim, q.right ? 'right' : 'left', 'bold 10px Arial'); });
+  o.series.forEach(function(s){ g.strokeStyle = s.col; g.lineWidth = s.w || 2.4; g.setLineDash(s.dash || []); g.beginPath(); var on = false;
+    s.pts.forEach(function(q){ if (!isFinite(q[1])){ on = false; return; } var x = X(q[0]), y = Y(clamp(q[1], y0 - (y1 - y0), y1 + (y1 - y0))); if (on) g.lineTo(x, y); else { g.moveTo(x, y); on = true; } }); g.stroke(); g.setLineDash([]); });
+  (o.vlines || []).forEach(function(q){ seg(g, X(q.x), Y0, X(q.x), Y1, q.col || p.mark, 1.5, [4, 3]); if (q.label) Tx(g, q.label, X(q.x) + 4, Y1 + (q.dy || 22), q.col || p.mark, 'left', 'bold 10px Arial'); });
+  (o.marks || []).forEach(function(q){ if (!isFinite(q.y)) return; g.fillStyle = q.col || p.mark; g.beginPath(); g.arc(X(q.x), Y(q.y), q.r || 5, 0, TAU); g.fill(); g.strokeStyle = p.bg; g.lineWidth = 1.5; g.stroke(); if (q.label) Tx(g, q.label, X(q.x) + 8, Y(q.y) - 10, q.col || p.mark, 'left', 'bold 10px Arial'); });
+  g.restore();
+  var ly = Y1 + 8; o.series.forEach(function(s){ if (!s.label) return; seg(g, X1 + 10, ly, X1 + 28, ly, s.col, s.w || 2.4, s.dash || []); Tx(g, s.label, X1 + 32, ly, s.col, 'left', 'bold 10px Arial'); ly += 17; });
+  (o.notes || []).forEach(function(n){ Tx(g, n, X1 + 10, ly + 4, p.dim, 'left', '10px Arial'); ly += 15; });
+  Tx(g, o.xlab || '', (X0 + X1)/2, H - 8, p.text, 'center', '11px Arial'); g.save(); g.translate(13, (Y0 + Y1)/2); g.rotate(-Math.PI/2); Tx(g, o.ylab || '', 0, 0, p.text, 'center', '11px Arial'); g.restore();
+  if (o.msg) Tx(g, o.msg, (X0 + X1)/2, (Y0 + Y1)/2, p.dim, 'center', '13px Arial');
+  return { X:X, Y:Y }; }
+/* ══════════ kit: data collection ══════════ */
+var AB = { slope:'001', slopeUnc:'002', intercept:'003', interceptUnc:'004', mean:'005', sd:'006', data:'007' };
+var DATA = {}, AX = {}, FR = {}, LAB, KEY = PF + 'Saved1' + QQ;
+function labInit(cfg){ LAB = cfg; cfg.sets.forEach(function(k){ DATA[k] = []; AX[k] = cfg.ax[k].slice(); FR[k] = ['', '']; }); U.ds = cfg.sets[0]; }
+function cur(){ return DATA[U.ds]; } function COLS(){ return LAB.cols[U.ds]; }
+function addRow(set, r){ if (DATA[set].length >= 3000) return; DATA[set].push(r); if (set === U.ds) LABDIRTY = true; }
+var LABDIRTY = false;
+function val(r, k){ var v = r[k]; return v === null || v === undefined || typeof v === 'string' ? NaN : +v; }
+function inRange(x){ var F = FR[U.ds], a = F[0] === '' ? -Infinity : +F[0], b = F[1] === '' ? Infinity : +F[1]; return x >= Math.min(a, b) && x <= Math.max(a, b); }
+function pts(all){ var A = AX[U.ds]; return cur().map(function(r){ return [val(r, A[0]), val(r, A[1])]; }).filter(function(q){ return isFinite(q[0]) && isFinite(q[1]) && (all || inRange(q[0])); }); }
+function labFit(){ var Pp = pts(false), n = Pp.length; if (n < 3) return { n:n };
+  var sx = 0, sy = 0, sxx = 0, sxy = 0; Pp.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0]*q[0]; sxy += q[0]*q[1]; }); var den = n*sxx - sx*sx; if (Math.abs(den) < 1e-300) return { n:n };
+  var m = (n*sxy - sx*sy)/den, b = (sy - m*sx)/n, ss = 0; Pp.forEach(function(q){ var e = q[1] - (m*q[0] + b); ss += e*e; }); var s2 = ss/(n - 2), Sxx = sxx - sx*sx/n;
+  return { n:n, m:m, b:b, sm:Math.sqrt(Math.max(0, s2)/Sxx), sb:Math.sqrt(Math.max(0, s2)*sxx/(n*Sxx)) }; }
+function labStats(){ var v = pts(false).map(function(q){ return q[1]; }), n = v.length; if (!n) return { n:0 }; var mu = 0; v.forEach(function(a){ mu += a; }); mu /= n; var s = 0; v.forEach(function(a){ s += (a - mu)*(a - mu); }); return { n:n, mean:mu, sd:n > 1 ? Math.sqrt(s/(n - 1)) : NaN }; }
+function p4(v){ return String(+(+v).toPrecision(4)); }
+function putBox(num, v){ var box = document.getElementById('qn' + num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch(e){} return true; }
+function labMsg(t){ el('LabMsg').textContent = t; say(t); }
+function unitOf(k){ return COLS()[k][2]; }
+function selOpts(){ var C = COLS(), A = AX[U.ds], o = Object.keys(C).filter(function(k){ return !LAB.nonnum[k]; }).map(function(k){ return '<option value="' + k + '">' + C[k][1] + '</option>'; }).join(''); el('X').innerHTML = o; el('Ysel').innerHTML = o; el('X').value = A[0]; el('Ysel').value = A[1]; el('Fx1').value = FR[U.ds][0]; el('Fx2').value = FR[U.ds][1]; }
+function labRender(){ LABDIRTY = false; var C = COLS(), T = LAB.tbl[U.ds], D = cur(), A = AX[U.ds], Ft = labFit(), St = labStats();
+  [].forEach.call(el('DS').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-ds') === U.ds ? 'true' : 'false'); });
+  el('FitRng').hidden = !U.fit; el('FitOn').checked = U.fit; el('DSnote').textContent = LAB.note[U.ds]; if (LAB.onSet) LAB.onSet(U.ds);
+  var h = '<table><thead><tr><th>#</th>' + T.map(function(k){ return '<th>' + C[k][0] + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+  D.forEach(function(r, i){ h += '<tr><td>' + (i + 1) + '</td>' + T.map(function(k){ return '<td>' + fm(r[k], C[k][3]) + '</td>'; }).join('') + '<td><button type="button" data-del="' + i + '" aria-label="Delete row ' + (i + 1) + '">\u00d7</button></td></tr>'; });
+  if (!D.length) h += '<tr><td colspan="' + (T.length + 2) + '" style="text-align:center;color:var(--c-dim)">' + LAB.empty[U.ds] + '</td></tr>'; el('Tbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('Tbl').querySelectorAll('button[data-del]'), function(b){ b.addEventListener('click', function(){ cur().splice(+b.getAttribute('data-del'), 1); labRender(); save(); }); });
+  var su = unitOf(A[0]) ? (unitOf(A[1]) || '1') + '/' + unitOf(A[0]) : unitOf(A[1]), t = D.length + ' row(s). ';
+  if (U.fit) t += Ft.m !== undefined ? 'Linear fit (' + Ft.n + ' points) of ' + C[A[1]][1] + ' against ' + C[A[0]][1] + ': <b>slope = ' + sig(Ft.m, 4) + ' \u00b1 ' + sig(Ft.sm, 2) + '</b> ' + su + ', <b>intercept = ' + sig(Ft.b, 4) + ' \u00b1 ' + sig(Ft.sb, 2) + '</b> ' + unitOf(A[1]) + '. ' : (D.length ? 'The fit needs at least 3 points in range. ' : '');
+  else if (D.length >= 3) t += 'Tick \u201cshow the linear fit\u201d to fit a straight line. ';
+  t += St.n ? 'Average of ' + C[A[1]][1] + ': <b>' + sig(St.mean, 4) + (St.n > 1 ? ' \u00b1 ' + sig(St.sd, 2) : '') + '</b> ' + unitOf(A[1]) + (St.n > 1 ? ' (mean \u00b1 standard deviation, n = ' + St.n + ')' : '') + '.' : '';
+  el('Fit').innerHTML = t; el('SSlope').disabled = el('SInt').disabled = !U.fit || Ft.m === undefined; el('SAvg').disabled = St.n < 2; el('SData').disabled = !D.length; el('Csv').disabled = !D.length; labGraph(Ft); }
+function labGraph(Ft){ var c = el('Lg'), w = 400, h = 250, x = c.getContext('2d'), C = COLS(), A = AX[U.ds], dark = !th.lm && !th.hc; c.width = w*DPR; c.height = h*DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var bg = th.hc ? '#000' : (th.lm ? '#fff' : '#0f1520'), tx = th.hc || dark ? '#e6ecf2' : '#1d232a', dm = th.hc || dark ? '#9aa6b5' : '#556070', gr = th.hc || dark ? 'rgba(160,180,200,0.25)' : 'rgba(0,0,0,0.13)';
+  x.fillStyle = bg; x.fillRect(0, 0, w, h);
+  var Pp = pts(true), x0 = 58, y0 = 14, gw = w - 72, gh = h - 52, FtL = U.fit && Ft && Ft.m !== undefined;
+  var xs = Pp.map(function(q){ return q[0]; }), ys = Pp.map(function(q){ return q[1]; }).concat(FtL ? [Ft.b] : []);
+  if (LAB.zero){ xs.push(0); ys.push(0); }
+  var xmn = Math.min.apply(null, xs.length ? xs : [0]), xmx = Math.max.apply(null, xs.length ? xs : [1]), ymn = Math.min.apply(null, ys.length ? ys : [0]), ymx = Math.max.apply(null, ys.length ? ys : [1]);
+  if (xmx - xmn < 1e-12){ xmx += 0.5*Math.abs(xmx || 1); xmn -= 0.5*Math.abs(xmn || 1); } if (ymx - ymn < 1e-12){ ymx += 0.5*Math.abs(ymx || 1); ymn -= 0.5*Math.abs(ymn || 1); }
+  var px = (xmx - xmn)*0.06, py = (ymx - ymn)*0.08; xmx += px; ymx += py; xmn -= px; ymn -= py;
+  function X(v){ return x0 + (v - xmn)/(xmx - xmn)*gw; } function Y(v){ return y0 + gh - (v - ymn)/(ymx - ymn)*gh; }
+  x.strokeStyle = gr; x.lineWidth = 1; x.strokeRect(x0, y0, gw, gh); x.fillStyle = dm; x.font = '10px Arial';
+  for (var i=0; i<=4; i++){ var vx = xmn + i*(xmx - xmn)/4, vy = ymn + i*(ymx - ymn)/4; x.textAlign = 'center'; x.fillText(sig(vx, 3), X(vx), y0 + gh + 13); x.textAlign = 'right'; x.fillText(sig(vy, 3), x0 - 4, Y(vy) + 3); x.beginPath(); x.moveTo(X(vx), y0); x.lineTo(X(vx), y0 + gh); x.moveTo(x0, Y(vy)); x.lineTo(x0 + gw, Y(vy)); x.stroke(); }
+  if (ymn < 0 && ymx > 0){ x.strokeStyle = dm; x.beginPath(); x.moveTo(x0, Y(0)); x.lineTo(x0 + gw, Y(0)); x.stroke(); }
+  x.textAlign = 'center'; x.fillStyle = tx; x.font = 'bold 11px Arial'; x.fillText(C[A[0]][1] + (unitOf(A[0]) ? ' (' + unitOf(A[0]) + ')' : ''), x0 + gw/2, h - 6); x.save(); x.translate(12, y0 + gh/2); x.rotate(-Math.PI/2); x.fillText(C[A[1]][1] + (unitOf(A[1]) ? ' (' + unitOf(A[1]) + ')' : ''), 0, 0); x.restore();
+  if (FtL){ var F = Pp.filter(function(q){ return inRange(q[0]); }).map(function(q){ return q[0]; }), fa = Math.min.apply(null, F), fb = Math.max.apply(null, F); x.save(); x.beginPath(); x.rect(x0, y0, gw, gh); x.clip(); x.strokeStyle = '#e8a020'; x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(X(xmn), Y(Ft.m*xmn + Ft.b)); x.lineTo(X(xmx), Y(Ft.m*xmx + Ft.b)); x.stroke(); x.setLineDash([]); x.lineWidth = 2.4; x.beginPath(); x.moveTo(X(fa), Y(Ft.m*fa + Ft.b)); x.lineTo(X(fb), Y(Ft.m*fb + Ft.b)); x.stroke(); x.restore(); }
+  cur().forEach(function(r){ var q = [val(r, A[0]), val(r, A[1])]; if (!isFinite(q[0]) || !isFinite(q[1])) return; var inr = !U.fit || inRange(q[0]), col = LAB.ptcol ? LAB.ptcol(U.ds, r) : '#3ad08f'; x.beginPath(); x.arc(X(q[0]), Y(q[1]), 3.6, 0, TAU); if (inr){ x.fillStyle = col; x.fill(); } x.strokeStyle = inr ? tx : col; x.lineWidth = inr ? 1 : 1.5; x.stroke(); });
+  if (LAB.legend && LAB.legend[U.ds]){ x.textAlign = 'left'; x.font = '9px Arial'; x.fillStyle = dm; x.fillText(LAB.legend[U.ds], x0 + 4, y0 + 10); }
+  if (!Pp.length){ x.fillStyle = dm; x.font = '12px Arial'; x.textAlign = 'center'; x.fillText('No data yet', x0 + gw/2, y0 + gh/2); } }
+function csv(){ var D = cur(); if (!D.length) return; var C = COLS(), K = LAB.csv[U.ds], head = K.map(function(k){ var c = C[k]; return '"' + c[1] + (c[2] ? ' (' + c[2] + ')' : '') + '"'; }).join(',');
+  var body = D.map(function(r){ return K.map(function(k){ var v = r[k]; return v === null || v === undefined ? '' : String(v); }).join(','); }).join('\r\n');
+  var name = LAB.file[U.ds] + '.csv', blob = new Blob(['\ufeff' + head + '\r\n' + body + '\r\n'], { type:'text/csv;charset=utf-8' });
+  try { if (window.navigator && window.navigator.msSaveOrOpenBlob){ window.navigator.msSaveOrOpenBlob(blob, name); } else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); } labMsg('Downloaded ' + D.length + ' rows as ' + name + '.'); }
+  catch(e){ labMsg('The download did not start in this browser.'); } }
+function on(id, ev, fn){ var e = el(id); if (e) e.addEventListener(ev, fn); }
+function labWire(){
+  [].forEach.call(el('DS').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ U.ds = b.getAttribute('data-ds'); selOpts(); labRender(); save(); }); });
+  on('X', 'change', function(){ AX[U.ds][0] = this.value; labRender(); save(); }); on('Ysel', 'change', function(){ AX[U.ds][1] = this.value; labRender(); save(); });
+  on('FitOn', 'change', function(){ U.fit = this.checked; labRender(); save(); });
+  on('Fx1', 'input', function(){ FR[U.ds][0] = this.value; labRender(); }); on('Fx2', 'input', function(){ FR[U.ds][1] = this.value; labRender(); });
+  on('Undo', 'click', function(){ if (cur().length){ cur().pop(); labRender(); save(); labMsg('Deleted the last row.'); } });
+  on('Clr', 'click', function(){ if (!cur().length) return; DATA[U.ds] = []; labRender(); save(); labMsg('Data set cleared.'); });
+  on('Csv', 'click', csv);
+  on('SSlope', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.slope, p4(Ft.m)) & putBox(AB.slopeUnc, p4(Ft.sm)); labMsg(ok ? 'Sent the slope, ' + p4(Ft.m) + ' \u00b1 ' + p4(Ft.sm) + ', to answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + '.' : 'Could not find answer boxes ' + AB.slope + ' and ' + AB.slopeUnc + ' on this page.'); });
+  on('SInt', 'click', function(){ var Ft = labFit(); if (Ft.m === undefined) return; var ok = putBox(AB.intercept, p4(Ft.b)) & putBox(AB.interceptUnc, p4(Ft.sb)); labMsg(ok ? 'Sent the intercept, ' + p4(Ft.b) + ' \u00b1 ' + p4(Ft.sb) + ', to answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + '.' : 'Could not find answer boxes ' + AB.intercept + ' and ' + AB.interceptUnc + ' on this page.'); });
+  on('SAvg', 'click', function(){ var St = labStats(); if (St.n < 2) return; var ok = putBox(AB.mean, p4(St.mean)) & putBox(AB.sd, p4(St.sd)); labMsg(ok ? 'Sent the average, ' + p4(St.mean) + ' \u00b1 ' + p4(St.sd) + ', to answer boxes ' + AB.mean + ' and ' + AB.sd + '.' : 'Could not find answer boxes ' + AB.mean + ' and ' + AB.sd + ' on this page.'); });
+  on('SData', 'click', function(){ var Pp = pts(false); if (!Pp.length) return; var A = AX[U.ds], ok = putBox(AB.data, Pp.map(function(q){ return p4(q[0]) + ',' + p4(q[1]); }).join('\n')); labMsg(ok ? 'Sent ' + Pp.length + ' pairs (' + COLS()[A[0]][1] + ', ' + COLS()[A[1]][1] + '), one per line, to answer box ' + AB.data + '.' : 'Could not find answer box ' + AB.data + ' on this page.'); });
+  [['slope', 'SSlope'], ['intercept', 'SInt'], ['mean', 'SAvg'], ['data', 'SData']].forEach(function(q){ if (!AB[q[0]]) el(q[1]).style.display = 'none'; }); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ th:th, data:DATA, ax:AX, ds:U.ds, fit:U.fit })); } catch(e){} }
+function load(){ try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!sv) return; if (sv.th) th = sv.th;
+  LAB.sets.forEach(function(k){ if (sv.data && sv.data[k]) DATA[k] = sv.data[k]; if (sv.ax && sv.ax[k] && LAB.cols[k][sv.ax[k][0]] && LAB.cols[k][sv.ax[k][1]]) AX[k] = sv.ax[k]; });
+  if (sv.ds && DATA[sv.ds]) U.ds = sv.ds; if (sv.fit) U.fit = true; } catch(e){} }
+/* ══════════ kit: questions, description, theme, controls ══════════ */
+function buildQ(QS){ var h = '', n = 0; QS.forEach(function(Gq){ var st = n + 1; n += Gq[2].length; h += '<div class="' + cls('_qgrp') + '" data-tab="' + Gq[0] + '"><h4>' + Gq[1] + '</h4><ol class="' + cls('_ql') + '" start="' + st + '">' + Gq[2].map(function(q){ return '<li>' + q[0] + '<details><summary>Hint</summary><p>' + q[1] + '</p></details></li>'; }).join('') + '</ol></div>'; }); el('Q').innerHTML = h; }
+var lastQ = -9; function hiQ(k){ if (k === lastQ) return; lastQ = k; [].forEach.call(el('Q').querySelectorAll('[data-tab]'), function(d){ d.classList.toggle(cls('_qcur'), +d.getAttribute('data-tab') === k); }); }
+var DESC = [].map.call(el('Desc').querySelectorAll('p'), function(q){ return q.innerHTML; }), PHON = false;
+function mj(b){ if (window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([b]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, b]); } }
+function showPhys(){ var b = el('PhysB'); el('Phys').hidden = !PHON; el('Dsc').setAttribute('aria-pressed', PHON ? 'true' : 'false'); if (!PHON) return;
+  el('PhysT').textContent = 'The physics: ' + TABN[TAB]; b.innerHTML = '<p>' + DESC[0] + '</p>' + (PK[TAB] ? '<p>' + DESC[PK[TAB]] + '</p>' : ''); mj(b); }
+function plain(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent.split(String.fromCharCode(96)).join('').replace(/\s+/g, ' ').trim(); }
+function describe(){ PHON = true; showPhys(); var tmp = document.createElement('div'); tmp.innerHTML = el('Status').innerHTML; say(sceneDesc() + ' ' + tmp.textContent + ' The physics: ' + plain(DESC[PK[TAB]])); }
+function toggleDesc(){ var b = el('DescBtn'), d = el('Desc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION'; if (open) mj(d); }
+function theme(k){ th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false; applyTheme(); save(); labRender(); DIRTY = true;
+  if (k === 'cb' && th.cb) say('Colour-blind safe colours are used for the graphs and markers; every curve is also labelled. The aurora colours themselves are the physical colours.'); }
+function applyTheme(){ ROOT.classList.toggle(cls('_hc'), th.hc); ROOT.classList.toggle(cls('_lm'), th.lm);
+  [['hc', 'BtnHC'], ['lm', 'BtnLM'], ['cb', 'BtnCB'], ['nr', 'BtnNR']].forEach(function(q){ var b = el(q[1]); b.classList.toggle(cls('_a11yon'), th[q[0]]); b.setAttribute('aria-pressed', th[q[0]] ? 'true' : 'false'); });
+  el('BtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('Nar').style.display = th.nr ? '' : 'none'; }
+function row(id, label, min, max, step, v, txt){ return '<div class="' + cls('_ctrl') + '"><div class="' + cls('_ctrlhdr') + '"><label class="' + cls('_ctrlname') + '" for="' + PF + id + QQ + '">' + label + '</label><span class="' + cls('_sval') + '" id="' + PF + id + 'v' + QQ + '">' + txt + '</span></div><input type="range" id="' + PF + id + QQ + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"></div>'; }
+function chk(id, label, v){ return '<label class="' + cls('_chk') + '"><input type="checkbox" id="' + PF + id + QQ + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+function selc(id, label, opts, v){ return '<div class="' + cls('_ctrl') + '"><label class="' + cls('_ctrlname') + '" for="' + PF + id + QQ + '">' + label + '</label><select id="' + PF + id + QQ + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function setRange(id, v, txt){ var e = el(id); if (e) e.value = v; var t = el(id + 'v'); if (t) t.textContent = txt; }
+var lastStatus = ''; function setStatus(h){ if (h !== lastStatus){ lastStatus = h; el('Status').innerHTML = h; } }
+function wireTabs(n){ for (var i=0; i<n; i++) (function(i){ var b = el('Tab' + i); b.addEventListener('click', function(){ tab(i); });
+  b.addEventListener('keydown', function(e){ var j = null; if (e.key === 'ArrowRight') j = (i + 1)%n; if (e.key === 'ArrowLeft') j = (i - 1 + n)%n; if (e.key === 'Home') j = 0; if (e.key === 'End') j = n - 1; if (j !== null){ e.preventDefault(); el('Tab' + j).focus(); tab(j); } }); })(i); }
+function tab(k){ TAB = k; for (var i=0; i<TABN.length; i++){ var b = el('Tab' + i); b.setAttribute('aria-selected', i === k ? 'true' : 'false'); b.tabIndex = i === k ? 0 : -1; } if (PHON) showPhys(); if (typeof onTab === 'function') onTab(k); DIRTY = true; drawAll(); info(); say(TABSAY[k]); }
+function wireCommon(){ on('BtnHC', 'click', function(){ theme('hc'); }); on('BtnLM', 'click', function(){ theme('lm'); }); on('BtnCB', 'click', function(){ theme('cb'); }); on('BtnNR', 'click', function(){ theme('nr'); });
+  on('DescBtn', 'click', toggleDesc); on('Dsc', 'click', describe); on('PhysX', 'click', function(){ PHON = false; showPhys(); el('Dsc').focus(); });
+  on('Spd', 'input', function(){ U.spd = +this.value; el('SpdV').textContent = f2(U.spd, 2) + '\u00d7'; }); }
+var lastT = 0, tick = 0;
+function loop(t){ var rdt = lastT ? Math.min(0.05, (t - lastT)/1000) : 0; lastT = t;
+  if (U.play && rdt > 0) advance(rdt*U.spd);
+  if (DIRTY || U.play){ DIRTY = false; drawAll(); }
+  if (++tick % 6 === 0){ info(); if (LABDIRTY) labRender(); }
+  if (tick % 120 === 0) save();
+  requestAnimationFrame(loop); }
+
+/* ══════════ aurora: state ══════════ */
+var P = { kp:3, lat:65, city:'fai', face:'auto', lgE:3.5, eye:false, lgX:-1.6, stars:true, labels:true, part:'e', B:50, alpha:55, L:6.6 };
+var DEF = JSON.parse(JSON.stringify(P));
+var U = { play:false, spd:0.5, ds:'sky', fit:false };
+var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var S = { t:0, ph:0, bp:0, flash:0, hemi:1, ti:0, iplay:!RM, lamNow:0 };
+var TABN = ['start here', 'the aurora from the ground', 'a charged particle in a magnetic field', 'Earth\u2019s magnetic bottle', 'the colours and their altitude', 'the auroral oval from space'], PK = [0, 1, 2, 3, 4, 5];
+var TABSAY = ['Start here: an aurora seen from the ground, with numbered labels. The cards below the picture tell you what to look for in each of the other tabs.', 'Step 1: the night sky facing the aurora. Choose a place and the geomagnetic activity Kp, then press Run to see the curtains move.', 'Step 2: a single electron or proton in a uniform magnetic field. The magnetic force is always perpendicular to the velocity, so the particle spirals around the field line. The pitch angle sets how tight the spiral is.', 'Step 3: Earth\u2019s magnetic field acts like a bottle. Most particles bounce back and forth and stay trapped; only those moving almost straight along the field line reach the air and make aurora.', 'Step 4: the colour depends on which atom or molecule glows and at what altitude, and that depends on how deep the electrons get.', 'Step 5: from space the aurora forms a ring around each magnetic pole, the auroral oval. It grows toward the equator when Kp is high.'];
+var CS = hi('Scene'); CG = hi('Graph');
+var RE = 6371, ME = 9.109e-31, MP = 1.673e-27, QE = 1.602e-19, CL = 2.998e8, B0 = 3.0e-5;
+/* ══════════ places: [key, name, geographic latitude, approximate geomagnetic latitude] ══════════ */
+var CITY = [['atl', 'Atlanta, GA', 33.75, 44], ['chi', 'Chicago, IL', 41.88, 51.5], ['msp', 'Minneapolis, MN', 44.98, 55], ['edi', 'Edinburgh, Scotland', 55.95, 56], ['anc', 'Anchorage, AK', 61.22, 61], ['rey', 'Reykjav\u00edk, Iceland', 64.15, 65], ['fai', 'Fairbanks, AK', 64.84, 65], ['yel', 'Yellowknife, Canada', 62.45, 69], ['tro', 'Troms\u00f8, Norway', 69.65, 67], ['lyr', 'Longyearbyen, Svalbard', 78.22, 75], ['hob', 'Hobart, Tasmania (south)', -42.88, -54], ['dun', 'Dunedin, New Zealand (south)', -45.87, -51]];
+CITY.forEach(function(c){ c.push(c[3]); });
+function cityOf(k){ for (var i=0; i<CITY.length; i++) if (CITY[i][0] === k) return CITY[i]; return null; }
+function south(){ var c = cityOf(P.city); return c ? c[2] < 0 : false; }
+/* ══════════ the auroral oval (approximate, midnight and noon sectors, geomagnetic latitude) ══════════ */
+function edgeN(){ return 66.5 - 2.04*P.kp; } function widN(){ return 6 + 0.6*P.kp; }
+function edgeAt(phi){ var c = (1 + Math.cos(phi))/2; return edgeN() + ((77 - 1.2*P.kp) - edgeN())*c; }
+function widAt(phi){ var c = (1 + Math.cos(phi))/2; return widN() + ((2 + 0.2*P.kp) - widN())*c; }
+function greenKR(){ return 3*Math.pow(10, P.kp/6); }
+function ibc(kr){ return kr < 3 ? 'I (like the Milky Way)' : kr < 30 ? 'II (like moonlit clouds)' : kr < 300 ? 'III (like moonlit cumulus)' : 'IV (lights the ground like the full Moon)'; }
+/* ══════════ emission model ══════════ */
+var NTAB = (function(){ var z = [0, 10, 20, 30, 40, 50, 80, 100, 150, 200, 300, 400], ln = [0, -1.09, -2.62, -4.19, -5.74, -7.06, -11.1, -14.6, -20.2, -22.3, -24.9, -26.8], t = [], j = 0;
+  for (var a=0; a<=401; a++){ while (j < z.length - 2 && a > z[j + 1]) j++; var f = clamp((a - z[j])/(z[j + 1] - z[j]), 0, 1.2); t.push(Math.exp(ln[j] + f*(ln[j + 1] - ln[j]))); } return t; })();
+function nmol(alt){ alt = clamp(alt, 0, 400); var i = Math.min(399, Math.floor(alt)), f = alt - i; return NTAB[i]*(1 - f) + NTAB[i + 1]*f; }
+var LN = [{ n:'oxygen 557.7 nm', s:'green 557.7 nm (O)', l:[557.7] }, { n:'oxygen 630.0 nm', s:'red 630.0 nm (O)', l:[630] }, { n:'N\u2082\u207a 427.8 nm', s:'blue-violet 427.8 nm (N\u2082\u207a)', l:[427.8] }, { n:'N\u2082 red bands', s:'red bands 650\u2013690 nm (N\u2082)', l:[650, 660, 670, 680, 690] }];
+LN.forEach(function(q){ var c = [0, 0, 0], v = 0; q.l.forEach(function(l){ var m = cmf(l); for (var k=0; k<3; k++) c[k] += Math.max(0, XYZ2RGB[k][0]*m[0] + XYZ2RGB[k][1]*m[1] + XYZ2RGB[k][2]*m[2])/q.l.length; v += m[1]/q.l.length; }); q.c = c; q.V = v; });
+var ZG = []; for (var zq = 80; zq <= 400; zq += 2) ZG.push(zq); var NZ = ZG.length;
+var EZ = [[0.05, 300], [0.1, 250], [0.3, 200], [1, 155], [3, 125], [10, 105], [30, 92], [100, 85]];
+function zpeak(EkeV){ var x = Math.log(clamp(EkeV, 0.05, 100)); for (var i=0; i<EZ.length - 1; i++){ var a = Math.log(EZ[i][0]), b = Math.log(EZ[i + 1][0]); if (x <= b) return EZ[i][1] + (EZ[i + 1][1] - EZ[i][1])*(x - a)/(b - a); } return 85; }
+function rawProf(EkeV){ var zp = zpeak(EkeV), sl = 6 + 0.08*(zp - 90), hh = 25 + 0.25*(zp - 100), n97 = nmol(97), n240 = nmol(240), e = [[], [], [], []], dep = 0;
+  for (var i=0; i<NZ; i++){ var z = ZG[i], D = z < zp ? Math.exp(-(z - zp)*(z - zp)/(2*sl*sl)) : Math.exp(-Math.pow((z - zp)/hh, 1.3)), fO = 0.05 + 0.9/(1 + Math.exp(-(z - 190)/40)), fN = 1 - fO, n = nmol(z);
+    e[0].push(D*(0.25*fO + 0.8*fN)/(1 + n/n97)); e[1].push(3*D*fO/(1 + n/n240)); e[2].push(0.12*D*fN); e[3].push(0.35*D*fN); dep += D*2; }
+  return { e:e, dep:dep, zp:zp }; }
+var REFK = (function(){ var r = rawProf(3), c = 0; r.e[0].forEach(function(v){ c += v*2; }); return c/r.dep; })();
+var profKey = '', PR = null;
+function prof(){ var k = P.lgE + '|' + P.kp; if (k === profKey) return PR; profKey = k; var EkeV = Math.pow(10, P.lgE)/1000, r = rawProf(clamp(EkeV, 0.05, 30)), sc = greenKR()/(REFK*r.dep), col = [0, 0, 0, 0], mx = 0, tot = [];
+  for (var k2=0; k2<4; k2++) for (var i=0; i<NZ; i++){ r.e[k2][i] *= sc; col[k2] += r.e[k2][i]*2; }
+  for (var i2=0; i2<NZ; i2++){ var t = r.e[0][i2] + r.e[1][i2] + r.e[2][i2] + r.e[3][i2]; tot.push(t); mx = Math.max(mx, t); }
+  var lo = 80, top = 400; for (var a=0; a<NZ; a++) if (tot[a] > 0.1*mx){ lo = ZG[a]; break; } for (var b=NZ - 1; b>=0; b--) if (tot[b] > 0.05*mx){ top = ZG[b]; break; }
+  var pk = [0, 0, 0, 0].map(function(q, k3){ var m = -1, z = 0; for (var i=0; i<NZ; i++) if (r.e[k3][i] > m){ m = r.e[k3][i]; z = ZG[i]; } return z; });
+  PR = { e:r.e, col:col, zp:r.zp, lo:lo, top:top, pk:pk, EkeV:EkeV }; return PR; }
+function linRGB(I){ var c = [0, 0, 0], Y = 0; for (var k=0; k<4; k++){ for (var j=0; j<3; j++) c[j] += I[k]*LN[k].c[j]; Y += I[k]*LN[k].V; } return [c[0], c[1], c[2], Y]; }
+function render(c, E){ if (!P.eye) return [tone(c[0], E), tone(c[1], E), tone(c[2], E)];
+  var Y = c[3], s = clamp((Math.log(Y + 1e-12)/Math.LN10 - 0.6)/1.4, 0, 1), g = [0.85*Y, 0.95*Y, 1.15*Y], Ee = 0.03; return [0, 1, 2].map(function(j){ return tone(g[j] + s*(c[j] - g[j]), Ee); }); }
+function expo(){ return Math.pow(10, P.lgX); }
+function seen(I){ var c = linRGB(I); return cname(P.eye ? render(c, 1) : c); }
+/* ══════════ sky geometry ══════════ */
+function elevFromPole(lamArc, h){ var th = (lamArc - P.lat)*DEG, rr = RE + h; return Math.atan2(rr*Math.cos(th) - RE, rr*Math.sin(th))/DEG; }
+function arcLat(){ return edgeN() + 0.12*widN(); }
+function facePole(){ return P.face === 'auto' ? arcLat() >= P.lat - 0.3 : P.face === 'pole'; }
+function visDist(h){ return Math.acos(RE/(RE + h))*RE; }
+/* ══════════ scene: sky (used by the intro and step 1) ══════════ */
+var off = document.createElement('canvas'), skyKey = '';
+var STARS = (function(){ var s = 4242, a = []; function r(){ s = (s*16807)%2147483647; return s/2147483647; } for (var i=0; i<220; i++) a.push({ az:-100 + 200*r(), el:2 + 86*Math.pow(r(), 0.75), m:r() }); return a; })();
+var TREES = (function(){ var s = 99, a = []; function r(){ s = (s*16807)%2147483647; return s/2147483647; } for (var i=0; i<70; i++) a.push([r(), 6 + 16*r(), 4 + 5*r()]); return a; })();
+function shape(x, y, t, W, nA){ var s = 0, fr = [0.12, 0.35, 0.56, 0.78], bA = [1, 0.6, 0.45, 0.35], A1 = 25 + 5*P.kp;
+  for (var i=0; i<nA; i++){ var yi = W*fr[i] + A1*Math.sin(x/220 + 0.25*t + 1.3*i) + 8*Math.sin(x/55 - 0.7*t + 2.1*i), d = y - yi; if (d > -40 && d < 40){ var w = 0.5 + 0.5*Math.sin(x/11 + 2*Math.sin(x/37 + 0.4*t + i)); s += bA[i]*(0.45 + 0.55*w*w)*Math.exp(-d*d/288); } }
+  if (y > -0.1*W && y < 0.8*W) s += 0.012*Math.sin(Math.PI*(y + 0.1*W)/(0.9*W)); return s; }
+function skyRender(nx, ny, N, t){ var pr = prof(), le = edgeN(), W = widN()*111.2, nA = 1 + Math.floor(P.kp/3), cot = 1/(2*Math.tan(Math.max(le, 20)*DEG)), f = facePole() ? 1 : -1, Ec = expo();
+  off.width = nx; off.height = ny; var o = off.getContext('2d'), img = o.createImageData(nx, ny), y0 = (P.lat - le)*111.2, ymin = -0.4*W - 80, ymax = 1.1*W + 80;
+  for (var j=0; j<ny; j++){ var el2 = Math.max(0.3, 90*(1 - (j + 0.5)/ny))*DEG, se = Math.sin(el2), ce = Math.cos(el2);
+    for (var i=0; i<nx; i++){ var az = (-100 + 200*(i + 0.5)/nx)*DEG, dx = f*ce*Math.sin(az), dy = f*ce*Math.cos(az), dz = se, I = [0, 0, 0, 0];
+      var sA = function(h){ return -RE*se + Math.sqrt(RE*RE*se*se + 2*RE*h + h*h); }, yk = function(s){ return y0 + Math.atan2(s*dy, RE + s*dz)*RE; };
+      var s1 = sA(80), s2 = sA(400), ya = yk(s1), yb = yk(s2), go = !((ya < ymin && yb < ymin) || (ya > ymax && yb > ymax));
+      if (go){ var cl = function(target, lo, hi3){ for (var it=0; it<14; it++){ var m = (lo + hi3)/2; if ((yk(m) - target)*(yk(lo) - target) > 0) lo = m; else hi3 = m; } return (lo + hi3)/2; };
+        if (ya < ymin) s1 = cl(ymin, s1, s2); else if (ya > ymax) s1 = cl(ymax, s1, s2); var yb2 = yk(s2); if (yb2 > ymax) s2 = cl(ymax, s1, s2); else if (yb2 < ymin) s2 = cl(ymin, s1, s2);
+        var ds = (s2 - s1)/N; for (var k=0; k<N; k++){ var s = s1 + (k + 0.5)*ds, px = s*dx, py = s*dy, pz = RE + s*dz, z = Math.sqrt(px*px + py*py + pz*pz) - RE; if (z < 80 || z > 400) continue;
+          var x = Math.atan2(px, pz)*RE, y = y0 + Math.atan2(py, pz)*RE + (z - 100)*cot, sh = shape(x, y, t, W, nA); if (sh < 1e-4) continue; var iz = Math.min(NZ - 1, Math.round((z - 80)/2));
+          I[0] += pr.e[0][iz]*sh*ds; I[1] += pr.e[1][iz]*sh*ds; I[2] += pr.e[2][iz]*sh*ds; I[3] += pr.e[3][iz]*sh*ds; } }
+      var c = render(linRGB(I), Ec), q = 4*(j*nx + i); img.data[q] = 255*gam(c[0] + 0.0015); img.data[q + 1] = 255*gam(c[1] + 0.002); img.data[q + 2] = 255*gam(c[2] + 0.004); img.data[q + 3] = 255; } }
+  o.putImageData(img, 0, 0); }
+var PH1 = 390, PT1 = 22;
+function skyBase(t, fast){ var g = CS.g, W = CS.W, H = CS.H, k = [P.kp, P.lat, facePole(), P.lgE, P.eye, P.lgX, t.toFixed(2), fast].join('|');
+  if (k !== skyKey){ skyKey = k; skyRender(fast ? 72 : 120, fast ? 30 : 52, fast ? 50 : 90, t); }
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = true; g.drawImage(off, 0, PT1, W, PH1); var hz = PT1 + PH1, ppd = PH1/90;
+  if (P.stars){ g.save(); g.globalCompositeOperation = 'lighter'; STARS.forEach(function(s){ var x = (s.az + 100)/200*W, y = hz - s.el*ppd, a = P.eye ? 0.9 - 0.6*s.m : 0.6 - 0.4*s.m; g.fillStyle = 'rgba(255,255,245,' + a + ')'; g.beginPath(); g.arc(x, y, 1.5 - 0.9*s.m, 0, TAU); g.fill(); }); g.restore(); }
+  g.fillStyle = '#020302'; g.beginPath(); g.moveTo(0, hz); TREES.forEach(function(t2){ var x = t2[0]*W; g.lineTo(x - t2[2], hz); g.lineTo(x, hz - t2[1]); g.lineTo(x + t2[2], hz); }); g.lineTo(W, hz); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  var sth = south(), pole = facePole(), dirs = pole !== sth ? ['W', 'NW', 'N', 'NE', 'E'] : ['E', 'SE', 'S', 'SW', 'W'];
+  dirs.forEach(function(d, i){ var x = W/2 + (i - 2)*45/100*W/2; Lb(g, d, x, hz + 14, 'center', 'bold 11px Arial'); });
+  return { hz:hz, ppd:ppd, pole:pole }; }
+function drawSky(){ var g = CS.g, W = CS.W, b = skyBase(S.t, U.play), hz = b.hz, ppd = b.ppd, pole = b.pole, sth = south();
+  for (var e = 30; e <= 60; e += 30) Lb(g, e + '\u00b0', W - 6, hz - e*ppd, 'right', '10px Arial');
+  Lb(g, 'facing the ' + (pole ? 'magnetic pole' : 'magnetic equator') + ' (' + (pole !== sth ? 'north' : 'south') + ') \u00b7 Kp ' + f2(P.kp, 1) + ' \u00b7 ' + (P.eye ? 'as the eye sees it' : 'as a camera sees it (long exposure)'), 8, 12, 'left', 'bold 11px Arial');
+  if (P.labels){ var pr = prof(), la = arcLat(), eL = elevFromPole(la, pr.lo), eT = elevFromPole(la, pr.top), ee = function(v){ return pole ? v : 180 - v; };
+    if (ee(eT) > 0 && ee(eL) < 90 && ee(eL) > -5){ var y1 = hz - clamp(ee(eL), 0, 90)*ppd, y2 = hz - clamp(ee(eT), 0, 90)*ppd; seg(g, 26, y1, 26, y2, '#ffffff', 1.5); seg(g, 22, y1, 30, y1, '#ffffff', 1.5); seg(g, 22, y2, 30, y2, '#ffffff', 1.5); Lb(g, 'top \u2248 ' + f2(pr.top, 0) + ' km', 34, y2, 'left', '10px Arial'); Lb(g, 'lower edge \u2248 ' + f2(pr.lo, 0) + ' km', 34, y1, 'left', '10px Arial'); }
+    else if (ee(eT) <= 0) Lb(g, 'the aurora is below your horizon in this direction', W/2, hz - 30, 'center', 'bold 12px Arial'); } }
+/* ══════════ scene 0: introduction ══════════ */
+var IP = { kp:4, lat:58.5, city:'cus', face:'pole', lgE:3.3, eye:false, lgX:-1.35, stars:true };
+function callout(g, n, x, y, tx, ty, lines, al){ seg(g, x, y, tx, ty, 'rgba(255,255,255,0.85)', 1.5); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(x, y, 10, 0, TAU); g.fill(); Tx(g, String(n), x, y + 1, '#1a1c1f', 'center', 'bold 12px Arial');
+  var w = 0; g.font = 'bold 12px Arial'; lines.forEach(function(s){ w = Math.max(w, g.measureText(s).width); }); var bx = al === 'right' ? tx - w - 16 : tx, by = ty - 10;
+  g.fillStyle = 'rgba(10,14,22,0.82)'; g.fillRect(bx, by, w + 16, lines.length*16 + 6); g.strokeStyle = 'rgba(255,210,63,0.8)'; g.lineWidth = 1; g.strokeRect(bx, by, w + 16, lines.length*16 + 6);
+  lines.forEach(function(s, i){ Tx(g, s, bx + 8, by + 11 + i*16, i ? '#e6ecf2' : '#ffd23f', 'left', i ? '11px Arial' : 'bold 12px Arial'); }); }
+function drawIntro(){ var g = CS.g, W = CS.W, sv = {}; Object.keys(IP).forEach(function(k){ sv[k] = P[k]; P[k] = IP[k]; });
+  var b = skyBase(S.ti, S.iplay), hz = b.hz, ppd = b.ppd, pr = prof(), la = arcLat(), eL = elevFromPole(la, pr.lo), eT = elevFromPole(la, pr.top), yL = hz - eL*ppd, yT = hz - eT*ppd;
+  Object.keys(sv).forEach(function(k){ P[k] = sv[k]; });
+  Lb(g, 'An aurora seen from about 58\u00b0 geomagnetic latitude, looking north (camera view)', 8, 12, 'left', 'bold 11px Arial');
+  callout(g, 1, 200, yL - 0.12*(yL - yT), 18, 52, ['Curtains follow the magnetic field', 'tabs 2 and 3: how charged particles', 'are steered by the field'], 'left');
+  callout(g, 2, 430, yL - 0.08*(yL - yT), 470, 60, ['Green glow: oxygen atoms', 'tab 4: which atoms glow, which colour,', 'and why at that height'], 'left');
+  callout(g, 3, 600, yT + 0.25*(yL - yT), 760, 170, ['Faint red top: oxygen, very high up', 'tab 4'], 'right');
+  callout(g, 4, 110, hz - 4*ppd, 18, hz - 70, ['Low in the north from here', 'tabs 1 and 5: where on Earth', 'and when you can see it'], 'left');
+  Lb(g, S.iplay ? 'animation sped up' : 'animation paused', W - 8, hz + 14, 'right', '10px Arial'); }
+/* ══════════ scene 2: helix ══════════ */
+function gyro(){ var m = P.part === 'e' ? ME : MP, E = Math.pow(10, P.lgE)*QE, gm = 1 + E/(m*CL*CL), v = CL*Math.sqrt(1 - 1/(gm*gm)), B = P.B*1e-6, vp = v*Math.sin(P.alpha*DEG), va = v*Math.cos(P.alpha*DEG), w = QE*B/(gm*m);
+  return { m:m, gm:gm, v:v, vp:vp, va:va, r:vp/w, T:2*Math.PI/w, f:w/(2*Math.PI), p:va*2*Math.PI/w, sq:P.part === 'e' ? -1 : 1 }; }
+function pitchInset(g, ox, oy, a, p, title){ var L = 92, dark = th.hc; g.fillStyle = dark ? '#111' : 'rgba(255,255,255,0.92)'; g.fillRect(ox - 22, oy - 132, 212, 166); g.strokeStyle = p.dim; g.lineWidth = 1; g.strokeRect(ox - 22, oy - 132, 212, 166);
+  Tx(g, title, ox - 12, oy - 120, p.text, 'left', 'bold 11px Arial');
+  arrow(g, ox, oy, 0, -L - 8, th.hc ? '#5599ff' : '#7b9bc8', 2); Tx(g, 'B', ox - 8, oy - L - 10, th.hc ? '#5599ff' : '#5a7bb0', 'right', 'bold 11px Arial');
+  var vx = L*Math.sin(a*DEG), vy = -L*Math.cos(a*DEG); seg(g, ox, oy, ox, oy + vy, p.s[3], 2, [4, 3]); seg(g, ox, oy + vy, ox + vx, oy + vy, p.s[4], 2, [4, 3]); arrow(g, ox, oy, vx, vy, p.s[0], 3);
+  Tx(g, 'v', ox + vx + 6, oy + vy + 2, p.s[0], 'left', 'bold 12px Arial');
+  if (a > 2){ g.strokeStyle = p.text; g.lineWidth = 1.2; g.beginPath(); g.arc(ox, oy, 26, -Math.PI/2, -Math.PI/2 + a*DEG); g.stroke(); Tx(g, '\u03b1 = ' + f2(a, 0) + '\u00b0', ox + 30*Math.sin(a*DEG/2) + 4, oy - 30*Math.cos(a*DEG/2) - 4, p.text, 'left', 'bold 11px Arial'); }
+  Tx(g, 'v\u2225: slides along B', ox + 6, oy + 12, p.s[3], 'left', '10px Arial'); Tx(g, 'v\u22a5: circles around B', ox + 6, oy + 24, p.s[4], 'left', '10px Arial'); }
+function drawHelix(){ var g = CS.g, W = CS.W, H = CS.H, p = pal(), G = gyro(), cx = 300, cy = 330, sgn = -G.sq;
+  g.fillStyle = th.hc ? '#000' : '#f4f7fa'; g.fillRect(0, 0, W, H);
+  var k = G.r > 0 ? 130/G.r : 1e9; if (G.p > 0) k = Math.min(k, 280/(2.2*G.p)); if (!isFinite(k) || k > 1e8) k = 280/(2.2*Math.max(G.p, 1e-9));
+  function X(x){ return cx + x*k; } function Y(x, y, z){ return cy - z*k - y*k*0.35; }
+  for (var i=-2; i<=2; i++){ var xx = cx + i*70; seg(g, xx, 400, xx, 40, th.hc ? '#5599ff' : '#9bb3d6', 1.5, [6, 4]); arrow(g, xx, 70, 0, -22, th.hc ? '#5599ff' : '#7b9bc8', 2); }
+  Tx(g, 'B (magnetic field)', cx + 150, 46, p.text, 'left', 'bold 12px Arial');
+  var ph = S.ph, pts2 = []; for (var a = -6*Math.PI; a <= 0.0001; a += 0.08){ var phi = ph + sgn*a, z = G.p*a/(2*Math.PI); pts2.push([G.r*Math.cos(phi), G.r*Math.sin(phi), z]); }
+  var zt = pts2[pts2.length - 1][2], zoff = -(zt - (G.p > 0 ? 0.9*G.p : 0));
+  g.strokeStyle = th.cb ? '#e69f00' : '#e07a10'; g.lineWidth = 2; g.beginPath(); pts2.forEach(function(q, i2){ var x = X(q[0]), y = Y(q[0], q[1], q[2] + zoff); if (i2) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+  var cu = pts2[pts2.length - 1], sx = X(cu[0]), sy = Y(cu[0], cu[1], cu[2] + zoff), phi2 = ph, vdx = sgn*(-Math.sin(phi2)), vdy = sgn*Math.cos(phi2), vs = 70;
+  arrow(g, sx, sy, vdx*Math.sin(P.alpha*DEG)*vs, -Math.cos(P.alpha*DEG)*vs - vdy*Math.sin(P.alpha*DEG)*vs*0.35, p.s[0], 3, 'v');
+  if (G.r > 0) arrow(g, sx, sy, -Math.cos(phi2)*45, Math.sin(phi2)*45*0.35, p.s[2], 3, 'F');
+  g.fillStyle = P.part === 'e' ? '#1f5fd6' : '#c0392b'; g.beginPath(); g.arc(sx, sy, 7, 0, TAU); g.fill(); Tx(g, P.part === 'e' ? '\u2212' : '+', sx, sy, '#fff', 'center', 'bold 12px Arial');
+  if (G.r > 0){ var yc = Y(0, 0, cu[2] + zoff); g.save(); g.setLineDash([3, 3]); g.strokeStyle = p.dim; g.beginPath(); g.ellipse(cx, yc, G.r*k, G.r*k*0.35, 0, 0, TAU); g.stroke(); g.restore(); seg(g, cx, yc, cx + G.r*k, yc, p.text, 1.5); Tx(g, 'r', cx + G.r*k/2, yc - 9, p.text, 'center', 'bold 12px Arial'); }
+  var sb = Math.pow(10, Math.floor(Math.log(100/k)/Math.LN10)), sbp = sb*k; seg(g, 30, 420, 30 + sbp, 420, p.text, 2); Tx(g, sig(sb, 1) + ' m', 30 + sbp/2, 432, p.text, 'center', '11px Arial');
+  Tx(g, (P.part === 'e' ? 'electron' : 'proton') + ', ' + sig(Math.pow(10, P.lgE), 3) + ' eV, B = ' + f2(P.B, 0) + ' \u00b5T, pitch angle \u03b1 = ' + f2(P.alpha, 0) + '\u00b0', 10, 18, p.text, 'left', 'bold 12px Arial');
+  Tx(g, 'seen from above (along B), it turns ' + (sgn > 0 ? 'counter-clockwise' : 'clockwise'), 10, 36, p.dim, 'left', '11px Arial');
+  var bx = 575, by = 70; Tx(g, 'red: magnetic force F = qv \u00d7 B', bx, by, p.s[2], 'left', 'bold 11px Arial'); Tx(g, 'blue: velocity v', bx, by + 18, p.s[0], 'left', 'bold 11px Arial'); Tx(g, 'F \u22a5 v: speed never changes', bx, by + 40, p.text, 'left', '11px Arial'); Tx(g, 'F \u22a5 B: no push along B', bx, by + 58, p.text, 'left', '11px Arial');
+  pitchInset(g, 585, 392, P.alpha, p, 'Pitch angle \u03b1: angle from B to v');
+  Tx(g, 'motion slowed down \u2248 ' + sig(1.6/G.T, 2) + ' times', W - 10, 432, p.dim, 'right', '10px Arial'); }
+/* ══════════ scene 3: magnetic bottle ══════════ */
+function Bratio(lam){ var s = Math.sin(lam), c = Math.cos(lam); return Math.sqrt(1 + 3*s*s)/Math.pow(c, 6); }
+var mirKey = '', MI = null;
+function mirror(){ var k = [P.L, P.alpha, P.lgE, P.part].join('|'); if (k === mirKey) return MI; mirKey = k; var L = P.L, c2 = (1 + 100/RE)/L, lf = Math.acos(Math.sqrt(Math.min(1, c2))), Bf = Bratio(lf), alc = Math.asin(Math.sqrt(1/Bf))/DEG;
+  var sa = Math.sin(P.alpha*DEG), Bm = sa > 1e-6 ? 1/(sa*sa) : Infinity, lost = P.alpha < alc, lm = 0;
+  if (!lost){ var lo = 0, hi3 = lf; for (var i=0; i<50; i++){ var m = (lo + hi3)/2; if (Bratio(m) < Bm) lo = m; else hi3 = m; } lm = lo; }
+  var lend = lost ? lf : lm, G = gyro(), v = G.v, tab2 = [0], t = 0, N = 240;
+  for (var i2=0; i2<N; i2++){ var u0 = i2/N*Math.PI/2, u1 = (i2 + 1)/N*Math.PI/2, um = (u0 + u1)/2, lam = lend*Math.sin(um), dl = lend*Math.cos(um)*(u1 - u0), q = 1 - (isFinite(Bm) ? Bratio(lam)/Bm : 0); if (lend < 1e-9) break;
+    var ds = L*RE*1000*Math.cos(lam)*Math.sqrt(1 + 3*Math.sin(lam)*Math.sin(lam))*dl; t += ds/(v*Math.sqrt(Math.max(q, 1e-9))); tab2.push(t); }
+  MI = { L:L, lf:lf, Bf:Bf, alc:alc, Bm:Bm, lost:lost, lm:lm, lend:lend, tab:tab2, Tq:t, Beq:B0/(L*L*L), altm:lost ? null : (L*Math.cos(lm)*Math.cos(lm) - 1)*RE }; return MI; }
+function lamAt(M, frac){ var tb = M.tab, n = tb.length - 1; if (n < 1) return 0; var tt = frac*M.Tq, i = 0; while (i < n && tb[i + 1] < tt) i++; var f = (tt - tb[i])/Math.max(tb[i + 1] - tb[i], 1e-30); return M.lend*Math.sin(clamp((i + f)/n, 0, 1)*Math.PI/2); }
+function localPitch(lam){ var s2 = Math.pow(Math.sin(P.alpha*DEG), 2)*Bratio(lam); return Math.asin(Math.sqrt(clamp(s2, 0, 1)))/DEG; }
+function drawBottle(){ var g = CS.g, W = CS.W, H = CS.H, M = mirror(), ex = 92, ey = 222, Rp = 42, red = '#ff6a6a', grn = th.cb ? '#56b4e9' : '#7dff9a';
+  g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H);
+  function XY(L, lam){ var r = L*Math.cos(lam)*Math.cos(lam)*Rp; return [ex + r*Math.cos(lam), ey - r*Math.sin(lam)]; }
+  [2, 3, 4, 5, 6.6, 8, 10].forEach(function(L){ var lf = Math.acos(Math.sqrt(1/L)); g.strokeStyle = 'rgba(140,170,220,0.45)'; g.lineWidth = 1; g.beginPath(); for (var a = -lf; a <= lf + 1e-9; a += lf/60){ var q = XY(L, a); if (a === -lf) g.moveTo(q[0], q[1]); else g.lineTo(q[0], q[1]); } g.stroke(); var q2 = XY(L, 0); Tx(g, 'L=' + L, q2[0] + 3, q2[1] + 10, '#8ea6c8', 'left', '9px Arial'); });
+  g.strokeStyle = th.cb ? '#e69f00' : '#ffd23f'; g.lineWidth = 2.5; g.beginPath(); for (var a2 = -M.lf; a2 <= M.lf + 1e-9; a2 += M.lf/80){ var q3 = XY(M.L, a2); if (a2 === -M.lf) g.moveTo(q3[0], q3[1]); else g.lineTo(q3[0], q3[1]); } g.stroke();
+  g.fillStyle = 'rgba(120,170,255,0.25)'; g.beginPath(); g.arc(ex, ey, Rp + 4, 0, TAU); g.fill(); var eg = g.createRadialGradient(ex - 12, ey - 12, 4, ex, ey, Rp); eg.addColorStop(0, '#5f8fd0'); eg.addColorStop(1, '#1d3d70'); g.fillStyle = eg; g.beginPath(); g.arc(ex, ey, Rp, 0, TAU); g.fill();
+  Tx(g, 'N', ex, ey - Rp - 10, '#ffffff', 'center', 'bold 11px Arial'); Tx(g, 'S', ex, ey + Rp + 12, '#ffffff', 'center', 'bold 11px Arial');
+  var fN = XY(M.L, M.lf), fS = XY(M.L, -M.lf), fl = S.flash > 0 ? S.flash : 0;
+  [fN, fS].forEach(function(q, i){ var on2 = M.lost ? (0.35 + (fl > 0 && (i === 0) === (S.hemi > 0) ? fl : 0)) : 0.12; var gr = g.createRadialGradient(q[0], q[1], 1, q[0], q[1], 16); gr.addColorStop(0, 'rgba(80,255,140,' + clamp(on2, 0, 1) + ')'); gr.addColorStop(1, 'rgba(80,255,140,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], 16, 0, TAU); g.fill(); });
+  var qe = XY(M.L, 0); Lb(g, 'B weakest here', qe[0] - 4, qe[1] - 14, 'right', '11px Arial', '#ffd23f');
+  seg(g, fN[0] - 2, fN[1] - 4, 70, 102, 'rgba(255,210,63,0.7)', 1); Lb(g, 'field lines crowd together here:', 10, 76, 'left', '11px Arial', '#ffd23f'); Lb(g, 'B strongest near the Earth', 10, 90, 'left', '11px Arial', '#ffd23f');
+  Lb(g, 'aurora (auroral oval)', fS[0] + 12, fS[1] + 12, 'left', '11px Arial', '#9dffb0');
+  if (!M.lost){ [M.lm, -M.lm].forEach(function(l){ var q = XY(M.L, l); g.strokeStyle = red; g.lineWidth = 2; g.beginPath(); g.arc(q[0], q[1], 6, 0, TAU); g.stroke(); }); var qm = XY(M.L, M.lm); Lb(g, 'mirror point: turns back', qm[0] + 9, qm[1] - 6, 'left', '11px Arial', '#ffb0b0'); }
+  var ph = S.bp, lam; if (M.lost){ var frac = ph%2 < 1 ? ph%2 : 1; lam = S.hemi*lamAt(M, frac); } else { var q4 = Math.floor(ph)%4, fr = ph - Math.floor(ph); lam = q4 === 0 ? lamAt(M, fr) : q4 === 1 ? lamAt(M, 1 - fr) : q4 === 2 ? -lamAt(M, fr) : -lamAt(M, 1 - fr); }
+  S.lamNow = lam; var gone = M.lost && ph%2 >= 1;
+  if (!gone){ var pp = XY(M.L, lam), wob = 4*Math.sin(S.t*25), pq = XY(M.L, lam + 0.01), tl = Math.atan2(-(pq[1] - pp[1]), pq[0] - pp[0]); g.fillStyle = P.part === 'e' ? '#6fa8ff' : '#ff7a6a'; g.beginPath(); g.arc(pp[0] - Math.sin(tl)*wob, pp[1] - Math.cos(tl)*wob, 5, 0, TAU); g.fill(); }
+  /* inset 1: the loss cone */
+  var ix = 690, iy = 172, ir = 120, x0b = 545; g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(x0b, 6, 228, 214); g.strokeStyle = 'rgba(255,255,255,0.25)'; g.strokeRect(x0b, 6, 228, 214);
+  Tx(g, 'WHICH PARTICLES REACH THE AIR?', x0b + 8, 18, '#ffd23f', 'left', 'bold 11px Arial'); Tx(g, 'direction of motion at the equator', x0b + 8, 32, '#c8d0d8', 'left', '10px Arial');
+  var aw = Math.max(M.alc, 6), ex2 = aw > M.alc + 0.01; g.fillStyle = 'rgba(255,90,90,0.45)'; g.beginPath(); g.moveTo(ix, iy); g.arc(ix, iy, ir, -Math.PI/2 - aw*DEG, -Math.PI/2 + aw*DEG); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(160,190,240,0.8)'; g.lineWidth = 1.5; seg(g, ix, iy + 4, ix, iy - ir - 6, '#8ea6c8', 1.5); Tx(g, 'B', ix + 5, iy - ir - 4, '#8ea6c8', 'left', 'bold 11px Arial');
+  Tx(g, 'loss cone \u2192', ix - 18, iy - ir + 22, '#ffb0b0', 'right', 'bold 11px Arial'); Tx(g, '\u00b1' + f2(M.alc, 1) + '\u00b0' + (ex2 ? ' (drawn wider)' : ''), ix - 18, iy - ir + 36, '#ffb0b0', 'right', '10px Arial'); Tx(g, 'inside: reaches the air', ix - 18, iy - ir + 50, '#ffb0b0', 'right', '10px Arial');
+  Tx(g, 'outside the cone:', x0b + 8, iy - 34, grn, 'left', 'bold 10px Arial'); Tx(g, 'bounces back, trapped', x0b + 8, iy - 21, grn, 'left', '10px Arial');
+  var va = -Math.PI/2 + P.alpha*DEG; arrow(g, ix, iy, 0.7*ir*Math.cos(va), 0.7*ir*Math.sin(va), M.lost ? red : grn, 2.5, '');
+  if (P.alpha > 1){ g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.beginPath(); g.arc(ix, iy, 30, -Math.PI/2, va); g.stroke(); Tx(g, '\u03b1', ix + 34*Math.sin(P.alpha*DEG/2) + 3, iy - 34*Math.cos(P.alpha*DEG/2), '#ffffff', 'left', 'bold 11px Arial'); }
+  Tx(g, 'this particle: \u03b1 = ' + f2(P.alpha, 1) + '\u00b0', x0b + 8, 190, M.lost ? red : grn, 'left', 'bold 11px Arial'); Tx(g, M.lost ? '\u2192 inside the cone: reaches the air, aurora' : '\u2192 outside the cone: trapped', x0b + 8, 204, M.lost ? red : grn, 'left', '10px Arial');
+  /* inset 2: where the speed goes */
+  var y0g = 230; g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(x0b, y0g, 228, 168); g.strokeStyle = 'rgba(255,255,255,0.25)'; g.strokeRect(x0b, y0g, 228, 168);
+  Tx(g, 'HOW THE MOTION IS SHARED, NOW', x0b + 8, y0g + 13, '#ffd23f', 'left', 'bold 11px Arial');
+  var al = gone ? 0 : localPitch(lam), vpar = Math.pow(Math.cos(al*DEG), 2), vper = Math.pow(Math.sin(al*DEG), 2), bw = 140, br = Bratio(Math.abs(lam));
+  Tx(g, 'sliding along the line (\u00bdmv\u2225\u00b2)', x0b + 8, y0g + 34, '#c8d0d8', 'left', '10px Arial'); g.fillStyle = '#12805a'; g.fillRect(x0b + 8, y0g + 42, bw*vpar, 12); g.strokeStyle = '#8a94a3'; g.strokeRect(x0b + 8, y0g + 42, bw, 12); Tx(g, f2(100*vpar, 0) + '%', x0b + 16 + bw, y0g + 48, '#c8d0d8', 'left', '10px Arial');
+  Tx(g, 'circling around the line (\u00bdmv\u22a5\u00b2)', x0b + 8, y0g + 68, '#c8d0d8', 'left', '10px Arial'); g.fillStyle = '#7d3cc8'; g.fillRect(x0b + 8, y0g + 76, bw*vper, 12); g.strokeRect(x0b + 8, y0g + 76, bw, 12); Tx(g, f2(100*vper, 0) + '%', x0b + 16 + bw, y0g + 82, '#c8d0d8', 'left', '10px Arial');
+  Tx(g, gone ? 'absorbed by the atmosphere' : 'pitch angle here: ' + f2(al, 0) + '\u00b0;  B here = ' + sig(br, 3) + ' \u00d7 equator', x0b + 8, y0g + 106, '#e6ecf2', 'left', '10px Arial');
+  Tx(g, 'total: always 100% (the speed never changes)', x0b + 8, y0g + 124, '#e6ecf2', 'left', '10px Arial'); Tx(g, 'stronger B \u2192 more circling, less sliding;', x0b + 8, y0g + 142, '#9aa6b5', 'left', '10px Arial'); Tx(g, 'when sliding reaches 0%, it turns back',  x0b + 8, y0g + 156, '#9aa6b5', 'left', '10px Arial');
+  Lb(g, M.lost ? 'Inside the loss cone: the particle reaches the atmosphere \u2192 aurora' : 'Trapped: it bounces between the two mirror points', 10, 16, 'left', 'bold 12px Arial', M.lost ? '#9dffb0' : '#ffffff');
+  Lb(g, 'L = ' + f2(M.L, 1) + ': this field line crosses the equator ' + f2(M.L, 1) + ' Earth radii from the centre \u00b7 motion slowed down', 10, H - 12, 'left', '11px Arial'); }
+/* ══════════ scene 4: colours ══════════ */
+function drawColours(){ var g = CS.g, W = CS.W, H = CS.H, pr = prof(), x0 = 70, x1 = 330, Y = function(z){ return 420 - (z - 80)/320*395; }, Ec = expo()*1.5;
+  g.fillStyle = '#04060c'; g.fillRect(0, 0, W, H);
+  for (var i=0; i<NZ - 1; i++){ var z = ZG[i], y = Y(z), y2 = Y(z + 2); for (var xs = x0; xs < x1; xs += 4){ var xx = xs/6, w = 0.5 + 0.5*Math.sin(xx/2.3 + 2*Math.sin(xx/7 + 0.3*S.t)), m = 0.35 + 0.65*w*w, I = [pr.e[0][i]*m*20, pr.e[1][i]*m*20, pr.e[2][i]*m*20, pr.e[3][i]*m*20], c = render(linRGB(I), Ec); g.fillStyle = css(c); g.fillRect(xs, y2, 4.2, y - y2 + 0.6); } }
+  for (var z2 = 100; z2 <= 400; z2 += 50){ seg(g, x0 - 6, Y(z2), x0, Y(z2), '#ffffff', 1); Tx(g, z2 + ' km', x0 - 9, Y(z2), '#e6ecf2', 'right', '10px Arial'); }
+  seg(g, x0, Y(80), x0, Y(400), '#888', 1); Tx(g, 'altitude', 12, 12, '#e6ecf2', 'left', 'bold 11px Arial');
+  for (var a = 0; a < 3; a++){ var ax = x0 + 50 + a*80; arrow(g, ax, Y(400) + 4, 0, Y(pr.zp) - Y(400) - 4, 'rgba(255,255,255,0.75)', 2); }
+  Lb(g, 'electrons, ' + sig(pr.EkeV, 2) + ' keV: most energy deposited near ' + f2(pr.zp, 0) + ' km', x0 + 4, Y(400) + 14, 'left', '11px Arial');
+  [[0, '#7dff9a'], [1, '#ff7070'], [2, '#9aa8ff'], [3, '#ff9ad0']].forEach(function(q, i2){ var zk = pr.pk[q[0]], yy = clamp(Y(zk), 40, 415); seg(g, x1 + 2, yy, x1 + 22, 60 + i2*24, q[1], 1); Tx(g, LN[q[0]].s + ', peak ' + f2(zk, 0) + ' km', x1 + 26, 60 + i2*24, q[1], 'left', 'bold 11px Arial'); });
+  var bx = 470, by = 392, sc = 52; Tx(g, 'energy levels of the oxygen atom', bx, 158, '#e6ecf2', 'left', 'bold 12px Arial');
+  [[0, 'ground state'], [1.97, '\u00b9D: 1.97 eV, lives \u2248 110 s'], [4.19, '\u00b9S: 4.19 eV, lives \u2248 0.7 s']].forEach(function(q){ var y = by - q[0]*sc; seg(g, bx, y, bx + 110, y, '#e6ecf2', 2.5); Tx(g, q[1], bx + 118, y, '#e6ecf2', 'left', '11px Arial'); });
+  arrow(g, bx + 30, by - 4.19*sc + 3, 0, (4.19 - 1.97)*sc - 6, lamRGB(557.7), 3); Tx(g, '557.7 nm', bx + 36, by - 3.1*sc, lamRGB(557.7), 'left', 'bold 11px Arial');
+  arrow(g, bx + 80, by - 1.97*sc + 3, 0, 1.97*sc - 6, lamRGB(630), 3); Tx(g, '630.0 nm', bx + 86, by - 1.0*sc, lamRGB(630), 'left', 'bold 11px Arial');
+  Tx(g, 'below \u2248 200 km a collision usually takes the', bx - 10, by + 18, '#c8d0d8', 'left', '10px Arial'); Tx(g, 'energy of \u00b9D before it can emit red light', bx - 10, by + 31, '#c8d0d8', 'left', '10px Arial');
+  Tx(g, P.eye ? 'shown as the eye sees it' : 'shown as a camera sees it', x0, H - 4, '#9aa6b5', 'left', '10px Arial'); }
+/* ══════════ scene 5: the oval from space ══════════ */
+function drawOval(){ var g = CS.g, W = CS.W, H = CS.H, cx = 300, cy = 225, Rr = 205, rOf = function(l){ return (90 - l)/50*Rr; }, P2 = function(l, phi){ var r = rOf(l); return [cx + r*Math.sin(phi), cy - r*Math.cos(phi)]; };
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.save(); g.beginPath(); g.arc(cx, cy, Rr, 0, TAU); g.clip(); g.fillStyle = '#0d1f3a'; g.fillRect(cx - Rr, cy - Rr, 2*Rr, 2*Rr); var dg = g.createLinearGradient(0, cy - Rr, 0, cy + 30); dg.addColorStop(0, 'rgba(120,170,240,0.55)'); dg.addColorStop(1, 'rgba(120,170,240,0)'); g.fillStyle = dg; g.fillRect(cx - Rr, cy - Rr, 2*Rr, Rr + 30);
+  var I = Math.min(1, 0.35 + P.kp/12); for (var a = 0; a < 360; a += 2){ var phi = a*DEG, ph2 = (a + 2.2)*DEG, le = edgeAt(phi), w = widAt(phi), le2 = edgeAt(ph2), w2 = widAt(ph2), night = (1 - Math.cos(phi))/2;
+    for (var s = 0; s < 6; s++){ var f0 = s/6, f1 = (s + 1)/6, al = I*(0.35 + 0.65*night)*(0.45 + 0.55*Math.sin(Math.PI*(f0 + f1)/2))*(1 - 0.5*f0), q1 = P2(le + w*f0, phi), q2 = P2(le + w*f1, phi), q3 = P2(le2 + w2*f1, ph2), q4 = P2(le2 + w2*f0, ph2);
+      g.fillStyle = 'rgba(70,255,130,' + f2(al*0.9, 3) + ')'; g.beginPath(); g.moveTo(q1[0], q1[1]); g.lineTo(q2[0], q2[1]); g.lineTo(q3[0], q3[1]); g.lineTo(q4[0], q4[1]); g.fill(); } }
+  g.save(); g.setLineDash([6, 4]); g.strokeStyle = '#ffd23f'; g.lineWidth = 1.5; g.beginPath(); for (var b = 0; b <= 360; b += 3){ var ph3 = b*DEG, lv = edgeAt(ph3) - visDist(prof().top)/111.2, q = P2(Math.max(lv, 40), ph3); if (b === 0) g.moveTo(q[0], q[1]); else g.lineTo(q[0], q[1]); } g.stroke(); g.restore();
+  [50, 60, 70, 80].forEach(function(l){ g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, rOf(l), 0, TAU); g.stroke(); Tx(g, l + '\u00b0', cx + rOf(l)*0.71 + 3, cy - rOf(l)*0.71, 'rgba(255,255,255,0.6)', 'left', '10px Arial'); });
+  g.restore(); g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, Rr, 0, TAU); g.stroke();
+  Tx(g, '\u2600 toward the Sun (noon)', cx, 10, '#ffd23f', 'center', 'bold 12px Arial'); Tx(g, 'midnight', cx, H - 6, '#e6ecf2', 'center', 'bold 11px Arial'); Tx(g, 'dusk', cx - Rr - 6, cy, '#e6ecf2', 'right', '11px Arial'); Tx(g, 'dawn', cx + Rr + 6, cy, '#e6ecf2', 'left', '11px Arial');
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, 3, 0, TAU); g.fill(); Tx(g, 'magnetic pole', cx + 6, cy - 8, '#fff', 'left', '10px Arial');
+  var list = CITY.slice().sort(function(a2, b2){ return Math.abs(b2[4]) - Math.abs(a2[4]); }), sel = cityOf(P.city), side = 0, lastY = [-99, -99];
+  list.forEach(function(c){ var l = Math.abs(c[4]); if (l < 40.5) return; var y = cy + rOf(l), isS = c === sel, x = cx, yl = Math.max(y, lastY[side] + 12); lastY[side] = yl;
+    seg(g, x - 5, y, x + 5, y, isS ? '#ffff66' : '#ffffff', isS ? 2.5 : 1); Tx(g, c[1].replace(' (south)', '*') + ' ' + f2(l, 0) + '\u00b0', side ? x + 10 : x - 10, yl, isS ? '#ffff66' : '#c8d0d8', side ? 'left' : 'right', isS ? 'bold 10px Arial' : '10px Arial'); side = 1 - side; });
+  if (!sel){ var yo = cy + rOf(P.lat); g.fillStyle = '#ffff66'; g.beginPath(); g.arc(cx, yo, 5, 0, TAU); g.fill(); Tx(g, 'you', cx + 9, yo, '#ffff66', 'left', 'bold 11px Arial'); }
+  var lx = 540; Tx(g, 'View from above the magnetic pole', lx, 60, '#e6ecf2', 'left', 'bold 12px Arial'); Tx(g, 'centre = 90\u00b0, edge = 40\u00b0 geomagnetic', lx, 78, '#9aa6b5', 'left', '11px Arial');
+  g.fillStyle = 'rgba(70,255,130,0.8)'; g.fillRect(lx, 100, 22, 10); Tx(g, 'auroral oval (Kp ' + f2(P.kp, 1) + ')', lx + 28, 105, '#e6ecf2', 'left', '11px Arial');
+  seg(g, lx, 128, lx + 22, 128, '#ffd23f', 1.5, [6, 4]); Tx(g, 'aurora still visible on the', lx + 28, 128, '#e6ecf2', 'left', '11px Arial'); Tx(g, 'horizon down to here', lx + 28, 142, '#e6ecf2', 'left', '11px Arial');
+  Tx(g, 'places are marked on the midnight', lx, 170, '#9aa6b5', 'left', '10px Arial'); Tx(g, 'line, as they are near local midnight', lx, 183, '#9aa6b5', 'left', '10px Arial'); Tx(g, '* southern places: aurora australis,', lx, 200, '#9aa6b5', 'left', '10px Arial'); Tx(g, '  same ring around the south pole', lx, 213, '#9aa6b5', 'left', '10px Arial'); }
+/* ══════════ graphs ══════════ */
+var GN = ['', 'Read the curves where the dashed \u201cyou\u201d line crosses them: that is how high the aurora appears in your sky. Above 90\u00b0 means it is past overhead, on the side away from the pole.', 'The radius grows in proportion to the sideways speed v\u22a5: double v\u22a5 and the circle doubles. Double B and the circle halves.', 'How to read this graph: start at the left (the equator crossing) and follow the field line toward the Earth. The field gets stronger very fast, so the vertical scale is logarithmic: each grid line up is 10 times stronger (\u00d71, \u00d710, \u00d7100 \u2026). The particle turns back where the curve reaches the red \u201cmirror\u201d line. If that line is above the green \u201ctop of the atmosphere\u201d line, the particle hits the air first: it is lost and makes aurora.', 'Each curve shows where one kind of light comes from. Change the electron energy and watch the curves move up or down.', 'The solid green line is where the aurora is overhead; the orange line is the farthest you can be and still see it on your horizon.'];
+function drawGraph(){ var p = pal();
+  if (TAB === 1){ var pr = prof(), la = arcLat(), lo = [], tp = [], sv = P.lat; for (var x = 30; x <= 85; x += 0.25){ P.lat = x; var q1 = elevFromPole(la, pr.lo), q2 = elevFromPole(la, pr.top); lo.push([x, q1 < -8 || q1 > 188 ? NaN : q1]); tp.push([x, q2 < -8 || q2 > 188 ? NaN : q2]); } P.lat = sv;
+    plotXY({ x0:30, x1:85, y0:-10, y1:190, ystep:30, bands:[{ a:edgeN(), b:edgeN() + widN(), col:'rgba(70,200,120,0.15)', label:'under the oval' }], series:[{ pts:tp, col:p.s[2], label:'top of the arc (' + f2(pr.top, 0) + ' km)' }, { pts:lo, col:p.s[3], label:'lower edge (' + f2(pr.lo, 0) + ' km)' }], hlines:[{ y:0, label:'poleward horizon' }, { y:90, label:'overhead' }, { y:180, label:'equatorward horizon' }], vlines:[{ x:P.lat, label:'you' }], marks:[{ x:P.lat, y:elevFromPole(la, pr.top), col:p.s[2] }, { x:P.lat, y:elevFromPole(la, pr.lo), col:p.s[3] }], xlab:'your geomagnetic latitude (\u00b0)', ylab:'angle above the poleward horizon (\u00b0)', notes:['brightest arc at ' + f2(la, 1) + '\u00b0', 'Kp ' + f2(P.kp, 1)] }); }
+  if (TAB === 2){ var G = gyro(), B = P.B*1e-6, s1 = [], s2 = []; for (var i=0; i<=40; i++){ var vp = G.v*i/40; s1.push([vp/1e6, G.gm*G.m*vp/(QE*B)]); s2.push([vp/1e6, G.gm*G.m*vp/(QE*2*B)]); }
+    plotXY({ x0:0, x1:G.v/1e6, series:[{ pts:s1, col:p.s[0], label:'r at B = ' + f2(P.B, 0) + ' \u00b5T' }, { pts:s2, col:p.s[1], label:'r at 2B', dash:[6, 3] }], marks:[{ x:G.vp/1e6, y:G.r, label:'now' }], xlab:'speed perpendicular to B, v\u22a5 (10\u2076 m/s)', ylab:'gyroradius r (m)', notes:['r = mv\u22a5/(|q|B)', 'v\u22a5 = v sin \u03b1'] }); }
+  if (TAB === 3){ var M = mirror(), pts2 = [], lg = function(v){ return Math.log(v)/Math.LN10; }; for (var l = 0; l <= M.lf/DEG; l += 0.25) pts2.push([l, lg(Bratio(l*DEG))]);
+    var ln = Math.abs(S.lamNow || 0), trapped = !M.lost, ytop = Math.max(1, Math.ceil(lg(M.Bf) + 0.25));
+    plotXY({ x0:0, x1:M.lf/DEG + 1, y0:0, y1:ytop, ylog:true, yfmt:function(v){ return '\u00d7' + sig(Math.pow(10, Math.round(v)), 1); }, legendW:200, series:[{ pts:pts2, col:p.s[0], label:'field strength along the line' }],
+      hlines:[{ y:lg(M.Bf), label:'top of the atmosphere (100 km): particles that get here are lost', col:p.s[3] }].concat(trapped && isFinite(M.Bm) ? [{ y:lg(M.Bm), label:'mirror point: this particle turns back here', col:p.s[2], right:true }] : []),
+      vlines:trapped ? [{ x:M.lm/DEG, col:p.s[2] }] : [], marks:[{ x:ln/DEG, y:lg(Bratio(ln)), col:p.s[1], label:'particle now' }],
+      xlab:'latitude along the field line (0\u00b0 = where it crosses the equator)', ylab:'field \u00f7 field at the equator', notes:['L = ' + f2(M.L, 1), 'log scale: each grid line', 'up is 10\u00d7 stronger', M.lost ? 'mirror point would be below' : '', M.lost ? 'the air: the particle is lost' : ''] }); }
+  if (TAB === 4){ var pr2 = prof(), mx = 0; pr2.e.forEach(function(a){ a.forEach(function(v){ mx = Math.max(mx, v); }); }); var col = [p.s[3], p.s[2], p.s[0], p.s[4]];
+    plotXY({ x0:80, x1:400, y0:0, y1:1.08, series:pr2.e.map(function(a, k){ return { pts:a.map(function(v, i){ return [ZG[i], v/mx]; }), col:col[k], label:LN[k].n, dash:k === 3 ? [5, 3] : [] }; }), vlines:[{ x:pr2.zp, label:'energy deposited' }], xlab:'altitude (km)', ylab:'light emitted (relative)', notes:['electrons ' + sig(pr2.EkeV, 2) + ' keV'] }); }
+  if (TAB === 5){ var a1 = [], a2 = [], a3 = [], top = prof().top, sv2 = P.kp; for (var k2 = 0; k2 <= 9.001; k2 += 0.1){ P.kp = k2; a1.push([k2, edgeN()]); a2.push([k2, edgeN() + widN()]); a3.push([k2, edgeN() - visDist(top)/111.2]); } P.kp = sv2;
+    plotXY({ x0:0, x1:9, y0:30, y1:80, xstep:1, series:[{ pts:a2, col:p.s[3], label:'poleward edge', dash:[6, 3] }, { pts:a1, col:p.s[3], label:'equatorward edge' }, { pts:a3, col:p.s[1], label:'seen on the horizon to here' }], hlines:[{ y:P.lat, label:'you: ' + f2(P.lat, 1) + '\u00b0' }], vlines:[{ x:P.kp, label:'now' }], marks:[{ x:P.kp, y:edgeN() }], xlab:'Kp index (geomagnetic activity)', ylab:'geomagnetic latitude (\u00b0), midnight', notes:['approximate model'] }); } }
+var TITLES = [['START HERE: WHAT IS AN AURORA, AND WHAT TO LOOK FOR', ''], ['THE AURORA FROM THE GROUND', 'WHERE THE ARC APPEARS IN YOUR SKY'], ['A CHARGED PARTICLE IN A UNIFORM MAGNETIC FIELD', 'GYRORADIUS AGAINST PERPENDICULAR SPEED'], ['THE MAGNETIC BOTTLE: BOUNCING, MIRRORING AND THE LOSS CONE', 'HOW MUCH STRONGER THE FIELD GETS ALONG THE FIELD LINE'], ['COLOURS AND ALTITUDE', 'LIGHT EMITTED AGAINST ALTITUDE'], ['THE AURORAL OVAL FROM SPACE', 'THE OVAL AGAINST GEOMAGNETIC ACTIVITY']];
+function drawAll(){ el('Title').textContent = TITLES[TAB][0]; el('GTitle').textContent = TITLES[TAB][1]; el('GNote').textContent = GN[TAB]; el('GNote').hidden = !GN[TAB];
+  if (TAB === 0) drawIntro(); else if (TAB === 1) drawSky(); else if (TAB === 2) drawHelix(); else if (TAB === 3) drawBottle(); else if (TAB === 4) drawColours(); else drawOval(); if (TAB) drawGraph();
+  el('Hint').textContent = TAB === 1 || TAB === 5 ? 'Kp ' + f2(P.kp, 1) + ' \u00b7 you at ' + f2(P.lat, 1) + '\u00b0 geomagnetic' : TAB === 4 ? sig(Math.pow(10, P.lgE)/1000, 2) + ' keV electrons' : ''; }
+/* ══════════ readout ══════════ */
+function where(){ var pr = prof(), la = arcLat(), eT = elevFromPole(la, pr.top), eL = elevFromPole(la, pr.lo), sth = south(), pd = sth ? 'south' : 'north', ed = sth ? 'north' : 'south';
+  if (eT < 0) return { vis:false, txt:'below the ' + pd + 'ern horizon: too far away to see' };
+  if (eT > 180) return { vis:false, txt:'below the ' + ed + 'ern horizon: you are too far inside the oval' };
+  if (eL < 0) return { vis:true, txt:'low in the ' + pd + ': only the top shows, ' + f2(eT, 0) + '\u00b0 up' };
+  if (eL <= 90 && eT >= 90 || eL >= 90 && eT <= 90) return { vis:true, txt:'overhead (corona)' };
+  if (eT < 90) return { vis:true, txt:'in the ' + pd + ', from ' + f2(eL, 0) + '\u00b0 to ' + f2(eT, 0) + '\u00b0 up' };
+  return { vis:true, txt:'in the ' + ed + ', from ' + f2(180 - eT, 0) + '\u00b0 to ' + f2(180 - eL, 0) + '\u00b0 up' }; }
+function info(){ var rd = '', eq = '', st = '', pr = prof(), w = where(), d = (arcLat() - P.lat)*111.2;
+  if (TAB === 0) st = 'An aurora is light given off by the air, about 100 to 300 km up, when fast electrons from space crash into it. The numbered labels show four things to notice; the cards below say which tab explains each one.';
+  if (TAB === 1 || TAB === 5){ rd = rrow('your geomagnetic latitude', f2(P.lat, 1) + '\u00b0') + rrow('Kp', f2(P.kp, 1)) + rrow('oval, midnight', f2(edgeN(), 1) + '\u00b0 to ' + f2(edgeN() + widN(), 1) + '\u00b0') + rrow('distance to the brightest arc', f2(Math.abs(d), 0) + ' km ' + (d >= 0 ? 'poleward' : 'equatorward')) + rrow('where to look', w.txt) + rrow('green brightness of the arc', f2(greenKR(), 0) + ' kR (IBC ' + ibc(greenKR()).split(' ')[0] + ')') + rrow('colour as seen', swatch(css(render(linRGB(pr.col), 0.04))) + seen(pr.col));
+    eq = 'An arc at height <b>h</b> can be seen from up to <b>d = R\u00b7arccos(R/(R+h))</b> away: about ' + f2(visDist(100), 0) + ' km for its lower edge (100 km) and ' + f2(visDist(250), 0) + ' km for a 250 km top. The oval\u2019s equatorward edge near midnight is roughly at <b>66.5\u00b0 \u2212 2\u00b0\u00b7Kp</b> geomagnetic latitude.';
+    st = !w.vis ? 'No aurora in sight: it is ' + w.txt + '. Raise Kp or move poleward.' : 'The aurora is ' + w.txt + '. ' + (P.eye ? 'To the eye, faint aurora looks grey-green: colour vision needs more light than a camera.' : 'A camera collects light for seconds and records stronger colours than the eye sees.'); }
+  if (TAB === 5) st = P.lat >= edgeN() && P.lat <= edgeN() + widN() ? 'You are under the auroral oval: aurora can be overhead.' : P.lat > edgeN() + widN() ? 'You are inside the oval (closer to the pole): the aurora is on your equatorward side.' : (w.vis ? 'The oval is poleward of you, but close enough that the aurora shows ' + w.txt + '.' : 'The oval is too far poleward for you to see it. It would need about Kp ' + f2(clamp((66.5 - (P.lat + visDist(pr.top)/111.2))/2.04, 0, 99), 1) + ' to reach your horizon.');
+  if (TAB === 2){ var G = gyro(); rd = rrow('particle', P.part === 'e' ? 'electron' : 'proton') + rrow('kinetic energy', sig(Math.pow(10, P.lgE), 3) + ' eV') + rrow('speed v', sig(G.v, 3) + ' m/s' + (G.gm > 1.01 ? ' (\u03b3 = ' + f2(G.gm, 3) + ')' : '')) + rrow('pitch angle \u03b1 (between v and B)', f2(P.alpha, 1) + '\u00b0') + rrow('v\u22a5 = v sin \u03b1 (circling)', sig(G.vp, 3) + ' m/s') + rrow('v\u2225 = v cos \u03b1 (sliding along B)', sig(G.va, 3) + ' m/s') + rrow('radius of the circle r', sig(G.r, 3) + ' m') + rrow('time for one turn T', sig(G.T, 3) + ' s') + rrow('distance along B per turn', sig(G.p, 3) + ' m');
+    eq = 'Magnetic force <b>F = qv \u00d7 B</b>, magnitude <b>|q|v\u22a5B</b>. It provides the centripetal force: <b>|q|v\u22a5B = mv\u22a5\u00b2/r</b>, so <b>r = mv\u22a5/(|q|B)</b> and <b>T = 2\u03c0m/(|q|B)</b>, independent of the speed. The <b>pitch angle \u03b1</b> splits the velocity: <b>v\u22a5 = v sin \u03b1</b> makes the circle, <b>v\u2225 = v cos \u03b1</b> moves it along B.';
+    st = 'With \u03b1 = ' + f2(P.alpha, 0) + '\u00b0, the ' + (P.part === 'e' ? 'electron' : 'proton') + ' circles the field line ' + sig(G.f, 2) + ' times per second on a circle of radius ' + sig(G.r, 2) + ' m, while sliding along B at ' + sig(G.va, 2) + ' m/s: a helix. ' + (P.alpha > 85 ? 'At \u03b1 \u2248 90\u00b0 it just goes round in a circle.' : P.alpha < 5 ? 'At \u03b1 \u2248 0\u00b0 it slides straight along the field line.' : 'The magnetic force does no work, so the speed stays the same.'); }
+  if (TAB === 3){ var M = mirror(); rd = rrow('field line L', f2(M.L, 1) + ' Earth radii at the equator') + rrow('B at the equator crossing', sig(M.Beq*1e9, 3) + ' nT') + rrow('B where the line meets the air', sig(M.Beq*M.Bf*1e9, 3) + ' nT (' + sig(M.Bf, 3) + '\u00d7 stronger)') + rrow('pitch angle at the equator \u03b1', f2(P.alpha, 1) + '\u00b0') + rrow('loss cone: \u03b1 must be below', f2(M.alc, 2) + '\u00b0') + rrow('result', M.lost ? 'lost into the air: aurora' : 'trapped, bouncing') + rrow(M.lost ? 'time to reach the air' : 'turns back at', M.lost ? sig(M.Tq, 3) + ' s' : f2(M.lm/DEG, 1) + '\u00b0 latitude, ' + f2(M.altm, 0) + ' km up') + rrow('footprint (where the line meets the air)', f2(M.lf/DEG, 1) + '\u00b0 latitude') + rrow('time for one full bounce', M.lost ? '\u2014' : sig(4*M.Tq, 3) + ' s');
+    eq = 'Moving into stronger field, the particle keeps the same speed, but more of it goes into circling: <b>sin\u00b2\u03b1 / B</b> stays constant. It turns back (mirrors) where all of its speed is circling (\u03b1 = 90\u00b0), at <b>B\u2098 = B_eq / sin\u00b2\u03b1_eq</b>. If the air is reached first, it is lost. That happens only for small \u03b1: the <b>loss cone</b>, <b>sin\u00b2\u03b1_lc = B_eq / B_air</b>.';
+    st = P.alpha > 89.5 ? 'With \u03b1 = 90\u00b0 the particle has no sliding motion at all: it just circles around the field line where it crosses the equator, and never reaches the air.' : M.lost ? 'This ' + (P.part === 'e' ? 'electron' : 'proton') + ' moves almost straight along the field line (\u03b1 = ' + f2(P.alpha, 1) + '\u00b0 is inside the ' + f2(M.alc, 1) + '\u00b0 loss cone). It still has forward speed when it reaches the air near ' + f2(M.lf/DEG, 0) + '\u00b0 latitude, collides with atoms and makes them glow: aurora.' : 'Trapped: as the field gets stronger the particle circles faster and slides slower, until it stops sliding and turns back ' + f2(M.altm, 0) + ' km up. It bounces between the hemispheres every ' + sig(4*M.Tq, 2) + ' s and never reaches the air. Lower \u03b1 below ' + f2(M.alc, 1) + '\u00b0 to put it in the loss cone.'; }
+  if (TAB === 4){ var c = linRGB(pr.col); rd = rrow('electron energy', sig(pr.EkeV, 3) + ' keV') + rrow('deepest penetration (peak)', f2(pr.zp, 0) + ' km') + rrow('green 557.7 nm column', f2(pr.col[0], 1) + ' kR, peak ' + f2(pr.pk[0], 0) + ' km') + rrow('red 630.0 nm column', f2(pr.col[1], 1) + ' kR, peak ' + f2(pr.pk[1], 0) + ' km') + rrow('blue 427.8 nm column', f2(pr.col[2], 1) + ' kR') + rrow('N\u2082 red bands column', f2(pr.col[3], 1) + ' kR') + rrow('overall colour (camera)', swatch(hue(c)) + cname(c));
+    eq = 'Photon energy <b>E = hc/\u03bb</b>: 4.19 eV \u2212 1.97 eV = 2.22 eV gives <b>\u03bb = 1240 eV\u00b7nm / 2.22 eV = 558 nm</b> (green); 1.97 eV gives <b>630 nm</b> (red). The longer an excited state lives, the higher it must be for the atom to emit before a collision takes its energy.';
+    st = pr.zp > 200 ? 'Low-energy (soft) electrons stop high up, where oxygen atoms dominate and collisions are rare: the aurora is mostly <b>red</b>.' : pr.zp < 100 ? 'Energetic electrons reach below 100 km, where green emission is quenched by collisions and nitrogen glows: a <b>pink-red lower edge</b> under the green.' : 'Electrons of a few keV stop at 100\u2013150 km: the familiar <b>green</b> aurora, with a faint red top and a touch of blue-violet from N\u2082\u207a.'; }
+  el('Read').innerHTML = rd; el('Eq').innerHTML = eq; el('Eq').hidden = !eq; setStatus(st); hiQ(TAB); }
+function sceneDesc(){ var pr = prof();
+  if (TAB === 0) return 'Night-sky picture looking north with green aurora curtains above a tree line. Label 1 points at the folded curtains, which follow the magnetic field. Label 2 points at the green glow from oxygen. Label 3 points at the faint red top, also oxygen but very high up. Label 4 points at the aurora low in the north.';
+  if (TAB === 1) return 'Night sky panorama facing the ' + (facePole() ? 'magnetic pole' : 'magnetic equator') + ', horizon with a tree line at the bottom, stars above. The aurora is ' + where().txt + ', coloured ' + seen(pr.col) + '.';
+  if (TAB === 2) return 'Oblique 3D view: vertical dashed lines show a uniform magnetic field pointing up. An orange helix traces the path of the ' + (P.part === 'e' ? 'electron' : 'proton') + ', with a blue velocity arrow and a red force arrow pointing toward the axis. A small diagram at the lower right shows the pitch angle, ' + f2(P.alpha, 0) + ' degrees, between the velocity and the field, split into a part along the field and a part around it.';
+  if (TAB === 3) return 'Side view of the Earth with its magnetic field lines curving from the southern to the northern hemisphere, crowded together near the Earth. The selected field line is highlighted and a particle moves along it. ' + (mirror().lost ? 'It reaches the air where the line meets the Earth, which glows green.' : 'Red circles mark the mirror points where it turns back.') + ' Upper right: the loss cone, a narrow red wedge along the field direction, with the particle\u2019s direction as an arrow. Lower right: two bars showing how the particle\u2019s kinetic energy is shared between sliding along the line and circling around it; the two always add to 100%.';
+  if (TAB === 4) return 'Left: an auroral curtain seen edge-on against altitude from 80 to 400 km, with arrows showing electrons stopping near ' + f2(pr.zp, 0) + ' km. Right: labels for each emission and an energy-level diagram of oxygen with the green 557.7 nm and red 630.0 nm transitions.';
+  return 'The Earth seen from above the magnetic pole, noon at the top and midnight at the bottom. A green ring, the auroral oval, surrounds the pole, closer to the pole on the day side. A dashed yellow line shows how far toward the equator the aurora can still be seen on the horizon. Places are marked by their geomagnetic latitude on the midnight line.'; }
+/* ══════════ controls ══════════ */
+var VIS = { City:[1, 5], Lat:[1, 5], Kp:[1, 4, 5], Face:[1], Eye:[1, 4], X:[1, 4], St:[1], Lb:[1], E:[1, 2, 3, 4], Part:[2, 3], B:[2], Al:[2, 3], L:[3] };
+function wrap(id, h){ return '<div data-c="' + id + '">' + h + '</div>'; }
+function eFmt(v){ var e = Math.pow(10, v); return e >= 1000 ? sig(e/1000, 3) + ' keV' : sig(e, 3) + ' eV'; }
+function build(){
+  el('Ctl').innerHTML = wrap('City', selc('City', 'place', CITY.map(function(c){ return [c[0], c[1] + ' (' + f2(Math.abs(c[4]), 0) + '\u00b0)']; }).concat([['cus', 'custom latitude']]), P.city)) + wrap('Lat', row('Lat', 'your geomagnetic latitude', 30, 85, 0.1, P.lat, f2(P.lat, 1) + '\u00b0')) + wrap('Kp', row('Kp', 'Kp index: geomagnetic activity (0 quiet \u2013 9 extreme storm)', 0, 9, 0.1, P.kp, f2(P.kp, 1))) + wrap('Face', selc('Face', 'facing', [['auto', 'toward the aurora (automatic)'], ['pole', 'toward the magnetic pole'], ['eq', 'toward the magnetic equator']], P.face))
+   + wrap('E', row('E', 'particle energy', 1, 5, 0.05, P.lgE, eFmt(P.lgE))) + wrap('Part', selc('Part', 'particle', [['e', 'electron'], ['p', 'proton']], P.part)) + wrap('B', row('B', 'magnetic field B (\u00b5T)', 5, 100, 1, P.B, f2(P.B, 0) + ' \u00b5T')) + wrap('Al', row('Al', 'pitch angle \u03b1: angle between v and B (0\u00b0 = straight along B, 90\u00b0 = straight across)', 0, 90, 0.1, P.alpha, f2(P.alpha, 1) + '\u00b0')) + wrap('L', row('L', 'field line L: where it crosses the equator (Earth radii from the centre)', 2, 10, 0.1, P.L, f2(P.L, 1)))
+   + wrap('Eye', chk('Eye', 'as the eye sees it (instead of a camera)', P.eye)) + wrap('X', row('X', 'camera exposure (log\u2081\u2080)', -3, 0, 0.05, P.lgX, f2(P.lgX, 2))) + wrap('St', chk('St', 'show stars', P.stars)) + wrap('Lb', chk('Lb', 'label the arc', P.labels));
+  var bind = function(id, key, fmt){ on(id, 'input', function(){ P[key] = +this.value; el(id + 'v').textContent = fmt(P[key]); if (id === 'Lat'){ P.city = 'cus'; el('City').value = 'cus'; } DIRTY = true; later(); }); };
+  bind('Lat', 'lat', function(v){ return f2(v, 1) + '\u00b0'; }); bind('Kp', 'kp', function(v){ return f2(v, 1); }); bind('E', 'lgE', eFmt); bind('B', 'B', function(v){ return f2(v, 0) + ' \u00b5T'; }); bind('Al', 'alpha', function(v){ return f2(v, 1) + '\u00b0'; }); bind('L', 'L', function(v){ return f2(v, 1); }); bind('X', 'lgX', function(v){ return f2(v, 2); });
+  on('City', 'change', function(){ P.city = this.value; var c = cityOf(P.city); if (c){ P.lat = Math.round(Math.abs(c[4])*10)/10; setRange('Lat', P.lat, f2(P.lat, 1) + '\u00b0'); } DIRTY = true; later(); });
+  on('Face', 'change', function(){ P.face = this.value; DIRTY = true; later(); }); on('Part', 'change', function(){ P.part = this.value; DIRTY = true; later(); });
+  [['Eye', 'eye'], ['St', 'stars'], ['Lb', 'labels']].forEach(function(q){ on(q[0], 'change', function(){ P[q[1]] = this.checked; DIRTY = true; later(); }); }); }
+function showCtl(){ [].forEach.call(el('Ctl').querySelectorAll('[data-c]'), function(d){ d.hidden = VIS[d.getAttribute('data-c')].indexOf(TAB) < 0; }); }
+function syncCtl(){ el('City').value = P.city; setRange('Lat', P.lat, f2(P.lat, 1) + '\u00b0'); setRange('Kp', P.kp, f2(P.kp, 1)); el('Face').value = P.face; setRange('E', P.lgE, eFmt(P.lgE)); el('Part').value = P.part; setRange('B', P.B, f2(P.B, 0) + ' \u00b5T'); setRange('Al', P.alpha, f2(P.alpha, 1) + '\u00b0'); setRange('L', P.L, f2(P.L, 1)); el('Eye').checked = P.eye; setRange('X', P.lgX, f2(P.lgX, 2)); el('St').checked = P.stars; el('Lb').checked = P.labels; DIRTY = true; }
+var lt = null; function later(){ clearTimeout(lt); lt = setTimeout(function(){ say(el('Status').textContent); }, 700); }
+var PRE = { quiet:{ city:'fai', kp:1, lgE:3.5, face:'auto' }, storm:{ city:'fai', kp:6, lgE:3.5, face:'auto' }, great:{ city:'atl', kp:9, lgE:2.2, face:'auto' }, tro:{ city:'tro', kp:2, lgE:3.5, face:'auto' }, red:{ lgE:2.0 }, pink:{ lgE:4.2 }, eB:{ part:'e', lgE:3, B:50, alpha:45 }, pB:{ part:'p', lgE:3, B:50, alpha:45 }, trap:{ L:6.6, alpha:40 }, lose:{ L:6.6, alpha:1.5 } };
+function preset(k){ stop(); var q = PRE[k]; Object.keys(q).forEach(function(n){ P[n] = q[n]; }); if (q.city){ P.lat = Math.round(Math.abs(cityOf(q.city)[4])*10)/10; } syncCtl();
+  if ((k === 'eB' || k === 'pB') && TAB !== 2) tab(2); else if ((k === 'trap' || k === 'lose') && TAB !== 3) tab(3); else if ((k === 'red' || k === 'pink') && TAB !== 4 && TAB !== 1) tab(4); else if (['quiet', 'storm', 'great', 'tro'].indexOf(k) >= 0 && TAB !== 1 && TAB !== 5) tab(1);
+  info(); say({ quiet:'A quiet night in Fairbanks, Kp 1.', storm:'A geomagnetic storm seen from Fairbanks, Kp 6.', great:'An extreme storm, Kp 9, seen from Atlanta: the oval reaches far south, and storm-time aurora is often dominated by soft electrons.', tro:'Troms\u00f8, Norway, Kp 2: right under the oval.', red:'Soft electrons, 100 eV: they stop high up.', pink:'Hard electrons, about 16 keV: they reach below 100 km.', eB:'A 1 keV electron in a 50 \u00b5T field, like the field near the ground.', pB:'A 1 keV proton in the same field.', trap:'A particle with pitch angle 40\u00b0: trapped.', lose:'A particle with pitch angle 1.5\u00b0: inside the loss cone.' }[k] + ' ' + el('Status').textContent); }
+/* ══════════ run ══════════ */
+function setPlay(v){ U.play = v; el('Play').innerHTML = v ? '\u2759\u2759 Pause' : '\u25B6 Run'; el('Play').classList.toggle(cls('_btnon'), !v); if (!v) DIRTY = true; }
+function stop(){ setPlay(false); }
+function advance(dt){ if (TAB === 0){ S.ti += dt*4; return; } S.t += dt*4; S.ph += dt*2*Math.PI/1.6*2; var M = mirror();
+  if (M.lost){ if (S.bp%2 < 1){ S.bp += dt*1.6; if (S.bp%2 >= 1) S.flash = 1; } else { S.flash = Math.max(0, S.flash - dt*1.5); S.bp += dt*1.6; if (S.bp%2 < 1) S.hemi = -S.hemi; } }
+  else { S.bp += dt*1.6; S.flash = 0; } }
+on('Play', 'click', function(){ setPlay(!U.play); if (U.play) say(TAB === 1 ? 'The curtains drift and fold, like real aurora (sped up).' : TAB === 2 ? 'The particle spirals along the field line.' : TAB === 3 ? 'The particle moves along the field line. Watch the bars: sliding motion turns into circling motion as the field gets stronger.' : 'Running.'); });
+on('Step', 'click', function(){ setPlay(false); advance(0.25); DIRTY = true; });
+on('Reset', 'click', function(){ setPlay(false); Object.keys(DEF).forEach(function(k){ P[k] = DEF[k]; }); S.t = 0; S.ph = 0; S.bp = 0; syncCtl(); say('Start again: Fairbanks, Kp 3.'); });
+on('IPause', 'click', function(){ S.iplay = !S.iplay; setPlay(S.iplay); this.textContent = S.iplay ? '\u2759\u2759 Pause the animation' : '\u25B6 Play the animation'; this.setAttribute('aria-pressed', S.iplay ? 'false' : 'true'); });
+[].forEach.call(el('Intro').querySelectorAll('[data-go]'), function(b){ b.addEventListener('click', function(){ tab(+b.getAttribute('data-go')); el('Tab' + b.getAttribute('data-go')).focus(); }); });
+[].forEach.call(el('Presets').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ preset(b.getAttribute('data-q')); }); });
+var cv = CS.c; cv.addEventListener('keydown', function(e){ var k = e.key, d = (k === 'ArrowUp' || k === 'ArrowRight') ? 1 : (k === 'ArrowDown' || k === 'ArrowLeft') ? -1 : 0;
+  if (k === 'Enter' || k === ' '){ e.preventDefault(); if (TAB === 0) el('IPause').click(); else el('Play').click(); return; } if (!d || TAB === 0) return; e.preventDefault();
+  if (TAB === 1 || TAB === 5) P.kp = clamp(Math.round((P.kp + d*0.5)*10)/10, 0, 9); else if (TAB === 2 || TAB === 3) P.alpha = clamp(P.alpha + d, 0, 90); else P.lgE = clamp(P.lgE + d*0.1, 1, 5); syncCtl(); later(); });
+/* ══════════ data ══════════ */
+labInit({ sets:['sky', 'gyro', 'mir'],
+  cols:{ sky:{ n:['#', 'record number', '', 0], kp:['Kp', 'Kp index', '', 1], lat:['\u03bb (\u00b0)', 'your geomagnetic latitude', '\u00b0', 1], edge:['edge (\u00b0)', 'oval equatorward edge (midnight)', '\u00b0', 1], d:['d (km)', 'distance to the brightest arc (+ poleward)', 'km', 0], eL:['low (\u00b0)', 'lower edge, angle above poleward horizon', '\u00b0', 1], eT:['top (\u00b0)', 'top, angle above poleward horizon', '\u00b0', 1], g:['green (kR)', 'green column brightness', 'kR', 1], E:['E (keV)', 'electron energy', 'keV', 's'], vis:['seen?', 'visible', '', 0] },
+    gyro:{ part:['particle', 'particle', '', 0], E:['E (eV)', 'kinetic energy', 'eV', 's'], v:['v (m/s)', 'speed v', 'm/s', 's'], vp:['v\u22a5 (m/s)', 'perpendicular speed v\u22a5', 'm/s', 's'], B:['B (\u00b5T)', 'magnetic field B', '\u00b5T', 0], iB:['1/B (1/T)', '1/B', '1/T', 's'], r:['r (m)', 'gyroradius r', 'm', 's'], T:['T (s)', 'period T', 's', 's'], al:['\u03b1 (\u00b0)', 'pitch angle', '\u00b0', 1] },
+    mir:{ part:['particle', 'particle', '', 0], L:['L', 'field line L', '', 1], al:['\u03b1 (\u00b0)', 'pitch angle at the equator', '\u00b0', 1], s2:['sin\u00b2\u03b1', 'sin\u00b2\u03b1', '', 's'], alc:['\u03b1_lc (\u00b0)', 'loss cone angle', '\u00b0', 2], lf:['\u03bb_f (\u00b0)', 'footprint latitude', '\u00b0', 2], icf:['1/cos\u00b2\u03bb_f', '1/cos\u00b2(footprint latitude)', '', 's'], lm:['\u03bb_m (\u00b0)', 'mirror latitude', '\u00b0', 2], hm:['h_m (km)', 'mirror altitude', 'km', 0], Tb:['T_b (s)', 'bounce period', 's', 's'], st:['fate', 'trapped or lost', '', 0] } },
+  tbl:{ sky:['kp', 'lat', 'edge', 'd', 'eL', 'eT', 'vis'], gyro:['part', 'E', 'vp', 'B', 'r', 'T'], mir:['L', 'al', 'alc', 'lf', 'lm', 'hm', 'st'] },
+  csv:{ sky:['n', 'kp', 'lat', 'edge', 'd', 'eL', 'eT', 'g', 'E', 'vis'], gyro:['part', 'E', 'v', 'vp', 'B', 'iB', 'r', 'T', 'al'], mir:['part', 'L', 'al', 's2', 'alc', 'lf', 'icf', 'lm', 'hm', 'Tb', 'st'] },
+  ax:{ sky:['d', 'eT'], gyro:['vp', 'r'], mir:['L', 'icf'] }, nonnum:{ vis:1, part:1, st:1 },
+  note:{ sky:'Each row records where the brightest arc appears for the current place, Kp and electron energy. Angles are measured from the poleward horizon (90\u00b0 = overhead, above 90\u00b0 = on the equatorward side).', gyro:'Each row records the motion of the particle in tab 2 with about 1% measurement error. Change one quantity at a time.', mir:'Each row records the trapped or lost particle in tab 3 for the current field line L and pitch angle.' },
+  empty:{ sky:'no rows yet: open tab 1 and press \u201cRecord a reading\u201d', gyro:'no rows yet: open tab 2 and press \u201cRecord a reading\u201d', mir:'no rows yet: open tab 3 and press \u201cRecord a reading\u201d' }, file:{ sky:'aurora-sky', gyro:'aurora-gyration', mir:'aurora-mirror' },
+  ptcol:function(s, r){ return s === 'mir' && r.st === 'lost' ? '#3ad08f' : '#56b4e9'; }, legend:{ sky:'', gyro:'', mir:'green: lost (aurora) \u00b7 blue: trapped' } });
+var NREC = 0;
+function record(){ var n = function(v){ return v*(1 + 0.01*gauss()); };
+  if (U.ds === 'sky'){ var pr = prof(), la = arcLat(), w = where(); addRow('sky', { n:++NREC, kp:P.kp, lat:P.lat, edge:rnd(edgeN(), 4), d:rnd((la - P.lat)*111.2, 4), eL:rnd(elevFromPole(la, pr.lo), 4), eT:rnd(elevFromPole(la, pr.top), 4), g:rnd(greenKR(), 3), E:rnd(pr.EkeV, 3), vis:w.vis ? 'yes' : 'no' }); labMsg('Recorded: aurora ' + w.txt + '.'); }
+  else if (U.ds === 'gyro'){ var G = gyro(); addRow('gyro', { part:P.part === 'e' ? 'electron' : 'proton', E:rnd(Math.pow(10, P.lgE), 4), v:rnd(G.v, 4), vp:rnd(G.vp, 4), B:P.B, iB:rnd(1e6/P.B, 4), r:rnd(n(G.r), 4), T:rnd(n(G.T), 4), al:P.alpha }); labMsg('Recorded: r = ' + sig(G.r, 3) + ' m, T = ' + sig(G.T, 3) + ' s.'); }
+  else { var M = mirror(); addRow('mir', { part:P.part === 'e' ? 'electron' : 'proton', L:P.L, al:P.alpha, s2:rnd(Math.pow(Math.sin(P.alpha*DEG), 2), 4), alc:rnd(M.alc, 4), lf:rnd(M.lf/DEG, 4), icf:rnd(1/Math.pow(Math.cos(M.lf), 2), 4), lm:M.lost ? null : rnd(M.lm/DEG, 4), hm:M.lost ? null : rnd(M.altm, 4), Tb:M.lost ? null : rnd(4*M.Tq, 4), st:M.lost ? 'lost' : 'trapped' }); labMsg('Recorded: ' + (M.lost ? 'lost into the atmosphere.' : 'trapped, turns back at ' + f2(M.lm/DEG, 1) + '\u00b0.')); }
+  labRender(); save(); }
+on('Rec', 'click', record);
+/* ══════════ questions ══════════ */
+var QS = [
+ [1, 'The aurora from the ground', [['Choose Fairbanks and raise Kp from 0 to 9. Describe how the position of the aurora in the sky changes. Why?', 'Watch the oval in step 5 at the same time: it moves toward the equator.'],
+   ['Choose Atlanta. What is the smallest Kp for which the top of the aurora appears above your northern horizon? Which colour do you see there, and why?', 'From far away, the lower part of the arc is hidden below the horizon. Step 4 shows which colour is emitted highest.'],
+   ['Switch between \u201ccamera\u201d and \u201ceye\u201d. Why do photographs of faint aurora look much more colourful than what people see?', 'The cones of the eye, which see colour, need much more light than the rods.'],
+   ['Choose Troms\u00f8 with Kp 6. Where is the aurora now?', 'With Kp 6 the oval has moved equatorward of Troms\u00f8.']]],
+ [2, 'A charged particle in a magnetic field', [['Set the pitch angle \u03b1 to 90\u00b0, then to 0\u00b0. Describe the motion in each case. Why does the magnetic force not change the speed?', 'F = qv \u00d7 B is always perpendicular to v. Look at the small pitch-angle diagram: which part of v is left in each case?'],
+   ['Compare an electron and a proton of the same energy. Which has the larger circle, and by how much? Do they turn the same way?', 'r = mv\u22a5/(|q|B) and v = \u221a(2E/m), so r \u221d \u221am at the same energy.'],
+   ['Double the field B. What happens to r and to T? Double the energy instead. What happens to T?', 'T = 2\u03c0m/(|q|B) does not depend on the speed (at low energy).']]],
+ [3, 'Earth\u2019s magnetic bottle', [['Press Run with \u03b1 = 40\u00b0. Watch the two bars as the particle moves toward the Earth. What happens to the sliding and the circling? What happens when sliding reaches 0%?', 'The speed, and so the kinetic energy, never changes; only how it is shared changes.'],
+   ['Lower \u03b1 slowly until the particle is lost. Compare that angle with the loss cone in the readout. Why are only particles moving almost straight along the field line lost?', 'A particle with small \u03b1 has very little circling to begin with, so it still has sliding speed left when it reaches the air.'],
+   ['On the graph, find how many times stronger the field is where the line meets the air than at the equator. Why does the graph use a logarithmic (\u00d710) scale?', 'Read the green line. Try to imagine the same curve on an ordinary scale.'],
+   ['Increase L from 3 to 10. How do the loss cone and the footprint latitude change? Which field lines end in the auroral oval (about 65\u201372\u00b0)?', 'Read the footprint in the readout.']]],
+ [4, 'Colours and altitude', [['Use the soft and hard electron presets. Describe how the colours and the height of the aurora change with the electron energy.', 'More energetic electrons get deeper into the denser air before stopping.'],
+   ['Use E = hc/\u03bb to check that the oxygen transitions in the diagram give 557.7 nm and 630.0 nm.', 'hc = 1240 eV\u00b7nm.'],
+   ['The red 630.0 nm state lives about 110 s, the green 557.7 nm state about 0.7 s. Explain why red aurora appears only high up.', 'Lower down, an excited atom is hit by another molecule long before 110 s, and loses its energy without emitting.']]],
+ [5, 'The auroral oval from space', [['Is the oval centred on the magnetic pole? On which side (day or night) does it reach lower latitudes?', 'Compare the noon and midnight sides of the ring.'],
+   ['Find the Kp needed for the aurora to be seen on the horizon from your location. How often do you think that happens?', 'Use the dashed yellow line and the graph. Kp 7 and above are rare; Kp 9 occurs only a few times per solar cycle.'],
+   ['People in Hobart see the aurora australis. Use the place list to find a northern city with about the same geomagnetic latitude.', 'Aurora depends on geomagnetic, not geographic, latitude: the magnetic pole is tilted toward Canada.']]],
+ [-1, 'Using the data', [['Data set 2: with an electron, B = 50 \u00b5T and pitch angle 90\u00b0, record r for 6 energies between 10 eV and 5 keV. Graph r against v\u22a5 and fit a line. Use the slope to find m/|q| for the electron and compare with 5.69\u00d710\u207b\u00b9\u00b2 kg/C.', 'slope = m/(|q|B), so m/|q| = slope \u00d7 B (in tesla). Above about 10 keV the electron is relativistic and the points curve upward.'],
+   ['Data set 2: keep the energy fixed and record r for 6 values of B. Graph r against 1/B. What does the slope give?', 'slope = mv\u22a5/|q|.'],
+   ['Data set 3: record the footprint for L = 2 to 10. Graph 1/cos\u00b2\u03bb_f against L. What straight line do you expect?', 'For a dipole r = L R cos\u00b2\u03bb; at the air r \u2248 R.'],
+   ['Data set 1: at Kp 9, record the arc for places from 40\u00b0 to 60\u00b0. Graph the angle of the top against the distance d. Up to what distance is the top visible?', 'Visible means an angle between 0\u00b0 and 180\u00b0.']]]];
+/* ══════════ start ══════════ */
+var HIDE0 = ['RunBar', 'Presets', 'GWrap', 'Panels', 'Eq', 'LabWrap'];
+function onTab(k){ showCtl(); HIDE0.forEach(function(id){ el(id).hidden = k === 0; }); el('Intro').hidden = k !== 0; if (!k) el('Eq').hidden = true;
+  if (k === 0) setPlay(S.iplay); else if (U.play && S.lastTab === 0) setPlay(false); S.lastTab = k;
+  var want = k === 2 ? 'gyro' : k === 3 ? 'mir' : (k === 1 || k === 5) ? 'sky' : null; if (want && U.ds !== want){ U.ds = want; selOpts(); labRender(); }
+  el('Rec').disabled = !(k === 1 || k === 2 || k === 3 || k === 5); }
+load(); build(); buildQ(QS); labWire(); selOpts(); applyTheme(); labRender(); setPlay(false); wireCommon(); wireTabs(6);
+if (RM){ el('IPause').textContent = '\u25B6 Play the animation'; el('IPause').setAttribute('aria-pressed', 'true'); }
+tab(0);
+say('Start here: what an aurora is, and what to look for in the other tabs.');
+requestAnimationFrame(loop);
+return { tab:tab, theme:theme, toggleDesc:toggleDesc, describe:describe, preset:preset, _P:P, _S:S, _D:function(){ return DATA; }, _adv:function(dt){ advance(dt); }, _rec:record };
+
+})();
+</script>
+</main>
+</body>
+</html>
