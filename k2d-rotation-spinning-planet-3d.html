@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+// Configure MathJax to load the AsciiMath input component
+window.MathJax = {
+loader: { load: ['input/asciimath', 'output/chtml'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Rotation: The Spinning Planet: Latitude, Speed and Launch Sites</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics,Taha, Mzoughi, pupil,learning, teaching, teach, learn, rotation, angular speed, tangential speed, latitude, Earth rotation, sidereal day, centripetal acceleration, rocket launch, launch site, spaceport, equator, orbital speed, inclination, geostationary, transfer orbit, rocket equation, 3D, lesson, scientific">
+<meta name="description" content="Interactive 3D spinning planet: the speed of the ground at different latitudes (v = omega R cos phi) on Earth, the Moon, Mars, Jupiter and Venus; a second tab shows why rockets are launched toward the east from sites near the equator, using the world's main launch sites.">
+<style>
+body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; }
+.page { width:860px; max-width:100%; margin:0 auto; overflow-x:auto; }
+@media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }
+</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<main class="page">
+<div id="spRoot" class="sp_root" role="region" aria-label="Spinning planet simulator: the speed of the ground at different latitudes, and why rockets are launched from near the equator">
+<div class="sp_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="sp_a11ybtn" id="spBtnHC" onclick="spSim.theme('hc')" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="sp_a11ybtn" id="spBtnLM" onclick="spSim.theme('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="sp_a11ybtn" id="spBtnCB" onclick="spSim.theme('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="sp_a11ybtn sp_a11yon" id="spBtnNR" onclick="spSim.theme('nr')" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="sp_header"><p class="sp_h1">The Spinning Planet: Latitude, Speed and Launch Sites</p><p class="sp_sub">every point turns at the same &omega; &middot; but is carried at v = &omega; R cos &phi;</p></div>
+<div class="sp_tabs" role="tablist" aria-label="Situations">
+<button type="button" role="tab" class="sp_tab" id="spT0" aria-selected="true" onclick="spSim.tab(0)">1. Speed at different latitudes</button>
+<button type="button" role="tab" class="sp_tab" id="spT1" aria-selected="false" onclick="spSim.tab(1)">2. Why launch near the equator?</button>
+</div>
+<div class="sp_diag"><div class="sp_dlabel"><b id="spLab">THE SPINNING PLANET</b><span id="spHint"></span></div>
+<canvas id="spCv" width="780" height="470" tabindex="0" role="img" aria-label="A spinning planet seen from space. Drag, or use the arrow keys, to turn the view; press P to pause." aria-describedby="spStatus"></canvas></div>
+<div class="sp_status" id="spStatus"></div>
+<div class="sp_bbar">
+<button type="button" class="sp_btn sp_btnon" id="spPlay">&#10073;&#10073; Pause</button>
+<button type="button" class="sp_btn sp_kick sp_t1" id="spLaunch">&#9650; Launch</button>
+<button type="button" class="sp_btn sp_t1" id="spClear">Clear the launch</button>
+<label>time: 1 s on screen = <input type="range" id="spWarp" min="0" max="100" step="1" value="51" style="width:110px" aria-label="Simulated time per second of animation"> <span id="spWarpV"></span></label>
+</div>
+<div class="sp_bbar">
+<label><input type="checkbox" id="spGrid" checked> latitude and longitude lines</label>
+<label class="sp_t0"><input type="checkbox" id="spGeo" checked> radius r and angle &phi;</label>
+<label class="sp_t0"><input type="checkbox" id="spCmp"> travellers at 0&deg;, 30&deg;, 60&deg;, 90&deg;</label>
+<label class="sp_t0"><input type="checkbox" id="spGraph" checked> graph of v vs latitude</label>
+<label class="sp_t1"><input type="checkbox" id="spNames"> names of all sites</label>
+<label class="sp_t1"><input type="checkbox" id="spBudget" checked> speed budget</label>
+<label class="sp_t1"><input type="checkbox" id="spDiagr" checked> tilt and transfer diagrams</label>
+<label><input type="checkbox" id="spFol"> camera turns with the planet</label>
+<button type="button" class="sp_btn" id="spVStd">Standard view</button>
+<button type="button" class="sp_btn" id="spVTop">From above the north pole</button>
+<button type="button" class="sp_btn" id="spDsc">Describe</button>
+</div>
+<div class="sp_read" id="spRead" aria-label="Readout"></div>
+<div class="sp_panels">
+<div class="sp_panel sp_t0"><div class="sp_ptitle">The planet</div><div class="sp_pbody" id="spCtlP"></div></div>
+<div class="sp_panel sp_t0"><div class="sp_ptitle">The traveller, at rest on the ground</div><div class="sp_pbody" id="spCtlT"></div></div>
+<div class="sp_panel sp_t1"><div class="sp_ptitle">The launch site</div><div class="sp_pbody" id="spCtlS"></div></div>
+<div class="sp_panel sp_t1"><div class="sp_ptitle">The launch direction</div><div class="sp_pbody" id="spCtlD"></div></div>
+<div class="sp_panel sp_t1 sp_wide"><div class="sp_ptitle">Key terms: what the numbers mean</div><div class="sp_pbody">
+<dl class="sp_terms">
+<div><dt>The orbit sought (the target orbit)</dt><dd>Every launch here aims for the same first goal: a <b>circular orbit 200 km above the ground</b>, a low Earth orbit (LEO). Rockets often stop in such a &ldquo;parking orbit&rdquo; first; satellites bound for higher orbits continue from there. For comparison, the International Space Station orbits about 400 km up.</dd></div>
+<div><dt>Orbital speed</dt><dd>To stay on that circle, a satellite must move at <b>7.78 km/s</b>, measured from the centre of Earth (not from the ground). Slower, and it falls back; it is gravity that bends its path into a circle.</dd></div>
+<div><dt>Launch direction (azimuth A)</dt><dd>The compass direction in which the rocket heads as it reaches orbit: 0&deg; north, 90&deg; east, 180&deg; south, 270&deg; west. The orange arrow on the globe.</dd></div>
+<div><dt>Orbit tilt (inclination i)</dt><dd>The angle between the <b>plane of the orbit</b> and the <b>plane of the equator</b>. i = 0&deg;: the orbit stays above the equator. i = 90&deg;: it passes over both poles (a polar orbit). i &gt; 90&deg;: it goes around backwards, westward (retrograde). The tilt is also the highest latitude the satellite flies over. Because every orbit is centred on Earth&rsquo;s centre and passes over the launch site, <b>the tilt can never be smaller than the latitude of the site</b>; launching due east gives exactly that smallest tilt.</dd></div>
+<div><dt>Prograde and retrograde</dt><dd>Prograde: the satellite goes around in the same direction as Earth spins (eastward), so Earth&rsquo;s spin helps the launch. Retrograde: against the spin, so the rocket must first cancel the ground&rsquo;s eastward speed.</dd></div>
+<div><dt>Geostationary orbit (GEO)</dt><dd>A circular orbit <b>35,786 km above the equator</b>. It takes one sidereal day (23 h 56 min) to go around, the same time Earth takes to turn, so the satellite stays above one point and seems fixed in the sky. Used for weather, television and communication satellites. It must have <b>no tilt at all</b>.</dd></div>
+<div><dt>Transfer orbit (GTO)</dt><dd>To get from the low orbit to geostationary height, the satellite is pushed onto a long ellipse, a <b>geostationary transfer orbit</b>: its low point is 200 km up, its high point at 35,786 km. Most rockets bound for GEO release their satellite on this ellipse.</dd></div>
+<div><dt>Final burn (apogee burn)</dt><dd>At the top of the transfer orbit the satellite moves at only 1.60 km/s, too slow to stay up there. Its own engine fires once more to reach the 3.07 km/s of a geostationary orbit, and at the same time turns the orbit&rsquo;s plane onto the equator. This <b>final burn</b> is smallest when there is no tilt to remove (1.48 km/s from the equator) and grows with the tilt left by the launch site.</dd></div>
+<div><dt>&Delta;v (delta-v) and the rocket equation</dt><dd>&Delta;v is the change in speed an engine must produce. The fuel needed grows exponentially with it: m<sub>0</sub>/m<sub>f</sub> = e<sup>&Delta;v/v<sub>e</sub></sup>, where v<sub>e</sub> is the exhaust speed. So a few hundred m/s saved by launching east from near the equator means a noticeably lighter rocket for the same satellite.</dd></div>
+<div><dt>Launch mass compared with the equator</dt><dd>How much heavier the rocket must be at lift-off, for the same satellite, than if it were launched due east from the equator. For example +13 % means 13 % more mass on the pad (mostly fuel).</dd></div>
+</dl>
+<p class="sp_note">More on the kinds of orbits and what they are used for: <a href="https://www.esa.int/articles/about-us/directorates/space-transportation/types-of-orbits" target="_blank" rel="noopener">ESA, Types of orbits</a>.</p>
+</div></div>
+<div class="sp_panel sp_t1 sp_wide"><div class="sp_ptitle">Launch sites compared, each launching due east</div><div class="sp_pbody"><div class="sp_tblwrap" id="spTbl"></div></div></div>
+</div>
+<div class="sp_eqs" id="spEq"></div>
+<div class="sp_qs">
+<div class="sp_qtitle">Questions to explore</div>
+<ol class="sp_t0">
+<li>Put the traveller on the equator, then at 45&deg;, then at the north pole. Predict each speed first. Does the speed fall off evenly with latitude? Use the graph.</li>
+<li>At what latitude is the traveller carried at half the equator&rsquo;s speed? Explain your answer with r = R cos &phi;.</li>
+<li>Turn on the four travellers and look from above the north pole. They all go around once in the same time. Why do they not have the same speed?</li>
+<li>What is the speed of the ground in Atlanta, in mph? Why do we not feel it? (Hint: compare the centripetal acceleration with g.)</li>
+<li>Before switching to Jupiter, predict its equatorial speed: its radius is about 11 times Earth&rsquo;s and its day is about 10 h. Then check.</li>
+<li>Choose Venus. Which way does the speed arrow point, and why? What about the Moon: why is its speed so small?</li>
+</ol>
+<ol class="sp_t1">
+<li>Compare Kourou and Baikonur, both launching due east. How much speed does Earth give each rocket for free? What fraction of the orbital speed is that?</li>
+<li>From Cape Canaveral, turn the launch direction from due east to due west. How much more must the rocket supply? Why is the difference twice the ground speed?</li>
+<li>Launch due east from several sites and record the tilt (inclination) of each orbit. What pattern do you find? Watch where the orbit touches the dashed circle of latitude, and the tilt diagram.</li>
+<li>Can a rocket from Cape Canaveral reach an orbit tilted less than 28.5&deg; just by choosing its direction? Try every direction.</li>
+<li>Geostationary satellites must orbit above the equator. Compare the final burn needed from Kourou and from Plesetsk. Why is the equator the best place for these launches?</li>
+<li>Palmachim launches toward the west, and Vandenberg toward the south. What do they lose, and why do they do it anyway? Why are so many launch sites on an east coast or an island?</li>
+</ol>
+</div>
+<div id="spNar" class="sp_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="sp_descwrap">
+<button type="button" class="sp_descbtn" id="spDescBtn" aria-expanded="false" aria-controls="spDesc" onclick="spSim.toggleDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="sp_desc" id="spDesc" role="region" aria-labelledby="spDescBtn" style="display:none">
+<p>A planet turns about its axis like a rigid body: every point on it goes around once in the same time `T`, so every point has the same angular speed. For Earth, `T` is the sidereal day, 23 h 56 min, the time for one turn relative to the stars (the 24 h solar day is a little longer because Earth also moves along its orbit).</p>
+<p class="sp_eq">`omega = (2 pi)/T`</p>
+<p><b>1. Speed at different latitudes.</b> A traveller at rest on the ground is carried around a circle of latitude. The centre of that circle is on the axis, not at the centre of the planet, and its radius shrinks toward the poles. At latitude `phi`, with `R` the radius of the planet,</p>
+<p class="sp_eq">`r = R cos phi`,&nbsp;&nbsp; `v = omega r = (2 pi R cos phi)/T`.</p>
+<p>On Earth the ground at the equator moves at about 465 m/s (1,670 km/h, 1,040 mph); in Atlanta (33.7&deg; N) at about 387 m/s; at the poles it does not move at all, it only turns. The speed falls slowly near the equator and quickly near the poles, following the cosine: at 60&deg; it is half the equator&rsquo;s. The speed is directed toward the east, along the circle of latitude. Moving in a circle needs a centripetal acceleration directed toward the axis,</p>
+<p class="sp_eq">`a = omega^2 r = v^2 / r`,</p>
+<p>only 0.034 m/s&sup2; at Earth&rsquo;s equator, about 0.3 % of `g`. That, and the fact that the air and everything around us move with us, is why we do not feel the motion. The other planets show the same pattern with different numbers: Jupiter, large and fast, carries its equator at more than 12 km/s; Venus turns very slowly and backwards, so its ground moves west.</p>
+<p><b>2. Why launch near the equator?</b> The orbit sought in this tab is the usual first stop of a launch: a circular low Earth orbit, 200 km above the ground. To stay on it, a satellite must move at about 7.8 km/s relative to the centre of Earth (not relative to the ground):</p>
+<p class="sp_eq">`v_(orb) = sqrt((G M)/(R + h))`.</p>
+<p>Standing on its pad, a rocket is already moving east with the ground at `v_g = omega R cos phi`. The rocket only has to supply the difference between the velocity it needs and the velocity it already has,</p>
+<p class="sp_eq">`Delta v = |vec v_(orb) - vec v_g|`,</p>
+<p>which is `v_(orb) - v_g` when launching east and `v_(orb) + v_g` when launching west. The free push is largest at the equator (465 m/s) and shrinks toward the poles. This is only about 6 % of the orbital speed, but in a rocket every bit of speed costs fuel, and the fuel needed grows exponentially with the speed (the rocket equation, `m_0 / m_f = e^(Delta v // v_e)`), so a few percent of speed saves much more in fuel.</p>
+<p>The launch site also limits the tilt of the orbit. The tilt, or inclination `i`, is the angle between the plane of the orbit and the plane of the equator. The plane of every orbit passes through the centre of Earth, so an orbit that starts at latitude `phi` must reach at least that latitude; the highest latitude an orbit reaches is equal to its tilt. With `A` the launch direction measured from north (90&deg; is due east),</p>
+<p class="sp_eq">`cos i = cos phi sin A`,</p>
+<p>so the smallest tilt, `i = phi`, comes from launching due east. Geostationary satellites, 35,786 km above the equator, take one sidereal day to go around and so stay above one point of Earth. They need an orbit with no tilt at all. To get there, the satellite is first put on an elongated transfer orbit (GTO) from 200 km up to 35,786 km. At its high point it moves at only `v_a` = 1.60 km/s, while a geostationary orbit needs `v_(GEO)` = 3.07 km/s. A final engine burn there both speeds it up and turns its plane onto the equator; the two changes combine as vectors:</p>
+<p class="sp_eq">`Delta v_(GEO) = sqrt(v_a^2 + v_(GEO)^2 - 2 v_a v_(GEO) cos i)`.</p>
+<p>It is about 1.48 km/s from the equator, 1.84 km/s from Cape Canaveral and 2.27 km/s from Baikonur.</p>
+<p>Latitude is not the only concern. Spent stages and failed rockets must fall where no one lives, so most sites have open ocean, or empty land, in the launch direction: an east coast or an island for eastward launches. Some sites give up part of the push for safety: Vandenberg launches south over the Pacific into polar orbits, and Palmachim launches west over the Mediterranean, against Earth&rsquo;s spin. Polar orbits, which pass over the whole Earth, get no help from the spin wherever they start.</p>
+<p>The model: Earth is a sphere of radius 6,378 km turning once every 23.934 h; the low orbit is circular, 200 km up; the launch direction is the direction of the orbital velocity. The rocket-equation figures compare launch masses for the same satellite, with an exhaust speed of 3.5 km/s; they leave out the extra speed lost to gravity and air drag during the climb, which is about the same from every site. The orbit and the height of the rocket are drawn larger than true scale; the transfer diagram is to scale. Coastlines are simplified. For more on the kinds of orbits, see <a href="https://www.esa.int/articles/about-us/directorates/space-transportation/types-of-orbits" target="_blank" rel="noopener">ESA, Types of orbits</a>.</p>
+</div></div>
+</div><!-- #spRoot -->
+<style>
+#spRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#spRoot * { box-sizing:border-box; }
+#spRoot.sp_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#spRoot.sp_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#spRoot .sp_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#spRoot .sp_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#spRoot .sp_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#spRoot .sp_header { text-align:center; }
+#spRoot .sp_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#spRoot .sp_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#spRoot .sp_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#spRoot .sp_tab { flex:1 1 200px; padding:8px 6px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.76rem; letter-spacing:.06em; text-transform:uppercase; min-height:38px; }
+#spRoot .sp_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#spRoot .sp_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#spRoot .sp_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#spRoot .sp_dlabel b { color:var(--c-accent); }
+#spRoot canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
+#spRoot .sp_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#spRoot .sp_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#spRoot .sp_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#spRoot .sp_btn:hover { border-color:var(--c-accent); }
+#spRoot .sp_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#spRoot .sp_btnsel { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#spRoot .sp_kick { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#spRoot .sp_hide { display:none !important; }
+#spRoot .sp_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+#spRoot .sp_wide { grid-column:1 / -1; }
+#spRoot .sp_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#spRoot .sp_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#spRoot .sp_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#spRoot .sp_ctrl { display:flex; flex-direction:column; gap:3px; }
+#spRoot .sp_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#spRoot .sp_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#spRoot .sp_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#spRoot .sp_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#spRoot .sp_note { margin:0; font-size:.76rem; color:var(--c-dim); line-height:1.45; }
+#spRoot .sp_note b { color:var(--c-text); }
+#spRoot .sp_terms { margin:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 16px; }
+#spRoot .sp_terms div { font-size:.8rem; line-height:1.45; color:var(--c-text); }
+#spRoot .sp_terms dt { font-weight:bold; color:var(--c-val); font-size:.78rem; margin-bottom:2px; }
+#spRoot .sp_terms dd { margin:0; }
+#spRoot a { color:var(--c-accent); }
+#spRoot select { width:100%; padding:6px 8px; font-size:.8rem; background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; min-height:34px; }
+#spRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#spRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#spRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#spRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#spRoot .sp_read { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#spRoot .sp_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.08em; }
+#spRoot .sp_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; }
+#spRoot .sp_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#spRoot .sp_eqs b { color:var(--c-val); }
+#spRoot .sp_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); }
+#spRoot .sp_tblwrap { width:100%; overflow-x:auto; }
+#spRoot table { width:100%; border-collapse:collapse; font-size:.74rem; }
+#spRoot th { text-align:left; font-family:monospace; font-size:.6rem; letter-spacing:.06em; text-transform:uppercase; color:var(--c-dim); font-weight:normal; padding:4px 6px; border-bottom:1px solid var(--c-bd); vertical-align:bottom; }
+#spRoot td { padding:3px 6px; border-bottom:1px solid var(--c-bd); color:var(--c-text); white-space:nowrap; font-variant-numeric:tabular-nums; }
+#spRoot tr.sp_rsel td { background:rgba(232,160,32,.18); }
+#spRoot .sp_rbtn { background:none; border:none; color:var(--c-text); font:inherit; cursor:pointer; padding:2px 0; text-align:left; text-decoration:underline dotted; min-height:24px; }
+#spRoot .sp_bar { display:inline-block; height:9px; background:var(--c-green); border-radius:2px; vertical-align:middle; margin-right:6px; }
+#spRoot .sp_qs { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 14px; }
+#spRoot .sp_qtitle { font-family:monospace; font-size:.66rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-accent); font-weight:bold; margin-bottom:4px; }
+#spRoot .sp_qs ol { margin:0; padding-left:22px; font-size:.84rem; line-height:1.5; color:var(--c-text); }
+#spRoot .sp_qs li { margin:3px 0; }
+#spRoot .sp_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#spRoot .sp_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#spRoot .sp_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#spRoot .sp_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#spRoot .sp_desc p { margin:0 0 9px; }
+#spRoot .sp_desc a { color:#8a4a00; }
+#spRoot .sp_eq { text-align:center; font-size:1rem; }
+#spRoot button:focus-visible, #spRoot input:focus-visible, #spRoot select:focus-visible, #spRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #spRoot .sp_panels, #spRoot .sp_terms { grid-template-columns:minmax(0,1fr); } #spRoot .sp_tab { font-size:.68rem; padding:8px 3px; } }
+@media (pointer:coarse) { #spRoot input[type=range] { height:8px; } #spRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #spRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #spRoot .sp_a11ybtn { min-height:40px; } #spRoot input[type=checkbox] { width:22px; height:22px; } }
+</style>
+<!-- ════════ SIMULATION ════════
+A planet of radius R turns about its axis (body y axis) at angular speed omega = 2 pi / T.
+Body frame: a point at latitude phi, longitude lam is (cos phi sin lam, sin phi, cos phi cos lam); east is +x at lam = 0.
+World (inertial) frame = body frame turned about y by theta = omega t. The camera turns the world by yaw (about y),
+then pitch (about x); the globe is drawn pixel by pixel (orthographic view) from an equirectangular texture.
+Tab 1: a traveller at rest on the ground moves on its circle of latitude, r = R cos phi, at v = omega r.
+Tab 2: Earth only. A rocket at latitude phi already moves east at v_g = omega R cos phi. A circular orbit 200 km up needs
+v_orb = sqrt(GM/(R+h)). The rocket must add |v_orb - v_g| (vectors). Launch direction A from north: cos i = cos phi sin A.
+After the launch the orbit plane stays fixed in space while Earth turns beneath it.
+No dollar signs or backticks in the code.
+-->
+<script>
+var spSim = (function(){
+function el(id){ return document.getElementById(id + ''); }
+var ROOT = el('spRoot'), cv = el('spCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var th = { hc:false, lm:false, cb:false, nr:true };
+/* ══════════ shared helpers ══════════ */
+var DEG = Math.PI/180, TAU = 2*Math.PI, DG = '\u00B0', PHI = '\u03C6', OMG = '\u03C9', DOT = ' \u00B7 ', TMS = '\u00D7', MNS = '\u2212';
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function add(a, b){ return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; } function mul(a, k){ return [a[0]*k, a[1]*k, a[2]*k]; }
+function dot(a, b){ return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+function Ry(a){ var c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; }
+function Rx(a){ var c = Math.cos(a), s = Math.sin(a); return [[1, 0, 0], [0, c, -s], [0, s, c]]; }
+function mm(A, B){ var C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], i, j; for (i=0; i<3; i++) for (j=0; j<3; j++) C[i][j] = A[i][0]*B[0][j] + A[i][1]*B[1][j] + A[i][2]*B[2][j]; return C; }
+function mT(A){ return [[A[0][0], A[1][0], A[2][0]], [A[0][1], A[1][1], A[2][1]], [A[0][2], A[1][2], A[2][2]]]; }
+function mv(M, v){ return [M[0][0]*v[0] + M[0][1]*v[1] + M[0][2]*v[2], M[1][0]*v[0] + M[1][1]*v[1] + M[1][2]*v[2], M[2][0]*v[0] + M[2][1]*v[1] + M[2][2]*v[2]]; }
+function bodyPt(lat, lon, r){ var c = Math.cos(lat*DEG); r = r || 1; return [r*c*Math.sin(lon*DEG), r*Math.sin(lat*DEG), r*c*Math.cos(lon*DEG)]; }
+function f(v, k){ var x = Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v; return x.toLocaleString('en-US', { minimumFractionDigits:k, maximumFractionDigits:k }); }
+function sig(v){ var a = Math.abs(v); if (a < 1e-9) return '0'; return a >= 100 ? f(v, 0) : a >= 10 ? f(v, 1) : a >= 1 ? f(v, 2) : f(v, 3); }
+function sci(v){ if (v === 0) return '0'; var e = Math.floor(Math.log(Math.abs(v))/Math.LN10), m = v/Math.pow(10, e), sup = { '-':'\u207B', '0':'\u2070', '1':'\u00B9', '2':'\u00B2', '3':'\u00B3', '4':'\u2074', '5':'\u2075', '6':'\u2076', '7':'\u2077', '8':'\u2078', '9':'\u2079' };
+  if (Math.abs(m) >= 9.995){ m /= 10; e += 1; }
+  return m.toFixed(2) + ' ' + TMS + ' 10' + String(e).split('').map(function(c){ return sup[c]; }).join(''); }
+function num(v){ var a = Math.abs(v); return (a >= 1e6 || (a < 0.01 && a > 0)) ? sci(v) : sig(v); }
+/* ══════════ Earth texture (equirectangular) ══════════ */
+var TW = 1024, TH = 512, TEX = {};
+function rng(seed){ var s = seed; return function(){ s = (s*16807) % 2147483647; return (s - 1)/2147483646; }; }
+function XY(lon, lat){ return [(lon + 180)/360*TW, (90 - lat)/180*TH]; }
+function polyPath(x, pts, sh){ x.beginPath(); pts.forEach(function(q, i){ var p = XY(q[0] + sh, q[1]); if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); }
+function fillPolys(x, list, col){ x.fillStyle = col; list.forEach(function(pts){ [-360, 0, 360].forEach(function(sh){ polyPath(x, pts, sh); x.fill(); }); }); }
+function blob(x, lon, lat, rx, ry, col, a){ var p = XY(lon, lat), sx = rx/360*TW, sy = ry/180*TH; x.save(); x.translate(p[0], p[1]); x.scale(1, sy/sx); var gr = x.createRadialGradient(0, 0, 0, 0, 0, sx);
+  gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = a === undefined ? 1 : a; x.fillStyle = gr; x.beginPath(); x.arc(0, 0, sx, 0, TAU); x.fill(); x.restore(); }
+/* simplified coastlines: [longitude, latitude] */
+var LAND = [
+  [[-166,68],[-156,71.3],[-141,69.6],[-128,70],[-115,68.5],[-100,68],[-94,71],[-85,69.5],[-81,64],[-94,59],[-92,57],[-82,55],[-79,51.5],[-77,56],[-78,60],[-73,62],[-68,60],[-64,60],[-61,56],[-56,52],[-60,47.5],[-65,44.5],[-70,41.7],[-74,40.5],[-76,38],[-75.6,35.3],[-78,33.9],[-81,31.7],[-80,27],[-80.4,25.2],[-81.8,26.5],[-82.8,28.5],[-84,30],[-89,30.2],[-94,29.6],[-97.4,27.5],[-97.6,22],[-96,19],[-91,18.6],[-90.4,21],[-87,21.5],[-88,16],[-84,15.8],[-83.5,11],[-81.5,9],[-79.5,9.6],[-77.4,8.6],[-79,7.6],[-80.4,7.3],[-83,8.3],[-85.8,10.5],[-87.5,13],[-92,14.5],[-96,15.7],[-105,19.5],[-105.6,23],[-109,26],[-112.5,31],[-114.8,31.8],[-113,29],[-110.3,24.2],[-109.9,22.9],[-112,24.8],[-114,27.5],[-115.8,30.4],[-117.1,32.5],[-120.6,34.6],[-122.5,37.5],[-124,40.5],[-124,46],[-124.7,48.4],[-123,49],[-128,51],[-130.5,54.5],[-135,58],[-140,59.8],[-146,60.8],[-152,59],[-157,57.5],[-162,55],[-158,58.5],[-162,60],[-165,62.5],[-164.5,64.5],[-168,65.6]],
+  [[-73,78],[-60,82],[-30,83.5],[-20,81],[-18,77],[-22,72],[-24,69.5],[-32,68],[-40,65],[-43,60],[-48,61],[-52,65],[-54,69],[-58,75.5],[-68,76.5]],
+  [[-77.5,8],[-75,11],[-71.5,12.4],[-67,10.6],[-62,10.7],[-60,8.5],[-57,6],[-52,5],[-50,1.8],[-48.5,-1],[-44,-2.5],[-40,-2.8],[-35,-5.5],[-35,-9],[-38.5,-13],[-39,-17.5],[-40.5,-21],[-43,-23],[-48,-25.5],[-48.6,-28.5],[-52,-32],[-54,-34.5],[-58,-34.6],[-57,-38],[-62,-39],[-65,-41],[-64,-42.5],[-67,-46],[-65.8,-47.8],[-69,-50.5],[-68.5,-52.5],[-71,-54],[-74.5,-52],[-75.5,-48],[-73.5,-43],[-73.5,-37],[-71.5,-32],[-71.4,-25],[-70.2,-18.5],[-75,-15.5],[-77,-12],[-79,-8],[-81.2,-5.5],[-80,-2],[-80,1],[-78.8,1.8],[-77.3,4],[-77.5,7]],
+  [[-9.5,37],[-9,43],[-1.5,43.5],[-1.5,46.5],[-4.5,48],[-1,49.5],[2,51],[4.5,53],[8.5,54],[8.2,57],[10.5,57.7],[10.5,54.5],[14,54],[19,54.5],[21,57],[24,57.5],[23.5,59.5],[29,60],[22.5,60.5],[21.5,63],[25,65.5],[22,65.8],[17.5,62],[18.5,59.5],[16.5,56.5],[12.5,56],[11,59],[8,58],[5.5,58.5],[5,62],[10,64],[14,67.5],[18,69.5],[25,71],[31,70],[41,67],[33,66.5],[40,64.5],[44,66.5],[53,68.5],[60,69.5],[68,69],[69,73],[73,72],[80,73.5],[87,74.5],[100,76.5],[105,77.7],[113,73.7],[127,73],[140,72.3],[150,71.5],[160,69.7],[170,70],[180,69],[185,67],[190,66],[180,65],[178,62.5],[170,60],[163,59.8],[162,57.5],[156.5,51],[156,57.5],[163,62],[155,59],[143,59.3],[137,54],[141,52.5],[140.5,48],[135,43.5],[131,42.5],[129.5,41],[128,39],[129.4,36],[126.5,34.5],[126.5,37.5],[124.8,39.8],[121.5,40.8],[121,38.8],[117.7,39],[119,37],[122.5,37],[119,35],[120.8,32],[122,30],[120,26],[116.5,23],[110.5,21],[108,21.6],[106.5,20],[106,18],[109,15],[109,11.5],[105,8.6],[103,10.5],[100.5,13.5],[99.2,10],[100.5,7],[103.5,1.4],[101,2.8],[98.3,8],[98.5,13],[97.5,16.5],[94.5,16],[94,19],[92.3,21],[90,22],[87,21.5],[85,19.5],[80.3,15.8],[80,10.3],[77.5,8],[76,10],[73.5,16],[72.8,21],[70,22.5],[68,23.8],[66.5,25.4],[61.5,25.2],[57.5,25.8],[56.3,27.1],[51.5,27.9],[48.5,30],[48,29.3],[50,26.5],[51.5,24.3],[54,24.1],[56.3,26.2],[56.5,24.5],[59.8,22.5],[57.8,19],[55,17],[52,15.6],[45,12.8],[43.3,12.7],[42.7,15],[39,21.5],[35,28],[34.3,27.8],[32.6,30],[34.2,31.3],[35.5,33.5],[36,36],[32.5,36.2],[30,36.3],[27.3,37],[26.5,39.5],[26.2,40.4],[29,41],[31.5,41.2],[35,42],[38,40.9],[41.5,41.5],[40,43.5],[37.5,45],[38.5,47],[35,46],[33.5,44.5],[31,46.6],[30,45.3],[28.7,44.5],[28,42],[26,40.8],[23.5,40],[22.6,40.4],[24,38],[22,37],[21,38.5],[19.5,40.5],[19.4,41.8],[16,43.5],[13.7,45.6],[12.3,45.3],[13.5,43.6],[16,41.4],[18.5,40.2],[16.5,38.5],[15.7,40],[12.5,41.5],[10.2,43.9],[8.5,44.3],[6.5,43.1],[3.1,43.1],[3.2,42],[0.5,40.6],[-0.3,39.4],[0.2,38.7],[-0.7,37.6],[-2.1,36.7],[-5.4,36],[-6.3,36.6],[-7.5,37.1],[-9,37]],
+  [[-5.9,35.8],[-1,35.2],[3,36.8],[10,37.3],[11,35.5],[10,34],[11,33.2],[15.2,32.3],[19.5,30.5],[20.1,32.2],[23,32.6],[25,31.8],[29,30.9],[32,31.3],[34.2,31.3],[32.6,30],[34.3,27.8],[35,24.5],[37.3,21],[38.5,17.9],[39.7,15.2],[42.7,13],[43.3,11.8],[44,10.4],[51.2,11.8],[51,10.4],[49.5,6.8],[47.6,4.2],[44,0],[41,-2],[39.3,-4.6],[39,-7],[40.5,-10.5],[40.5,-15],[36.8,-18.8],[35,-20.5],[35.5,-24],[32.9,-26],[32.4,-28.5],[30.5,-31],[27.5,-33.5],[25,-34],[22,-34.3],[20,-34.8],[18.4,-34],[17.8,-31.8],[15.2,-27],[14.4,-22.8],[11.8,-17.3],[12.2,-14],[13.5,-11],[12.3,-6],[8.8,-0.8],[9.8,3.6],[8.5,4.6],[5.9,4.3],[4.5,6.3],[1.6,6.2],[-2,4.8],[-7.5,4.4],[-11.4,6.8],[-13.3,8.6],[-15,10.9],[-16.7,12.4],[-17.4,14.7],[-16.4,19.6],[-17,21.4],[-15,24.5],[-13.2,27.6],[-9.8,30],[-9.4,32.6],[-6.8,34]],
+  [[49.3,-12],[50.5,-15.5],[49.5,-17],[47.1,-24.9],[45.2,-25.6],[43.6,-23.5],[44.3,-20],[44,-17],[46.3,-15.8],[48,-13.6]],
+  [[113.5,-22],[114,-26.5],[115,-31],[115,-34],[118,-35],[123.5,-34],[126,-32.3],[131,-31.5],[134,-32.5],[137.5,-35.5],[138.5,-34.5],[140,-37.5],[143.5,-38.8],[146.3,-39],[150,-37.5],[151,-34],[153.1,-30],[153.2,-25],[150,-22],[146,-18.5],[145.3,-15],[142.5,-10.7],[141.5,-13],[141.5,-17],[139.5,-17.4],[136,-15.5],[136.8,-12],[132.6,-11.5],[130.2,-12.4],[129.5,-15],[126,-14],[122,-18],[121,-19.5],[116.7,-20.6]],
+  [[130,31.3],[131.5,31.5],[132,33.5],[135,33.5],[137,34.6],[139.8,35],[140.9,36.9],[141.5,38.5],[142,40],[141.4,41.4],[140,40.7],[139.8,38.8],[138.5,37.4],[136.7,37.2],[135.5,35.6],[133,35.5],[131,34.4],[129.7,33.2]],
+  [[140,41.5],[141.5,42.5],[143.3,42],[145.6,43.3],[144.5,44],[142,45.4],[141.3,43.3]],
+  [[-5.7,50.1],[1.4,51.2],[1.7,52.7],[0,53.5],[-1.6,55.5],[-2,57.6],[-3.3,58.6],[-5,58.6],[-6.2,56.8],[-5.2,55],[-3,54.2],[-4.5,53.3],[-4.5,52],[-5.2,51.7],[-3,51.4]],
+  [[-6,52.1],[-6.2,54],[-6,55.2],[-8.3,55.2],[-10,54.2],[-9.8,52.1],[-8,51.6]],
+  [[95.3,5.6],[98,4],[103.5,-0.8],[106,-3.1],[105.8,-5.8],[104.5,-5.9],[101.6,-3.3],[99.5,0],[97.5,2.5]],
+  [[109,1.8],[111,-3],[116,-4],[118.8,1],[117.7,4.2],[116.5,6.9],[115,4.9],[113,3.1],[111,1.5]],
+  [[105.2,-6.8],[106.5,-6],[111,-6.5],[114.6,-7.8],[112,-8.3],[108,-7.8]],
+  [[131,-1.5],[134,-0.8],[138,-1.6],[144,-3.8],[147.5,-6.2],[150,-10.4],[146,-8],[143,-9.2],[141,-9.1],[138,-8.4],[137.8,-5.3],[135,-4.3],[132,-2.8]],
+  [[172.7,-34.4],[174.5,-36],[176,-37.5],[178.5,-37.7],[177,-39.3],[175,-41.5],[174.6,-39.9],[173.8,-39.2],[174.5,-37.5]],
+  [[172.7,-40.5],[174.3,-41.7],[173,-43.8],[171.2,-44.5],[169.3,-46.6],[166.5,-46],[168,-44],[171,-42]],
+  [[-180,-78],[-150,-77],[-120,-73.5],[-90,-72.5],[-75,-73],[-60,-64],[-57,-63.3],[-62,-70],[-60,-75],[-40,-78],[-20,-73],[0,-70],[30,-69.5],[60,-67.5],[90,-66.5],[120,-66.5],[150,-68.5],[165,-71],[170,-77],[180,-78],[180,-90],[-180,-90]],
+  [[120,22],[121.9,25],[121,22],[120.7,22]], [[119.5,10],[121,18.5],[122.5,18.4],[124,12.5],[126,9],[125.5,6],[122,7],[120,9]], [[79.8,6],[80.2,9.8],[81.8,7.4],[81,6.1]],
+  [[-80,22.8],[-74.2,20.2],[-77.7,19.9],[-82,21.8],[-84.9,21.9]], [[-74.4,18.4],[-68.4,18.6],[-70,19.9],[-72.8,19.9]], [[-24.5,65.5],[-13.6,65.2],[-18.7,63.4],[-22.7,63.9]]
+];
+var ICE = [LAND[1], LAND[17]];
+function texEarth(){
+  var c = document.createElement('canvas'); c.width = TW; c.height = TH; var x = c.getContext('2d');
+  var gr = x.createLinearGradient(0, 0, 0, TH); gr.addColorStop(0, '#16365e'); gr.addColorStop(0.5, '#1f5c9c'); gr.addColorStop(1, '#16365e'); x.fillStyle = gr; x.fillRect(0, 0, TW, TH);
+  var l = document.createElement('canvas'); l.width = TW; l.height = TH; var y = l.getContext('2d');
+  fillPolys(y, LAND, '#4d8a3d');
+  y.globalCompositeOperation = 'source-atop';
+  [[10, 23, 48, 16], [47, 22, 16, 10], [131, -25, 22, 12], [104, 43, 26, 7], [-110, 34, 12, 8], [65, 30, 14, 8], [-68, -24, 6, 12], [20, -24, 12, 8]].forEach(function(d){ blob(y, d[0], d[1], d[2], d[3], '#cdb27a', 0.95); });
+  [[-62, -5, 22, 10], [22, 0, 14, 7], [110, 1, 20, 7], [100, 60, 60, 12], [-100, 55, 40, 10]].forEach(function(d){ blob(y, d[0], d[1], d[2], d[3], '#2f6b2c', 0.8); });
+  y.globalCompositeOperation = 'source-over';
+  fillPolys(y, ICE, '#e9f0f4');
+  x.drawImage(l, 0, 0);
+  x.fillStyle = 'rgba(225,236,244,0.85)'; x.fillRect(0, 0, TW, XY(0, 81)[1]);
+  return x.getImageData(0, 0, TW, TH).data; }
+/* ══════════ a globe drawn pixel by pixel (orthographic view) ══════════ */
+function makeGlobe(){
+  var cnv = document.createElement('canvas'), cx = cnv.getContext('2d'), img = null, N = 0, lastKey = '', LX = -0.42, LY = 0.38, LZ = 0.82;
+  return function(M, T, tk, size, flat){
+    size = Math.max(24, Math.round(size)); if (size !== N){ N = size; cnv.width = N; cnv.height = N; img = cx.createImageData(N, N); lastKey = ''; }
+    var key = tk + (flat ? 'h' : '') + N + M.map(function(r){ return r.map(function(x){ return x.toFixed(5); }).join(','); }).join(';'); if (key === lastKey) return cnv; lastKey = key;
+    var d = img.data, inv = 2/N, idx = 0, px, py, m00 = M[0][0], m01 = M[0][1], m02 = M[0][2], m10 = M[1][0], m11 = M[1][1], m12 = M[1][2], m20 = M[2][0], m21 = M[2][1], m22 = M[2][2], ku = TW/TAU, kv = TH/Math.PI;
+    for (py=0; py<N; py++){ var vy = 1 - (py + 0.5)*inv;
+      for (px=0; px<N; px++, idx += 4){ var vx = (px + 0.5)*inv - 1, r2 = vx*vx + vy*vy;
+        if (r2 >= 1){ d[idx + 3] = 0; continue; }
+        var vz = Math.sqrt(1 - r2), bx = m00*vx + m01*vy + m02*vz, by = m10*vx + m11*vy + m12*vz, bz = m20*vx + m21*vy + m22*vz;
+        var u = ((Math.atan2(bx, bz) + Math.PI)*ku) | 0, v = ((Math.PI/2 - Math.asin(by < -1 ? -1 : by > 1 ? 1 : by))*kv) | 0;
+        if (u >= TW) u = TW - 1; if (v >= TH) v = TH - 1;
+        var ti = (v*TW + u)*4, lam = vx*LX + vy*LY + vz*LZ, k = flat ? 1 : 0.32 + 0.82*(lam > 0 ? lam : 0);
+        if (k > 1.08) k = 1.08;
+        d[idx] = T[ti]*k; d[idx + 1] = T[ti + 1]*k; d[idx + 2] = T[ti + 2]*k;
+        var e = (1 - Math.sqrt(r2))*N*0.5; d[idx + 3] = e < 1 ? 255*e : 255; } }
+    cx.putImageData(img, 0, 0); return cnv; }; }
+/* ══════════ canvas text and arrows (pixel coordinates) ══════════ */
+function text(t, x, y, col, size, al, bold){ g.font = (bold === false ? '' : 'bold ') + (size || 14) + 'px Arial, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'middle';
+  g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.78)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); g.textBaseline = 'alphabetic'; }
+function arrowPx(A, B, col, w, label, lcol, lo){
+  var dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy); if (l < 2) return;
+  dx /= l; dy /= l; var hl = Math.min(13, 0.45*l + 4), hw = hl*0.55;
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0] - dx*hl*0.8, B[1] - dy*hl*0.8); g.stroke();
+  g.beginPath(); g.moveTo(B[0], B[1]); g.lineTo(B[0] - dx*hl - dy*hw, B[1] - dy*hl + dx*hw); g.lineTo(B[0] - dx*hl + dy*hw, B[1] - dy*hl - dx*hw); g.closePath(); g.fill();
+  if (label){ if (lo) text(label, B[0] + lo[0], B[1] + lo[1], lcol || col, 14, 'center'); else text(label, B[0] + dx*14, B[1] + dy*14, lcol || col, 14, 'center'); } }
+function dotPx(s, r, col, ring){ g.beginPath(); g.arc(s[0], s[1], r, 0, TAU); g.fillStyle = col; g.fill(); g.lineWidth = 2; g.strokeStyle = ring || (th.lm ? '#fff' : '#111'); g.stroke(); return s; }
+function inset(x0, y0, w, h, p){ g.fillStyle = p.ibg; g.strokeStyle = p.ibd; g.lineWidth = 1; g.fillRect(x0, y0, w, h); g.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1); }
+
+var CX = 282, CY = 238, RP = 180;                 /* globe centre and radius on the canvas */
+/* ══════════ the planets ══════════ */
+var PL = [
+  { k:'earth', n:'Earth', R:6378.1, T:23.9345, gs:9.81, about:'Earth turns once every 23 h 56 min relative to the stars (the sidereal day). Equatorial radius 6,378 km.' },
+  { k:'moon', n:'Moon', R:1737.4, T:655.72, gs:1.62, about:'The Moon turns once every 27.3 days, the same time it takes to go around Earth, so it always shows us the same face. Radius 1,737 km.' },
+  { k:'mars', n:'Mars', R:3396.2, T:24.623, gs:3.71, about:'A day on Mars is close to ours: one turn every 24 h 37 min. Equatorial radius 3,396 km, about half of Earth\u2019s.' },
+  { k:'jupiter', n:'Jupiter', R:71492, T:9.925, gs:24.79, about:'Jupiter spins fastest: one turn in 9 h 56 min, with a radius 11 times Earth\u2019s. It has no solid ground; the period is that of its interior (its magnetic field).' },
+  { k:'venus', n:'Venus', R:6051.8, T:-5832.5, gs:8.87, about:'Venus turns very slowly and backwards (retrograde): one turn every 243 days, from east to west, so the sun rises in the west. Radius 6,052 km.' }
+];
+function omegaOf(p){ return TAU/(p.T*3600); }                  /* rad/s, negative for Venus */
+/* ══════════ Earth, orbits and launch sites ══════════ */
+var MU = 3.986004e14, RE = 6378137, HORB = 200e3, VORB = Math.sqrt(MU/(RE + HORB)), RGEO = 42164e3, VGEO = Math.sqrt(MU/RGEO);
+var AGTO = (RE + HORB + RGEO)/2, VPGTO = Math.sqrt(MU*(2/(RE + HORB) - 1/AGTO)), VAGTO = Math.sqrt(MU*(2/RGEO - 1/AGTO)), DVGTO = VPGTO - VORB;
+var VE = 3500, WE = omegaOf(PL[0]), VEQ = WE*RE, NORB = VORB/(RE + HORB), ORBV = 1.075;   /* ORBV: drawn orbit radius (not to scale) */
+var SITES = [
+  { n:'Sea Launch platform', s:'Sea Launch', c:'Pacific Ocean, on the equator', lat:0.0, lon:-154.0, az:90, note:'A converted oil platform that sailed to the equator and launched rockets from there (1999\u20132014): the full 465 m/s push, and an orbit with no tilt to remove.' },
+  { n:'Alc\u00E2ntara Launch Center', s:'Alc\u00E2ntara', c:'Brazil', lat:-2.37, lon:-44.40, az:90, note:'Only about 2\u00B0 south of the equator, on the Atlantic coast. An excellent latitude, but it has seen only a few orbital launch attempts so far.' },
+  { n:'Guiana Space Centre (Kourou)', s:'Kourou', c:'French Guiana (Europe)', lat:5.24, lon:-52.77, az:90, note:'Europe\u2019s spaceport, 5\u00B0 from the equator. Ariane 6 and Vega-C fly out over the open Atlantic. The best-placed major site for geostationary launches.' },
+  { n:'Satish Dhawan Space Centre (Sriharikota)', s:'Sriharikota', c:'India', lat:13.72, lon:80.23, az:90, note:'India\u2019s spaceport, on an island off the east coast: rockets fly east over the Bay of Bengal. Rockets to polar orbits head south and must steer around Sri Lanka.' },
+  { n:'Wenchang Space Launch Site', s:'Wenchang', c:'China', lat:19.61, lon:110.95, az:90, note:'China\u2019s southernmost site, on Hainan Island, used for its heaviest rockets to geostationary orbit and to the Moon. Spent stages fall into the sea.' },
+  { n:'Starbase (Boca Chica)', s:'Starbase', c:'USA', lat:25.99, lon:-97.15, az:90, note:'SpaceX\u2019s Starship site on the Gulf coast of Texas, near the southern tip of the USA, with open water to the east.' },
+  { n:'Xichang Satellite Launch Center', s:'Xichang', c:'China', lat:28.25, lon:102.03, az:90, note:'For decades China\u2019s main site for geostationary launches, in the mountains of Sichuan. It is inland, so spent stages fall on land.' },
+  { n:'Cape Canaveral / Kennedy Space Center', s:'Cape Canaveral', c:'USA', lat:28.5, lon:-80.6, az:90, note:'Chosen because it is far south for the USA and has the Atlantic Ocean to the east. A due-east launch gives an orbit tilted 28.5\u00B0, the latitude of the Cape.' },
+  { n:'Tanegashima Space Center', s:'Tanegashima', c:'Japan', lat:30.40, lon:130.97, az:90, note:'Japan\u2019s main site, on a small island at the southern end of the country, with the open Pacific to the east and south.' },
+  { n:'Palmachim', s:'Palmachim', c:'Israel', lat:31.88, lon:34.68, az:270, note:'Launches only toward the west, over the Mediterranean, to avoid flying over neighbouring countries. The rocket must fight Earth\u2019s spin instead of using it; its orbits go around backwards, tilted between about 140\u00B0 and 150\u00B0.' },
+  { n:'Vandenberg', s:'Vandenberg', c:'USA', lat:34.74, lon:-120.57, az:180, note:'On the California coast with the open Pacific to the south: the US site for polar and sun-synchronous orbits. Launching east from here would send rockets over populated land.' },
+  { n:'Wallops Flight Facility', s:'Wallops', c:'USA', lat:37.94, lon:-75.47, az:90, note:'NASA\u2019s smaller site on the Virginia coast; rockets head out over the Atlantic.' },
+  { n:'Rocket Lab Launch Complex 1 (Mahia)', s:'Mahia', c:'New Zealand', lat:-39.26, lon:177.86, az:90, note:'A private site on a peninsula facing the open ocean, so it can launch in many directions. In the Southern Hemisphere the ground still moves east.' },
+  { n:'Jiuquan Satellite Launch Center', s:'Jiuquan', c:'China', lat:40.96, lon:100.29, az:90, note:'China\u2019s crewed launch site, in the Gobi Desert. The Tiangong space station orbits at a tilt of about 41.5\u00B0, close to this latitude.' },
+  { n:'Baikonur Cosmodrome', s:'Baikonur', c:'Kazakhstan (leased by Russia)', lat:45.965, lon:63.305, az:63, note:'Russia\u2019s crewed launches start here. Rockets to the International Space Station head northeast, not due east; the station\u2019s orbit, tilted 51.6\u00B0, was chosen partly so that rockets from Baikonur could reach it.' },
+  { n:'Vostochny Cosmodrome', s:'Vostochny', c:'Russia', lat:51.88, lon:128.33, az:90, note:'Russia\u2019s newer site in the Far East, built to depend less on Baikonur. Its latitude gives almost the same payloads as Baikonur, and stages can fall in the ocean.' },
+  { n:'Plesetsk Cosmodrome', s:'Plesetsk', c:'Russia', lat:62.93, lon:40.57, az:90, note:'Far in the north: the site with the most launches in history, mostly to steeply tilted and polar orbits, which suit its high latitude.' }
+];
+SITES.sort(function(a, b){ return Math.abs(a.lat) - Math.abs(b.lat); });
+function siteIdx(s){ for (var i=0; i<SITES.length; i++) if (SITES[i].s === s) return i; return 0; }
+function eastOf(lon){ return [Math.cos(lon*DEG), 0, -Math.sin(lon*DEG)]; }
+function northOf(lat, lon){ var s = Math.sin(lat*DEG); return [-s*Math.sin(lon*DEG), Math.cos(lat*DEG), -s*Math.cos(lon*DEG)]; }
+function incl(lat, az){ return Math.acos(clamp(Math.cos(lat*DEG)*Math.sin(az*DEG), -1, 1))/DEG; }
+function needDv(lat, az){ var vg = VEQ*Math.cos(lat*DEG), s = Math.sin(az*DEG); return Math.sqrt(VORB*VORB + vg*vg - 2*VORB*vg*s); }
+function geoDv(i){ return Math.sqrt(VAGTO*VAGTO + VGEO*VGEO - 2*VAGTO*VGEO*Math.cos(i*DEG)); }
+var NEED_EQ = VORB - VEQ, GEO_EQ = geoDv(0);
+function latTxt(l){ return Math.abs(l) < 0.05 ? '0' + DG + ' (equator)' : f(Math.abs(l), Math.abs(l) % 1 ? 1 : 0) + DG + (l > 0 ? ' N' : ' S'); }
+function hrsTxt(h){ var a = Math.abs(h); return a < 1 ? f(a*60, 0) + ' min' : a < 48 ? f(a, 2) + ' h' : f(a/24, 1) + ' days'; }
+function azName(a){ a = ((a % 360) + 360) % 360; var n = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(a/45) % 8]; return (Math.abs(a - Math.round(a/45)*45) < 0.5 ? (a % 90 === 0 ? 'due ' : '') : 'toward the ') + n; }
+/* ══════════ other textures ══════════ */
+function texMoon(){
+  var c = document.createElement('canvas'); c.width = TW; c.height = TH; var x = c.getContext('2d'), r = rng(7), i;
+  x.fillStyle = '#9c9b97'; x.fillRect(0, 0, TW, TH);
+  [[-20, 30, 34, 16], [10, 15, 20, 12], [30, 8, 18, 10], [-45, 5, 30, 22], [-10, -20, 16, 10], [55, 15, 12, 8], [-5, 45, 30, 6]].forEach(function(d){ blob(x, d[0], d[1], d[2], d[3], '#5f605f', 0.95); });
+  for (i=0; i<300; i++){ var lo = r()*360 - 180, la = Math.asin(2*r() - 1)/DEG, rd = 0.6 + Math.pow(r(), 4)*7, p = XY(lo, la), sy = rd/360*TW;
+    x.save(); x.translate(p[0], p[1]); x.scale(1/Math.max(0.25, Math.cos(la*DEG)), 1); x.beginPath(); x.arc(0, 0, sy, 0, TAU); x.fillStyle = 'rgba(80,80,78,0.3)'; x.fill(); x.lineWidth = Math.max(1, sy*0.2); x.strokeStyle = 'rgba(210,209,203,0.35)'; x.stroke(); x.restore(); }
+  blob(x, -11, -43, 5, 4, '#f1f0ea', 0.9);
+  return x.getImageData(0, 0, TW, TH).data; }
+function texMars(){
+  var c = document.createElement('canvas'); c.width = TW; c.height = TH; var x = c.getContext('2d'), r = rng(11), i;
+  x.fillStyle = '#b85a30'; x.fillRect(0, 0, TW, TH);
+  for (i=0; i<60; i++) blob(x, r()*360 - 180, r()*120 - 60, 6 + r()*22, 4 + r()*10, r() < 0.5 ? '#d27a45' : '#9b4625', 0.5);
+  [[70, 10, 22, 14], [-30, 45, 40, 10], [-40, -20, 40, 10], [20, -20, 50, 10], [120, -10, 30, 10], [-150, 15, 25, 8]].forEach(function(d){ blob(x, d[0], d[1], d[2], d[3], '#5e3220', 0.85); });
+  x.strokeStyle = 'rgba(80,40,25,0.8)'; x.lineWidth = 4; x.beginPath(); var a = XY(-95, -6), b = XY(-45, -10); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
+  blob(x, -134, 18, 8, 8, '#e09a66', 0.9);
+  x.fillStyle = '#f2efe9'; x.fillRect(0, 0, TW, XY(0, 80)[1]); x.fillRect(0, XY(0, -82)[1], TW, TH);
+  return x.getImageData(0, 0, TW, TH).data; }
+function texJupiter(){
+  var c = document.createElement('canvas'); c.width = TW; c.height = TH; var x = c.getContext('2d'), r = rng(5), i;
+  var B = [[90, 50, '#a59a8a'], [50, 36, '#c9b79a'], [36, 30, '#b8916a'], [30, 23, '#eee3c9'], [23, 18, '#b17a50'], [18, 7, '#a8693f'], [7, -7, '#f0e4c6'], [-7, -20, '#a96a43'], [-20, -27, '#efe2c5'], [-27, -34, '#b88d66'], [-34, -50, '#d4c3a4'], [-50, -90, '#a49a8b']];
+  B.forEach(function(b){ var y0 = XY(0, b[0])[1], y1 = XY(0, b[1])[1]; x.fillStyle = b[2]; x.fillRect(0, y0, TW, y1 - y0 + 1); });
+  for (i=0; i<260; i++){ var la = r()*120 - 60, p = XY(r()*360 - 180, la); x.fillStyle = r() < 0.5 ? 'rgba(255,248,230,0.25)' : 'rgba(120,70,40,0.22)'; x.fillRect(p[0], p[1], 20 + r()*120, 1 + r()*3); }
+  blob(x, 0, -22, 13, 6.5, '#c4532f', 1); blob(x, 0, -22, 6, 3, '#d96a42', 0.8);
+  return x.getImageData(0, 0, TW, TH).data; }
+function texVenus(){
+  var c = document.createElement('canvas'); c.width = TW; c.height = TH; var x = c.getContext('2d'), r = rng(3), i;
+  x.fillStyle = '#e3c98f'; x.fillRect(0, 0, TW, TH);
+  for (i=0; i<140; i++) blob(x, r()*360 - 180, r()*140 - 70, 15 + r()*50, 3 + r()*8, r() < 0.5 ? '#f3e2b6' : '#c9a465', 0.45);
+  return x.getImageData(0, 0, TW, TH).data; }
+function tex(k){ if (!TEX[k]) TEX[k] = k === 'earth' ? texEarth() : k === 'moon' ? texMoon() : k === 'mars' ? texMars() : k === 'jupiter' ? texJupiter() : texVenus(); return TEX[k]; }
+var globe = makeGlobe(), GSZ = 2*RP*Math.min(1.25, Math.max(1, DPR));
+/* ══════════ state ══════════ */
+var U = { tab:0, play:true, warp:[1.2, 0.25], planet:0, lat:33.7, lon:-84.4, site:siteIdx('Cape Canaveral'), az:90, grid:true, geo:true, cmp:false, graph:true, names:false, budget:true, diagr:true,
+  follow:false, yaw:0, yawOff:0, pitch:18, theta:0, t:0, launch:null, visible:true, drag:null };
+var V, F, M;          /* view matrix (world to view), body to view, view to body */
+function planet(){ return U.tab ? PL[0] : PL[U.planet]; }
+function focusLatLon(){ if (U.tab){ var s = SITES[U.site]; return [s.lat, s.lon]; } return [U.lat, U.lon]; }
+function setCam(){
+  var yaw; if (U.follow){ var fl = focusLatLon(); yaw = -(fl[1]*DEG + U.theta) + U.yawOff*DEG; } else yaw = U.yaw*DEG;
+  V = mm(Rx(U.pitch*DEG), Ry(yaw)); F = mm(V, Ry(U.theta)); M = mm(Ry(-U.theta), mT(V)); }
+function vB(b){ return mv(F, b); }                 /* body point to view */
+function vW(w){ return mv(V, w); }                 /* world (inertial) point to view */
+function sc(v){ return [CX + v[0]*RP, CY - v[1]*RP]; }
+function bodyToWorld(b){ return mv(Ry(U.theta), b); }
+function arrow2(a, b, col, w, label, lcol, lo){ arrowPx(sc(a), sc(b), col, w, label, lcol, lo); }
+function dotAt(v, r, col, ring){ return dotPx(sc(v), r, col, ring); }
+/* ══════════ colours ══════════ */
+function pal(){ var cb = th.cb, hc = th.hc, lm = th.lm;
+  return { bg:hc ? '#000' : (lm ? '#e6ecf3' : '#05070c'), star:lm ? 'rgba(40,50,70,0.35)' : 'rgba(235,240,255,0.85)', txt:hc ? '#fff' : (lm ? '#1d232a' : '#e6edf3'), dim:hc ? '#fff' : (lm ? '#556070' : '#9fb0c4'),
+    grid:hc ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.28)', eq:hc ? '#ffff00' : (lm ? (cb ? '#9a8a00' : '#a07400') : (cb ? '#F0E442' : '#ffd23f')), axis:hc ? '#ffffff' : (lm ? '#2a3440' : '#dfe6ee'),
+    v:hc ? '#ff8c00' : (cb ? '#E69F00' : '#ff5a36'), r:hc ? '#00ffff' : (cb ? '#56B4E9' : '#3ec7ff'), path:hc ? '#ff00ff' : (cb ? '#CC79A7' : '#ff6fd8'), trav:hc ? '#ff00ff' : (cb ? '#CC79A7' : '#ff3df2'),
+    cmp:hc ? '#00ff88' : (cb ? '#009E73' : '#8de86a'), gnd:hc ? '#00ff88' : (cb ? '#009E73' : '#5bd16a'), dir:hc ? '#ff8c00' : (cb ? '#D55E00' : '#ff9f1c'), orb:hc ? '#00ffff' : (cb ? '#56B4E9' : '#7fd3ff'),
+    site:hc ? '#ffff00' : (lm ? '#b07a00' : (cb ? '#F0E442' : '#ffcc33')), sel:hc ? '#ff00ff' : (cb ? '#CC79A7' : '#ff3df2'), bad:hc ? '#ff4444' : (cb ? '#D55E00' : '#ff5050'),
+    geo:hc ? '#ffff00' : (lm ? '#a07400' : (cb ? '#F0E442' : '#ffd23f')), earth:lm ? '#3d78c0' : '#3d78c0',
+    ibg:lm ? 'rgba(255,255,255,0.9)' : (hc ? 'rgba(0,0,0,0.92)' : 'rgba(12,16,24,0.82)'), ibd:hc ? '#fff' : (lm ? '#9aa3ae' : 'rgba(160,175,195,0.45)'), lw:hc ? 1.6 : 1 }; }
+/* ══════════ drawing helpers ══════════ */
+var STARS = (function(){ var r = rng(42), a = [], i; for (i=0; i<260; i++){ var z = 2*r() - 1, t = r()*TAU, s = Math.sqrt(1 - z*z); a.push([s*Math.cos(t), z, s*Math.sin(t), 0.4 + r()*1.3]); } return a; })();
+function drawStars(p){ g.fillStyle = p.star; STARS.forEach(function(s){ var v = vW(s); if (v[2] > -0.25) return; var k = 520/(-v[2]), x = CX + v[0]*k, y = CY - v[1]*k; if (x < 0 || x > W || y < 0 || y > H) return; g.globalAlpha = 0.35 + 0.65*(s[3] - 0.4)/1.3; g.fillRect(x, y, s[3], s[3]); }); g.globalAlpha = 1; }
+/* a curve given in view coordinates; pass 'b' draws the parts behind the centre plane (before the globe), 'f' the parts in front */
+function curve(vs, pass, col, w, dash, alpha){
+  g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.globalAlpha = alpha === undefined ? 1 : alpha; g.beginPath(); var on = false, i;
+  for (i=0; i<vs.length; i++){ var v = vs[i], ok = pass === 'b' ? v[2] < 0 : (pass === 'f' ? v[2] >= 0 : true), s = sc(v);
+    if (ok){ if (on) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); on = true; } else on = false; }
+  g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+function latCircle(lat, r){ var a = [], i; for (i=0; i<=120; i++) a.push(vB(bodyPt(lat, i*3 - 180, r || 1))); return a; }
+function lonLine(lon){ var a = [], i; for (i=0; i<=60; i++) a.push(vB(bodyPt(i*3 - 90, lon))); return a; }
+/* ══════════ tab 1: travellers ══════════ */
+function speedAt(lat){ var p = planet(); return Math.abs(omegaOf(p))*p.R*1000*Math.cos(lat*DEG); }
+function drawAxis(p, pass){   /* the rotation axis, the omega arrow along it, and a curved arrow showing the sense of rotation */
+  var sg = omegaOf(planet()) < 0 ? -1 : 1, top = [], bot = [], i;
+  for (i=0; i<=10; i++){ top.push(vB([0, 1 + i*0.03, 0])); bot.push(vB([0, -1 - i*0.03, 0])); }
+  curve(top, pass, p.axis, 2*p.lw); curve(bot, pass, p.axis, 2*p.lw);
+  if (pass !== 'f') return;
+  var hidden = function(v){ return v[2] < 0 && v[0]*v[0] + v[1]*v[1] < 1; };
+  var tipN = vB([0, 1.3, 0]); if (!hidden(tipN)) text('N', sc(tipN)[0] + 12, sc(tipN)[1] - 4, p.axis, 13);
+  var w0 = vB([0, sg*1.28, 0]), w1 = vB([0, sg*1.5, 0]);
+  if (!hidden(w1)) arrow2(w0, w1, p.axis, 2.6*p.lw, OMG, p.axis);
+  if (hidden(vB([0, sg*1.16, 0]))) return;
+  var ring = [], y0 = sg*1.16; for (i=0; i<=26; i++){ var t = sg*(i/26)*1.55*Math.PI; ring.push(vB([0.15*Math.sin(t), y0, 0.15*Math.cos(t)])); }
+  curve(ring, 'all', p.axis, 1.6*p.lw); var e1 = sc(ring[26]), e0 = sc(ring[24]), dx = e1[0] - e0[0], dy = e1[1] - e0[1], l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+  g.fillStyle = p.axis; g.beginPath(); g.moveTo(e1[0] + dx*7, e1[1] + dy*7); g.lineTo(e1[0] - dy*5, e1[1] + dx*5); g.lineTo(e1[0] + dy*5, e1[1] - dx*5); g.closePath(); g.fill(); }
+function traveller(lat, lon, col, label, big, p){
+  var b = bodyPt(lat, lon), v = vB(b); if (v[2] < 0.02) return false;
+  var spd = speedAt(lat), veq = speedAt(0), sg = omegaOf(planet()) < 0 ? -1 : 1, L = veq > 0 ? 0.55*spd/veq : 0;
+  if (L > 0.01){ var tip = add(b, mul(eastOf(lon), sg*L)); arrow2(v, vB(tip), p.v, (big ? 3.4 : 2.4)*p.lw, big ? 'v' : '', p.v); }
+  var s = dotAt(v, big ? 7 : 5, col);
+  if (label){ if (big) text(label, s[0], s[1] - 17, col, 14, 'center'); else text(label, s[0] - 10, s[1], col, 12, 'right'); }
+  return true; }
+function drawTab0(p, pass){
+  var lat = U.lat, lon = U.lon;
+  if (pass === 'b'){ drawAxis(p, 'b'); return; }
+  if (U.grid){ for (var la=-60; la<=60; la+=30) if (la) curve(latCircle(la), 'f', p.grid, p.lw); for (var lo=-180; lo<180; lo+=30) curve(lonLine(lo), 'f', p.grid, p.lw); }
+  curve(latCircle(0), 'f', p.eq, 1.6*p.lw);
+  var pc = latCircle(lat);
+  if (U.geo) curve(pc, 'b', p.path, 1.5, [4, 5], 0.45);
+  curve(pc, 'f', p.path, 2.6*p.lw);
+  drawAxis(p, 'f');
+  if (U.geo){
+    var T = bodyPt(lat, lon), A = [0, Math.sin(lat*DEG), 0], O = [0, 0, 0], E = bodyPt(0, lon), vT = vB(T), vA = vB(A), vO = vB(O);
+    curve([vO, vB(A)], 'all', p.axis, 1.5, [5, 4], 0.9);
+    curve([vO, vT], 'all', p.dim, 1.6, [], 0.95);
+    curve([vO, vB(E)], 'all', p.eq, 1.4, [3, 4], 0.9);
+    curve([vA, vT], 'all', p.r, 3*p.lw, [], 1);
+    var arc = [], i; for (i=0; i<=16; i++){ var t = lat*DEG*i/16; arc.push(vB([0.3*Math.cos(t)*Math.sin(lon*DEG), 0.3*Math.sin(t), 0.3*Math.cos(t)*Math.cos(lon*DEG)])); }
+    curve(arc, 'all', p.eq, 2, [], 1);
+    var am = sc(vB([0.38*Math.cos(lat*DEG/2)*Math.sin(lon*DEG), 0.38*Math.sin(lat*DEG/2), 0.38*Math.cos(lat*DEG/2)*Math.cos(lon*DEG)]));
+    if (Math.abs(lat) > 4) text(PHI, am[0], am[1], p.eq, 15, 'center');
+    var mr = sc(mul(add(vA, vT), 0.5)), mR = sc(mul(add(vO, vT), 0.5));
+    text('r = R cos ' + PHI, mr[0], mr[1] - 12, p.r, 13, 'center'); text('R', mR[0] - 10, mR[1] + 10, p.dim, 13, 'center');
+    dotAt(vA, 3.5, p.r); dotAt(vO, 3, p.dim); }
+  if (U.cmp) [0, 30, 60, 90].forEach(function(la){ if (Math.abs(la - lat) < 0.6) return; traveller(la, lon, p.cmp, la + DG + ': ' + sig(speedAt(la)) + ' m/s', false, p); });
+  if (!traveller(lat, lon, p.trav, 'you', true, p)) text('(on the far side)', CX, CY + RP + 16, p.dim, 12, 'center', false); }
+/* graph of v against latitude */
+function drawGraph(p){
+  if (!U.graph) return; var x0 = 548, y0 = 14, w = 222, h = 180, l = x0 + 44, r = x0 + w - 10, t = y0 + 40, b = y0 + h - 26, veq = speedAt(0), i;
+  inset(x0, y0, w, h, p);
+  text('speed v vs latitude ' + PHI + ' (' + planet().n + ')', x0 + w/2, y0 + 13, p.txt, 11.5, 'center');
+  function X(la){ return l + (la + 90)/180*(r - l); } function Y(v){ return b - v/(veq || 1)*(b - t); }
+  g.strokeStyle = p.dim; g.lineWidth = 1; g.beginPath(); g.moveTo(l, t); g.lineTo(l, b); g.lineTo(r, b); g.stroke();
+  [-90, -45, 0, 45, 90].forEach(function(la){ g.beginPath(); g.moveTo(X(la), b); g.lineTo(X(la), b + 4); g.stroke(); text((la === 0 ? '0' : Math.abs(la)) + DG + (la > 0 ? 'N' : la < 0 ? 'S' : ''), X(la), b + 13, p.dim, 10, 'center', false); });
+  [0, 0.5, 1].forEach(function(k){ g.beginPath(); g.moveTo(l - 4, Y(k*veq)); g.lineTo(l, Y(k*veq)); g.stroke(); text(sig(k*veq), l - 6, Y(k*veq), p.dim, 10, 'right', false); });
+  text('v in m/s', l - 36, t - 12, p.dim, 10, 'left', false);
+  g.strokeStyle = p.v; g.lineWidth = 2*p.lw; g.beginPath(); for (i=0; i<=90; i++){ var la = -90 + i*2; if (i) g.lineTo(X(la), Y(speedAt(la))); else g.moveTo(X(la), Y(speedAt(la))); } g.stroke();
+  if (U.cmp) [0, 30, 60, 90].forEach(function(la){ g.beginPath(); g.arc(X(la), Y(speedAt(la)), 3.5, 0, TAU); g.fillStyle = p.cmp; g.fill(); });
+  var cx = X(U.lat), cy = Y(speedAt(U.lat)); g.setLineDash([3, 3]); g.strokeStyle = p.trav; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, b); g.lineTo(cx, cy); g.lineTo(l, cy); g.stroke(); g.setLineDash([]);
+  g.beginPath(); g.arc(cx, cy, 5, 0, TAU); g.fillStyle = p.trav; g.fill(); }
+/* ══════════ tab 2: launch sites and orbits ══════════ */
+function siteVecs(){ var s = SITES[U.site], b = bodyPt(s.lat, s.lon), e = eastOf(s.lon), n = northOf(s.lat, s.lon), d = add(mul(n, Math.cos(U.az*DEG)), mul(e, Math.sin(U.az*DEG))); return { s:s, b:b, e:e, n:n, d:d }; }
+function orbitPts(p0, d0, rr){ var a = [], i; for (i=0; i<=144; i++){ var t = i/144*TAU; a.push(vW(mul(add(mul(p0, Math.cos(t)), mul(d0, Math.sin(t))), rr))); } return a; }
+function rocketPos(L, s){ var k = Math.min(1, s/0.35), rr = 1 + (ORBV - 1)*(1 - Math.pow(1 - k, 2)); return mul(add(mul(L.p0, Math.cos(s)), mul(L.d0, Math.sin(s))), rr); }
+function drawTab1(p, pass){
+  var S = siteVecs(), s = S.s, planned = !U.launch, p0 = bodyToWorld(S.b), d0 = bodyToWorld(S.d);
+  var ring = planned ? orbitPts(p0, d0, ORBV) : orbitPts(U.launch.p0, U.launch.d0, ORBV);
+  if (pass === 'b'){ drawAxis(p, 'b'); curve(ring, 'b', p.orb, 2*p.lw, planned ? [7, 6] : [], planned ? 0.55 : 0.8);
+    if (U.launch){ curve(U.launch.trail.map(vW), 'b', p.orb, 3*p.lw, [], 0.9); var rb = vW(rocketPos(U.launch, U.launch.s)); if (rb[2] < 0 && rb[0]*rb[0] + rb[1]*rb[1] > 1) dotAt(rb, 5, '#ffffff', p.orb); } return; }
+  if (U.grid){ for (var la=-60; la<=60; la+=30) if (la) curve(latCircle(la), 'f', p.grid, p.lw); for (var lo=-180; lo<180; lo+=30) curve(lonLine(lo), 'f', p.grid, p.lw); }
+  curve(latCircle(0), 'f', p.eq, 2.2*p.lw);
+  var eqc = latCircle(0), ev = null; eqc.forEach(function(v){ if (v[2] > 0.15 && (!ev || v[0] > ev[0])) ev = v; }); if (ev) text('equator', sc(ev)[0] - 28, sc(ev)[1] + 12, p.eq, 12, 'center');
+  if (Math.abs(s.lat) > 0.3) curve(latCircle(s.lat), 'f', p.sel, 1.4*p.lw, [5, 5], 0.9);
+  drawAxis(p, 'f');
+  SITES.forEach(function(q, k){ var v = vB(bodyPt(q.lat, q.lon)); if (v[2] < 0.03 || k === U.site) return; var sp = dotAt(v, 4, p.site); if (U.names) text(q.s, sp[0] + 7, sp[1] - 7, p.site, 11, 'left'); });
+  curve(ring, 'f', p.orb, 2*p.lw, planned ? [7, 6] : [], planned ? 0.75 : 0.9);
+  var sv = vB(S.b);
+  if (sv[2] > 0.03){
+    var vg = VEQ*Math.cos(s.lat*DEG), Lg = 0.55*vg/VEQ;
+    if (Lg > 0.01) arrow2(sv, vB(add(S.b, mul(S.e, Lg))), p.gnd, 3.2*p.lw, 'ground', p.gnd, [0, 15]);
+    if (planned) arrow2(sv, vB(add(S.b, mul(S.d, 0.62))), p.dir, 2.4*p.lw, 'launch', p.dir, [0, -15]);
+    var ss = dotAt(sv, 7, p.sel); text(s.s, ss[0] - 10, ss[1] + 16, p.sel, 13, 'right'); }
+  else text(s.s + ' is on the far side', CX, CY + RP + 16, p.dim, 12, 'center', false);
+  if (U.launch){ curve(U.launch.trail.map(vW), 'f', p.orb, 3*p.lw, [], 1);
+    var rv = vW(rocketPos(U.launch, U.launch.s)); if (rv[2] >= 0) { var rs = dotAt(rv, 6, '#ffffff', p.orb); text('i = ' + f(U.launch.i, 1) + DG, rs[0] + 10, rs[1] - 10, p.orb, 13, 'left'); } } }
+function bar(x, y, w, h, col){ g.fillStyle = col; if (w < 0){ x += w; w = -w; } g.fillRect(x, y, Math.max(1, w), h); }
+function drawBudget(p){
+  if (!U.budget) return; var x0 = 540, y0 = 12, w = 232, h = 214, l = x0 + 10, bw = w - 20, s = SITES[U.site], need = needDv(s.lat, U.az), help = VORB - need, k = bw/8400, i0 = incl(s.lat, U.az), gd = geoDv(i0);
+  inset(x0, y0, w, h, p);
+  text('TARGET: CIRCULAR ORBIT 200 km UP', x0 + w/2, y0 + 13, p.txt, 11, 'center');
+  var y = y0 + 32;
+  text('speed needed in orbit', l, y, p.dim, 11, 'left', false); text(f(VORB/1000, 2) + ' km/s', l + bw, y, p.orb, 11, 'right'); bar(l, y + 7, VORB*k, 9, p.orb); y += 30;
+  text(help >= 0 ? 'given free by Earth\u2019s spin' : 'lost by fighting Earth\u2019s spin', l, y, p.dim, 11, 'left', false);
+  text((help >= 0 ? '+' : MNS) + f(Math.abs(help), 0) + ' m/s', l + bw, y, help >= 0 ? p.gnd : p.bad, 11, 'right'); bar(l, y + 7, Math.abs(help)*k, 9, help >= 0 ? p.gnd : p.bad); y += 30;
+  text('the rocket must add (\u0394v)', l, y, p.dim, 11, 'left', false); text(f(need/1000, 2) + ' km/s', l + bw, y, p.dir, 11, 'right'); bar(l, y + 7, need*k, 9, p.dir);
+  var xe = l + NEED_EQ*k; g.strokeStyle = p.txt; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xe, y + 4); g.lineTo(xe, y + 19); g.stroke(); y += 26;
+  text('| = due east from the equator', l, y, p.dim, 10, 'left', false); y += 22;
+  g.strokeStyle = p.ibd; g.beginPath(); g.moveTo(l, y - 8); g.lineTo(l + bw, y - 8); g.stroke();
+  text('ORBIT TILT (INCLINATION) i = ' + f(i0, 1) + DG, l, y + 2, p.orb, 11, 'left'); y += 20;
+  text('to go on to GEO: final burn', l, y, p.dim, 11, 'left', false); y += 14; var kg = (bw - 112)/4700;
+  text('from here', l, y + 5, p.dim, 10, 'left', false); bar(l + 62, y, gd*kg, 9, p.bad); text(f(gd/1000, 2) + ' km/s', l + bw, y + 5, p.txt, 10, 'right', false); y += 15;
+  text('from equator', l, y + 5, p.dim, 10, 'left', false); bar(l + 62, y, GEO_EQ*kg, 9, p.gnd); text(f(GEO_EQ/1000, 2) + ' km/s', l + bw, y + 5, p.txt, 10, 'right', false); }
+/* the two explanation diagrams: the orbit tilt seen edge-on, and the path to a geostationary orbit seen from above (to scale) */
+function drawDiagrams(p){
+  if (!U.diagr) return; var x0 = 540, y0 = U.budget ? 232 : 12, w = 232, h = 108, s = SITES[U.site], i0 = incl(s.lat, U.az), lat = s.lat;
+  inset(x0, y0, w, h, p);
+  text('ORBIT TILT, SEEN EDGE-ON', x0 + w/2, y0 + 12, p.txt, 10.5, 'center');
+  var cx = x0 + 70, cy = y0 + 62, R = 30, L = 62, ia = i0*DEG;
+  g.fillStyle = p.earth; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+  g.strokeStyle = p.eq; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - L, cy); g.lineTo(cx + L, cy); g.stroke();
+  g.strokeStyle = p.orb; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx - L*Math.cos(ia), cy + L*Math.sin(ia)); g.lineTo(cx + L*Math.cos(ia), cy - L*Math.sin(ia)); g.stroke();
+  g.strokeStyle = p.txt; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, 20, -ia, 0); g.stroke();
+  text('i', cx + 26*Math.cos(ia/2), cy - 26*Math.sin(ia/2) - 2, p.txt, 11, 'center');
+  var sy = cy - R*Math.sin(lat*DEG), sx = cx + R*Math.cos(lat*DEG);
+  g.setLineDash([3, 3]); g.strokeStyle = p.sel; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - R*Math.cos(lat*DEG), sy); g.lineTo(sx, sy); g.stroke(); g.setLineDash([]);
+  dotPx([sx, sy], 3.5, p.sel);
+  text('equator plane', cx - L - 2, cy + 10, p.eq, 9.5, 'left', false);
+  text('orbit plane', cx - L*Math.cos(ia), cy + L*Math.sin(ia) + (Math.sin(ia) > 0.05 ? 9 : -9), p.orb, 9.5, 'center', false);
+  text('tilt i = ' + f(i0, 1) + DG, x0 + 140, y0 + 36, p.orb, 11, 'left');
+  text('site at ' + f(Math.abs(lat), 1) + DG, x0 + 140, y0 + 54, p.sel, 10.5, 'left', false);
+  text('i can never be', x0 + 140, y0 + 74, p.dim, 10, 'left', false);
+  text('less than this', x0 + 140, y0 + 88, p.dim, 10, 'left', false);
+  var y1 = y0 + h + 6, h2 = 114; inset(x0, y1, w, h2, p);
+  text('ON TO GEO, FROM ABOVE (TO SCALE)', x0 + w/2, y1 + 12, p.txt, 10.5, 'center');
+  var kx = x0 + 170, ky = y1 + 62, sc2 = 40/(RGEO/RE), re = sc2, rl = sc2*(RE + HORB)/RE, rg = 40, a2 = (rl + rg)/2, c2 = a2 - rl, b2 = Math.sqrt(rl*rg);
+  g.strokeStyle = p.geo; g.lineWidth = 1.6; g.beginPath(); g.arc(kx, ky, rg, 0, TAU); g.stroke();
+  g.strokeStyle = p.dir; g.setLineDash([4, 3]); g.lineWidth = 1.6; g.beginPath(); g.ellipse(kx - c2, ky, a2, b2, 0, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.fillStyle = p.earth; g.beginPath(); g.arc(kx, ky, re, 0, TAU); g.fill();
+  g.strokeStyle = p.orb; g.lineWidth = 1.4; g.beginPath(); g.arc(kx, ky, rl + 1.2, 0, TAU); g.stroke();
+  dotPx([kx + rl + 1, ky], 3, p.dir); dotPx([kx - rg, ky], 3.5, p.bad);
+  text('1', kx + rl + 8, ky - 8, p.dir, 10, 'left'); text('2', kx - rg - 8, ky - 8, p.bad, 10, 'right');
+  text('circle: GEO, 35,786 km up', x0 + 8, y1 + 30, p.geo, 9.5, 'left', false);
+  text('dashes: transfer orbit', x0 + 8, y1 + 44, p.dir, 9.5, 'left', false);
+  text('small ring: 200 km orbit', x0 + 8, y1 + 58, p.orb, 9.5, 'left', false);
+  text('1: burn into transfer', x0 + 8, y1 + h2 - 22, p.dim, 9.5, 'left', false);
+  text('2: final burn: ' + f(geoDv(i0)/1000, 2) + ' km/s', x0 + 8, y1 + h2 - 9, p.dim, 9.5, 'left', false); }
+/* ══════════ the scene ══════════ */
+function draw(){
+  var p = pal(); setCam(); g.fillStyle = p.bg; g.fillRect(0, 0, W, H); if (!th.lm) drawStars(p);
+  if (U.tab) drawTab1(p, 'b'); else drawTab0(p, 'b');
+  g.drawImage(globe(M, tex(planet().k), planet().k, GSZ, th.hc), CX - RP, CY - RP, 2*RP, 2*RP);
+  if (planet().k === 'earth' || planet().k === 'venus'){ var gr = g.createRadialGradient(CX, CY, RP*0.97, CX, CY, RP*1.06); gr.addColorStop(0, planet().k === 'earth' ? 'rgba(120,180,255,0.45)' : 'rgba(255,230,170,0.4)'); gr.addColorStop(1, 'rgba(120,180,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(CX, CY, RP*1.06, 0, TAU); g.fill(); }
+  if (U.tab){ drawTab1(p, 'f'); drawBudget(p); drawDiagrams(p); } else { drawTab0(p, 'f'); drawGraph(p); }
+  el('spHint').textContent = 't = ' + hrsTxt(U.t) + DOT + f(Math.abs(U.theta/TAU), 2) + ' turns' + DOT + 'drag to turn the view'; }
+/* ══════════ readout, status, narration ══════════ */
+function cellsHTML(cells){ return cells.map(function(c){ return '<div><div class="sp_flabel">' + c[0] + '</div><div class="sp_fvalue">' + c[1] + '</div></div>'; }).join(''); }
+function pct(x){ if (Math.abs(x) < 0.0005) return '0 %'; return (x >= 0 ? '+' : MNS) + f(Math.abs(x)*100, Math.abs(x) < 0.1 ? 1 : 0) + ' %'; }
+function info(){
+  var cells = [], st = '', eq = '';
+  if (!U.tab){
+    var P = planet(), w = omegaOf(P), r = P.R*Math.cos(U.lat*DEG), v = speedAt(U.lat), veq = speedAt(0), a = w*w*r*1000, dir = w < 0 ? 'west' : 'east';
+    cells.push(['PLANET' + DOT + 'ONE TURN T', P.n + DOT + hrsTxt(P.T)]);
+    cells.push(['ANGULAR SPEED ' + OMG + ' (ALL POINTS)', sci(Math.abs(w)) + ' rad/s']);
+    cells.push(['LATITUDE ' + PHI, latTxt(U.lat)]);
+    cells.push(['RADIUS OF ITS CIRCLE r', f(r, 0) + ' km']);
+    cells.push(['TANGENTIAL SPEED v = ' + OMG + 'r', sig(v) + ' m/s ' + dir]);
+    cells.push(['THE SAME SPEED', sig(v*3.6) + ' km/h' + DOT + sig(v*2.23694) + ' mph']);
+    cells.push(['DISTANCE IN ONE TURN 2\u03C0r', f(TAU*r, 0) + ' km']);
+    cells.push(['CENTRIPETAL ACCEL. ' + OMG + '\u00B2r', (a < 0.001 ? sci(a) : sig(a)) + ' m/s\u00B2 (' + (a/P.gs*100 < 0.01 ? '<0.01' : f(a/P.gs*100, 2)) + ' % of g)']);
+    st = Math.abs(U.lat) > 89.9 ? 'At the pole the traveller is on the axis: r = 0, so v = 0. It only turns on the spot, once every ' + hrsTxt(P.T) + '.'
+      : 'At ' + latTxt(U.lat) + ', the traveller is ' + f(r, 0) + ' km from the axis and is carried ' + dir + ' at ' + sig(v) + ' m/s (' + sig(v*2.23694) + ' mph), ' + f(100*Math.cos(U.lat*DEG), 0) + ' % of the equator\u2019s ' + sig(veq) + ' m/s, while turning at the same ' + OMG + ' as every other point.';
+    eq = 'Same angular speed everywhere: <b>' + OMG + ' = 2\u03C0/T</b> = ' + sci(Math.abs(w)) + ' rad/s. Radius of the circle: <b>r = R cos ' + PHI + '</b> = ' + f(P.R, 0) + ' km ' + TMS + ' cos ' + f(Math.abs(U.lat), 1) + DG + ' = ' + f(r, 0) + ' km. Speed: <b>v = ' + OMG + ' r</b> = ' + sig(v) + ' m/s. Centripetal acceleration, toward the axis: <b>a = ' + OMG + '\u00B2 r</b> = ' + (a < 0.001 ? sci(a) : sig(a)) + ' m/s\u00B2.';
+  } else {
+    var s = SITES[U.site], vg = VEQ*Math.cos(s.lat*DEG), i = incl(s.lat, U.az), need = needDv(s.lat, U.az), help = VORB - need, gd = geoDv(i);
+    var mLEO = Math.exp((need - NEED_EQ)/VE) - 1, mGEO = Math.exp((need + gd - NEED_EQ - GEO_EQ)/VE) - 1;
+    cells.push(['SITE' + DOT + 'LATITUDE', s.s + DOT + latTxt(s.lat)]);
+    cells.push(['GROUND SPEED, EAST: ' + OMG + 'R cos ' + PHI, f(vg, 0) + ' m/s']);
+    cells.push(['LAUNCH DIRECTION A', f(U.az, 0) + DG + ' from north (' + azName(U.az) + ')']);
+    cells.push(['ORBIT TILT (INCLINATION) i', f(i, 1) + DG + (i > 90.05 ? ' (backwards)' : '')]);
+    cells.push(['TARGET: CIRCULAR ORBIT 200 km UP', 'needs ' + f(VORB, 0) + ' m/s']);
+    cells.push(['ROCKET MUST ADD (\u0394v)', f(need, 0) + ' m/s']);
+    cells.push(['HELP FROM EARTH\u2019S SPIN', (help >= 0 ? '+' : MNS) + f(Math.abs(help), 0) + ' m/s (' + f(Math.abs(help)/VORB*100, 1) + ' %)']);
+    cells.push(['ON TO GEO: FINAL BURN AT TOP OF TRANSFER ORBIT', f(gd, 0) + ' m/s (equator ' + f(GEO_EQ, 0) + ')']);
+    cells.push(['LAUNCH MASS VS EQUATOR, LOW ORBIT', pct(mLEO)]);
+    cells.push(['LAUNCH MASS VS EQUATOR, TO GEO', pct(mGEO)]);
+    var dirTxt = Math.abs(U.az - 90) < 0.5 ? 'launching due east' : 'launching ' + azName(U.az) + ' (' + f(U.az, 0) + DG + ')';
+    st = 'From ' + s.s + ', ' + dirTxt + ', ' + (help >= 0 ? 'Earth\u2019s spin gives the rocket ' + f(help, 0) + ' m/s for free' : 'the rocket must first undo Earth\u2019s spin: it needs ' + f(-help, 0) + ' m/s more than the orbital speed') + '. The orbit is tilted ' + f(i, 1) + DG
+      + (Math.abs(U.az - 90) < 0.5 ? ', equal to the latitude of the site: no other direction gives a smaller tilt.' : (i > 89.5 && i < 90.5 ? ': a polar orbit, which passes over both poles.' : (i > 90.5 ? ': the orbit goes around backwards (retrograde).' : '.')));
+    eq = 'Ground speed: <b>v<sub>g</sub> = ' + OMG + ' R cos ' + PHI + '</b> = ' + f(vg, 0) + ' m/s east. Target orbit 200 km up: <b>v<sub>orb</sub> = \u221A(GM/(R+h))</b> = ' + f(VORB, 0) + ' m/s. The rocket adds <b>|v<sub>orb</sub> ' + MNS + ' v<sub>g</sub>|</b> = ' + f(need, 0) + ' m/s. Tilt: <b>cos i = cos ' + PHI + ' sin A</b>, i = ' + f(i, 1) + DG + '. Geostationary needs i = 0, so the final burn at the top of the transfer orbit is <b>\u0394v = \u221A(v<sub>a</sub>\u00B2 + v<sub>GEO</sub>\u00B2 ' + MNS + ' 2v<sub>a</sub>v<sub>GEO</sub> cos i)</b> = ' + f(gd, 0) + ' m/s, with v<sub>a</sub> = 1.60 km/s, v<sub>GEO</sub> = 3.07 km/s. Rocket equation: <b>m<sub>0</sub>/m<sub>f</sub> = e<sup>\u0394v/v<sub>e</sub></sup></b>, v<sub>e</sub> = 3.5 km/s.';
+  }
+  el('spRead').innerHTML = cellsHTML(cells); el('spStatus').textContent = st; el('spEq').innerHTML = eq; return st; }
+function narrate(m){ if (!th.nr) return; el('spNar').textContent = m; }
+var lt = null; function later(m){ clearTimeout(lt); lt = setTimeout(function(){ narrate(m ? m() : info()); }, 500); }
+function describe(){
+  var P = planet();
+  if (!U.tab) narrate('The view shows ' + P.n + ' from space, turning about its axis, drawn in white with an arrow for ' + OMG + ' and a curved arrow showing the sense of rotation' + (omegaOf(P) < 0 ? ' (backwards, for Venus)' : '') + '. The yellow line is the equator. The magenta dot is a traveller at rest on the ground at ' + latTxt(U.lat) + '; the magenta circle is the path it is carried around in one turn. The red-orange arrow is its velocity, pointing along that circle. '
+    + (U.geo ? 'The blue line is the radius r of the circle, measured from the axis, and the grey line is the radius R of the planet; the angle between R and the equator is the latitude ' + PHI + ', so r = R cos ' + PHI + '. ' : '')
+    + (U.cmp ? 'Green travellers at 0, 30, 60 and 90 degrees show how the speed shrinks toward the pole. ' : '') + (U.graph ? 'The graph in the corner plots v against latitude: a cosine, highest at the equator and zero at the poles. ' : '') + info());
+  else narrate('Earth seen from space, turning about its axis. Yellow dots mark launch sites; the selected one, ' + SITES[U.site].s + ', is magenta, with a dashed magenta circle at its latitude. The green arrow shows the eastward velocity that the ground, and the rocket on its pad, already have. The orange arrow is the launch direction. The blue dashed ring is the target orbit, a circle 200 km up, drawn larger than true scale; after a launch it becomes solid and stays fixed in space while Earth turns beneath it. '
+    + 'An orbit started at this latitude always reaches at least this latitude: launched due east, the orbit just touches the dashed circle. ' + (U.budget ? 'The speed budget on the right compares the speed needed in orbit, the help from Earth\u2019s spin, and what the rocket must add. ' : '')
+    + (U.diagr ? 'Below it, the first diagram shows the orbit tilt edge-on: the angle between the equator plane and the orbit plane, which can never be smaller than the latitude of the site. The second diagram, to scale, shows how a satellite goes on to a geostationary orbit: a burn at point 1 puts it on the dashed transfer ellipse, and the final burn at point 2, at the top, makes the orbit circular and removes the tilt. ' : '') + info()); }
+/* ══════════ controls ══════════ */
+function row(id, label, min, max, step, val, txt){ return '<div class="sp_ctrl"><div class="sp_ctrlhdr"><label class="sp_ctrlname" for="' + id + '">' + label + '</label><span class="sp_sval" id="' + id + 'v">' + txt + '</span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function on(id, ev, fn){ var e = el(id); if (e) e.addEventListener(ev, fn); }
+function lonTxt(l){ return f(Math.abs(l), 1) + DG + (l > 0 ? ' E' : l < 0 ? ' W' : ''); }
+function build(){
+  el('spCtlP').innerHTML = '<div class="sp_brow" role="group" aria-label="Choose the planet">' + PL.map(function(q, k){ return '<button type="button" class="sp_btn" data-pl="' + k + '" aria-pressed="false">' + q.n + '</button>'; }).join('') + '</div><p class="sp_note" id="spAbout"></p>';
+  el('spCtlT').innerHTML = row('spLat', 'latitude ' + PHI, -90, 90, 0.1, U.lat, latTxt(U.lat)) + row('spLon', 'longitude (where on the planet)', -180, 180, 0.1, U.lon, lonTxt(U.lon))
+    + '<div class="sp_brow"><button type="button" class="sp_btn" data-la="0">Equator</button><button type="button" class="sp_btn" data-la="33.7" data-lo="-84.4">Atlanta 33.7' + DG + 'N</button><button type="button" class="sp_btn" data-la="45">45' + DG + 'N</button><button type="button" class="sp_btn" data-la="60">60' + DG + 'N</button><button type="button" class="sp_btn" data-la="90">North pole</button><button type="button" class="sp_btn" data-la="-33.9" data-lo="151.2">Sydney 33.9' + DG + 'S</button></div>'
+    + '<p class="sp_note">Latitude is the angle north or south of the equator, measured at the centre of the planet. The traveller is at rest on the ground; only the planet\u2019s spin carries it around.</p>';
+  el('spCtlS').innerHTML = '<label class="sp_ctrlname" for="spSite">launch site (sorted by distance from the equator)</label><select id="spSite">' + SITES.map(function(q, k){ return '<option value="' + k + '">' + q.s + ' (' + q.c + ')' + DOT + latTxt(q.lat) + '</option>'; }).join('') + '</select>'
+    + '<p class="sp_note" id="spSiteNote"></p><p class="sp_note">You can also click a yellow dot on the globe to choose a site.</p>';
+  el('spCtlD').innerHTML = row('spAz', 'launch direction A, from north', 0, 359, 1, U.az, '')
+    + '<div class="sp_brow"><button type="button" class="sp_btn" data-az="90">Due east</button><button type="button" class="sp_btn" data-az="0">Due north</button><button type="button" class="sp_btn" data-az="180">Due south</button><button type="button" class="sp_btn" data-az="270">Due west</button><button type="button" class="sp_btn" data-az="site">Usual for this site</button></div>'
+    + '<p class="sp_note">The direction is measured clockwise from north, like a compass: 0' + DG + ' north, 90' + DG + ' east, 180' + DG + ' south, 270' + DG + ' west. It is the direction of the satellite\u2019s velocity as it enters orbit. See the key terms below for tilt, transfer orbit and final burn.</p>';
+  [].forEach.call(el('spCtlP').querySelectorAll('button[data-pl]'), function(b){ b.addEventListener('click', function(){ setPlanet(+b.getAttribute('data-pl')); }); });
+  [].forEach.call(el('spCtlT').querySelectorAll('button[data-la]'), function(b){ b.addEventListener('click', function(){ var lo = b.getAttribute('data-lo'); setLat(+b.getAttribute('data-la'), lo === null ? null : +lo, true); }); });
+  on('spLat', 'input', function(){ setLat(+this.value, null, false); }); on('spLon', 'input', function(){ U.lon = +this.value; el('spLonv').textContent = lonTxt(U.lon); });
+  on('spSite', 'change', function(){ setSite(+this.value); });
+  on('spAz', 'input', function(){ setAz(+this.value, false); });
+  [].forEach.call(el('spCtlD').querySelectorAll('button[data-az]'), function(b){ b.addEventListener('click', function(){ var a = b.getAttribute('data-az'); setAz(a === 'site' ? SITES[U.site].az : +a, true); }); });
+  buildTable(); }
+function buildTable(){
+  var h = '<table><thead><tr><th scope="col">Site</th><th scope="col">Country</th><th scope="col">Latitude</th><th scope="col">Ground speed east</th><th scope="col">Lowest tilt</th><th scope="col">Final burn to GEO</th><th scope="col">Launch mass vs equator, GEO</th></tr></thead><tbody>';
+  SITES.forEach(function(q, k){ var vg = VEQ*Math.cos(q.lat*DEG), i = Math.abs(q.lat), gd = geoDv(i), m = Math.exp((needDv(q.lat, 90) + gd - NEED_EQ - GEO_EQ)/VE) - 1;
+    h += '<tr id="spRow' + k + '"><td><button type="button" class="sp_rbtn" data-site="' + k + '">' + q.s + '</button></td><td>' + q.c + '</td><td>' + latTxt(q.lat) + '</td><td><span class="sp_bar" style="width:' + Math.round(vg/VEQ*70) + 'px"></span>' + f(vg, 0) + ' m/s</td><td>' + f(i, 1) + DG + '</td><td>' + f(gd, 0) + ' m/s</td><td>' + pct(m) + '</td></tr>'; });
+  el('spTbl').innerHTML = h + '</tbody></table>';
+  [].forEach.call(el('spTbl').querySelectorAll('button[data-site]'), function(b){ b.addEventListener('click', function(){ setSite(+b.getAttribute('data-site')); }); }); }
+function syncPlanetBtns(){ [].forEach.call(el('spCtlP').querySelectorAll('button[data-pl]'), function(b){ var k = +b.getAttribute('data-pl') === U.planet; b.classList.toggle('sp_btnsel', k); b.setAttribute('aria-pressed', k ? 'true' : 'false'); });
+  el('spAbout').textContent = PL[U.planet].about; }
+function setPlanet(k){ U.planet = k; syncPlanetBtns(); var P = PL[k], veq = speedAt(0);
+  narrate(P.n + ': ' + P.about + ' Its equator is carried at ' + sig(veq) + ' m/s' + (omegaOf(P) < 0 ? ', toward the west' : '') + '; at ' + latTxt(U.lat) + ' the speed is ' + sig(speedAt(U.lat)) + ' m/s. Every point still has the same ' + OMG + ' = ' + sci(Math.abs(omegaOf(P))) + ' rad/s.'); info(); }
+function setLat(la, lo, say){ U.lat = clamp(la, -90, 90); el('spLat').value = U.lat; el('spLatv').textContent = latTxt(U.lat);
+  if (lo !== null){ U.lon = lo; el('spLon').value = lo; el('spLonv').textContent = lonTxt(lo); if (!U.follow) faceFocus(); }
+  info(); if (say) narrate(el('spStatus').textContent); else later(); }
+function setSite(k){ U.site = k; U.launch = null; el('spSite').value = k; var s = SITES[k]; el('spSiteNote').innerHTML = '<b>' + s.n + '</b>, ' + s.c + ', ' + latTxt(s.lat) + ', ' + lonTxt(s.lon) + '. ' + s.note;
+  [].forEach.call(el('spTbl').querySelectorAll('tr'), function(r){ r.classList.toggle('sp_rsel', r.id === 'spRow' + k + ''); });
+  setAz(s.az, false, true); if (U.follow) siteView(); else faceFocus();
+  narrate(s.s + ': ' + s.note + ' ' + info()); }
+function setAz(a, say, quiet){ U.az = ((Math.round(a) % 360) + 360) % 360; U.launch = null; el('spAz').value = U.az; el('spAzv').textContent = f(U.az, 0) + DG + ' (' + azName(U.az) + ')'; info();
+  if (quiet) return; if (say) narrate(el('spStatus').textContent); else later(); }
+function siteView(){ var la = SITES[U.site].lat; U.yawOff = -30; U.pitch = clamp(la + (la < 0 ? -22 : 22), -65, 65); }
+function faceFocus(){ var fl = focusLatLon(); if (U.tab){ U.yaw = -(fl[1] + U.theta/DEG) - 30; U.pitch = clamp(fl[0] + (fl[0] < 0 ? -22 : 22), -65, 65); } else { U.yaw = -(fl[1] + U.theta/DEG); U.pitch = clamp(fl[0]*0.6, -40, 45); } }
+function setPlay(v){ U.play = v; el('spPlay').innerHTML = v ? '\u2759\u2759 Pause' : '\u25B6 Play'; el('spPlay').classList.toggle('sp_btnon', v); }
+function warpFromSlider(v){ return 0.02*Math.pow(3000, v/100); }
+function sliderFromWarp(w){ return Math.round(100*Math.log(w/0.02)/Math.log(3000)); }
+function warpTxt(w){ return w < 1 ? f(w*60, 1) + ' min' : w < 48 ? f(w, w < 10 ? 2 : 1) + ' h' : f(w/24, 1) + ' days'; }
+function setWarp(w){ U.warp[U.tab] = w; el('spWarp').value = sliderFromWarp(w); el('spWarpV').textContent = warpTxt(w); }
+function launch(){ if (U.tab !== 1) return; var S = siteVecs(), p0 = bodyToWorld(S.b), d0 = bodyToWorld(S.d), i = incl(S.s.lat, U.az);
+  U.launch = { p0:p0, d0:d0, s:0, trail:[], i:i, t0:U.t }; if (!U.play) setPlay(true);
+  var need = needDv(S.s.lat, U.az);
+  narrate('Lift-off from ' + S.s.s + ', heading ' + azName(U.az) + '. The rocket adds ' + f(need, 0) + ' m/s to the ' + f(VEQ*Math.cos(S.s.lat*DEG), 0) + ' m/s it already had from the ground, reaching the 7.78 km/s of the target orbit. Its orbit is tilted ' + f(i, 1) + DG + '. Watch: the orbit stays fixed in space while Earth turns beneath it, so the rocket does not pass over the launch site again on its next turn.'); }
+function clearLaunch(){ U.launch = null; narrate('Launch cleared. The dashed ring shows the target orbit for the present site and direction.'); }
+on('spPlay', 'click', function(){ setPlay(!U.play); });
+on('spLaunch', 'click', launch); on('spClear', 'click', clearLaunch);
+on('spWarp', 'input', function(){ setWarp(warpFromSlider(+this.value)); });
+on('spGrid', 'change', function(){ U.grid = this.checked; }); on('spGeo', 'change', function(){ U.geo = this.checked; });
+on('spCmp', 'change', function(){ U.cmp = this.checked; if (U.cmp) narrate('Four travellers at the same longitude, at 0, 30, 60 and 90 degrees: ' + [0, 30, 60, 90].map(function(la){ return sig(speedAt(la)) + ' m/s'; }).join(', ') + '. They all go around once in the same time, but on circles of different sizes.'); });
+on('spGraph', 'change', function(){ U.graph = this.checked; }); on('spNames', 'change', function(){ U.names = this.checked; }); on('spBudget', 'change', function(){ U.budget = this.checked; }); on('spDiagr', 'change', function(){ U.diagr = this.checked; });
+on('spFol', 'change', function(){ U.follow = this.checked; if (U.follow){ if (U.tab) siteView(); else { U.yawOff = 0; U.pitch = clamp(U.lat*0.6, -40, 45); } narrate('The camera now turns with the planet, keeping ' + (U.tab ? SITES[U.site].s : 'the traveller') + ' in front of you. The stars now seem to move instead.'); } else { var fl2 = focusLatLon(); U.yaw = -(fl2[1] + U.theta/DEG) + U.yawOff; narrate('The camera is now fixed among the stars: the planet turns in front of you.'); } });
+on('spVStd', 'click', function(){ if (!U.follow) faceFocus(); else if (U.tab) siteView(); else { U.yawOff = 0; U.pitch = clamp(U.lat*0.6, -40, 45); } });
+on('spVTop', 'click', function(){ U.pitch = 89; narrate('Seen from above the north pole: the planet turns ' + (omegaOf(planet()) < 0 ? 'clockwise' : 'counterclockwise') + '. Points near the pole travel on small circles, points near the equator on large ones, in the same time.'); });
+on('spDsc', 'click', describe);
+/* drag (mouse or finger) or the arrow keys turn the view; a click on a yellow dot chooses a launch site */
+cv.addEventListener('pointerdown', function(e){ U.drag = { x:e.clientX, y:e.clientY, yaw:U.yaw, off:U.yawOff, pitch:U.pitch, moved:false }; try { cv.setPointerCapture(e.pointerId); } catch (err) {} cv.style.cursor = 'grabbing'; });
+cv.addEventListener('pointermove', function(e){ var d = U.drag; if (!d) return; var r = cv.getBoundingClientRect(), k = W/r.width, dx = (e.clientX - d.x)*k, dy = (e.clientY - d.y)*k;
+  if (Math.abs(dx) + Math.abs(dy) > 4) d.moved = true; if (U.follow) U.yawOff = d.off + dx*0.4; else U.yaw = d.yaw + dx*0.4; U.pitch = clamp(d.pitch + dy*0.35, -89, 89); });
+function endDrag(e){ var d = U.drag; U.drag = null; cv.style.cursor = 'grab'; if (!d || d.moved || U.tab !== 1 || !e || e.type !== 'pointerup') return;
+  var r = cv.getBoundingClientRect(), k = W/r.width, mx = (e.clientX - r.left)*k, my = (e.clientY - r.top)*k, best = -1, bd = 14;
+  SITES.forEach(function(q, i){ var v = vB(bodyPt(q.lat, q.lon)); if (v[2] < 0.03) return; var s = sc(v), dd = Math.hypot(s[0] - mx, s[1] - my); if (dd < bd){ bd = dd; best = i; } });
+  if (best >= 0) setSite(best); }
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('keydown', function(e){ var k = e.key, step = 5;
+  if (k === 'ArrowLeft' || k === 'ArrowRight'){ var dd = k === 'ArrowLeft' ? -step : step; if (U.follow) U.yawOff += dd; else U.yaw += dd; }
+  else if (k === 'ArrowUp'){ U.pitch = clamp(U.pitch + step, -89, 89); } else if (k === 'ArrowDown'){ U.pitch = clamp(U.pitch - step, -89, 89); }
+  else if (k === 'p' || k === 'P'){ setPlay(!U.play); } else if ((k === 'l' || k === 'L') && U.tab === 1){ launch(); } else return; e.preventDefault(); });
+function tab(i){
+  U.tab = i; U.launch = null;
+  for (var k=0; k<2; k++) el('spT' + k).setAttribute('aria-selected', k === i ? 'true' : 'false');
+  [].forEach.call(ROOT.querySelectorAll('.sp_t0'), function(e){ e.classList.toggle('sp_hide', i !== 0); });
+  [].forEach.call(ROOT.querySelectorAll('.sp_t1'), function(e){ e.classList.toggle('sp_hide', i !== 1); });
+  el('spLab').textContent = i ? 'EARTH AND ITS LAUNCH SITES' : 'A SPINNING PLANET: SPEED OF THE GROUND';
+  cv.setAttribute('aria-label', i ? 'Earth seen from space with the world\u2019s main launch sites as dots, the selected site\u2019s ground velocity and launch direction as arrows, and the target orbit as a ring. On the right, a speed budget and two diagrams: the orbit tilt seen edge-on, and the path to a geostationary orbit. Drag, or use the arrow keys, to turn the view; press L to launch, P to pause.' : 'A planet seen from space, turning about its axis, with a traveller at rest on the ground, its circle of latitude and its velocity arrow. Drag, or use the arrow keys, to turn the view; press P to pause.');
+  setWarp(U.warp[i]); U.follow = i === 1; el('spFol').checked = U.follow; U.yawOff = 0; U.t = 0;
+  if (i){ U.theta = 0; setSite(U.site); siteView();
+    narrate('Why launch near the equator? The target is a circular orbit 200 km up, which needs 7.78 km/s. Earth\u2019s ground moves east at up to 465 m/s, and a rocket on its pad shares that motion. Pick a site, choose a direction, and press Launch. The key terms below explain orbit tilt, transfer orbit and final burn.'); }
+  else { U.theta = -(U.lon + 30)*DEG; U.yaw = 0; U.pitch = 18; syncPlanetBtns(); setLat(U.lat, null, false);
+    narrate('Every point of a spinning planet turns at the same angular speed ' + OMG + ', but points far from the axis travel on larger circles, so they move faster. The traveller starts in Atlanta. Change the latitude and watch the speed arrow and the graph.'); }
+  info(); }
+function theme(k){ th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false;
+  ROOT.classList.toggle('sp_hc', th.hc); ROOT.classList.toggle('sp_lm', th.lm);
+  [['hc', 'spBtnHC'], ['lm', 'spBtnLM'], ['cb', 'spBtnCB'], ['nr', 'spBtnNR']].forEach(function(q){ var b = el(q[1]); b.classList.toggle('sp_a11yon', th[q[0]]); b.setAttribute('aria-pressed', th[q[0]] ? 'true' : 'false'); });
+  el('spBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('spNar').style.display = th.nr ? '' : 'none'; }
+function toggleDesc(){ var b = el('spDescBtn'), d = el('spDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+  if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } }
+/* ══════════ the loop ══════════ */
+if (window.IntersectionObserver){ try { new IntersectionObserver(function(en){ U.visible = en[0].isIntersecting; }).observe(cv); } catch (err) {} }
+var last = 0, tick = 0;
+function loop(t){
+  var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t;
+  if (U.play && rdt > 0){ var dts = rdt*U.warp[U.tab]*3600, P = planet();
+    U.t += dts/3600; U.theta += omegaOf(P)*dts;
+    if (U.launch){ var L = U.launch; L.s += NORB*dts; L.trail.push(rocketPos(L, L.s)); if (L.trail.length > 400) L.trail.shift(); } }
+  if (U.visible && !document.hidden){ draw(); if (++tick % 15 === 0) info(); }
+  requestAnimationFrame(loop); }
+/* boot */
+build(); setPlay(true); setSite(U.site); tab(0);
+requestAnimationFrame(loop);
+return { tab:tab, theme:theme, toggleDesc:toggleDesc, describe:describe, launch:launch, setSite:setSite, setAz:setAz, setPlanet:setPlanet, setLat:setLat,
+  _U:U, _info:info, _incl:incl, _need:needDv, _geo:geoDv, _speed:speedAt, _draw:draw };
+})();
+</script>
+
+</main>
+</body>
+</html>

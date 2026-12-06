@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+// Configure MathJax to load the AsciiMath input component
+window.MathJax = {
+loader: { load: ['input/asciimath', 'output/chtml'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Gravitation: Gravitational Potential Energy</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics,Taha, Mzoughi, pupil,learning, teaching, teach, learn, gravitational potential energy, mgh, reference level, universal gravitation, potential well, Earth Moon, escape speed, atmosphere, rms speed, solar system escape, energy conservation, lesson, scientific">
+<meta name="description" content="Interactive gravitational potential energy: mgh and the reference level near the surface; -GMm/r at high altitude compared with mgh; the potential energy of the Earth-Moon pair; and escape speed, with what it means for planetary atmospheres and for leaving the Solar System.">
+<style>
+body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; }
+.page { width:860px; max-width:100%; margin:0 auto; overflow-x:auto; }
+@media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }
+</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<main class="page">
+<div id="gpRoot" class="gp_root" role="region" aria-label="Gravitational potential energy simulator: near the surface, at high altitude, between Earth and the Moon, and escape speed">
+<div class="gp_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="gp_a11ybtn" id="gpBtnHC" onclick="gpSim.theme('hc')" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="gp_a11ybtn" id="gpBtnLM" onclick="gpSim.theme('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="gp_a11ybtn" id="gpBtnCB" onclick="gpSim.theme('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="gp_a11ybtn gp_a11yon" id="gpBtnNR" onclick="gpSim.theme('nr')" aria-pressed="true">NARRATION: ON</button>
+</div>
+<div class="gp_header"><p class="gp_h1">Gravitational Potential Energy</p><p class="gp_sub">U = mgh near the surface &middot; U = &minus;GMm/r everywhere &middot; escape when &frac12;mv&sup2; &ge; GMm/R</p></div>
+<div class="gp_tabs" role="tablist" aria-label="Situations">
+<button type="button" role="tab" class="gp_tab" id="gpT0" aria-selected="true" onclick="gpSim.tab(0)">1. Near the surface: mgh</button>
+<button type="button" role="tab" class="gp_tab" id="gpT1" aria-selected="false" onclick="gpSim.tab(1)">2. High up: &minus;GMm/r</button>
+<button type="button" role="tab" class="gp_tab" id="gpT2" aria-selected="false" onclick="gpSim.tab(2)">3. Earth and Moon</button>
+<button type="button" role="tab" class="gp_tab" id="gpT3" aria-selected="false" onclick="gpSim.tab(3)">4. Escape speed</button>
+</div>
+<div class="gp_diag"><div class="gp_dlabel"><b id="gpLab">NEAR THE SURFACE</b><span id="gpHint"></span></div>
+<canvas id="gpCv" width="780" height="470" tabindex="0" role="img" aria-label="Gravitational potential energy view" aria-describedby="gpStatus"></canvas></div>
+<div class="gp_status" id="gpStatus"></div>
+<div class="gp_bbar">
+<button type="button" class="gp_btn gp_kick gp_t0" id="gpDrop">&#9660; Drop</button>
+<button type="button" class="gp_btn gp_kick gp_t3 gp_m0" id="gpLaunch">&#9650; Launch</button>
+<button type="button" class="gp_btn gp_t0 gp_t3 gp_m0" id="gpReset">Reset</button>
+<button type="button" class="gp_btn gp_btnon" id="gpPlay">&#10073;&#10073; Pause</button>
+<label class="gp_t0">slow motion <input type="checkbox" id="gpSlow"></label>
+<label class="gp_t3 gp_m0">time: 1 s on screen = <input type="range" id="gpWarp" min="0" max="100" step="1" value="50" style="width:110px" aria-label="Simulated time per second of animation"> <span id="gpWarpV"></span></label>
+<button type="button" class="gp_btn" id="gpDsc">Describe</button>
+</div>
+<div class="gp_read" id="gpRead" aria-label="Readout"></div>
+<div class="gp_panels">
+<div class="gp_panel gp_t0 gp_t1"><div class="gp_ptitle">The planet and the object</div><div class="gp_pbody" id="gpCtlP"></div></div>
+<div class="gp_panel gp_t0"><div class="gp_ptitle">Height and reference level</div><div class="gp_pbody" id="gpCtlH"></div></div>
+<div class="gp_panel gp_t0 gp_wide"><div class="gp_ptitle">Same positions, four reference levels</div><div class="gp_pbody"><div class="gp_tblwrap" id="gpTbl0"></div></div></div>
+<div class="gp_panel gp_t1"><div class="gp_ptitle">Altitude and reference</div><div class="gp_pbody" id="gpCtlA"></div></div>
+<div class="gp_panel gp_t1 gp_wide"><div class="gp_ptitle">When is mgh good enough? Lifting the object from the surface</div><div class="gp_pbody"><div class="gp_tblwrap" id="gpTbl1"></div></div></div>
+<div class="gp_panel gp_t2"><div class="gp_ptitle">Distance between Earth and the Moon</div><div class="gp_pbody" id="gpCtlD"></div></div>
+<div class="gp_panel gp_t2"><div class="gp_ptitle">How to read the lower graph</div><div class="gp_pbody"><p class="gp_note">The lower graph shows the <b>potential energy per kilogram</b> of a small probe placed anywhere on the line through the centres of Earth and the Moon: &minus;GM<sub>E</sub>/r<sub>E</sub> &minus; GM<sub>M</sub>/r<sub>M</sub>. Think of it as a landscape: each body digs a <b>well</b>. Earth&rsquo;s is deep and wide; the Moon&rsquo;s is a small dimple on its side. The top of the ridge between them is where the two pulls balance (the Moon&rsquo;s motion around Earth is ignored here). A probe going from Earth to the Moon must climb almost all of Earth&rsquo;s well first.</p></div></div>
+<div class="gp_panel gp_t3 gp_wide"><div class="gp_ptitle">Choose a view</div><div class="gp_pbody"><div class="gp_brow" id="gpModes"></div></div></div>
+<div class="gp_panel gp_t3 gp_m0 gp_m1"><div class="gp_ptitle">The planet</div><div class="gp_pbody" id="gpCtlE"></div></div>
+<div class="gp_panel gp_t3 gp_m0"><div class="gp_ptitle">Launch speed (straight up, no air)</div><div class="gp_pbody" id="gpCtlV"></div></div>
+<div class="gp_panel gp_t3 gp_m1"><div class="gp_ptitle">Temperature of the gas</div><div class="gp_pbody" id="gpCtlT"></div></div>
+<div class="gp_panel gp_t3 gp_m1 gp_wide"><div class="gp_ptitle">Which gases can this planet keep?</div><div class="gp_pbody"><div class="gp_tblwrap" id="gpTblG"></div></div></div>
+<div class="gp_panel gp_t3 gp_m2"><div class="gp_ptitle">Leave the Solar System from</div><div class="gp_pbody" id="gpCtlS"></div></div>
+<div class="gp_panel gp_t3 gp_m2"><div class="gp_ptitle">Spacecraft that are leaving</div><div class="gp_pbody"><p class="gp_note">Five spacecraft are on their way out of the Solar System: <b>Pioneer 10</b> and <b>Pioneer 11</b>, <b>Voyager 1</b> and <b>Voyager 2</b>, and <b>New Horizons</b>. None of them was launched fast enough to escape on its own: each gained speed from a <b>gravity assist</b>, a close pass by Jupiter (and, for some, Saturn), which takes a little of the planet&rsquo;s orbital energy. New Horizons left Earth at about 16 km/s, the fastest launch of its time.</p></div></div>
+<div class="gp_panel gp_wide"><div class="gp_ptitle">Key terms</div><div class="gp_pbody"><dl class="gp_terms" id="gpTerms"></dl></div></div>
+</div>
+<div class="gp_eqs" id="gpEq"></div>
+<div class="gp_qs">
+<div class="gp_qtitle">Questions to explore</div>
+<ol class="gp_t0">
+<li>With the reference at the ground, find U for a 2 kg ball held 20 m up. Now move the reference to the table top. What changes, and what does not?</li>
+<li>Let the ball fall into the pit. When is U negative? Does a negative U mean something is wrong?</li>
+<li>Use the table: compare &Delta;U from the release point to the bottom of the pit for the four reference levels. What do you notice, and why?</li>
+<li>Watch the bars during the fall. What happens to U + K? Where does the lost U go?</li>
+<li>Predict the landing speed from mgh = &frac12;mv&sup2;. Does it depend on the mass? Check by changing the mass.</li>
+<li>Switch to the Moon and to Jupiter with the same mass and height. How do U and the landing speed change?</li>
+</ol>
+<ol class="gp_t1">
+<li>At 400 km (the ISS), compare mgh with the exact &Delta;U. What is the error? Is mgh good enough there?</li>
+<li>Raise the altitude to one Earth radius. How large is the error now? Why does mgh give too much?</li>
+<li>With the reference at infinity, why is U negative everywhere? What does U = 0 mean?</li>
+<li>How much energy does it take to carry 1,000 kg from the surface to very far away? Compare with mgR.</li>
+<li>Show that &minus;GMm/r gives mgh for small h. (Hint: 1/(R + h) &asymp; (1/R)(1 &minus; h/R) when h &laquo; R.)</li>
+<li>Compare the depth of the well, GM/R, for Earth, the Moon and Jupiter. Which is hardest to leave?</li>
+</ol>
+<ol class="gp_t2">
+<li>What is U for the Earth&ndash;Moon pair at their mean distance? Why is it negative?</li>
+<li>Move the Moon closer. Does U go up or down? What happens to the pull?</li>
+<li>Find the point where the two pulls balance. Why is it so much closer to the Moon?</li>
+<li>The Moon moves away from Earth by about 3.8 cm each year. Does U increase or decrease? Where could that energy come from?</li>
+<li>Compare the two wells in the lower graph. Why is it far easier to send a probe from the Moon to Earth than from Earth to the Moon?</li>
+<li>Compare the pull of Earth on the Moon with the pull of the Moon on Earth. Which is larger?</li>
+</ol>
+<ol class="gp_t3">
+<li>Launch from Earth at half the escape speed. How high does it go? Compare with v&sup2;/(2g), which assumes g stays the same.</li>
+<li>Launch at exactly the escape speed. Where is the total-energy line? What is E?</li>
+<li>Launch at 1.2 v<sub>esc</sub>. What speed is left far away? Check with &frac12;v<sub>&infin;</sub>&sup2; = &frac12;v&sup2; &minus; &frac12;v<sub>esc</sub>&sup2;.</li>
+<li>In Atmospheres: why does the Moon have no atmosphere, while Titan, which is about as small, has a thick one?</li>
+<li>Set Earth&rsquo;s temperature to 1,000 K, like its upper atmosphere. Which gases escape? Why is there almost no hydrogen or helium in our air?</li>
+<li>Leaving the Solar System: why launch in the direction of Earth&rsquo;s orbital motion? What speed is needed from Earth&rsquo;s surface?</li>
+</ol>
+</div>
+<div id="gpNar" class="gp_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="gp_descwrap">
+<button type="button" class="gp_descbtn" id="gpDescBtn" aria-expanded="false" aria-controls="gpDesc" onclick="gpSim.toggleDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="gp_desc" id="gpDesc" role="region" aria-labelledby="gpDescBtn" style="display:none">
+<p>Gravity does work on an object when it moves up or down. Gravitational potential energy `U` keeps track of that work: when gravity does positive work `W_g`, `U` decreases by the same amount, `Delta U = -W_g`. Only <i>changes</i> of `U` have a physical meaning, so we are free to choose where `U = 0`: the <b>reference level</b>.</p>
+<p><b>1. Near the surface.</b> Close to the ground, gravity is almost the same everywhere, `F = mg`, pointing down. Lifting an object by `h` takes work `mgh`, so with `h` measured from the reference level,</p>
+<p class="gp_eq">`U = m g h`.</p>
+<p>Below the reference level `h` is negative, and so is `U`. Changing the reference adds the same constant to every `U`, so `Delta U` between two positions, the work done by gravity, and the speed reached in a fall do not change. With no air, `U + K` stays constant: falling from rest through a height `Delta h` gives `1/2 m v^2 = m g Delta h`, or `v = sqrt(2 g Delta h)`, whatever the mass.</p>
+<p><b>2. High up.</b> Far from the ground, gravity weakens with distance from the centre of the planet (Newton&rsquo;s law of universal gravitation):</p>
+<p class="gp_eq">`F = (G M m)/r^2`,&nbsp;&nbsp; `g(r) = (G M)/r^2`.</p>
+<p>Adding up the work against this changing force gives the potential energy with the reference at infinite distance,</p>
+<p class="gp_eq">`U(r) = - (G M m)/r`,</p>
+<p>always negative, rising toward 0 far away. The planet sits at the bottom of a <i>potential well</i>. Lifting from the surface `R` to `r = R + h` takes `Delta U = G M m (1/R - 1/(R + h))`. For `h` much smaller than `R` this is `m g h` with `g = GM/R^2`; higher up, `m g h` gives too much, because it assumes `g` keeps its surface value. At 400 km the error is about 6 %; at one planet radius it is 100 %.</p>
+<p><b>3. Earth and Moon.</b> The same formula gives the potential energy of a pair of bodies: it belongs to the pair, not to either one alone,</p>
+<p class="gp_eq">`U = - (G M_E M_M)/d`.</p>
+<p>At the mean distance, 384,400 km, it is about &minus;7.6 &times; 10&sup2;&#8312; J. Pulling them completely apart would take that much energy, minus the kinetic energy the Moon already has in its orbit. For a circular orbit `K = -U/2`, so the total energy is `E = U/2`. The Moon is slowly moving away, about 3.8 cm per year: `U` and `E` rise, and the energy comes from Earth&rsquo;s rotation through the tides, which slowly lengthens our day. A probe on the line between them has `U/m = -G M_E/r_E - G M_M/r_M`: two wells, Earth&rsquo;s much deeper, with a ridge where the pulls balance, about nine tenths of the way to the Moon.</p>
+<p><b>4. Escape speed.</b> An object launched upward from the surface with speed `v` has total energy `E = 1/2 m v^2 - (G M m)/R`. If `E < 0` it rises until `U` reaches `E` and comes back; the highest point is `r_(max) = R/(1 - v^2/v_(esc)^2)`. If `E >= 0` it never returns. The smallest launch speed that escapes makes `E = 0`:</p>
+<p class="gp_eq">`v_(esc) = sqrt((2 G M)/R)`,</p>
+<p>11.2 km/s from Earth, 2.4 km/s from the Moon, 59.5 km/s from Jupiter. It does not depend on the mass of the object or on the direction (if the path does not hit the planet). Faster than that, the object keeps a speed `v_oo = sqrt(v^2 - v_(esc)^2)` far away.</p>
+<p><b>Atmospheres.</b> Gas molecules move fast: their typical (root-mean-square) speed is `v_(rms) = sqrt((3 k T)/m)`, larger for light molecules and hot gas. Speeds are spread out, and a few molecules always move much faster than average. A common rule of thumb: a planet keeps a gas for billions of years if its escape speed is more than about six times `v_(rms)`. That explains why the Moon and Mercury have almost no atmosphere, why Earth has lost its hydrogen and helium (its upper atmosphere, where molecules actually escape, is near 1,000 K), and why the giant planets keep even hydrogen. Other processes, such as the solar wind on Mars, also remove gas; the rule only compares speeds.</p>
+<p><b>Leaving the Solar System.</b> The Sun&rsquo;s well is far deeper. At Earth&rsquo;s distance the escape speed from the Sun is `sqrt((2 G M_S)/r)` &asymp; 42.1 km/s. Earth already moves at 29.8 km/s, so a spacecraft launched along Earth&rsquo;s motion needs about 12.3 km/s more, once it is out of Earth&rsquo;s own well. Combining the two by energy, the launch speed from Earth&rsquo;s surface is about `sqrt(11.2^2 + 12.3^2)` &asymp; 16.7 km/s. Real missions use gravity assists from the giant planets instead.</p>
+<p>The model: spherical bodies, no air drag (except where gas escape is discussed), and in tab 3 the Earth&ndash;Moon line is drawn without the Moon&rsquo;s orbital motion for the well. In tab 4, the launch tab ignores the planet&rsquo;s rotation and other bodies; the atmosphere chart uses simple typical temperatures.</p>
+</div></div>
+</div><!-- #gpRoot -->
+<style>
+#gpRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8;
+  background:var(--c-chassis); background-image:repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  color:var(--c-text); font-family:Arial, sans-serif; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:860px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#gpRoot * { box-sizing:border-box; }
+#gpRoot.gp_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; background-image:none; }
+#gpRoot.gp_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e0e0e0; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; background-image:none; }
+#gpRoot .gp_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#gpRoot .gp_a11ybtn { padding:4px 10px; font-size:.68rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:30px; }
+#gpRoot .gp_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#gpRoot .gp_header { text-align:center; }
+#gpRoot .gp_h1 { margin:0; font-size:.95rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--c-accent); }
+#gpRoot .gp_sub { margin:3px 0 0; font-size:.7rem; color:var(--c-dim); letter-spacing:.08em; text-transform:uppercase; }
+#gpRoot .gp_tabs { display:flex; gap:4px; flex-wrap:wrap; }
+#gpRoot .gp_tab { flex:1 1 160px; padding:8px 6px; border:1px solid var(--c-bd2); background:var(--c-hi); color:var(--c-text); border-radius:4px; cursor:pointer; font-family:monospace; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; min-height:38px; }
+#gpRoot .gp_tab[aria-selected="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#gpRoot .gp_diag { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+#gpRoot .gp_dlabel { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#gpRoot .gp_dlabel b { color:var(--c-accent); }
+#gpRoot canvas { display:block; width:100%; height:auto; touch-action:none; }
+#gpRoot .gp_bbar { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; align-items:center; background:var(--c-lo); border:1px solid var(--c-bd); border-radius:6px; padding:8px 10px; font-size:.8rem; }
+#gpRoot .gp_bbar label { display:flex; align-items:center; gap:5px; color:var(--c-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+#gpRoot .gp_btn { padding:7px 12px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; text-transform:uppercase; min-height:34px; }
+#gpRoot .gp_btn:hover { border-color:var(--c-accent); }
+#gpRoot .gp_btnon { border-color:var(--c-accent); color:var(--c-accent); font-weight:bold; }
+#gpRoot .gp_btnsel { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#gpRoot .gp_kick { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#gpRoot .gp_hide { display:none !important; }
+#gpRoot .gp_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+#gpRoot .gp_wide { grid-column:1 / -1; }
+#gpRoot .gp_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; box-shadow:0 4px 20px rgba(0,0,0,.3); overflow:hidden; }
+#gpRoot .gp_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-dim); }
+#gpRoot .gp_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:8px; }
+#gpRoot .gp_ctrl { display:flex; flex-direction:column; gap:3px; }
+#gpRoot .gp_ctrlhdr { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+#gpRoot .gp_ctrlname { font-size:.72rem; font-weight:600; color:var(--c-dim); text-transform:uppercase; letter-spacing:.04em; }
+#gpRoot .gp_sval { font-family:monospace; font-size:.76rem; color:var(--c-val); white-space:nowrap; }
+#gpRoot .gp_brow { display:flex; flex-wrap:wrap; gap:5px; }
+#gpRoot .gp_note { margin:0; font-size:.76rem; color:var(--c-dim); line-height:1.45; }
+#gpRoot .gp_note b { color:var(--c-text); }
+#gpRoot .gp_terms { margin:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 16px; }
+#gpRoot .gp_terms div { font-size:.8rem; line-height:1.45; color:var(--c-text); }
+#gpRoot .gp_terms dt { font-weight:bold; color:var(--c-val); font-size:.78rem; margin-bottom:2px; }
+#gpRoot .gp_terms dd { margin:0; }
+#gpRoot a { color:var(--c-accent); }
+#gpRoot input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px; cursor:pointer; background:var(--c-lo); border:1px solid var(--c-bd); }
+#gpRoot input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#gpRoot input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--c-accent); border:2px solid var(--c-panel); cursor:pointer; }
+#gpRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#gpRoot .gp_read { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:6px 10px; background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 12px; }
+#gpRoot .gp_flabel { font-family:monospace; font-size:.62rem; color:var(--c-dim); letter-spacing:.08em; }
+#gpRoot .gp_fvalue { font-family:monospace; font-size:.88rem; color:var(--c-val); font-variant-numeric:tabular-nums; }
+#gpRoot .gp_eqs { background:var(--c-lo); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:8px 14px; font-family:monospace; font-size:.74rem; color:var(--c-dim); line-height:1.7; }
+#gpRoot .gp_eqs b { color:var(--c-val); }
+#gpRoot .gp_status { width:100%; padding:8px 12px; border-radius:4px; background:var(--c-panel); border:1px solid var(--c-bd); font-size:.86rem; line-height:1.4; color:var(--c-text); }
+#gpRoot .gp_tblwrap { width:100%; overflow-x:auto; }
+#gpRoot table { width:100%; border-collapse:collapse; font-size:.74rem; }
+#gpRoot th { text-align:left; font-family:monospace; font-size:.6rem; letter-spacing:.06em; text-transform:uppercase; color:var(--c-dim); font-weight:normal; padding:4px 6px; border-bottom:1px solid var(--c-bd); vertical-align:bottom; }
+#gpRoot td { padding:3px 6px; border-bottom:1px solid var(--c-bd); color:var(--c-text); white-space:nowrap; font-variant-numeric:tabular-nums; }
+#gpRoot tr.gp_rsel td { background:rgba(232,160,32,.18); }
+#gpRoot .gp_rbtn { background:none; border:none; color:var(--c-text); font:inherit; cursor:pointer; padding:2px 0; text-align:left; text-decoration:underline dotted; min-height:24px; }
+#gpRoot .gp_qs { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; padding:8px 14px; }
+#gpRoot .gp_qtitle { font-family:monospace; font-size:.66rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c-accent); font-weight:bold; margin-bottom:4px; }
+#gpRoot .gp_qs ol { margin:0; padding-left:22px; font-size:.84rem; line-height:1.5; color:var(--c-text); }
+#gpRoot .gp_qs li { margin:3px 0; }
+#gpRoot .gp_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.84rem; font-style:italic; line-height:1.45; border-radius:3px; }
+#gpRoot .gp_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#gpRoot .gp_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#gpRoot .gp_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+#gpRoot .gp_desc p { margin:0 0 9px; }
+#gpRoot .gp_eq { text-align:center; font-size:1rem; }
+#gpRoot button:focus-visible, #gpRoot input:focus-visible, #gpRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #gpRoot .gp_panels, #gpRoot .gp_terms { grid-template-columns:minmax(0,1fr); } #gpRoot .gp_tab { font-size:.66rem; padding:8px 3px; } }
+@media (pointer:coarse) { #gpRoot input[type=range] { height:8px; } #gpRoot input[type=range]::-webkit-slider-thumb { width:26px; height:26px; } #gpRoot input[type=range]::-moz-range-thumb { width:24px; height:24px; } #gpRoot .gp_a11ybtn { min-height:40px; } #gpRoot input[type=checkbox] { width:22px; height:22px; } }
+</style>
+<!-- ════════ SIMULATION ════════
+Tab 1: near the surface, uniform g. U = m g (y - y_ref). Free fall y = h - g t^2/2 (no air); on landing K turns into heat and sound.
+Tab 2: U(r) = -GMm/r (reference at infinity) or GMm(1/R - 1/r) (reference at the surface), compared with mgh.
+Tab 3: Earth-Moon pair, U = -G Me Mm / d. Probe potential per kg on the line: -GMe/rE - GMm/rM; inside a body, uniform-sphere value -GM(3R^2 - r^2)/(2R^3).
+Tab 4: launch straight up, r'' = -GM/r^2 (RK4). Energies in units of GMm/R: U = -R/r, E = (v/v_esc)^2 - 1.
+Atmospheres: v_rms = sqrt(3kT/m); rule of thumb: gas kept if v_esc > 6 v_rms. Solar System: v_esc,sun = sqrt(2GM/r), v_circ = sqrt(GM/r).
+No dollar signs or backticks in the code.
+-->
+<script>
+var gpSim = (function(){
+function el(id){ return document.getElementById(id + ''); }
+var ROOT = el('gpRoot'), cv = el('gpCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, DPR = window.devicePixelRatio || 1;
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+var th = { hc:false, lm:false, cb:false, nr:true };
+var TAU = 2*Math.PI, DG = '\u00B0', DOT = ' \u00B7 ', TMS = '\u00D7', MNS = '\u2212', SQ = '\u00B2', SQRT = '\u221A', INF = '\u221E', DL = '\u0394';
+var GG = 6.674e-11, KB = 1.380649e-23, AMU = 1.66054e-27;
+/* ══════════ helpers ══════════ */
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function f(v, k){ var x = Math.abs(v) < 0.5*Math.pow(10, -k) ? 0 : v; return x.toLocaleString('en-US', { minimumFractionDigits:k, maximumFractionDigits:k }).replace('-', MNS); }
+function sig(v){ var a = Math.abs(v); if (a < 1e-12) return '0'; return a >= 100 ? f(v, 0) : a >= 10 ? f(v, 1) : a >= 1 ? f(v, 2) : f(v, 3); }
+function sup(n){ var m = { '-':'\u207B', '0':'\u2070', '1':'\u00B9', '2':'\u00B2', '3':'\u00B3', '4':'\u2074', '5':'\u2075', '6':'\u2076', '7':'\u2077', '8':'\u2078', '9':'\u2079' }; return String(n).split('').map(function(c){ return m[c]; }).join(''); }
+function sci(v){ if (v === 0) return '0'; var e = Math.floor(Math.log(Math.abs(v))/Math.LN10), m = v/Math.pow(10, e); if (Math.abs(m) >= 9.995){ m /= 10; e += 1; } return (m < 0 ? MNS : '') + Math.abs(m).toFixed(2) + ' ' + TMS + ' 10' + sup(e); }
+function num(v){ var a = Math.abs(v); return (a >= 1e5 || (a < 0.01 && a > 0)) ? sci(v) : sig(v); }
+function J(v){ return num(v) + ' J'; }
+function spd(v){ var a = Math.abs(v); return a < 1000 ? sig(v) + ' m/s' : f(v/1000, 2) + ' km/s'; }
+function len(m){ var a = Math.abs(m); return a < 1000 ? sig(m) + ' m' : a < 1e7 ? f(m/1000, a < 1e5 ? 1 : 0) + ' km' : f(m/1000, 0) + ' km'; }
+function dur(s){ var a = Math.abs(s); if (a < 60) return f(a, a < 10 ? 2 : 1) + ' s'; if (a < 3600) return Math.floor(a/60) + ' min ' + f(a % 60, 0) + ' s'; if (a < 172800) return Math.floor(a/3600) + ' h ' + f(Math.floor((a % 3600)/60), 0) + ' min'; return f(a/86400, 1) + ' days'; }
+function text(t, x, y, col, size, al, bold){ g.font = (bold === false ? '' : 'bold ') + (size || 14) + 'px Arial, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'middle';
+  g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = th.lm ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.78)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); g.textBaseline = 'alphabetic'; }
+function arrow(A, B, col, w, label, lo){
+  var dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy); if (l < 2) return; dx /= l; dy /= l; var hl = Math.min(12, 0.45*l + 4), hw = hl*0.55;
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0] - dx*hl*0.8, B[1] - dy*hl*0.8); g.stroke();
+  g.beginPath(); g.moveTo(B[0], B[1]); g.lineTo(B[0] - dx*hl - dy*hw, B[1] - dy*hl + dx*hw); g.lineTo(B[0] - dx*hl + dy*hw, B[1] - dy*hl - dx*hw); g.closePath(); g.fill();
+  if (label) text(label, B[0] + (lo ? lo[0] : dx*13), B[1] + (lo ? lo[1] : dy*13), col, 13, 'center'); }
+function dbl(x, y0, y1, col, label, al){ g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke();
+  [[y0, 1], [y1, -1]].forEach(function(q){ var s = y1 > y0 ? q[1] : -q[1]; g.beginPath(); g.moveTo(x, q[0]); g.lineTo(x - 4, q[0] + 7*s); g.lineTo(x + 4, q[0] + 7*s); g.closePath(); g.fill(); });
+  if (label) text(label, x + (al === 'right' ? -7 : 7), (y0 + y1)/2, col, 11, al || 'left'); }
+function dot(x, y, r, col, ring){ g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = col; g.fill(); g.lineWidth = 2; g.strokeStyle = ring || (th.lm ? '#fff' : '#111'); g.stroke(); }
+function inset(x0, y0, w, h, p){ g.fillStyle = p.ibg; g.strokeStyle = p.ibd; g.lineWidth = 1; g.fillRect(x0, y0, w, h); g.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1); }
+function ball(x, y, r, c0, c1){ var gr = g.createRadialGradient(x - r*0.35, y - r*0.35, r*0.1, x, y, r); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+function dash(x0, y0, x1, y1, col, w, d){ g.setLineDash(d || [5, 4]); g.strokeStyle = col; g.lineWidth = w || 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]); }
+/* ══════════ data ══════════ */
+/* tabs 1 and 2 */
+var PL = [
+  { n:'Earth', GM:3.986004e14, R:6371.0e3, c0:'#6aa7e8', c1:'#1d4e8c', gnd:'#4d8a3d', sky:['#9cc8f0', '#e2f0fb'] },
+  { n:'Moon', GM:4.9048695e12, R:1737.4e3, c0:'#d2d2cf', c1:'#77777a', gnd:'#9c9b97', sky:['#05070c', '#1a1d24'] },
+  { n:'Mars', GM:4.282837e13, R:3389.5e3, c0:'#e08a5a', c1:'#8f3d1c', gnd:'#b85a30', sky:['#c9a07a', '#ead2b6'] },
+  { n:'Jupiter', GM:1.26686534e17, R:69911e3, c0:'#f0d9b5', c1:'#a8693f', gnd:'#c9a27a', sky:['#d9c3a1', '#f2e6d2'] },
+  { n:'Venus', GM:3.24859e14, R:6051.8e3, c0:'#f1dba6', c1:'#a8803f', gnd:'#c9a465', sky:['#d8b878', '#f3e2b6'] }
+];
+function gs(p){ return p.GM/(p.R*p.R); }
+/* tab 4 */
+var EP = [
+  { n:'Mercury', GM:2.2032e13, R:2439.7e3, T:440, Th:700, air:'almost none: only a very thin exosphere', c0:'#b9b2a8', c1:'#6f685f' },
+  { n:'Venus', GM:3.24859e14, R:6051.8e3, T:737, air:'thick, mostly carbon dioxide (CO\u2082)', c0:'#f1dba6', c1:'#a8803f' },
+  { n:'Earth', GM:3.986004e14, R:6371.0e3, T:288, Th:1000, air:'nitrogen and oxygen; almost no hydrogen or helium', c0:'#6aa7e8', c1:'#1d4e8c' },
+  { n:'Moon', GM:4.9048695e12, R:1737.4e3, T:250, Th:390, air:'almost none', c0:'#d2d2cf', c1:'#77777a' },
+  { n:'Mars', GM:4.282837e13, R:3389.5e3, T:210, air:'thin, mostly carbon dioxide', c0:'#e08a5a', c1:'#8f3d1c' },
+  { n:'Jupiter', GM:1.26686534e17, R:69911e3, T:165, air:'mostly hydrogen and helium', c0:'#f0d9b5', c1:'#a8693f' },
+  { n:'Saturn', GM:3.7931187e16, R:58232e3, T:134, air:'mostly hydrogen and helium', c0:'#f3e2b6', c1:'#b08a4f' },
+  { n:'Titan', GM:8.978e12, R:2574.7e3, T:94, air:'thick, mostly nitrogen, with some methane', c0:'#e8b866', c1:'#9a6a24' },
+  { n:'Uranus', GM:5.793939e15, R:25362e3, T:76, air:'hydrogen, helium and some methane', c0:'#bfe6ea', c1:'#5c9ba3' },
+  { n:'Neptune', GM:6.836529e15, R:24622e3, T:72, air:'hydrogen, helium and some methane', c0:'#7fa4f0', c1:'#2a4ca0' },
+  { n:'Pluto', GM:8.71e11, R:1188.3e3, T:44, air:'very thin nitrogen, which partly freezes as Pluto moves away from the Sun', c0:'#e6d3bf', c1:'#8f7a63' }
+];
+function vesc(p){ return Math.sqrt(2*p.GM/p.R); }
+var GAS = [ { n:'H\u2082', l:'hydrogen', M:2.016 }, { n:'He', l:'helium', M:4.003 }, { n:'CH\u2084', l:'methane', M:16.04 }, { n:'H\u2082O', l:'water vapour', M:18.02 }, { n:'N\u2082', l:'nitrogen', M:28.01 }, { n:'O\u2082', l:'oxygen', M:32.00 }, { n:'CO\u2082', l:'carbon dioxide', M:44.01 } ];
+function vrms(gas, T){ return Math.sqrt(3*KB*T/(gas.M*AMU)); }
+/* Solar System */
+var GMS = 1.32712440018e20, AU = 1.495978707e11;
+var SP = [ { n:'Mercury', a:0.387, e:0 }, { n:'Venus', a:0.723, e:1 }, { n:'Earth', a:1.000, e:2 }, { n:'Mars', a:1.524, e:4 }, { n:'Jupiter', a:5.203, e:5 }, { n:'Saturn', a:9.537, e:6 }, { n:'Uranus', a:19.19, e:8 }, { n:'Neptune', a:30.07, e:9 } ];
+/* Earth and Moon */
+var GME = 3.986004e14, GMM = 4.9048695e12, RE = 6371e3, RM = 1737.4e3, ME = 5.972e24, MM = 7.342e22, DMEAN = 384400e3;
+/* ══════════ state ══════════ */
+var U = { tab:0, play:true, pl:[0, 0], m:[2, 1000], h:20, ref:0, cover:false, slow:false, fall:null,
+  alt:400e3, refInf:true, d:DMEAN, mode:0, ep:2, vf:0.5, warp:1, L:null, T:[288, 440, 288, 250, 210, 165, 134, 94, 76, 72, 44], sp:2, visible:true };
+EP.forEach(function(p, k){ U.T[k] = p.T; });
+function P(){ return PL[U.pl[U.tab]]; }
+function M(){ return U.m[U.tab]; }
+function P0(){ return PL[U.pl[0]]; } function P1(){ return PL[U.pl[1]]; } function M0(){ return U.m[0]; } function M1(){ return U.m[1]; }
+/* ══════════ colours ══════════ */
+function pal(){ var cb = th.cb, hc = th.hc, lm = th.lm;
+  return { bg:hc ? '#000' : (lm ? '#eef2f6' : '#05070c'), txt:hc ? '#fff' : (lm ? '#1d232a' : '#e6edf3'), dim:hc ? '#fff' : (lm ? '#556070' : '#9fb0c4'), axis:hc ? '#fff' : (lm ? '#556070' : '#8a94a3'),
+    U:hc ? '#00ffff' : (cb ? '#0072B2' : '#3ec7ff'), K:hc ? '#ff8c00' : (cb ? '#E69F00' : '#ff9f1c'), E:hc ? '#ffffff' : (lm ? '#1d232a' : '#e6edf3'), lin:hc ? '#ff00ff' : (cb ? '#CC79A7' : '#ff6fd8'),
+    ref:hc ? '#ffff00' : (lm ? '#9a6a00' : (cb ? '#F0E442' : '#ffd23f')), g:hc ? '#00ff88' : (cb ? '#009E73' : '#5bd16a'), v:hc ? '#ff8c00' : (cb ? '#D55E00' : '#ff5a36'), bad:hc ? '#ff4444' : (cb ? '#D55E00' : '#ff5050'),
+    good:hc ? '#00ff88' : (cb ? '#009E73' : '#3ad08f'), sel:hc ? '#ff00ff' : (cb ? '#CC79A7' : '#ff3df2'), house:lm ? '#a7b1bd' : '#7b8794', roof:lm ? '#8a4a30' : '#a0522d',
+    ibg:lm ? 'rgba(255,255,255,0.92)' : (hc ? 'rgba(0,0,0,0.92)' : 'rgba(12,16,24,0.85)'), ibd:hc ? '#fff' : (lm ? '#9aa3ae' : 'rgba(160,175,195,0.45)'), lw:hc ? 1.6 : 1,
+    star:lm ? 'rgba(40,50,70,0.3)' : 'rgba(235,240,255,0.8)' }; }
+var STARS = (function(){ var s = 7, a = [], i; function r(){ s = (s*16807) % 2147483647; return (s - 1)/2147483646; } for (i=0; i<160; i++) a.push([r()*W, r()*H, 0.4 + r()*1.2]); return a; })();
+function stars(p){ if (th.lm) return; g.fillStyle = p.star; STARS.forEach(function(s){ g.globalAlpha = 0.3 + 0.5*(s[2] - 0.4); g.fillRect(s[0], s[1], s[2], s[2]); }); g.globalAlpha = 1; }
+/* ══════════ tab 1: near the surface ══════════ */
+var REFS = [ { n:'the ground', y:0 }, { n:'the roof of the house (6 m)', y:6 }, { n:'the bottom of the pit (8 m deep)', y:-8 }, { n:'the release point', y:null } ];
+var PIT = -8, ROOF = 6;
+function yRef(k){ var r = REFS[k === undefined ? U.ref : k]; return r.y === null ? U.h : r.y; }
+function floorY(){ return U.cover ? 0 : PIT; }
+function yNow(){ var F = U.fall; if (!F) return U.h; var y = U.h - 0.5*gs(P0())*F.t*F.t; return Math.max(y, floorY()); }
+function vNow(){ var F = U.fall; if (!F || yNow() <= floorY()) return 0; return gs(P0())*F.t; }
+function landed(){ return U.fall && yNow() <= floorY() + 1e-9; }
+function U0(y, k){ return M0()*gs(P0())*(y - yRef(k)); }
+function drawTab0(p){
+  var pl = P0(), ymax = Math.max(U.h, ROOF + 2)*1.1 + 1, ymin = -9.5, top = 22, bot = H - 22, s = (bot - top)/(ymax - ymin), X0 = 60, sx = Math.min(s, 9);
+  function Y(y){ return bot - (y - ymin)*s; }
+  var gY = Y(0), pitL = 330, pitR = 400, bx = (pitL + pitR)/2;
+  var gr = g.createLinearGradient(0, 0, 0, gY); gr.addColorStop(0, pl.sky[0]); gr.addColorStop(1, pl.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, 520, gY);
+  if (pl.n === 'Moon') { g.save(); g.beginPath(); g.rect(0, 0, 520, gY); g.clip(); stars(p); g.restore(); }
+  g.fillStyle = pl.gnd; g.fillRect(0, gY, 520, H - gY);
+  g.fillStyle = th.lm ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.35)'; g.fillRect(pitL, gY, pitR - pitL, Y(PIT) - gY);
+  g.strokeStyle = p.txt; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, gY); g.lineTo(pitL, gY); g.lineTo(pitL, Y(PIT)); g.lineTo(pitR, Y(PIT)); g.lineTo(pitR, gY); g.lineTo(520, gY); g.stroke();
+  if (U.cover){ g.fillStyle = p.house; g.fillRect(pitL - 4, gY - 4, pitR - pitL + 8, 5); text('cover', bx, gY + 12, p.dim, 10, 'center', false); }
+  /* house */
+  var hx0 = 130, hx1 = 130 + Math.max(50, 8*sx), rY = Y(ROOF); g.fillStyle = p.house; g.fillRect(hx0, rY, hx1 - hx0, gY - rY);
+  g.fillStyle = p.roof; g.fillRect(hx0 - 4, rY - 4, hx1 - hx0 + 8, 5);
+  g.fillStyle = th.lm ? '#5d6b78' : '#3a4450'; g.fillRect(hx0 + 10, gY - Math.min(22, (gY - rY)*0.45), 12, Math.min(22, (gY - rY)*0.45));
+  /* the release stand: a crane arm */
+  var hY = Y(U.h); g.strokeStyle = p.house; g.lineWidth = 3; g.beginPath(); g.moveTo(450, gY); g.lineTo(450, hY - 10); g.lineTo(bx, hY - 10); g.stroke();
+  g.lineWidth = 1; g.beginPath(); g.moveTo(bx, hY - 10); g.lineTo(bx, hY - 6); g.stroke();
+  /* reference level */
+  var yr = yRef(), rY2 = Y(yr); dash(0, rY2, 520, rY2, p.ref, 2, [8, 5]); text('U = 0 (reference: ' + REFS[U.ref].n.replace(' (6 m)', '').replace(' (8 m deep)', '') + ')', 66, rY2 - 10, p.ref, 12, 'left');
+  /* ruler: height measured from the reference */
+  g.strokeStyle = p.txt; g.lineWidth = 1; g.beginPath(); g.moveTo(X0 - 12, Y(ymin + 0.5)); g.lineTo(X0 - 12, Y(ymax - 0.5)); g.stroke();
+  var st = ymax - ymin > 40 ? 10 : 5;
+  for (var yy = Math.ceil((ymin + 0.5 - yr)/st)*st; yy + yr <= ymax - 0.5; yy += st){ var py = Y(yy + yr); g.beginPath(); g.moveTo(X0 - 16, py); g.lineTo(X0 - 8, py); g.stroke(); text((yy > 0 ? '+' : '') + f(yy, 0).replace(MNS + '0', '0') + ' m', X0 - 18, py, yy === 0 ? p.ref : p.dim, 10, 'right', yy === 0); }
+  text('h, measured from U = 0', 8, 12, p.dim, 10, 'left', false);
+  /* the ball */
+  var y = yNow(), by = Y(y) - 7, v = vNow();
+  if (U.fall){ dash(bx + 14, Y(U.h), bx + 14, Y(y), p.dim, 1, [2, 3]); }
+  ball(bx, by, 7, '#ffffff', '#8a94a3'); g.lineWidth = 1.5; g.strokeStyle = p.txt; g.beginPath(); g.arc(bx, by, 7, 0, TAU); g.stroke();
+  var hrel = y - yr; dbl(bx - 26, rY2, Y(y), p.U, 'h = ' + sig(hrel) + ' m', 'right');
+  arrow([bx + 10, by], [bx + 10, by + 30], p.g, 2.6*p.lw, 'mg', [12, 0]);
+  if (v > 0.01) arrow([bx - 10, by], [bx - 10, by + Math.min(60, 10 + v*1.2)], p.v, 2.6*p.lw, 'v', [-12, 0]);
+  text(pl.n + DOT + 'g = ' + sig(gs(pl)) + ' m/s' + SQ + (pl.n === 'Moon' ? DOT + 'no air' : DOT + 'air ignored'), 8, H - 10, p.txt, 11, 'left', false);
+  if (sx < s*0.98) {}
+  drawBars(p); }
+function drawBars(p){
+  var x0 = 528, y0 = 10, w = 244, h = H - 20; inset(x0, y0, w, h, p);
+  text('ENERGY (J)', x0 + w/2, y0 + 14, p.txt, 12, 'center');
+  var y = yNow(), u = U0(y), k = landed() ? 0 : 0.5*M0()*vNow()*vNow(), e0 = U0(U.h), e = landed() ? u : u + k, heat = landed() ? e0 - u : 0;
+  var span = Math.max(Math.abs(U0(U.h)), Math.abs(U0(floorY())), Math.abs(U0(U.h) - U0(floorY())), 1e-9);
+  var hi = Math.max(0, U0(U.h), U0(U.h) - U0(floorY())), lo = Math.min(0, U0(floorY())), rng = (hi - lo) || 1, t = y0 + 62, b = y0 + h - 62, z = t + (hi/rng)*(b - t), sc = (b - t)/rng;
+  g.strokeStyle = p.axis; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 14, z); g.lineTo(x0 + w - 12, z); g.stroke(); text('0', x0 + 10, z, p.dim, 10, 'right', false);
+  var bars = [['U', u, p.U], ['K', k, p.K], ['U + K', e, p.E], ['heat', heat, p.bad]], bw = 36;
+  bars.forEach(function(q, i){ var x = x0 + 24 + i*54, hpx = q[1]*sc; g.fillStyle = q[2]; if (Math.abs(hpx) > 0.5) g.fillRect(x, hpx > 0 ? z - hpx : z, bw, Math.abs(hpx));
+    text(q[0], x + bw/2, y0 + h - 30, q[2], 12, 'center'); text(num(q[1]), x + bw/2, (hpx >= 0 ? z - hpx - 10 : z - hpx + 10), p.txt, 10, 'center', false); });
+  text('heat: energy left after impact', x0 + w/2, y0 + h - 8, p.dim, 9.5, 'center', false);
+  text('m = ' + sig(M0()) + ' kg', x0 + w/2, y0 + 30, p.dim, 10.5, 'center', false); }
+function doDrop(){ if (U.tab !== 0) return; U.fall = { t:0, said:false }; if (!U.play) setPlay(true);
+  narrate('Released from ' + sig(U.h) + ' m. Watch U fall and K grow: their sum stays the same until the ball ' + (U.cover ? 'hits the ground.' : 'hits the bottom of the pit.')); }
+function resetDrop(){ U.fall = null; info(); }
+/* ══════════ tab 2: high altitude ══════════ */
+function Uex(r){ var p = P1(); return U.refInf ? -p.GM*M1()/r : p.GM*M1()*(1/p.R - 1/r); }
+function Ulin(r){ var p = P1(); return (U.refInf ? -p.GM*M1()/p.R : 0) + M1()*gs(p)*(r - p.R); }
+function drawTab1(p){
+  var pl = P1(), R = pl.R, r = R + U.alt, i;
+  g.fillStyle = p.bg; g.fillRect(0, 0, W, H); stars(p);
+  /* left: the planet and the object */
+  var lx = 12, lw = 318, cy = 235, xr = Math.max(1.12, r/R*1.1), s = (lw - 30)/(xr*R), cx = lx + 18, Rp = R*s;
+  g.save(); g.beginPath(); g.rect(0, 0, lw + 12, H); g.clip();
+  ball(cx, cy, Rp, pl.c0, pl.c1); g.restore();
+  var ox = cx + r*s, oy = cy;
+  dash(cx, cy, ox, oy, p.dim, 1, [3, 3]);
+  dot(ox, oy, 6, '#ffffff', p.U);
+  var gl = 50*gs(pl)*(R*R)/(r*r)/gs(pl); arrow([ox, oy - 14], [ox - Math.max(gl, 3), oy - 14], p.g, 2.6*p.lw); text('g = ' + sig(pl.GM/(r*r)) + ' m/s' + SQ, ox - 6, oy - 30, p.g, 11, 'right');
+  text('h = ' + len(U.alt), Math.min(ox, lw - 10), oy + 20, p.txt, 12, 'right');
+  text(pl.n, cx + 8, cy + Math.min(Rp, 150) - 14 > cy + 10 ? cy + 40 : cy + 40, p.txt, 12, 'left');
+  text('r = R + h = ' + sig(r/R) + ' R', lx + 6, 24, p.dim, 11, 'left', false);
+  /* right: the graph */
+  var x0 = 340, y0 = 10, w = W - x0 - 8, h = H - 20; inset(x0, y0, w, h, p);
+  var L = x0 + 54, Rr = x0 + w - 14, T = y0 + 34, B = y0 + h - 34, xm = Math.max(3, r/R*1.25), GMmR = pl.GM*M1()/R;
+  var ya = U.refInf ? -1.1 : -0.1, yb = U.refInf ? 0.45 : 1.3;
+  function X(q){ return L + q/xm*(Rr - L); } function Y(v){ return B - (v/GMmR - ya)/(yb - ya)*(B - T); }
+  text(U.refInf ? 'U(r), reference U = 0 at infinity' : 'U(r), reference U = 0 at the surface', x0 + w/2, y0 + 14, p.txt, 12, 'center');
+  g.fillStyle = th.lm ? 'rgba(120,140,170,0.18)' : 'rgba(120,140,170,0.15)'; g.fillRect(L, T, X(1) - L, B - T); text('inside', (L + X(1))/2, B - 10, p.dim, 10, 'center', false);
+  g.strokeStyle = p.axis; g.lineWidth = 1; g.beginPath(); g.moveTo(L, T); g.lineTo(L, B); g.lineTo(Rr, B); g.stroke();
+  dash(L, Y(0), Rr, Y(0), p.ref, 1.5, [6, 4]); text('U = 0', Rr - 4, Y(0) - 9, p.ref, 11, 'right');
+  for (i=0; i<=xm; i += (xm > 12 ? 5 : xm > 6 ? 2 : 1)){ g.beginPath(); g.moveTo(X(i), B); g.lineTo(X(i), B + 4); g.stroke(); text(i + ' R', X(i), B + 13, p.dim, 10, 'center', false); }
+  text('distance from the centre r', (L + Rr)/2, B + 26, p.dim, 10, 'center', false);
+  [ya, (ya + yb)/2, yb].forEach(function(v){ v = Math.round(v*10)/10; g.beginPath(); g.moveTo(L - 4, Y(v*GMmR)); g.lineTo(L, Y(v*GMmR)); g.stroke(); text(num(v*GMmR), L - 6, Y(v*GMmR), p.dim, 9.5, 'right', false); });
+  g.save(); g.beginPath(); g.rect(L, T, Rr - L, B - T); g.clip();
+  g.strokeStyle = p.lin; g.lineWidth = 2*p.lw; g.setLineDash([7, 4]); g.beginPath(); g.moveTo(X(1), Y(Ulin(R))); g.lineTo(X(xm), Y(Ulin(xm*R))); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = p.U; g.lineWidth = 2.6*p.lw; g.beginPath(); for (i=0; i<=300; i++){ var q = 1 + (xm - 1)*i/300; if (i) g.lineTo(X(q), Y(Uex(q*R))); else g.moveTo(X(q), Y(Uex(q*R))); } g.stroke();
+  g.restore();
+  var px = X(r/R), ye = Y(Uex(r)), yl = Y(Ulin(r)), ys = Y(Uex(R));
+  dash(px, T, px, B, p.dim, 1, [3, 3]); dash(X(1), ys, px, ys, p.dim, 1, [3, 3]);
+  if (Math.abs(ye - ys) > 14) dbl(px + 6, ys, ye, p.U, DL + 'U exact', 'left');
+  if (yl > T && Math.abs(yl - ye) > 8) { dot(px, yl, 4, p.lin); text('mgh', px - 8, yl, p.lin, 11, 'right'); }
+  dot(px, ye, 5.5, p.U);
+  text('\u2014 ' + MNS + 'GMm/r' + (U.refInf ? '' : ' + GMm/R'), L + 8, T + 10, p.U, 11, 'left'); text('- - mgh (g fixed at its surface value)', L + 8, T + 26, p.lin, 11, 'left'); }
+/* ══════════ tab 3: Earth and Moon ══════════ */
+function phiBody(GM, R, r){ return r >= R ? -GM/r : -GM*(3*R*R - r*r)/(2*R*R*R); }
+function phi(x){ return phiBody(GME, RE, Math.abs(x)) + phiBody(GMM, RM, Math.abs(x - U.d)); }
+function xBal(){ return U.d/(1 + Math.sqrt(GMM/GME)); }
+function drawTab2(p){
+  g.fillStyle = p.bg; g.fillRect(0, 0, W, H); stars(p);
+  var L = 64, Rr = W - 20, xa = -60000e3, xb = 650000e3, i;
+  function X(x){ return L + (x - xa)/(xb - xa)*(Rr - L); }
+  var yl = 92, ex = X(0), mx = X(U.d), er = Math.max(9, RE*(Rr - L)/(xb - xa)), mr = Math.max(5, RM*(Rr - L)/(xb - xa));
+  /* top: the two bodies on a line, distances to scale */
+  dash(X(xa), yl, X(xb), yl, p.dim, 1, [2, 4]);
+  ball(ex, yl, er, '#6aa7e8', '#1d4e8c'); ball(mx, yl, mr, '#d2d2cf', '#77777a');
+  text('Earth', ex, yl + er + 12, p.txt, 12, 'center'); text('Moon', mx, yl + mr + 12, p.txt, 12, 'center');
+  var F = GME*MM/(U.d*U.d), al = clamp(28*Math.sqrt(F/1.98e20), 8, 120);
+  arrow([ex + er + 2, yl - 22], [ex + er + 2 + al, yl - 22], p.g, 2.6*p.lw, 'F', [8, -8]); arrow([mx - mr - 2, yl - 22], [mx - mr - 2 - al, yl - 22], p.g, 2.6*p.lw, 'F', [-8, -8]);
+  g.strokeStyle = p.txt; g.lineWidth = 1; g.beginPath(); g.moveTo(ex, yl + 30); g.lineTo(mx, yl + 30); g.stroke(); g.beginPath(); g.moveTo(ex, yl + 25); g.lineTo(ex, yl + 35); g.moveTo(mx, yl + 25); g.lineTo(mx, yl + 35); g.stroke();
+  text('d = ' + f(U.d/1e3, 0) + ' km', (ex + mx)/2, yl + 42, p.txt, 12, 'center');
+  text('distances to scale' + DOT + 'Earth and Moon drawn larger' + DOT + 'equal and opposite pulls (Newton\u2019s third law)', 10, 16, p.dim, 10.5, 'left', false);
+  /* bottom: the potential per kilogram along the line */
+  var T = 168, B = H - 30, ya = -8e6, yb = 0;
+  function Y(v){ return T + (yb - v)/(yb - ya)*(B - T); }
+  inset(L - 54, T - 26, Rr - L + 66, B - T + 50, p);
+  text('potential energy of a 1 kg probe on the line through both centres (MJ)', (L + Rr)/2, T - 14, p.txt, 11.5, 'center');
+  g.strokeStyle = p.axis; g.lineWidth = 1; g.beginPath(); g.moveTo(L, T); g.lineTo(L, B); g.stroke();
+  for (i=0; i>=-8; i -= 2){ g.beginPath(); g.moveTo(L - 4, Y(i*1e6)); g.lineTo(L, Y(i*1e6)); g.stroke(); text(i === 0 ? '0' : MNS + Math.abs(i), L - 6, Y(i*1e6), p.dim, 10, 'right', false); }
+  dash(L, Y(0), Rr, Y(0), p.ref, 1, [6, 4]); text('U = 0 far away', Rr - 4, Y(0) + 10, p.ref, 10.5, 'right');
+  for (i=0; i<=6; i++){ var xx = i*100000e3; text(i === 0 ? '0' : f(i*100000, 0) + ' km', X(xx), B + 12, p.dim, 9.5, 'center', false); }
+  g.save(); g.beginPath(); g.rect(L, T, Rr - L, B - T); g.clip();
+  g.fillStyle = th.lm ? 'rgba(62,199,255,0.16)' : 'rgba(62,199,255,0.14)'; g.beginPath(); g.moveTo(X(xa), Y(0));
+  for (i=0; i<=900; i++){ var x = xa + (xb - xa)*i/900; g.lineTo(X(x), Y(Math.max(phi(x), ya*1.05))); } g.lineTo(X(xb), Y(0)); g.closePath(); g.fill();
+  g.strokeStyle = p.U; g.lineWidth = 2.4*p.lw; g.beginPath();
+  var on = false; for (i=0; i<=2400; i++){ var x3 = xa + (xb - xa)*i/2400, v = Math.max(phi(x3), ya*1.05); if (on) g.lineTo(X(x3), Y(v)); else { g.moveTo(X(x3), Y(v)); on = true; } } g.stroke();
+  var steps = 200; g.beginPath(); for (i=0; i<=steps; i++){ var x4 = U.d - 20000e3 + 40000e3*i/steps; if (i) g.lineTo(X(x4), Y(phi(x4))); else g.moveTo(X(x4), Y(phi(x4))); } g.stroke();
+  g.restore();
+  var xbv = xBal(), pb = phi(xbv); dash(X(xbv), yl, X(xbv), B, p.sel, 1.2, [3, 4]); dot(X(xbv), Y(pb), 4, p.sel); text('pulls balance', X(xbv) - 6, Y(pb) - 12, p.sel, 11, 'right');
+  text('Earth\u2019s well continues down to ' + MNS + f(GME/RE/1e6, 1) + ' MJ at its surface', X(0) + 18, B - 10, p.U, 10.5, 'left');
+  var pm = phi(U.d + RM); dot(X(U.d), Y(pm), 4, p.K); text('Moon\u2019s surface: ' + f(pm/1e6, 2) + ' MJ', X(U.d) + (X(U.d) > 560 ? -8 : 8), Y(pm) + 14, p.K, 10.5, X(U.d) > 560 ? 'right' : 'left'); }
+/* ══════════ tab 4: escape ══════════ */
+var MODES = ['Launch straight up', 'Atmospheres', 'Leaving the Solar System'];
+function EPL(){ return EP[U.ep]; }
+function tc(){ var p = EPL(); return Math.sqrt(p.R*p.R*p.R/p.GM); }
+function launch(){ if (U.tab !== 3 || U.mode !== 0) return; var p = EPL(), v = U.vf*vesc(p); U.L = { r:p.R, v:v, t:0, rmax:p.R, out:false, back:false, said:false }; if (!U.play) setPlay(true);
+  narrate('Launched straight up from ' + p.n + ' at ' + spd(v) + ', ' + f(U.vf*100, 0) + ' % of the escape speed. ' + (U.vf < 1 ? 'Its total energy is negative: it will stop and fall back where the U curve meets the energy line.' : 'Its total energy is zero or positive: it will never come back.')); }
+function stepL(dt){ var L = U.L, p = EPL(); if (!L || L.back || L.out) return; var n = Math.max(1, Math.ceil(dt/(0.002*tc()))), h = dt/n, k;
+  function a(r){ return -p.GM/(r*r); }
+  for (k=0; k<n; k++){ var r = L.r, v = L.v, k1r = v, k1v = a(r), k2r = v + k1v*h/2, k2v = a(r + k1r*h/2), k3r = v + k2v*h/2, k3v = a(r + k2r*h/2), k4r = v + k3v*h, k4v = a(r + k3r*h);
+    L.r += h/6*(k1r + 2*k2r + 2*k3r + k4r); L.v += h/6*(k1v + 2*k2v + 2*k3v + k4v); L.t += h; if (L.r > L.rmax) L.rmax = L.r;
+    if (L.r <= p.R){ L.r = p.R; L.back = true; narrate('Back on the surface after ' + dur(L.t) + ', at the same speed it was launched with. It reached ' + len(L.rmax - p.R) + ' above the surface.'); break; }
+    if (L.r > xmax4()*p.R){ L.out = true; narrate('It keeps going. Far away it will still move at ' + spd(Math.sqrt(Math.max(0, Math.pow(U.vf*vesc(p), 2) - Math.pow(vesc(p), 2)))) + ': the speed left over when the total energy is positive.'); break; } } }
+function xmax4(){ var f2 = U.vf*U.vf; return f2 < 1 ? clamp(1.25/(1 - f2), 3, 12) : 8; }
+function drawEscape(p){
+  var pl = EPL(), ve = vesc(pl), xm = xmax4(), L0 = 60, Rr = W - 20, i, f2 = U.vf*U.vf, e = f2 - 1, GMR = pl.GM/pl.R;
+  function X(x){ return L0 + x/xm*(Rr - L0); }
+  g.fillStyle = p.bg; g.fillRect(0, 0, W, H); stars(p);
+  var sy = 70, Rp = X(1) - X(0);
+  g.save(); g.beginPath(); g.rect(0, 22, W, 100); g.clip(); ball(X(0), sy, Rp, pl.c0, pl.c1); g.restore();
+  text(pl.n, X(0.5) > 40 ? X(0.5) : 30, 112, p.txt, 12, 'center');
+  var Lr = U.L, r = Lr ? Lr.r : pl.R, x = r/pl.R, vv = Lr ? Lr.v : U.vf*ve;
+  if (Lr) dash(X(1), sy, X(Lr.rmax/pl.R), sy, p.dim, 1, [2, 3]);
+  dot(Math.min(X(x), Rr), sy, 6, '#ffffff', p.U);
+  if (Math.abs(vv) > 1) arrow([Math.min(X(x), Rr), sy - 14], [Math.min(X(x), Rr) + clamp(vv/ve*60, -60, 70), sy - 14], p.v, 2.6*p.lw, 'v', [0, -10]);
+  arrow([Math.min(X(x), Rr), sy + 14], [Math.min(X(x), Rr) - Math.max(6, 40/(x*x)), sy + 14], p.g, 2.6*p.lw);
+  text('straight up, seen from the side' + DOT + 'no air' + DOT + 'the planet\u2019s spin is ignored', 10, 16, p.dim, 10.5, 'left', false);
+  /* energy diagram, per kilogram */
+  var T = 150, B = H - 34, ya = -1.15, yb = 0.75;
+  function Y(v){ return T + (yb - v)/(yb - ya)*(B - T); }
+  inset(L0 - 52, T - 22, Rr - L0 + 64, B - T + 48, p);
+  text('energy of 1 kg (MJ): U(r) = ' + MNS + 'GM/r, and the total energy E', (L0 + Rr)/2, T - 10, p.txt, 11.5, 'center');
+  g.strokeStyle = p.axis; g.lineWidth = 1; g.beginPath(); g.moveTo(L0, T); g.lineTo(L0, B); g.lineTo(Rr, B); g.stroke();
+  [-1, -0.5, 0, 0.5].forEach(function(v){ g.beginPath(); g.moveTo(L0 - 4, Y(v)); g.lineTo(L0, Y(v)); g.stroke(); text(num(v*GMR/1e6), L0 - 6, Y(v), p.dim, 9.5, 'right', false); });
+  for (i=0; i<=xm; i += xm > 8 ? 2 : 1){ g.beginPath(); g.moveTo(X(i), B); g.lineTo(X(i), B + 4); g.stroke(); text(i + ' R', X(i), B + 13, p.dim, 9.5, 'center', false); }
+  g.fillStyle = th.lm ? 'rgba(120,140,170,0.18)' : 'rgba(120,140,170,0.15)'; g.fillRect(L0, T, X(1) - L0, B - T);
+  dash(L0, Y(0), Rr, Y(0), p.ref, 1.2, [6, 4]); text('U = 0 far away', Rr - 4, Y(0) - 9, p.ref, 10.5, 'right');
+  g.strokeStyle = p.U; g.lineWidth = 2.6*p.lw; g.beginPath(); for (i=0; i<=300; i++){ var q = 1 + (xm - 1)*i/300; if (i) g.lineTo(X(q), Y(-1/q)); else g.moveTo(X(q), Y(-1/q)); } g.stroke();
+  var xt = f2 < 1 ? 1/(1 - f2) : xm, xe = Math.min(xt, xm);
+  g.fillStyle = th.lm ? 'rgba(255,159,28,0.22)' : 'rgba(255,159,28,0.22)'; g.beginPath(); g.moveTo(X(1), Y(e)); g.lineTo(X(xe), Y(e)); for (i=200; i>=0; i--){ var q3 = 1 + (xe - 1)*i/200; g.lineTo(X(q3), Y(-1/q3)); } g.closePath(); g.fill();
+  g.strokeStyle = p.E; g.lineWidth = 2*p.lw; g.beginPath(); g.moveTo(X(1), Y(e)); g.lineTo(X(xm), Y(e)); g.stroke(); text('E = K + U = ' + num(e*GMR/1e6) + ' MJ', X(xm) - 4, Y(e) - 10, p.E, 11.5, 'right');
+  if (f2 < 1 && xt <= xm){ dash(X(xt), Y(e), X(xt), B, p.sel, 1.2, [3, 3]); text('turning point: K = 0', X(xt) + 6, Y(e) + 14, p.sel, 11, 'left'); }
+  if (x <= xm){ var ux = -1/x; if (Y(ux) - Y(e) > 10) dbl(X(x), Y(ux), Y(e), p.K, 'K', 'left'); dot(X(x), Y(ux), 4.5, p.U); }
+  text('K is the gap between the E line and the U curve', L0 + 8, T + 12, p.K, 10.5, 'left', false); }
+function drawAtm(p){
+  var L0 = 64, Rr = W - 80, T = 34, B = H - 40, Tm = 1100, va = 0.5e3, vb = 100e3, i;
+  function X(t){ return L0 + t/Tm*(Rr - L0); } function Y(v){ return B - (Math.log(v/va)/Math.log(vb/va))*(B - T); }
+  g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
+  text('escape speed vs temperature: a gas stays if the planet lies ABOVE its line (v_esc > 6 v_rms)', W/2, 16, p.txt, 11.5, 'center');
+  g.strokeStyle = p.axis; g.lineWidth = 1; g.beginPath(); g.moveTo(L0, T); g.lineTo(L0, B); g.lineTo(Rr, B); g.stroke();
+  [0.5, 1, 2, 5, 10, 20, 50, 100].forEach(function(v){ var y = Y(v*1e3); g.beginPath(); g.moveTo(L0 - 4, y); g.lineTo(L0, y); g.stroke(); text(v + ' km/s', L0 - 6, y, p.dim, 9.5, 'right', false); });
+  for (i=0; i<=Tm; i += 200){ g.beginPath(); g.moveTo(X(i), B); g.lineTo(X(i), B + 4); g.stroke(); text(i + ' K', X(i), B + 13, p.dim, 9.5, 'center', false); }
+  text('temperature of the gas', (L0 + Rr)/2, B + 28, p.dim, 10, 'center', false);
+  var cols = ['#ff5050', '#ff9f1c', '#c38bff', '#3ec7ff', '#5bd16a', '#ffd23f', '#ff6fd8']; if (th.cb) cols = ['#D55E00', '#E69F00', '#CC79A7', '#56B4E9', '#009E73', '#F0E442', '#0072B2']; if (th.lm && !th.cb) cols = ['#c0392b', '#d35400', '#8e44ad', '#2471a3', '#1e8449', '#9a7d0a', '#c2185b'];
+  g.save(); g.beginPath(); g.rect(L0, T, Rr - L0, B - T); g.clip();
+  GAS.forEach(function(gas, k){ g.strokeStyle = cols[k]; g.lineWidth = 2*p.lw; g.beginPath(); for (i=1; i<=220; i++){ var t = Tm*i/220, v = 6*vrms(gas, t); if (i > 1) g.lineTo(X(t), Y(v)); else g.moveTo(X(t), Y(v)); } g.stroke(); });
+  g.restore();
+  var ly = GAS.map(function(gas){ return Y(6*vrms(gas, Tm)); }); for (i=1; i<ly.length; i++) if (ly[i] - ly[i - 1] < 13) ly[i] = ly[i - 1] + 13;
+  GAS.forEach(function(gas, k){ text(gas.n, Rr + 6, clamp(ly[k], T + 4, B - 4), cols[k], 11.5, 'left'); });
+  EP.forEach(function(pl, k){ var t = k === U.ep ? U.T[k] : pl.T, v = vesc(pl), x = X(t), y = Y(v), sel = k === U.ep;
+    if (sel){ dash(x, y, x, B, p.sel, 1, [3, 3]); }
+    dot(x, y, sel ? 7 : 5, sel ? p.sel : p.E); text(pl.n, x + 9, y + (pl.n === 'Uranus' ? 8 : -9), sel ? p.sel : p.txt, sel ? 12.5 : 11, 'left', sel); }); }
+function drawSolar(p){
+  var L0 = 64, Rr = W - 24, T = 34, B = H - 40, xa = Math.log(0.3), xb = Math.log(40), vb = 75, i;
+  function X(a){ return L0 + (Math.log(a) - xa)/(xb - xa)*(Rr - L0); } function Y(v){ return B - v/vb*(B - T); }
+  g.fillStyle = p.bg; g.fillRect(0, 0, W, H); stars(p);
+  text('speeds needed around the Sun, at each distance from it', W/2, 16, p.txt, 12, 'center');
+  g.strokeStyle = p.axis; g.lineWidth = 1; g.beginPath(); g.moveTo(L0, T); g.lineTo(L0, B); g.lineTo(Rr, B); g.stroke();
+  for (i=0; i<=70; i += 10){ g.beginPath(); g.moveTo(L0 - 4, Y(i)); g.lineTo(L0, Y(i)); g.stroke(); text(i + ' km/s', L0 - 6, Y(i), p.dim, 9.5, 'right', false); }
+  [0.5, 1, 2, 5, 10, 20, 40].forEach(function(a){ g.beginPath(); g.moveTo(X(a), B); g.lineTo(X(a), B + 4); g.stroke(); text(a + ' AU', X(a), B + 13, p.dim, 9.5, 'center', false); });
+  text('distance from the Sun (1 AU = Earth\u2019s distance, 150 million km; log scale)', (L0 + Rr)/2, B + 28, p.dim, 10, 'center', false);
+  function vc(a){ return Math.sqrt(GMS/(a*AU))/1e3; }
+  g.lineWidth = 2.6*p.lw; g.strokeStyle = p.bad; g.beginPath(); for (i=0; i<=200; i++){ var a = Math.exp(xa + (xb - xa)*i/200); if (i) g.lineTo(X(a), Y(Math.SQRT2*vc(a))); else g.moveTo(X(a), Y(Math.SQRT2*vc(a))); } g.stroke();
+  g.strokeStyle = p.U; g.beginPath(); for (i=0; i<=200; i++){ var a2 = Math.exp(xa + (xb - xa)*i/200); if (i) g.lineTo(X(a2), Y(vc(a2))); else g.moveTo(X(a2), Y(vc(a2))); } g.stroke();
+  text('escape speed from the Sun ' + SQRT + '(2GM/r)', X(0.42), Y(Math.SQRT2*vc(0.42)) - 4, p.bad, 11.5, 'left');
+  text('orbital speed ' + SQRT + '(GM/r): how fast the planets move', X(3.2), Y(27), p.U, 11.5, 'left');
+  SP.forEach(function(s, k){ var x = X(s.a), y = Y(vc(s.a)), sel = k === U.sp; dot(x, y, sel ? 6.5 : 4.5, sel ? p.sel : p.U); text(s.n, x, y + (k % 2 ? 16 : -14), sel ? p.sel : p.txt, sel ? 12 : 10.5, 'center', sel); });
+  var s = SP[U.sp], v1 = vc(s.a), v2 = Math.SQRT2*v1; dbl(X(s.a) + 12, Y(v1) - 6, Y(v2), p.K, 'extra ' + f(v2 - v1, 1) + ' km/s', 'left'); }
+/* ══════════ the scene ══════════ */
+function draw(){ var p = pal();
+  if (U.tab === 0) drawTab0(p); else if (U.tab === 1) drawTab1(p); else if (U.tab === 2) drawTab2(p); else if (U.mode === 0) drawEscape(p); else if (U.mode === 1) drawAtm(p); else drawSolar(p);
+  el('gpHint').textContent = U.tab === 0 ? (U.fall ? 't = ' + dur(U.fall.t) : 'press Drop') : U.tab === 3 && U.mode === 0 ? (U.L ? 't = ' + dur(U.L.t) : 'press Launch') : ''; }
+/* ══════════ readout, status, narration ══════════ */
+function cellsHTML(c){ return c.map(function(q){ return '<div><div class="gp_flabel">' + q[0] + '</div><div class="gp_fvalue">' + q[1] + '</div></div>'; }).join(''); }
+function pct(x){ return f(x*100, Math.abs(x) < 0.1 ? 2 : 1) + ' %'; }
+function info(){
+  var c = [], st = '', eq = '';
+  if (U.tab === 0){
+    var pl = P0(), gg = gs(pl), y = yNow(), yr = yRef(), u = U0(y), v = vNow(), k = landed() ? 0 : 0.5*M0()*v*v, dU = U0(y) - U0(U.h), fl = floorY(), vl = Math.sqrt(2*gg*(U.h - fl));
+    c.push(['PLANET' + DOT + 'g', pl.n + DOT + sig(gg) + ' m/s' + SQ]); c.push(['MASS m', sig(M0()) + ' kg']); c.push(['RELEASE HEIGHT (ABOVE THE GROUND)', sig(U.h) + ' m']);
+    c.push(['REFERENCE LEVEL (U = 0)', REFS[U.ref].n]); c.push(['h ABOVE THE REFERENCE NOW', sig(y - yr) + ' m']); c.push(['U = mgh NOW', J(u)]); c.push(['K = \u00BDmv' + SQ + ' NOW', J(k)]);
+    c.push(['U + K', J(landed() ? u : u + k)]); c.push(['SPEED NOW', spd(v)]); c.push([DL + 'U SINCE RELEASE', J(dU)]);
+    st = !U.fall ? 'Held ' + sig(U.h - yr) + ' m ' + (U.h >= yr ? 'above' : 'below') + ' the reference level: U = mgh = ' + J(U0(U.h)) + '. Released, it will ' + (U.cover ? 'land on the ground' : 'fall to the bottom of the pit') + ' at ' + spd(vl) + ', whatever the reference.'
+      : landed() ? 'Landed at ' + spd(vl) + '. U went from ' + J(U0(U.h)) + ' to ' + J(U0(fl)) + ': ' + DL + 'U = ' + J(U0(fl) - U0(U.h)) + '. Just before impact all of that had become K; the impact turned it into heat and sound.'
+      : 'Falling: U = ' + J(u) + (u < 0 ? ' (negative: below the reference level)' : '') + ', K = ' + J(k) + '. U + K stays ' + J(U0(U.h)) + '.';
+    eq = '<b>U = mgh</b> with h measured from the reference: ' + sig(M0()) + ' kg ' + TMS + ' ' + sig(gg) + ' m/s' + SQ + ' ' + TMS + ' ' + sig(y - yr) + ' m = ' + J(u) + '. Fall from rest: <b>\u00BDmv' + SQ + ' = mg' + DL + 'h</b> &rArr; <b>v = ' + SQRT + '(2g' + DL + 'h)</b> = ' + spd(vl) + ' at the ' + (U.cover ? 'ground' : 'pit bottom') + ', independent of m and of the reference.';
+  } else if (U.tab === 1){
+    var p1 = P1(), R = p1.R, r = R + U.alt, ex = p1.GM*M1()*(1/R - 1/r), lin = M1()*gs(p1)*U.alt, gr = p1.GM/(r*r), err = lin/ex - 1;
+    c.push(['PLANET' + DOT + 'RADIUS R', p1.n + DOT + f(R/1e3, 0) + ' km']); c.push(['MASS m', sig(M1()) + ' kg']); c.push(['ALTITUDE h', len(U.alt)]); c.push(['r = R + h', len(r) + ' (' + sig(r/R) + ' R)']);
+    c.push(['g THERE = GM/r' + SQ, sig(gr) + ' m/s' + SQ + ' (' + pct(gr/gs(p1)) + ' of the surface)']); c.push(['U(r) ' + (U.refInf ? '= ' + MNS + 'GMm/r' : 'from the surface'), J(Uex(r))]);
+    c.push(['WORK TO LIFT FROM THE SURFACE, EXACT', J(ex)]); c.push(['mgh (g FIXED)', J(lin)]); c.push(['mgh IS TOO LARGE BY', pct(err)]); c.push(['WORK TO GO FROM HERE TO INFINITY', J(p1.GM*M1()/r)]);
+    st = 'At ' + len(U.alt) + ' up, gravity is ' + pct(gr/gs(p1)) + ' of its surface value. Lifting ' + sig(M1()) + ' kg there takes ' + J(ex) + '; mgh gives ' + J(lin) + ', ' + pct(err) + ' too much' + (err < 0.01 ? ', a fine approximation.' : err < 0.1 ? ': still a fair estimate.' : ': mgh is no longer usable, because g is far from constant over that height.');
+    eq = 'Universal gravitation: <b>F = GMm/r' + SQ + '</b>. Reference at infinity: <b>U(r) = ' + MNS + 'GMm/r</b>. Lifting from R to r: <b>' + DL + 'U = GMm(1/R ' + MNS + ' 1/r)</b> = ' + J(ex) + '. For h &laquo; R this is <b>mgh</b> with g = GM/R' + SQ + ' = ' + sig(gs(p1)) + ' m/s' + SQ + '; exactly, ' + DL + 'U = mgh' + TMS + 'R/(R + h).';
+  } else if (U.tab === 2){
+    var d = U.d, Up = -GME*MM/d, F = GME*MM/(d*d), vo = Math.sqrt((GME + GMM)/d), K = 0.5*MM*vo*vo, xb = xBal(), ridge = phi(xb), pe = phi(RE), pm = phi(d + RM);
+    c.push(['DISTANCE d (CENTRE TO CENTRE)', f(d/1e3, 0) + ' km']); c.push(['U = ' + MNS + 'GM_E M_M / d', J(Up)]); c.push(['PULL ON EACH (EQUAL AND OPPOSITE)', num(F) + ' N']);
+    c.push(['PULLS BALANCE AT', f(xb/1e3, 0) + ' km from Earth (' + f(xb/d*100, 1) + ' %)']); c.push(['MOON\u2019S ORBITAL SPEED (CIRCLE)', spd(vo)]); c.push(['MOON\u2019S K = \u00BDMv' + SQ, J(K)]); c.push(['TOTAL ENERGY E = U + K \u2248 U/2', J(Up + K)]);
+    c.push(['ORBIT PERIOD', f(TAU*Math.sqrt(d*d*d/(GME + GMM))/86400, 2) + ' days']); c.push(['1 kg: CLIMB FROM EARTH\u2019S SURFACE TO THE RIDGE', f((ridge - pe)/1e6, 1) + ' MJ']); c.push(['1 kg: CLIMB FROM THE MOON\u2019S SURFACE TO THE RIDGE', f((ridge - pm)/1e6, 2) + ' MJ']);
+    st = 'At ' + f(d/1e3, 0) + ' km, U = ' + J(Up) + '. Moving 3.8 cm farther apart (about one year of the Moon\u2019s slow retreat) raises U by about ' + J(F*0.038) + '. To reach the ridge, 1 kg needs ' + f((ridge - pe)/1e6, 1) + ' MJ from Earth\u2019s surface but only ' + f((ridge - pm)/1e6, 2) + ' MJ from the Moon\u2019s.';
+    eq = '<b>U = ' + MNS + 'GM_E M_M/d</b> = ' + MNS + '(6.674' + TMS + '10' + sup(-11) + ')(5.97' + TMS + '10' + sup(24) + ')(7.34' + TMS + '10' + sup(22) + ')/' + sci(d) + ' = ' + J(Up) + '. Circular orbit: <b>K = ' + MNS + 'U/2</b>, so <b>E = U/2</b>. Probe, per kg: <b>U/m = ' + MNS + 'GM_E/r_E ' + MNS + ' GM_M/r_M</b>; balance where GM_E/r_E' + SQ + ' = GM_M/r_M' + SQ + '.';
+  } else if (U.mode === 0){
+    var pe2 = EPL(), ve = vesc(pe2), v0 = U.vf*ve, GMR = pe2.GM/pe2.R, E = 0.5*v0*v0 - GMR, L = U.L, f2 = U.vf*U.vf, hmax = f2 < 1 ? pe2.R*f2/(1 - f2) : Infinity, vinf = f2 > 1 ? Math.sqrt(v0*v0 - ve*ve) : 0;
+    c.push(['PLANET', pe2.n]); c.push(['ESCAPE SPEED ' + SQRT + '(2GM/R)', spd(ve)]); c.push(['DEPTH OF THE WELL GM/R (PER kg)', f(GMR/1e6, 2) + ' MJ']); c.push(['LAUNCH SPEED', spd(v0) + ' (' + f(U.vf*100, 0) + ' % of v_esc)']);
+    c.push(['TOTAL ENERGY PER kg E = \u00BDv' + SQ + ' ' + MNS + ' GM/R', f(E/1e6, 2) + ' MJ']); c.push(['HIGHEST ALTITUDE', isFinite(hmax) ? len(hmax) : 'none: it escapes']); c.push(['SPEED LEFT FAR AWAY v_' + INF, spd(vinf)]);
+    c.push(['v' + SQ + '/(2g) (g FIXED) WOULD GIVE', len(v0*v0/(2*gs(pe2)))]);
+    if (L){ c.push(['ALTITUDE NOW', len(L.r - pe2.R)]); c.push(['SPEED NOW', spd(Math.abs(L.v)) + (L.v < 0 ? ' down' : ' up')]); }
+    st = (f2 < 1 ? 'E is negative (' + f(E/1e6, 2) + ' MJ per kg): the object is bound. It stops at ' + len(hmax) + ' above the surface and falls back.' : f2 === 1 ? 'E = 0: it just escapes, slowing toward zero speed far away.' : 'E is positive: it escapes and keeps ' + spd(vinf) + ' far away.') + ' A constant-g estimate, v' + SQ + '/(2g), would give ' + len(v0*v0/(2*gs(pe2))) + '.';
+    eq = '<b>E = \u00BDmv' + SQ + ' ' + MNS + ' GMm/R</b>. Escape needs E &ge; 0: <b>v_esc = ' + SQRT + '(2GM/R)</b> = ' + spd(ve) + '. Highest point: <b>r_max = R/(1 ' + MNS + ' v' + SQ + '/v_esc' + SQ + ')</b>. Far away: <b>v_' + INF + ' = ' + SQRT + '(v' + SQ + ' ' + MNS + ' v_esc' + SQ + ')</b>.';
+  } else if (U.mode === 1){
+    var pa = EPL(), T = U.T[U.ep], ve2 = vesc(pa), kept = GAS.filter(function(q){ return ve2 > 6*vrms(q, T); }).map(function(q){ return q.n; }), lost = GAS.filter(function(q){ return ve2 <= 6*vrms(q, T); }).map(function(q){ return q.n; });
+    c.push(['PLANET', pa.n]); c.push(['ESCAPE SPEED', spd(ve2)]); c.push(['GAS TEMPERATURE', f(T, 0) + ' K']); c.push(['v_rms OF NITROGEN THERE', spd(vrms(GAS[4], T))]); c.push(['KEPT (v_esc > 6 v_rms)', kept.join(', ') || 'none']); c.push(['LOST OVER TIME', lost.join(', ') || 'none']);
+    st = pa.n + ' at ' + f(T, 0) + ' K: escape speed ' + spd(ve2) + '. By the rule of six it can keep ' + (kept.join(', ') || 'no gas at all') + '. Its real atmosphere: ' + pa.air + '.';
+    eq = 'Typical molecular speed: <b>v_rms = ' + SQRT + '(3kT/m)</b>. Rule of thumb for keeping a gas over billions of years: <b>v_esc > 6 v_rms</b>. Light molecules (H' + '\u2082' + ', He) and hot gas move fastest and leak away first.';
+  } else {
+    var s = SP[U.sp], pp = EP[s.e], r2 = s.a*AU, vc = Math.sqrt(GMS/r2), vs = Math.SQRT2*vc, ex2 = vs - vc, ve3 = vesc(pp), vsurf = Math.sqrt(ve3*ve3 + ex2*ex2);
+    c.push(['START FROM', s.n + ', ' + f(s.a, 3) + ' AU from the Sun']); c.push(['ITS ORBITAL SPEED', spd(vc)]); c.push(['ESCAPE SPEED FROM THE SUN THERE', spd(vs)]); c.push(['EXTRA, LAUNCHED ALONG ITS MOTION', spd(ex2)]);
+    c.push(['EXTRA, LAUNCHED AGAINST ITS MOTION', spd(vs + vc)]); c.push(['ESCAPE SPEED FROM ' + s.n.toUpperCase(), spd(ve3)]); c.push(['LAUNCH SPEED FROM ITS SURFACE (ALONG)', spd(vsurf)]);
+    st = 'From ' + s.n + ', escaping the Sun needs ' + spd(vs) + '. ' + s.n + ' already moves at ' + spd(vc) + ', so launching along its motion needs only ' + spd(ex2) + ' more, beyond climbing out of ' + s.n + '\u2019s own well. From its surface: ' + SQRT + '(' + f(ve3/1e3, 1) + SQ + ' + ' + f(ex2/1e3, 1) + SQ + ') = ' + spd(vsurf) + '.';
+    eq = 'Sun: <b>v_esc = ' + SQRT + '(2GM_S/r)</b> = ' + SQRT + '2 ' + TMS + ' <b>v_orb = ' + SQRT + '(GM_S/r)</b>. Extra along the orbit: (' + SQRT + '2 ' + MNS + ' 1)v_orb = ' + spd(ex2) + '. From the surface, by energy: <b>v' + SQ + ' = v_esc,planet' + SQ + ' + v_extra' + SQ + '</b>.';
+  }
+  el('gpRead').innerHTML = cellsHTML(c); el('gpStatus').textContent = st; el('gpEq').innerHTML = eq; return st; }
+function narrate(m){ if (!th.nr) return; el('gpNar').textContent = m; }
+var lt = null; function later(){ clearTimeout(lt); lt = setTimeout(function(){ narrate(info()); }, 500); }
+function describe(){
+  var d = '';
+  if (U.tab === 0) d = 'Side view on ' + P().n + ': the ground, a house 6 m tall, a pit 8 m deep, and a ball hanging from a crane arm ' + sig(U.h) + ' m above the ground. The yellow dashed line is the reference level, where U = 0; the scale on the left measures h from it. The blue double arrow shows h for the ball. The green arrow is the weight mg; during the fall the red arrow shows the velocity. On the right, bars show U (blue), K (orange), their sum (white) and, after impact, the energy turned into heat (red). ';
+  else if (U.tab === 1) d = 'Left: ' + P().n + ' and an object ' + len(U.alt) + ' above its surface, with a green arrow for g, shorter farther away. Right: a graph of U against distance from the centre. The solid blue curve is the exact ' + MNS + 'GMm/r; the dashed pink line is mgh, which keeps g at its surface value. They agree near the surface and separate higher up. The shaded strip is inside the planet. ';
+  else if (U.tab === 2) d = 'Top: Earth and the Moon on a line, distances to scale, with equal and opposite green force arrows. Bottom: the potential energy of a 1 kg probe along that line: Earth\u2019s deep, wide well on the left and the Moon\u2019s small dip on the right, with a ridge, marked in pink, where the two pulls balance. ';
+  else if (U.mode === 0) d = 'Top: ' + EPL().n + ' at the left and an object launched straight up along a line, with its velocity (red) and gravity (green). Bottom: the energy of 1 kg against distance. The blue curve is U = ' + MNS + 'GM/r; the white line is the total energy E, which stays constant. The orange gap between them is the kinetic energy. Where the line meets the curve, K = 0 and the object turns back; if E is at or above zero, they never meet and it escapes. ';
+  else if (U.mode === 1) d = 'A chart of escape speed (up, log scale) against temperature (across). Each coloured curve is six times the typical speed of one gas. A planet, shown as a dot, keeps a gas if it lies above that gas\u2019s curve. The selected planet is pink; its temperature can be changed. ';
+  else d = 'A graph of speed against distance from the Sun (log scale). The blue curve is the orbital speed of a planet at each distance, with the planets on it; the red curve, ' + SQRT + '2 times higher, is the escape speed from the Sun. The orange arrow shows the extra speed needed from the selected planet. ';
+  narrate(d + info()); }
+/* ══════════ key terms ══════════ */
+var TERMS = [
+  [['Gravitational potential energy U', 'Energy stored in the arrangement of an object and a planet. It changes when the object moves up or down: lifting it stores energy, letting it fall releases it.'],
+   ['Reference level', 'The place chosen to have U = 0. Any level will do, because only changes of U matter. Above it U is positive; below it U is negative.'],
+   ['Work done by gravity', 'When an object falls a height ' + DL + 'h, gravity does work mg' + DL + 'h on it, and U drops by the same amount: ' + DL + 'U = ' + MNS + 'W_gravity.'],
+   ['Kinetic energy K', 'Energy of motion, K = \u00BDmv' + SQ + '.'],
+   ['Conservation of mechanical energy', 'With no air and no other forces doing work, U + K stays constant: what U loses, K gains.'],
+   ['g, the gravitational field strength', 'The weight per kilogram, in N/kg or m/s' + SQ + ': 9.81 on Earth, 1.62 on the Moon. Near the surface it is almost the same at every height.']],
+  [['Newton\u2019s law of universal gravitation', 'Any two masses attract each other with F = GMm/r' + SQ + ', where r is the distance between their centres and G = 6.674 ' + TMS + ' 10' + sup(-11) + ' N\u00B7m' + SQ + '/kg' + SQ + '.'],
+   ['g changes with height', 'g(r) = GM/r' + SQ + ': at twice the distance from the centre, g is four times smaller.'],
+   ['Reference at infinity', 'Far from every planet, gravity is negligible, so it is natural to put U = 0 there. Then U = ' + MNS + 'GMm/r is negative everywhere: work must be done to pull the object away.'],
+   ['Potential well', 'The shape of U(r): deepest at the planet, rising toward 0 far away. Escaping means climbing out of the well.'],
+   ['When mgh works', 'mgh is the first approximation of GMm(1/R ' + MNS + ' 1/r) for h much smaller than R. It overestimates the work because it uses the surface value of g all the way up.'],
+   ['Binding energy', 'The work GMm/R needed to take an object from the surface to very far away.']],
+  [['Energy of a pair', 'Gravitational potential energy belongs to two bodies together, U = ' + MNS + 'Gm' + '\u2081' + 'm' + '\u2082' + '/d. It is not stored in either one alone.'],
+   ['Bound system', 'A pair whose total energy (K + U) is negative: it cannot separate on its own. Earth and the Moon are bound.'],
+   ['Orbital energy', 'For a circular orbit, K = ' + MNS + 'U/2, so E = U/2: the deeper the orbit, the more tightly bound.'],
+   ['Tides and the retreating Moon', 'Tidal friction slowly passes energy from Earth\u2019s rotation to the Moon\u2019s orbit. The Moon moves away by about 3.8 cm per year and the day gets slightly longer.'],
+   ['Balance point', 'The point on the line between them where the two pulls are equal: about nine tenths of the way to the Moon, because the Moon is 81 times less massive.'],
+   ['Potential energy per kilogram', 'U/m, in J/kg: it describes the &ldquo;landscape&rdquo; of gravity for any small object, whatever its mass.']],
+  [['Escape speed', 'The smallest launch speed that lets an object leave for good: v_esc = ' + SQRT + '(2GM/R), 11.2 km/s from Earth. It does not depend on the object\u2019s mass.'],
+   ['Bound or unbound', 'Total energy E = K + U < 0: the object comes back. E \u2265 0: it escapes.'],
+   ['Speed left far away v_' + INF, 'Launched faster than v_esc, an object keeps v_' + INF + ' = ' + SQRT + '(v' + SQ + ' ' + MNS + ' v_esc' + SQ + ') when it is far from the planet.'],
+   ['Root-mean-square speed v_rms', 'A typical speed of the molecules of a gas, ' + SQRT + '(3kT/m): faster for light molecules and hot gas. Some molecules always move much faster than this.'],
+   ['Rule of six', 'A rough rule: a planet keeps a gas for billions of years if its escape speed is more than about six times that gas\u2019s v_rms.'],
+   ['Gravity assist', 'A close pass by a moving planet that changes a spacecraft\u2019s speed relative to the Sun. All the spacecraft now leaving the Solar System used one.']]
+];
+function buildTerms(){ el('gpTerms').innerHTML = TERMS[U.tab].map(function(t){ return '<div><dt>' + t[0] + '</dt><dd>' + t[1] + '</dd></div>'; }).join(''); }
+/* ══════════ controls ══════════ */
+function row(id, label, min, max, step, val){ return '<div class="gp_ctrl"><div class="gp_ctrlhdr"><label class="gp_ctrlname" for="' + id + '">' + label + '</label><span class="gp_sval" id="' + id + 'v"></span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>'; }
+function on(id, ev, fn){ var e = el(id); if (e) e.addEventListener(ev, fn); }
+function btns(cls, list){ return '<div class="gp_brow">' + list.map(function(q){ return '<button type="button" class="gp_btn" data-' + cls + '="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>'; }
+function wire(box, cls, fn){ [].forEach.call(el(box).querySelectorAll('button[data-' + cls + ']'), function(b){ b.addEventListener('click', function(){ fn(b.getAttribute('data-' + cls)); }); }); }
+function mark(box, cls, val){ [].forEach.call(el(box).querySelectorAll('button[data-' + cls + ']'), function(b){ var k = b.getAttribute('data-' + cls) === String(val); b.classList.toggle('gp_btnsel', k); b.setAttribute('aria-pressed', k ? 'true' : 'false'); }); }
+function mFromS(s){ return Math.pow(10, -1 + 5*s/1000); } function sFromM(m){ return Math.round(1000*(Math.log(m)/Math.LN10 + 1)/5); }
+function aFromS(s){ var R = P1().R; return Math.pow(10, Math.log(30*R)/Math.LN10*s/1000); } function sFromA(a){ var R = P1().R; return Math.round(1000*Math.log(Math.max(1, a))/Math.log(30*R)); }
+function dFromS(s){ return (20000 + 580000*s/1000)*1e3; } function sFromD(d){ return Math.round((d/1e3 - 20000)/580*1); }
+function build(){
+  el('gpCtlP').innerHTML = btns('pl', PL.map(function(q, k){ return [k, q.n]; })) + row('gpM', 'mass of the object m', 0, 1000, 1, sFromM(2)) + btns('mm', [[0.5, '0.5 kg'], [2, '2 kg'], [70, '70 kg (a person)'], [1000, '1,000 kg (a satellite)']]);
+  el('gpCtlH').innerHTML = row('gpH', 'release height above the ground', 0.5, 40, 0.5, U.h) + '<div class="gp_ctrlname">reference level (U = 0)</div>' + btns('rf', REFS.map(function(q, k){ return [k, q.n.charAt(0).toUpperCase() + q.n.slice(1)]; }))
+    + '<label class="gp_note"><input type="checkbox" id="gpCover"> cover the pit (the ball lands on the ground)</label>';
+  el('gpCtlA').innerHTML = row('gpA', 'altitude h above the surface', 0, 1000, 1, 500) + '<div id="gpAPre"></div><div class="gp_ctrlname">reference level (U = 0)</div>' + btns('ri', [['inf', 'Infinitely far away'], ['surf', 'At the surface']]);
+  el('gpCtlD').innerHTML = row('gpD', 'distance between the centres d', 0, 1000, 1, sFromD(DMEAN)) + btns('dd', [[363300e3, 'Closest (perigee)'], [DMEAN, 'Average'], [405500e3, 'Farthest (apogee)'], [DMEAN/2, 'Half as far'], [60000e3, '60,000 km']])
+    + '<p class="gp_note">The real distance varies between about 363,000 and 406,000 km, because the Moon\u2019s orbit is slightly elliptical. The other values are &ldquo;what if&rdquo; settings.</p>';
+  el('gpModes').innerHTML = btns('md', MODES.map(function(q, k){ return [k, q]; }));
+  el('gpCtlE').innerHTML = btns('ep', EP.map(function(q, k){ return [k, q.n]; })) + '<p class="gp_note" id="gpEpN"></p>';
+  el('gpCtlV').innerHTML = row('gpV', 'launch speed as a fraction of the escape speed', 0, 1.5, 0.01, U.vf) + btns('vf', [[0.25, '\u00BC v_esc'], [0.5, '\u00BD v_esc'], [0.8, '0.8 v_esc'], [0.95, '0.95 v_esc'], [1, 'v_esc'], [1.2, '1.2 v_esc']]);
+  el('gpCtlT').innerHTML = row('gpT', 'temperature', 10, 1100, 1, 288) + '<div id="gpTPre"></div><p class="gp_note">The temperatures are simple typical values. Molecules actually escape from the top of an atmosphere, which can be much hotter than the ground: Earth\u2019s is near 1,000 K.</p>';
+  el('gpCtlS').innerHTML = btns('sp', SP.map(function(q, k){ return [k, q.n]; })) + '<p class="gp_note">Escape from the Sun is computed from the planet\u2019s distance; leaving the planet\u2019s own well is added by energy. Other planets\u2019 pulls are ignored.</p>';
+  wire('gpCtlP', 'pl', function(v){ setPlanet(+v); }); wire('gpCtlP', 'mm', function(v){ setMass(+v); });
+  on('gpM', 'input', function(){ setMass(mFromS(+this.value), true); });
+  on('gpH', 'input', function(){ U.h = +this.value; el('gpHv').textContent = sig(U.h) + ' m'; U.fall = null; buildTbl0(); later(); });
+  wire('gpCtlH', 'rf', function(v){ U.ref = +v; mark('gpCtlH', 'rf', U.ref); buildTbl0(); narrate('Reference level: ' + REFS[U.ref].n + '. Every value of U shifts by the same amount; ' + DL + 'U, the work done by gravity and the landing speed do not change. ' + info()); });
+  on('gpCover', 'change', function(){ U.cover = this.checked; U.fall = null; buildTbl0(); later(); });
+  on('gpA', 'input', function(){ U.alt = aFromS(+this.value); el('gpAv').textContent = len(U.alt); buildTbl1(); later(); });
+  wire('gpCtlA', 'ri', function(v){ U.refInf = v === 'inf'; mark('gpCtlA', 'ri', v); buildTbl1(); narrate(U.refInf ? 'Reference at infinity: U = ' + MNS + 'GMm/r is negative everywhere and rises toward zero far away. ' : 'Reference at the surface, as in tab 1: U = GMm(1/R ' + MNS + ' 1/r) is zero at the ground. The curve has the same shape, only shifted up. '); });
+  on('gpD', 'input', function(){ U.d = dFromS(+this.value); el('gpDv').textContent = f(U.d/1e3, 0) + ' km'; later(); });
+  wire('gpCtlD', 'dd', function(v){ setD(+v); });
+  wire('gpModes', 'md', function(v){ setMode(+v); }); wire('gpCtlE', 'ep', function(v){ setEP(+v); });
+  on('gpV', 'input', function(){ U.vf = +this.value; el('gpVv').textContent = f(U.vf, 2) + ' v_esc = ' + spd(U.vf*vesc(EPL())); U.L = null; later(); });
+  wire('gpCtlV', 'vf', function(v){ U.vf = +v; el('gpV').value = U.vf; el('gpVv').textContent = f(U.vf, 2) + ' v_esc = ' + spd(U.vf*vesc(EPL())); U.L = null; launch(); });
+  on('gpT', 'input', function(){ U.T[U.ep] = +this.value; el('gpTv').textContent = f(U.T[U.ep], 0) + ' K'; buildTblG(); later(); });
+  wire('gpCtlS', 'sp', function(v){ U.sp = +v; mark('gpCtlS', 'sp', v); narrate(info()); }); }
+function setMass(m, quiet){ U.m[U.tab] = clamp(m, 0.1, 10000); el('gpM').value = sFromM(U.m[U.tab]); el('gpMv').textContent = sig(U.m[U.tab]) + ' kg'; buildTbl0(); buildTbl1(); if (quiet) later(); else narrate('Mass ' + sig(M()) + ' kg. U and K scale with the mass; speeds do not. ' + info()); }
+function setPlanet(k){ U.pl[U.tab] = k; mark('gpCtlP', 'pl', k); U.fall = null; if (U.tab === 1) syncA(); buildTbl0(); buildTbl1(); var p = P(); narrate(p.n + ': g = ' + sig(gs(p)) + ' m/s' + SQ + ' at the surface, radius ' + f(p.R/1e3, 0) + ' km. ' + info()); }
+function syncA(){ var p = P1(), R = p.R; U.alt = clamp(U.alt, 1, 30*R); el('gpA').value = sFromA(U.alt); el('gpAv').textContent = len(U.alt);
+  var pre = p.n === 'Earth' ? [[8849, 'Everest 8.8 km'], [400e3, 'ISS 400 km'], [20200e3, 'GPS 20,200 km'], [35786e3, 'GEO 35,786 km'], [R, '1 R'], [378029e3, 'the Moon\u2019s distance']] : [[0.001*R, '0.001 R'], [0.01*R, '0.01 R'], [0.1*R, '0.1 R'], [R, '1 R'], [3*R, '3 R'], [10*R, '10 R']];
+  el('gpAPre').innerHTML = btns('ap', pre); wire('gpAPre', 'ap', function(v){ U.alt = +v; el('gpA').value = sFromA(U.alt); el('gpAv').textContent = len(U.alt); buildTbl1(); narrate(info()); }); }
+function setD(d){ U.d = d; el('gpD').value = sFromD(d); el('gpDv').textContent = f(d/1e3, 0) + ' km'; narrate(info()); }
+function setMode(k){ U.mode = k; mark('gpModes', 'md', k); U.L = null; vis(); info();
+  narrate(k === 0 ? 'Launch an object straight up and follow its energy. How fast must it go never to come back?' : k === 1 ? 'Atmospheres: gas molecules move fast, and the fastest can escape. Compare each planet\u2019s escape speed with the speeds of different gases.' : 'Leaving the Solar System means climbing out of the Sun\u2019s well, far deeper than Earth\u2019s. The planets\u2019 own orbital motion gives a head start.'); }
+function setEP(k){ U.ep = k; mark('gpCtlE', 'ep', k); U.L = null; var p = EPL(); el('gpEpN').textContent = p.n + ': escape speed ' + spd(vesc(p)) + '. Atmosphere: ' + p.air + '.';
+  el('gpV').value = U.vf; el('gpVv').textContent = f(U.vf, 2) + ' v_esc = ' + spd(U.vf*vesc(p)); el('gpT').value = U.T[k]; el('gpTv').textContent = f(U.T[k], 0) + ' K';
+  var tp = [[p.T, 'Typical ' + p.T + ' K']]; if (p.Th) tp.push([p.Th, (p.n === 'Earth' ? 'Upper atmosphere ' : 'Day side ') + p.Th + ' K']);
+  el('gpTPre').innerHTML = btns('tp', tp); wire('gpTPre', 'tp', function(v){ U.T[U.ep] = +v; el('gpT').value = U.T[U.ep]; el('gpTv').textContent = f(U.T[U.ep], 0) + ' K'; buildTblG(); narrate(info()); });
+  buildTblG(); setWarp(U.warp); narrate(el('gpEpN').textContent + ' ' + info()); }
+function buildTbl0(){
+  var pl = P0(), gg = gs(pl), fl = floorY(), h = '<table><thead><tr><th>Reference (U = 0)</th><th>U at release</th><th>U at ground level</th><th>U at the pit bottom</th><th>' + DL + 'U, release to ' + (U.cover ? 'ground' : 'pit bottom') + '</th><th>Landing speed</th></tr></thead><tbody>';
+  REFS.forEach(function(r, k){ h += '<tr' + (k === U.ref ? ' class="gp_rsel"' : '') + '><td>' + r.n + '</td><td>' + J(U0(U.h, k)) + '</td><td>' + J(U0(0, k)) + '</td><td>' + J(U0(PIT, k)) + '</td><td>' + J(U0(fl, k) - U0(U.h, k)) + '</td><td>' + spd(Math.sqrt(2*gg*(U.h - fl))) + '</td></tr>'; });
+  el('gpTbl0').innerHTML = h + '</tbody></table>'; }
+function buildTbl1(){
+  var p = P1(), R = p.R, m = U.m[1], list = p.n === 'Earth' ? [100, 8849, 100e3, 400e3, 2000e3, 20200e3, 35786e3, R, 378029e3] : [1e-4*R, 1e-3*R, 0.01*R, 0.06*R, 0.1*R, 0.5*R, R, 3*R, 10*R];
+  var h = '<table><thead><tr><th>Altitude h</th><th>h/R</th><th>g there</th><th>mgh</th><th>Exact GMm(1/R ' + MNS + ' 1/r)</th><th>mgh too large by</th></tr></thead><tbody>';
+  list.forEach(function(a){ var r = R + a, ex = p.GM*m*(1/R - 1/r), lin = m*gs(p)*a; h += '<tr><td>' + len(a) + '</td><td>' + num(a/R) + '</td><td>' + sig(p.GM/(r*r)) + ' m/s' + SQ + '</td><td>' + J(lin) + '</td><td>' + J(ex) + '</td><td>' + pct(lin/ex - 1) + '</td></tr>'; });
+  el('gpTbl1').innerHTML = h + '</tbody></table><p class="gp_note">For ' + sig(m) + ' kg on ' + p.n + '. Exactly, mgh/' + DL + 'U = (R + h)/R.</p>'; }
+function buildTblG(){
+  var p = EPL(), T = U.T[U.ep], ve = vesc(p), h = '<table><thead><tr><th>Gas</th><th>Molar mass</th><th>v_rms at ' + f(T, 0) + ' K</th><th>6 ' + TMS + ' v_rms</th><th>Escape speed</th><th>Kept?</th></tr></thead><tbody>';
+  GAS.forEach(function(q){ var v = vrms(q, T), ok = ve > 6*v; h += '<tr><td>' + q.n + ' (' + q.l + ')</td><td>' + f(q.M, 1) + ' g/mol</td><td>' + spd(v) + '</td><td>' + spd(6*v) + '</td><td>' + spd(ve) + '</td><td>' + (ok ? '\u2714 kept' : '\u2718 escapes over time') + '</td></tr>'; });
+  el('gpTblG').innerHTML = h + '</tbody></table>'; }
+function setPlay(v){ U.play = v; el('gpPlay').innerHTML = v ? '\u2759\u2759 Pause' : '\u25B6 Play'; el('gpPlay').classList.toggle('gp_btnon', v); }
+function setWarp(w){ U.warp = w; el('gpWarp').value = Math.round(50 + 50*Math.log(w)/Math.log(10)); var s = w*tc()/3; el('gpWarpV').textContent = dur(s); }
+on('gpPlay', 'click', function(){ setPlay(!U.play); }); on('gpDrop', 'click', doDrop); on('gpLaunch', 'click', launch);
+on('gpReset', 'click', function(){ if (U.tab === 0) resetDrop(); else { U.L = null; info(); } });
+on('gpSlow', 'change', function(){ U.slow = this.checked; }); on('gpWarp', 'input', function(){ setWarp(Math.pow(10, (+this.value - 50)/50)); });
+on('gpDsc', 'click', describe);
+cv.addEventListener('keydown', function(e){ var k = e.key;
+  if (k === 'p' || k === 'P') setPlay(!U.play); else if ((k === 'd' || k === 'D' || k === 'Enter') && U.tab === 0) doDrop(); else if ((k === 'l' || k === 'L' || k === 'Enter') && U.tab === 3) launch(); else return; e.preventDefault(); });
+cv.addEventListener('click', function(){ if (U.tab === 0) doDrop(); else if (U.tab === 3 && U.mode === 0) launch(); });
+function vis(){
+  for (var k=0; k<4; k++) el('gpT' + k).setAttribute('aria-selected', k === U.tab ? 'true' : 'false');
+  [].forEach.call(ROOT.querySelectorAll('[class*="gp_t"]'), function(e){ var C = e.classList, hasT = false, hasM = false, k2; for (k2=0; k2<4; k2++) if (C.contains('gp_t' + k2 + '')) hasT = true; if (!hasT) return; for (k2=0; k2<3; k2++) if (C.contains('gp_m' + k2 + '')) hasM = true;
+    var ok = C.contains('gp_t' + U.tab + ''); if (ok && U.tab === 3 && hasM) ok = C.contains('gp_m' + U.mode + ''); e.classList.toggle('gp_hide', !ok); }); }
+var LABS = ['NEAR THE SURFACE: U = mgh', 'HIGH ALTITUDE: U = \u2212GMm/r', 'EARTH AND MOON: ENERGY OF A PAIR', 'ESCAPE SPEED'];
+var ARIA = ['Side view of the ground with a house, a pit and a ball hanging from a crane arm, the reference level as a dashed line, and energy bars for U, K and their sum. Press D or click to drop the ball, P to pause.',
+  'A planet with an object above it, and a graph of potential energy against distance from the planet\u2019s centre, comparing the exact curve with mgh.',
+  'Earth and the Moon on a line with equal and opposite force arrows, and a graph of the potential energy of a probe along the line, showing two wells.',
+  'Escape speed: a launch straight up with an energy diagram, a chart of which gases planets can keep, or a graph of the speeds needed to leave the Solar System. Press L or click to launch.'];
+function tab(i){
+  U.tab = i; vis(); el('gpLab').textContent = LABS[i]; cv.setAttribute('aria-label', ARIA[i]); buildTerms();
+  if (i < 2){ mark('gpCtlP', 'pl', U.pl[i]); el('gpM').value = sFromM(M()); el('gpMv').textContent = sig(M()) + ' kg'; }
+  if (i === 0){ buildTbl0(); narrate('Near the surface, U = mgh, with h measured from a reference level you choose. Drop the ball, then change the reference: which numbers change, and which do not?'); }
+  else if (i === 1){ syncA(); buildTbl1(); narrate('Far from the ground, gravity weakens as 1/r' + SQ + ' and mgh no longer works. Raise the object and compare mgh with the exact ' + MNS + 'GMm/r.'); }
+  else if (i === 2){ el('gpD').value = sFromD(U.d); el('gpDv').textContent = f(U.d/1e3, 0) + ' km'; narrate('Earth and the Moon share a potential energy, U = ' + MNS + 'GM_E M_M/d. The lower graph shows the landscape a small probe would feel between them.'); }
+  else { setEP(U.ep); mark('gpModes', 'md', U.mode); narrate('How fast must something go to leave a planet for good? Launch, then explore what escape speed means for atmospheres and for leaving the Solar System.'); }
+  info(); }
+function theme(k){ th[k] = !th[k]; if (k === 'hc' && th.hc) th.lm = false; if (k === 'lm' && th.lm) th.hc = false;
+  ROOT.classList.toggle('gp_hc', th.hc); ROOT.classList.toggle('gp_lm', th.lm);
+  [['hc', 'gpBtnHC'], ['lm', 'gpBtnLM'], ['cb', 'gpBtnCB'], ['nr', 'gpBtnNR']].forEach(function(q){ var b = el(q[1]); b.classList.toggle('gp_a11yon', th[q[0]]); b.setAttribute('aria-pressed', th[q[0]] ? 'true' : 'false'); });
+  el('gpBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('gpNar').style.display = th.nr ? '' : 'none'; }
+function toggleDesc(){ var b = el('gpDescBtn'), d = el('gpDesc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+  if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } }
+/* ══════════ the loop ══════════ */
+if (window.IntersectionObserver){ try { new IntersectionObserver(function(en){ U.visible = en[0].isIntersecting; }).observe(cv); } catch (err) {} }
+var last = 0, tick = 0;
+function loop(t){
+  var rdt = last ? Math.min(0.05, (t - last)/1000) : 0; last = t;
+  if (U.play && rdt > 0){
+    if (U.tab === 0 && U.fall && !landed()){ U.fall.t += rdt*(U.slow ? 0.2 : 1); if (landed() && !U.fall.said){ U.fall.said = true; narrate(info()); } }
+    if (U.tab === 3 && U.mode === 0 && U.L) stepL(rdt*U.warp*tc()/3); }
+  if (U.visible && !document.hidden){ draw(); if (++tick % 6 === 0) info(); }
+  requestAnimationFrame(loop); }
+/* boot */
+build(); setPlay(true); mark('gpCtlH', 'rf', 0); mark('gpCtlA', 'ri', 'inf'); mark('gpModes', 'md', 0); mark('gpCtlS', 'sp', 2); el('gpHv').textContent = sig(U.h) + ' m';
+el('gpD').value = sFromD(U.d); el('gpDv').textContent = f(U.d/1e3, 0) + ' km'; setEP(U.ep); tab(0);
+requestAnimationFrame(loop);
+return { tab:tab, theme:theme, toggleDesc:toggleDesc, describe:describe, drop:doDrop, launch:launch, setMode:setMode, setEP:setEP, _U:U, _info:info, _draw:draw };
+})();
+</script>
+
+</main>
+</body>
+</html>
