@@ -27,6 +27,7 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 <div class="gen_a11y" id="momGenA11yBar" role="toolbar" aria-label="Display options">
 <button type="button" class="gen_a11ybtn" id="momGenBtnHC" onclick="momGenA11y.toggle('hc')" aria-pressed="false">HIGH CONTRAST</button>
 <button type="button" class="gen_a11ybtn" id="momGenBtnLM" onclick="momGenA11y.toggle('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="gen_a11ybtn" id="momGenBtnCB" onclick="momGenA11y.toggle('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
 <button type="button" class="gen_a11ybtn gen_a11yon" id="momGenBtnNR" onclick="momGenA11y.toggle('nr')" aria-pressed="true">NARRATION: ON</button>
 </div>
 <!-- Header -->
@@ -177,11 +178,10 @@ background-image:none;
 #momGenRoot .gen_diaglabel b { color:var(--gen-accent); }
 #momGenRoot .gen_diagnote { text-transform:none; letter-spacing:.02em; }
 /* scene: the SVG scales with the panel (its viewBox keeps the proportions) */
-#momGenRoot .gen_mcontent { background:#fafbfc; }
+#momGenRoot .gen_mcontent { background:#14171b; }
+#momGenRoot.gen_lightmode .gen_mcontent { background:#fafbfc; }
 #momGenRoot.gen_hicontrast .gen_mcontent { background:#000; }
 #momGenRoot .gen_scene { display:block; width:100%; max-width:623px; height:auto; margin:0 auto; }
-#momGenRoot.gen_lightmode .gen_scene { filter: invert(1) hue-rotate(180deg) brightness(0.92); }
-#momGenRoot.gen_lightmode .gen_mcontent { background:#121315; }
 #momGenRoot .gen_statusbar { background:var(--gen-panel-lo); border-top:1px solid var(--gen-border); padding:6px 12px; font-family:monospace; font-size:.72rem; color:var(--gen-val); min-height:28px; line-height:1.4; text-align:center; }
 #momGenRoot .gen_runbar { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; padding:8px 10px; background:var(--gen-panel-lo); border-top:1px solid var(--gen-border); }
 #momGenRoot .gen_runbtn { padding:8px 4px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--gen-panel-hi); border:1px solid var(--gen-border-hi); color:var(--gen-text); border-radius:3px; text-transform:uppercase; }
@@ -248,8 +248,6 @@ background-image:none;
 #momGenRoot .gen_scopetitle { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
 #momGenRoot .gen_scopewrap { background:#000; }
 #momGenRoot .gen_scope { display:block; width:100%; max-width:623px; height:auto; margin:0 auto; }
-#momGenRoot.gen_lightmode .gen_scope { filter: invert(1) hue-rotate(180deg) brightness(0.92); }
-#momGenRoot.gen_lightmode .gen_scopewrap { background:#121315; }
 #momGenRoot .gen_radiocol { flex-direction:column; gap:6px; }
 #momGenRoot .gen_disabled { opacity:.45; cursor:not-allowed; }
 @media (pointer:coarse) {
@@ -258,7 +256,7 @@ background-image:none;
 </style>
 <script>
 var momGenA11y = (function(){
-var states = {hc:false, lm:false, nr:true};
+var states = {hc:false, lm:false, cb:false, nr:true};
 function styleBtn(id, on){
 var b = document.getElementById(id);
 if(!b) return;
@@ -270,6 +268,7 @@ var root = document.getElementById('momGenRoot');
 if(root){
 root.classList.toggle('gen_hicontrast', states.hc);
 root.classList.toggle('gen_lightmode',  states.lm);
+root.classList.toggle('gen_cb', states.cb);
 }
 var nb = document.getElementById('momGenNarBar');
 if(nb) nb.style.display = states.nr ? 'block' : 'none';
@@ -277,6 +276,7 @@ var btn = document.getElementById('momGenBtnNR');
 if(btn){ btn.textContent = 'NARRATION:' + (states.nr ? ' ON' : ' OFF'); styleBtn('momGenBtnNR', states.nr); }
 styleBtn('momGenBtnHC', states.hc);
 styleBtn('momGenBtnLM', states.lm);
+styleBtn('momGenBtnCB', states.cb);
 if(typeof momGenSim !== 'undefined') momGenSim.draw();
 }
 return {
@@ -288,6 +288,9 @@ if(k==='lm' && states.lm) states.hc = false;
 apply();
 },
 isHC: function(){ return states.hc; },
+isLM: function(){ return states.lm; },
+isCB: function(){ return states.cb; },
+modeKey: function(){ return (states.hc ? 'h' : states.lm ? 'l' : 'd') + (states.cb ? 'c' : ''); },
 narrate: function(msg){
 if(!states.nr) return;
 var nb = document.getElementById('momGenNarBar');
@@ -405,7 +408,7 @@ trace.push({ t: tSim, U: emf(theta) });
 while(trace.length && trace[0].t < tSim - 10) trace.shift();
 }
 // ---- Palette (swaps under high-contrast) ----
-function palette(){
+function palette0(){
 var hc = momGenA11y.isHC();
 return {
 bg: hc ? '#000' : '#fafbfc',
@@ -439,6 +442,17 @@ poleSlite: hc ? '#80b8ff' : '#5c88d6',
 poleText: '#ffffff',
 dialArrow: hc ? '#80a0ff' : '#7aa2ff'
 };
+}
+function palette(){
+var p = palette0(), hc = momGenA11y.isHC(), lm = momGenA11y.isLM(), k;
+p.wire = hc ? '#ffffff' : '#000000';
+if (!hc && !lm){ var d = {bg:'#14171b', fieldLine:'#6c8cff', coil:'#d9bc7c', force:'#8fb8ff', wire:'#e6edf3'}; for (k in d) p[k] = d[k]; }
+if (momGenA11y.isCB()){
+p.away = hc ? '#ff8c1a' : '#D55E00'; p.towards = hc ? '#66ccff' : '#56B4E9';
+p.force = lm ? '#009E73' : '#F0E442';
+if ('poleN' in p){ p.poleN = '#D55E00'; p.poleNlite = '#e8885a'; p.poleS = '#0072B2'; p.poleSlite = '#56B4E9'; p.needle = '#D55E00'; }
+}
+return p;
 }
 // ---- Drawing primitives ----
 function drawArrow(x1,y1,x2,y2,color,width){
@@ -515,7 +529,7 @@ return s;
 }
 function renderFieldLines(){
 var p = palette();
-var key = Bmag.toFixed(2) + '|' + phiDeg + '|' + momGenA11y.isHC();
+var key = Bmag.toFixed(2) + '|' + phiDeg + '|' + momGenA11y.modeKey();
 if(key === fieldCacheKey) return fieldCacheSvg;
 var s = '<defs>';
 s += '<clipPath id="genFieldClip"><rect x="'+FIELD_X0+'" y="0" width="'+(W - FIELD_X0)+'" height="'+H+'"/></clipPath>';
@@ -730,14 +744,14 @@ var p = palette();
 var s = '';
 var topY = CY - 115, botY = CY + 115;
 s += '<polyline points="'+termA.x+','+termA.y+' '+(termA.x + 12)+','+termA.y+' '+(termA.x + 12)+','+topY+' '+brushRight.x+','+topY+' '+brushRight.x+','+brushRight.y+'" fill="none" stroke="'+p.away+'" stroke-width="2"/>';
-s += '<polyline points="'+termB.x+','+termB.y+' '+(termB.x + 12)+','+termB.y+' '+(termB.x + 12)+','+botY+' '+brushLeft.x+','+botY+' '+brushLeft.x+','+brushLeft.y+'" fill="none" stroke="'+p.markerStroke+'" stroke-width="2"/>';
+s += '<polyline points="'+termB.x+','+termB.y+' '+(termB.x + 12)+','+termB.y+' '+(termB.x + 12)+','+botY+' '+brushLeft.x+','+botY+' '+brushLeft.x+','+brushLeft.y+'" fill="none" stroke="'+p.wire+'" stroke-width="2"/>';
 return s;
 }
 // ---- The crank: a disk at the back end of the shaft, with a handle, turning with the loop (someone has to turn it) ----
 function renderCrank(thetaDeg){
 var p = palette(), hc = momGenA11y.isHC();
 var sT = sind(thetaDeg), cT = cosd(thetaDeg);
-var D0 = 38, D1 = 64, RD = 21, TH = 4, RK = 14, LK = 15, rk = 4.5;   /* shaft end, disk depth and radius, disk thickness; handle radius from the axis, length, thickness */
+var D0 = 38, D1 = 64, RD = 21, TH = 4, RK = 13, LK = 6, rk = 4.5;   /* shaft end, disk depth and radius, disk thickness; handle radius from the axis, length, thickness */
 var c = { x: CX - D1, y: CY + D1 };
 var face = hc ? '#d0d0d0' : '#c3cad3', edge = hc ? '#ffffff' : '#7d8794', wood = hc ? '#ffd700' : '#9a5b2e', woodD = hc ? '#b39700' : '#6b3c1c';
 var s = '';
@@ -1032,6 +1046,33 @@ reactionReset: reactionReset
 momGenA11y.init();
 </script>
 </div>
+<!-- SIM description: a button below the sim toggles the description into view (math in AsciiMath, typeset when opened) -->
+<div class="mob_descwrap">
+<button type="button" class="mob_descbtn" id="mobDescBtn" aria-expanded="false" aria-controls="mobDesc" onclick="mobDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="mob_desc" id="mobDesc" role="region" aria-labelledby="mobDescBtn" style="display:none">
+<p>A coil of N = 573 turns and area A = 0.010 m&sup2; is turned by a crank in a magnetic field B. As it turns, the flux through it changes, and the changing flux induces an emf (Faraday&rsquo;s law).</p>
+<p class="mob_eq">`Phi = B A cos(theta - phi)`, &nbsp;&nbsp; `U = N B A omega sin(theta - phi)`, &nbsp;&nbsp; `U_(peak) = N B A omega`</p>
+<p>With slip rings (AC) the output alternates. With the commutator (DC) the connections reverse every half turn, so the output keeps one sign, but only when B is horizontal (&phi; = 0&deg; or 180&deg;). Compare the two on the oscilloscope. Doubling B or the speed doubles U<sub>peak</sub>. The induced current feels the force `vec F = I vec L times vec B`, which opposes the motion (Lenz&rsquo;s law), so someone has to keep turning the crank. Two loops at 90&deg; (DC) give a steadier output.</p>
+</div>
+</div>
+<script>
+function mobDesc(){
+var b = document.getElementById('mobDescBtn'), d = document.getElementById('mobDesc'); if (!b || !d) return;
+var open = (d.style.display === 'none');
+d.style.display = open ? 'block' : 'none';
+b.setAttribute('aria-expanded', open ? 'true' : 'false');
+b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); }
+}
+</script>
+<style>
+.mob_descwrap { width:100%; max-width:860px; margin:8px auto 10px; display:flex; flex-direction:column; align-items:center; gap:8px; box-sizing:border-box; font-family:Arial, sans-serif; }
+.mob_descbtn { padding:8px 18px; font-family:monospace; font-size:.76rem; letter-spacing:.08em; cursor:pointer; background:#2c3138; border:1px solid #e8a020; color:#e8a020; border-radius:3px; font-weight:bold; min-height:40px; }
+.mob_descbtn[aria-expanded="true"] { background:#3a3220; }
+.mob_desc { width:100%; box-sizing:border-box; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid #e8a020; border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+.mob_desc p { margin:0 0 9px; } .mob_desc p:last-child { margin-bottom:0; }
+.mob_eq { text-align:center; font-size:1rem; }
+</style>
 </main>
 </body>
 </html>

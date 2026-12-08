@@ -181,7 +181,8 @@ title:'', subtitle:''
 <div class="fm_gpcanvaswrap">
 <canvas id="fmDGCanvas" width="660" height="300" aria-label="Data graph canvas"></canvas>
 </div>
-<div id="fmFitInfo" class="fm_fitinfo"></div>
+<div id="fmFitInfo" class="fm_fitinfo" aria-live="polite" style="white-space:pre-line"></div>
+
 <div class="fm_gptablewrap">
 <div class="fm_gptablelbl">Logged Points</div>
 <div id="fmDTable" class="fm_dtable"></div>
@@ -286,6 +287,9 @@ width:100%; max-width:860px; margin:0 auto 10px; border-radius:6px; position:rel
 #fmroot .fm_gpcanvaswrap { padding:8px 12px; background:#060810; }
 #fmroot .fm_gpcanvaswrap canvas { display:block; width:100%; height:auto; }
 #fmroot .fm_fitinfo { font-family:monospace; font-size:.72rem; color:var(--fm-val); padding:4px 12px; min-height:20px; }
+#fmroot .fm_sendrow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px 10px; }
+#fmroot .fm_sendrow select { background:var(--fm-panel-hi); color:var(--fm-text); border:1px solid var(--fm-border-hi); border-radius:3px; padding:3px 5px; }
+#fmroot .fm_sendmsg { font-size:.72rem; color:var(--fm-val); }
 #fmroot .fm_gptablewrap { padding:6px 12px 12px; }
 #fmroot .fm_gptablelbl { font-family:monospace; font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--fm-dim); margin-bottom:5px; }
 #fmroot .fm_dtable { display:grid; grid-template-columns:32px repeat(6, minmax(0,1fr)); gap:2px; font-family:monospace; font-size:.68rem; overflow-x:auto; }
@@ -1004,6 +1008,27 @@ so axis switching never touches the main sim.
 var fmGraphPanel = (function(){
 var data=[], xAxis='h', yAxis='V', showUnc=true, showFit=true, uncMode='percent', uncY=5, uncX=2;
 var cv=null, ctx=null, wired=false;
+var QID='gh';   /* the MOM question id: keeps each copy's data apart */
+function save(){ try{ localStorage.setItem('fmdata_'+QID, JSON.stringify({data:data, xAxis:xAxis, yAxis:yAxis})); }catch(e){} }
+function load(){ try{ var o=JSON.parse(localStorage.getItem('fmdata_'+QID)||'null'); if(o&&o.data&&o.data.length){ data=o.data; if(o.xAxis) xAxis=o.xAxis; if(o.yAxis) yAxis=o.yAxis; return true; } }catch(e){} return false; }
+function yU(){ return yAxis==='F'?'Wb':'V'; }
+function xU(){ return xAxis==='h'?'m':(xAxis==='N'?'turn':'mT'); }
+function fmtN(v){ if(!isFinite(v)) return '--'; var a=Math.abs(v); return (a!==0&&(a<1e-3||a>=1e4))?v.toExponential(3):String(parseFloat(v.toPrecision(4))); }
+function stats(){ var ys=data.map(yVal), n=ys.length; if(!n) return null; var m=ys.reduce(function(a,b){return a+b;},0)/n, ss=0; ys.forEach(function(y){ ss+=(y-m)*(y-m); }); return {n:n, mean:m, sd:n>1?Math.sqrt(ss/(n-1)):NaN}; }
+function boxes(){ var out=[]; for(var k=0;k<20;k++){ var pp=String(k); while(pp.length<3) pp='0'+pp; if(document.getElementById('qn'+QID+pp)) out.push(k); } return out; }
+function fillBoxes(){ var row=document.getElementById('fmSend'), sel=document.getElementById('fmSendBox'); if(!row||!sel) return; var bx=boxes(); row.style.display=bx.length?'flex':'none'; var cur=sel.value; sel.innerHTML=bx.map(function(k){ return '<option value="'+k+'">part '+String.fromCharCode(97+k)+')</option>'; }).join(''); if(cur) sel.value=cur; }
+function send(what){
+var fit=linFit(), st=stats(), val=null, lab='', msg=document.getElementById('fmSendMsg');
+if(what==='slope'&&fit){ val=fit.slope; lab='slope ('+yU()+'/'+xU()+')'; }
+else if(what==='intercept'&&fit){ val=fit.intercept; lab='intercept ('+yU()+')'; }
+else if(what==='mean'&&st){ val=st.mean; lab='mean ('+yU()+')'; }
+if(val===null){ if(msg) msg.textContent=what==='mean'?'Log some data first.':'Log at least two points first.'; return; }
+var sel=document.getElementById('fmSendBox'), k=Number(sel?sel.value:0), pp=String(k); while(pp.length<3) pp='0'+pp;
+var b=document.getElementById('qn'+QID+pp); if(!b){ if(msg) msg.textContent='That answer box is not on the page.'; return; }
+var txt=String(parseFloat(val.toPrecision(4))); b.value=txt;
+['input','change'].forEach(function(t){ var ev; try{ ev=new Event(t,{bubbles:true}); }catch(e){ ev=document.createEvent('Event'); ev.initEvent(t,true,true); } b.dispatchEvent(ev); });
+if(msg) msg.textContent='Sent '+lab+' = '+txt+' to part '+String.fromCharCode(97+k)+').';
+}
 function init(){
 if(wired) return;
 cv=document.getElementById('fmDGCanvas');
@@ -1033,6 +1058,8 @@ document.addEventListener('keydown',function(e){
 var p=document.getElementById('fmGPanel');
 if(e.key==='Escape' && p && p.style.display!=='none') close();
 });
+if(load()){ renderTable(); var dc=document.getElementById('fmDataCount'); if(dc) dc.textContent=data.length+' point'+(data.length===1?'':'s')+' restored \u2713'; }
+fillBoxes(); setTimeout(fillBoxes, 600);
 }
 function col(prop,def){ return fmA11y.col(prop,def); }
 function xLabel(){ if(xAxis==='h') return 'Drop Height h (m)'; if(xAxis==='N') return 'Number of Turns N'; return 'Magnet Strength B (mT)'; }
@@ -1049,8 +1076,10 @@ if(data.length<2) return null;
 var n=data.length,sx=0,sy=0,sxx=0,sxy=0;
 for(var i=0;i<n;i++){ var bx=xVal(data[i]),by=yVal(data[i]); sx+=bx;sy+=by;sxx+=bx*bx;sxy+=bx*by; }
 var denom=n*sxx-sx*sx; if(Math.abs(denom)<1e-30) return null;
-var sl=(n*sxy-sx*sy)/denom, ic=(sy-sl*sx)/n;
-return {slope:sl,intercept:ic};
+var sl=(n*sxy-sx*sy)/denom, ic=(sy-sl*sx)/n, ssr=0;
+for(var j=0;j<n;j++){ var rr=yVal(data[j])-(sl*xVal(data[j])+ic); ssr+=rr*rr; }
+var se=n>2?Math.sqrt(ssr/(n-2)):NaN;
+return {slope:sl,intercept:ic,sm:se*Math.sqrt(n/denom),sb:se*Math.sqrt(sxx/denom),n:n};
 }
 function draw(){
 if(!cv) init();
@@ -1122,16 +1151,17 @@ ctx.fillText('#'+(di+1),px2,py2-10);
 }
 function updateFitInfo(fit){
 var bar=document.getElementById('fmFitInfo'); if(!bar) return;
-if(!showFit||!fit||data.length<2){ bar.textContent=''; return; }
-var sl=fit.slope, ic=fit.intercept;
-var slStr=Math.abs(sl)>=0.001?sl.toFixed(4):sl.toExponential(3);
-var icStr=Math.abs(ic)>=0.001?ic.toFixed(4):ic.toExponential(3);
-var ys=data.map(yVal);
-var yMean=ys.reduce(function(a,b){return a+b;},0)/ys.length;
+var st=stats(), lines=[];
+if(showFit&&fit&&data.length>=2){
+var ys=data.map(yVal), yMean=st.mean;
 var ssTot=ys.reduce(function(s,y){return s+(y-yMean)*(y-yMean);},0);
-var ssRes=data.reduce(function(s,pt){var pred=sl*xVal(pt)+ic;return s+(yVal(pt)-pred)*(yVal(pt)-pred);},0);
+var ssRes=data.reduce(function(s,pt){var pred=fit.slope*xVal(pt)+fit.intercept;return s+(yVal(pt)-pred)*(yVal(pt)-pred);},0);
 var r2=ssTot<1e-30?1:1-ssRes/ssTot;
-bar.textContent='Linear fit: y = '+slStr+' · x + ('+icStr+')    R² = '+r2.toFixed(4);
+if(fit.n>2) lines.push('Linear fit: slope = '+fmtN(fit.slope)+' \u00B1 '+fmtN(fit.sm)+' '+yU()+'/'+xU()+',  intercept = '+fmtN(fit.intercept)+' \u00B1 '+fmtN(fit.sb)+' '+yU()+',  R\u00B2 = '+r2.toFixed(4));
+else lines.push('Linear fit: slope = '+fmtN(fit.slope)+' '+yU()+'/'+xU()+',  intercept = '+fmtN(fit.intercept)+' '+yU()+'  (log 3 or more points for the uncertainties)');
+}
+if(st) lines.push('Mean of the logged values: '+fmtN(st.mean)+' '+yU()+',  standard deviation = '+(st.n>1?fmtN(st.sd)+' '+yU():'-- (needs 2 points)')+',  n = '+st.n);
+bar.textContent=lines.join('\n');
 }
 function renderTable(){
 var tbl=document.getElementById('fmDTable');
@@ -1178,8 +1208,8 @@ if(fitBtn){ fitBtn.textContent='Linear Fit: '+(showFit?'ON':'OFF'); styleToggle(
 var uncBtn=document.getElementById('fmGBtnUnc');
 if(uncBtn){ uncBtn.textContent='± Unc: '+(showUnc?'ON':'OFF'); styleToggle(uncBtn, showUnc); }
 }
-function setAxis(a){ xAxis=a; refreshAxisBtns(); draw(); renderTable(); }
-function setYAxis(a){ yAxis=a; refreshAxisBtns(); draw(); renderTable(); }
+function setAxis(a){ xAxis=a; refreshAxisBtns(); draw(); renderTable(); save(); }
+function setYAxis(a){ yAxis=a; refreshAxisBtns(); draw(); renderTable(); save(); }
 function toggleFit(){ showFit=!showFit; refreshAxisBtns(); draw(); }
 function toggleUnc(){
 showUnc=!showUnc;
@@ -1200,7 +1230,7 @@ draw();
 function setUncValY(v){ uncY=parseFloat(v); var vl=document.getElementById('fmUncVLbl'); if(vl) vl.textContent=uncMode==='percent'?uncY+'%':uncY+(yAxis==='F'?' mWb':' mV'); draw(); }
 function setUncValX(v){ uncX=parseFloat(v); var xl=document.getElementById('fmUncXLbl'); if(xl) xl.textContent=uncX+'%'; draw(); }
 function clearData(){
-data=[]; renderTable(); draw();
+data=[]; renderTable(); draw(); save();
 var dc=document.getElementById('fmDataCount');
 if(dc) dc.textContent='No data yet -- run sim first';
 }
@@ -1208,7 +1238,7 @@ function open(){
 init();
 document.getElementById('fmGOverlay').style.display='block';
 document.getElementById('fmGPanel').style.display='block';
-refreshAxisBtns(); draw(); renderTable();
+refreshAxisBtns(); draw(); renderTable(); fillBoxes();
 var cb=document.getElementById('fmGBtnClose'); if(cb) cb.focus();
 }
 function close(){
@@ -1224,7 +1254,8 @@ return {
 open:open, close:close, clearData:clearData, setAxis:setAxis, setYAxis:setYAxis, _data:function(){ return data; }, _axes:function(){ return [xAxis, yAxis, showUnc]; }, toggleFit:toggleFit, toggleUnc:toggleUnc,
 setUncMode:setUncMode, setUncValY:setUncValY, setUncValX:setUncValX,
 redraw:function(){ var p=document.getElementById('fmGPanel'); if(p && p.style.display!=='none') draw(); },
-addPoint: function(pt){ init(); data.push(pt); renderTable(); },
+addPoint: function(pt){ init(); data.push(pt); renderTable(); save(); },
+send: send,
 getCount: function(){ return data.length; }
 };
 })();
@@ -1246,22 +1277,34 @@ var r=el('fmroot'), h=r.querySelector('.fm_h1'), t=r.querySelector('.fm_sub'); i
 })();
 </script>
 </div><!-- #fmroot -->
-<div>
-<hr>
-<hr><h2>Doing the Flips</h2><hr>
-<p>The simulation provided above mimmicks the lab setup. The first part of the lab involves dropping a magnet in one orientation, then flipping it and then flipping the coil instead. In collecting the data, you expected to notice what happens.</p>
-<p>In the lab, what you are going to measure is voltage versus time `V(t)`. The graph will look similar to what you see in the bottom panel of the simulation. In parts 2, 3, and 4, you are expected to graph data. That is not the case for part 1.<p>
-<ol type="a">
-<li>When you drop the magnet with North pole leading (going through the coil first), the first voltage peak observed is:
-</li>
-<li>the second voltage peak observed is:
-</li>
-<li>When you flip the magnet:
-</li>
-<li>When you flip the coil ends:
-</li>
-</ol>
+<!-- SIM description: a button below the sim toggles the description into view (math in AsciiMath, typeset when opened) -->
+<div class="mob_descwrap">
+<button type="button" class="mob_descbtn" id="mobDescBtn" aria-expanded="false" aria-controls="mobDesc" onclick="mobDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="mob_desc" id="mobDesc" role="region" aria-labelledby="mobDescBtn" style="display:none">
+<p>A bar magnet is dropped from a height h through a coil of N turns. As the magnet approaches, the flux through the coil grows; as it leaves, the flux falls back to zero. The changing flux induces an emf (Faraday&rsquo;s law), with two peaks of opposite sign.</p>
+<p class="mob_eq">`epsilon = -(d(N Phi))/(dt) = -(d(N Phi))/(dy) v`, &nbsp;&nbsp; `v = g t`</p>
+<p>The second peak is larger because the magnet is moving faster, but the areas under the two peaks, `int epsilon dt`, are equal and opposite. Flipping the magnet, or swapping the coil leads, reverses the signs.</p>
+<p><b>Data logger.</b> After each drop, Add point logs the maximum voltage and the average flux change, with realistic measurement scatter. Open graph plots them against the height, the number of turns or the magnet strength, with error bars, a linear fit (slope and intercept with their uncertainties) and the mean and standard deviation of the logged values. The logged data stay when the page is reloaded.</p>
 </div>
+</div>
+<script>
+function mobDesc(){
+var b = document.getElementById('mobDescBtn'), d = document.getElementById('mobDesc'); if (!b || !d) return;
+var open = (d.style.display === 'none');
+d.style.display = open ? 'block' : 'none';
+b.setAttribute('aria-expanded', open ? 'true' : 'false');
+b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); }
+}
+</script>
+<style>
+.mob_descwrap { width:100%; max-width:860px; margin:8px auto 10px; display:flex; flex-direction:column; align-items:center; gap:8px; box-sizing:border-box; font-family:Arial, sans-serif; }
+.mob_descbtn { padding:8px 18px; font-family:monospace; font-size:.76rem; letter-spacing:.08em; cursor:pointer; background:#2c3138; border:1px solid #e8a020; color:#e8a020; border-radius:3px; font-weight:bold; min-height:40px; }
+.mob_descbtn[aria-expanded="true"] { background:#3a3220; }
+.mob_desc { width:100%; box-sizing:border-box; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid #e8a020; border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+.mob_desc p { margin:0 0 9px; } .mob_desc p:last-child { margin-bottom:0; }
+.mob_eq { text-align:center; font-size:1rem; }
+</style>
 </main>
 </body>
 </html>

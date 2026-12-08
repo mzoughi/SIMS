@@ -27,6 +27,7 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 <div class="mot_a11y" id="momMotA11yBar" role="toolbar" aria-label="Display options">
 <button type="button" class="mot_a11ybtn" id="momMotBtnHC" onclick="momMotA11y.toggle('hc')" aria-pressed="false">HIGH CONTRAST</button>
 <button type="button" class="mot_a11ybtn" id="momMotBtnLM" onclick="momMotA11y.toggle('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="mot_a11ybtn" id="momMotBtnCB" onclick="momMotA11y.toggle('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
 <button type="button" class="mot_a11ybtn mot_a11yon" id="momMotBtnNR" onclick="momMotA11y.toggle('nr')" aria-pressed="true">NARRATION: ON</button>
 </div>
 <!-- Header -->
@@ -144,11 +145,10 @@ background-image:none;
 #momMotRoot .mot_diaglabel b { color:var(--mot-accent); }
 #momMotRoot .mot_diagnote { text-transform:none; letter-spacing:.02em; }
 /* scene: the SVG scales with the panel (its viewBox keeps the proportions) */
-#momMotRoot .mot_mcontent { background:#fafbfc; }
+#momMotRoot .mot_mcontent { background:#14171b; }
+#momMotRoot.mot_lightmode .mot_mcontent { background:#fafbfc; }
 #momMotRoot.mot_hicontrast .mot_mcontent { background:#000; }
 #momMotRoot .mot_scene { display:block; width:100%; max-width:623px; height:auto; margin:0 auto; }
-#momMotRoot.mot_lightmode .mot_scene { filter: invert(1) hue-rotate(180deg) brightness(0.92); }
-#momMotRoot.mot_lightmode .mot_mcontent { background:#121315; }
 #momMotRoot .mot_statusbar { background:var(--mot-panel-lo); border-top:1px solid var(--mot-border); padding:6px 12px; font-family:monospace; font-size:.72rem; color:var(--mot-val); min-height:28px; line-height:1.4; text-align:center; }
 #momMotRoot .mot_runbar { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; padding:8px 10px; background:var(--mot-panel-lo); border-top:1px solid var(--mot-border); }
 #momMotRoot .mot_runbtn { padding:8px 4px; font-family:monospace; font-size:.72rem; letter-spacing:.04em; cursor:pointer; background:var(--mot-panel-hi); border:1px solid var(--mot-border-hi); color:var(--mot-text); border-radius:3px; text-transform:uppercase; }
@@ -207,7 +207,7 @@ background-image:none;
 </style>
 <script>
 var momMotA11y = (function(){
-var states = {hc:false, lm:false, nr:true};
+var states = {hc:false, lm:false, cb:false, nr:true};
 function styleBtn(id, on){
 var b = document.getElementById(id);
 if(!b) return;
@@ -219,6 +219,7 @@ var root = document.getElementById('momMotRoot');
 if(root){
 root.classList.toggle('mot_hicontrast', states.hc);
 root.classList.toggle('mot_lightmode',  states.lm);
+root.classList.toggle('mot_cb', states.cb);
 }
 var nb = document.getElementById('momMotNarBar');
 if(nb) nb.style.display = states.nr ? 'block' : 'none';
@@ -226,6 +227,7 @@ var btn = document.getElementById('momMotBtnNR');
 if(btn){ btn.textContent = 'NARRATION:' + (states.nr ? ' ON' : ' OFF'); styleBtn('momMotBtnNR', states.nr); }
 styleBtn('momMotBtnHC', states.hc);
 styleBtn('momMotBtnLM', states.lm);
+styleBtn('momMotBtnCB', states.cb);
 if(typeof momMotSim !== 'undefined') momMotSim.draw();
 }
 return {
@@ -237,6 +239,9 @@ if(k==='lm' && states.lm) states.hc = false;
 apply();
 },
 isHC: function(){ return states.hc; },
+isLM: function(){ return states.lm; },
+isCB: function(){ return states.cb; },
+modeKey: function(){ return (states.hc ? 'h' : states.lm ? 'l' : 'd') + (states.cb ? 'c' : ''); },
 narrate: function(msg){
 if(!states.nr) return;
 var nb = document.getElementById('momMotNarBar');
@@ -316,7 +321,7 @@ while(theta >= 2*Math.PI) theta -= 2*Math.PI;
 while(theta < 0)          theta += 2*Math.PI;
 }
 // ---- Palette ----
-function palette(){
+function palette0(){
 var hc = momMotA11y.isHC();
 return {
 bg: hc ? '#000' : '#fafbfc',
@@ -338,6 +343,17 @@ supplyV: hc ? '#ffeb3b' : '#ffd166',
 good: hc ? '#00ff00' : '#06d6a0',
 ledOff: '#444'
 };
+}
+function palette(){
+var p = palette0(), hc = momMotA11y.isHC(), lm = momMotA11y.isLM(), k;
+p.wire = hc ? '#ffffff' : '#000000';
+if (!hc && !lm){ var d = {bg:'#14171b', fieldLine:'#6c8cff', coil:'#d9bc7c', force:'#8fb8ff', wire:'#e6edf3'}; for (k in d) p[k] = d[k]; }
+if (momMotA11y.isCB()){
+p.away = hc ? '#ff8c1a' : '#D55E00'; p.towards = hc ? '#66ccff' : '#56B4E9';
+p.force = lm ? '#009E73' : '#F0E442';
+if ('poleN' in p){ p.poleN = '#D55E00'; p.poleNlite = '#e8885a'; p.poleS = '#0072B2'; p.poleSlite = '#56B4E9'; p.needle = '#D55E00'; }
+}
+return p;
 }
 // ---- Drawing primitives ----
 function drawArrow(x1,y1,x2,y2,color,width){
@@ -482,7 +498,7 @@ function renderExternalWires(termA, termB, brushRight, brushLeft){
 var p = palette();
 var s = '';
 var topY = 60, botY = 290;
-s += '<polyline points="'+termA.x+','+termA.y+' '+(termA.x + 12)+','+termA.y+' '+(termA.x + 12)+','+topY+' '+brushRight.x+','+topY+' '+brushRight.x+','+brushRight.y+'" fill="none" stroke="'+p.markerStroke+'" stroke-width="2"/>';
+s += '<polyline points="'+termA.x+','+termA.y+' '+(termA.x + 12)+','+termA.y+' '+(termA.x + 12)+','+topY+' '+brushRight.x+','+topY+' '+brushRight.x+','+brushRight.y+'" fill="none" stroke="'+p.wire+'" stroke-width="2"/>';
 s += '<polyline points="'+termB.x+','+termB.y+' '+(termB.x + 12)+','+termB.y+' '+(termB.x + 12)+','+botY+' '+brushLeft.x+','+botY+' '+brushLeft.x+','+brushLeft.y+'" fill="none" stroke="'+p.away+'" stroke-width="2"/>';
 return s;
 }
@@ -629,6 +645,33 @@ reactionNudge: reactionNudge
 momMotA11y.init();
 </script>
 </div>
+<!-- SIM description: a button below the sim toggles the description into view (math in AsciiMath, typeset when opened) -->
+<div class="mob_descwrap">
+<button type="button" class="mob_descbtn" id="mobDescBtn" aria-expanded="false" aria-controls="mobDesc" onclick="mobDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="mob_desc" id="mobDesc" role="region" aria-labelledby="mobDescBtn" style="display:none">
+<p>A rectangular loop carrying a current I sits in a horizontal magnetic field B. The two sides of the loop along the axis carry the current into and out of the page, so the field pushes one side up and the other down, and the pair of forces makes a torque that turns the loop.</p>
+<p class="mob_eq">`F = I L B`, &nbsp;&nbsp; `I = U/R`, &nbsp;&nbsp; `tau prop I |sin theta|`, &nbsp;&nbsp; `I_m (d omega)/(dt) = tau - b omega`</p>
+<p>At &theta; = 0&deg; and 180&deg; the forces point along the plane of the loop and the torque is zero (dead spots); Nudge gives the loop a push. The commutator and the brushes reverse the current in the loop every half turn, so the torque always turns the loop the same way. Raise the voltage to make the motor turn faster; swap the polarity to reverse it.</p>
+</div>
+</div>
+<script>
+function mobDesc(){
+var b = document.getElementById('mobDescBtn'), d = document.getElementById('mobDesc'); if (!b || !d) return;
+var open = (d.style.display === 'none');
+d.style.display = open ? 'block' : 'none';
+b.setAttribute('aria-expanded', open ? 'true' : 'false');
+b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); }
+}
+</script>
+<style>
+.mob_descwrap { width:100%; max-width:860px; margin:8px auto 10px; display:flex; flex-direction:column; align-items:center; gap:8px; box-sizing:border-box; font-family:Arial, sans-serif; }
+.mob_descbtn { padding:8px 18px; font-family:monospace; font-size:.76rem; letter-spacing:.08em; cursor:pointer; background:#2c3138; border:1px solid #e8a020; color:#e8a020; border-radius:3px; font-weight:bold; min-height:40px; }
+.mob_descbtn[aria-expanded="true"] { background:#3a3220; }
+.mob_desc { width:100%; box-sizing:border-box; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid #e8a020; border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; }
+.mob_desc p { margin:0 0 9px; } .mob_desc p:last-child { margin-bottom:0; }
+.mob_eq { text-align:center; font-size:1rem; }
+</style>
 </main>
 </body>
 </html>
