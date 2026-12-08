@@ -12,108 +12,118 @@ loader: { load: ['input/asciimath', 'output/chtml'] }
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Physics Simulations-DC Circuit Builder</title>
 <meta name="author" content="Taha Mzoughi">
+<meta name="description" content="Build DC circuits from wires, resistors, capacitors, batteries, switches and meters, and solve them for every current and voltage.">
 <meta name="keywords" content="physics,Taha, Mzoughi, pupil,learning, teaching, teach, learn,Circuit, DC, Electric, Electricity, Builder, lesson, scientific">
 <link rel="shortcut icon" href=mzy.ico>   </head>
-<body style=margin:25px>
-<div id="csroot0915" role="main" aria-label="Circuit simulator">
+<body style="margin:0;padding:24px 12px;background:#e9edf2;">
+<div id="csouter" class="cs_outer">
+<div class="cs_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="cs_a11ybtn" id="cs_btnHC" aria-pressed="false" onclick="csA11y.toggle('hc')">HIGH CONTRAST</button>
+<button type="button" class="cs_a11ybtn" id="cs_btnLM" aria-pressed="false" onclick="csA11y.toggle('lm')">LIGHT MODE</button>
+<button type="button" class="cs_a11ybtn" id="cs_btnCB" aria-pressed="false" onclick="csA11y.toggle('cb')">COLOR-BLIND SAFE</button>
+<button type="button" class="cs_a11ybtn cs_a11yon" id="cs_btnNR" aria-pressed="true" onclick="csA11y.toggle('nr')">NARRATION: ON</button>
+</div>
+<div class="cs_title">DC Circuit Builder</div>
+<div id="cs_nar" class="cs_narbar" role="status" aria-live="polite" aria-atomic="true">Build a circuit on the grid with the tools on the left, then press RUN / UPDATE. Click a component (or use the arrow keys) to read its current and voltage.</div>
+<div id="csroot" role="main" aria-label="Circuit simulator">
 <!-- Screen-reader live region: announces selected component readings -->
-<div id="cs_live0915" class="cs_sronly0915" aria-live="polite" aria-atomic="true"></div>
+<div id="cs_live" class="cs_sronly" aria-live="polite" aria-atomic="true"></div>
 <!-- ── Toolbar ── -->
-<div class="cs_toolbar0915" id="cs_toolbar0915" role="toolbar" aria-label="Component tools">
-<div class="cs_tbbtn0915 cs_active0915" id="cs_tb-select0915" onclick="circuitSim0915.setTool('select')" title="Select / Move" tabindex="0">
+<div class="cs_toolbar" id="cs_toolbar" role="toolbar" aria-label="Component tools">
+<div role="button" class="cs_tbbtn cs_active" id="cs_tb-select" onclick="csSim.setTool('select')" title="Select / Move" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><path d="M6 4l16 10-7 2-3 7L6 4z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
-<span class="cs_tblabel0915">SELECT</span>
+<span class="cs_tblabel">SELECT</span>
 </div>
-<div class="cs_tbbtn0915" id="cs_tb-wire0915" onclick="circuitSim0915.setTool('wire')" title="Wire" tabindex="0">
+<div role="button" class="cs_tbbtn" id="cs_tb-wire" onclick="csSim.setTool('wire')" title="Wire" tabindex="0">
 <svg viewBox="0 0 28 28"><line x1="4" y1="14" x2="24" y2="14" stroke="currentColor" stroke-width="2"/><circle cx="4" cy="14" r="2" fill="currentColor"/><circle cx="24" cy="14" r="2" fill="currentColor"/></svg>
-<span class="cs_tblabel0915">WIRE</span>
+<span class="cs_tblabel">WIRE</span>
 </div>
-<div class="cs_tbsep0915"></div>
-<div class="cs_tbbtn0915" id="cs_tb-resistor0915" onclick="circuitSim0915.setTool('resistor')" title="Resistor" tabindex="0">
+<div class="cs_tbsep"></div>
+<div role="button" class="cs_tbbtn" id="cs_tb-resistor" onclick="csSim.setTool('resistor')" title="Resistor" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><line x1="2" y1="14" x2="7" y2="14" stroke="currentColor" stroke-width="1.5"/><rect x="7" y="10" width="14" height="8" stroke="currentColor" stroke-width="1.5" rx="1"/><line x1="21" y1="14" x2="26" y2="14" stroke="currentColor" stroke-width="1.5"/></svg>
-<span class="cs_tblabel0915">RES</span>
+<span class="cs_tblabel">RES</span>
 </div>
-<div class="cs_tbbtn0915" id="cs_tb-capacitor0915" onclick="circuitSim0915.setTool('capacitor')" title="Capacitor" tabindex="0">
+<div role="button" class="cs_tbbtn" id="cs_tb-capacitor" onclick="csSim.setTool('capacitor')" title="Capacitor" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><line x1="2" y1="14" x2="12" y2="14" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="8" x2="12" y2="20" stroke="currentColor" stroke-width="2"/><line x1="16" y1="8" x2="16" y2="20" stroke="currentColor" stroke-width="2"/><line x1="16" y1="14" x2="26" y2="14" stroke="currentColor" stroke-width="1.5"/></svg>
-<span class="cs_tblabel0915">CAP</span>
+<span class="cs_tblabel">CAP</span>
 </div>
-<div class="cs_tbbtn0915" id="cs_tb-inductor0915" onclick="circuitSim0915.setTool('inductor')" title="Inductor" tabindex="0">
+<div role="button" class="cs_tbbtn" id="cs_tb-inductor" onclick="csSim.setTool('inductor')" title="Inductor" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><line x1="2" y1="14" x2="5" y2="14" stroke="currentColor" stroke-width="1.5"/><path d="M5 14 Q7 9 9 14 Q11 19 13 14 Q15 9 17 14 Q19 19 21 14 Q23 9 23 14" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="23" y1="14" x2="26" y2="14" stroke="currentColor" stroke-width="1.5"/></svg>
-<span class="cs_tblabel0915">IND</span>
+<span class="cs_tblabel">IND</span>
 </div>
-<div class="cs_tbsep0915"></div>
-<div class="cs_tbbtn0915" id="cs_tb-battery0915" onclick="circuitSim0915.setTool('battery')" title="Battery / Voltage Source" tabindex="0">
+<div class="cs_tbsep"></div>
+<div role="button" class="cs_tbbtn" id="cs_tb-battery" onclick="csSim.setTool('battery')" title="Battery / Voltage Source" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><line x1="2" y1="14" x2="10" y2="14" stroke="currentColor" stroke-width="1.5"/><line x1="10" y1="9" x2="10" y2="19" stroke="currentColor" stroke-width="2.5"/><line x1="18" y1="9" x2="18" y2="19" stroke="currentColor" stroke-width="2.5"/><line x1="18" y1="14" x2="26" y2="14" stroke="currentColor" stroke-width="1.5"/><text x="11" y="8" fill="currentColor" font-size="6" font-family="monospace">+</text></svg>
-<span class="cs_tblabel0915">BATT</span>
+<span class="cs_tblabel">BATT</span>
 </div>
-<div class="cs_tbbtn0915" id="cs_tb-switch0915" onclick="circuitSim0915.setTool('switch')" title="Switch" tabindex="0">
+<div role="button" class="cs_tbbtn" id="cs_tb-switch" onclick="csSim.setTool('switch')" title="Switch" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><circle cx="6" cy="14" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="22" cy="14" r="2" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="14" x2="6" y2="14" stroke="currentColor" stroke-width="1.5"/><line x1="22" y1="14" x2="26" y2="14" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="14" x2="20" y2="9" stroke="currentColor" stroke-width="1.5"/></svg>
-<span class="cs_tblabel0915">SW</span>
+<span class="cs_tblabel">SW</span>
 </div>
-<div class="cs_tbsep0915"></div>
-<div class="cs_tbbtn0915" id="cs_tb-voltmeter0915" onclick="circuitSim0915.setTool('voltmeter')" title="Voltmeter" tabindex="0">
+<div class="cs_tbsep"></div>
+<div role="button" class="cs_tbbtn" id="cs_tb-voltmeter" onclick="csSim.setTool('voltmeter')" title="Voltmeter" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="9" stroke="currentColor" stroke-width="1.5"/><text x="14" y="18" fill="currentColor" font-size="9" text-anchor="middle" font-family="monospace">V</text></svg>
-<span class="cs_tblabel0915">VOLT</span>
+<span class="cs_tblabel">VOLT</span>
 </div>
-<div class="cs_tbbtn0915" id="cs_tb-ammeter0915" onclick="circuitSim0915.setTool('ammeter')" title="Ammeter" tabindex="0">
+<div role="button" class="cs_tbbtn" id="cs_tb-ammeter" onclick="csSim.setTool('ammeter')" title="Ammeter" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="9" stroke="currentColor" stroke-width="1.5"/><text x="14" y="18" fill="currentColor" font-size="9" text-anchor="middle" font-family="monospace">A</text></svg>
-<span class="cs_tblabel0915">AMP</span>
+<span class="cs_tblabel">AMP</span>
 </div>
-<div class="cs_tbbtn0915" id="cs_tb-marker0915" onclick="circuitSim0915.setTool('marker')" title="Node Marker" tabindex="0">
+<div role="button" class="cs_tbbtn" id="cs_tb-marker" onclick="csSim.setTool('marker')" title="Node Marker" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="6" stroke="currentColor" stroke-width="1.5"/><circle cx="14" cy="14" r="2" fill="currentColor"/></svg>
-<span class="cs_tblabel0915">NODE</span>
+<span class="cs_tblabel">NODE</span>
 </div>
-<div class="cs_tbbtn0915" id="cs_tb-ground0915" onclick="circuitSim0915.setTool('ground')" title="Ground" tabindex="0">
+<div role="button" class="cs_tbbtn" id="cs_tb-ground" onclick="csSim.setTool('ground')" title="Ground" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><line x1="14" y1="4" x2="14" y2="14" stroke="currentColor" stroke-width="1.5"/><line x1="6" y1="14" x2="22" y2="14" stroke="currentColor" stroke-width="2"/><line x1="9" y1="18" x2="19" y2="18" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="22" x2="16" y2="22" stroke="currentColor" stroke-width="1"/></svg>
-<span class="cs_tblabel0915">GND</span>
+<span class="cs_tblabel">GND</span>
 </div>
-<div class="cs_tbsep0915"></div>
-<div class="cs_tbbtn0915" id="cs_tb-delete0915" onclick="circuitSim0915.setTool('delete')" title="Delete" tabindex="0">
+<div class="cs_tbsep"></div>
+<div role="button" class="cs_tbbtn" id="cs_tb-delete" onclick="csSim.setTool('delete')" title="Delete" tabindex="0">
 <svg viewBox="0 0 28 28" fill="none"><line x1="6" y1="6" x2="22" y2="22" stroke="currentColor" stroke-width="2"/><line x1="22" y1="6" x2="6" y2="22" stroke="currentColor" stroke-width="2"/></svg>
-<span class="cs_tblabel0915">DEL</span>
+<span class="cs_tblabel">DEL</span>
 </div>
 </div><!-- cs_toolbar -->
 <!-- ── Canvas area ── -->
-<div class="cs_canvaswrap0915" id="cs_canvaswrap0915">
-<canvas id="cs_canvas0915" role="img" aria-label="Circuit canvas"></canvas>
-<div class="cs_hint0915" id="cs_hint0915">SELECT: click component | WIRE: click start, click end | R=rotate</div>
+<div class="cs_canvaswrap" id="cs_canvaswrap">
+<canvas id="cs_canvas" role="img" aria-label="Circuit canvas"></canvas>
+<div class="cs_hint" id="cs_hint">SELECT: click component | WIRE: click start, click end | R=rotate</div>
 </div>
 <!-- ── Right panel ── -->
-<div class="cs_rpanel0915" id="cs_rpanel0915">
-<div class="cs_rptitle0915">PROPERTIES</div>
-<div id="cs_proparea0915">
-<div class="cs_rpdimtext0915">Select a component<br>to edit its properties.</div>
+<div class="cs_rpanel" id="cs_rpanel">
+<div class="cs_rptitle">PROPERTIES</div>
+<div id="cs_proparea">
+<div class="cs_rpdimtext">Select a component<br>to edit its properties.</div>
 </div>
-<div class="cs_rpsep0915"></div>
-<div class="cs_rptitle0915">SIMULATION</div>
-<input type="button" class="cs_rpbtn0915" value="&#9654; RUN / UPDATE"   onclick="circuitSim0915.runSim()">
-<input type="button" class="cs_rpbtn0915" value="&#9632; STOP ANIMATION" onclick="circuitSim0915.stopSim()">
-<div class="cs_togglerow0915">
-<input type="checkbox" id="cs_chkflow0915" checked onchange="circuitSim0915.redraw()">
-<label for="cs_chkflow0915">Show current flow</label>
+<div class="cs_rpsep"></div>
+<div class="cs_rptitle">SIMULATION</div>
+<input type="button" class="cs_rpbtn" value="&#9654; RUN / UPDATE"   onclick="csSim.runSim()">
+<input type="button" class="cs_rpbtn" value="&#9632; STOP ANIMATION" onclick="csSim.stopSim()">
+<div class="cs_togglerow">
+<input type="checkbox" id="cs_chkflow" checked onchange="csSim.redraw()">
+<label for="cs_chkflow">Show current flow</label>
 </div>
-<div class="cs_togglerow0915" style="padding-left:14px;opacity:0.85">
-<input type="radio" id="cs_flowconv0915" name="cs_flowdir0915" value="conventional" checked onchange="circuitSim0915.redraw()">
-<label for="cs_flowconv0915">Conventional (+→−)</label>
+<div class="cs_togglerow" style="padding-left:14px;opacity:0.85">
+<input type="radio" id="cs_flowconv" name="cs_flowdir" value="conventional" checked onchange="csSim.redraw()">
+<label for="cs_flowconv">Conventional (+→−)</label>
 </div>
-<div class="cs_togglerow0915" style="padding-left:14px;opacity:0.85">
-<input type="radio" id="cs_flowelec0915" name="cs_flowdir0915" value="electron" onchange="circuitSim0915.redraw()">
-<label for="cs_flowelec0915">Electron (−→+)</label>
+<div class="cs_togglerow" style="padding-left:14px;opacity:0.85">
+<input type="radio" id="cs_flowelec" name="cs_flowdir" value="electron" onchange="csSim.redraw()">
+<label for="cs_flowelec">Electron (−→+)</label>
 </div>
-<div class="cs_togglerow0915">
-<input type="checkbox" id="cs_chkvolt0915" onchange="circuitSim0915.redraw()">
-<label for="cs_chkvolt0915">Voltage shading</label>
+<div class="cs_togglerow">
+<input type="checkbox" id="cs_chkvolt" onchange="csSim.redraw()">
+<label for="cs_chkvolt">Voltage shading</label>
 </div>
-<div class="cs_rpsep0915"></div>
-<div class="cs_rptitle0915">READINGS</div>
-<div class="cs_rpreadout0915" id="cs_readout0915"><span style="color:var(--cs-text2)">Click a component,<br>or use &#8592;/&#8594; keys,<br>to see its readings.</span></div>
-<div class="cs_rpsep0915"></div>
-<input type="button" class="cs_rpbtn0915 cs_danger0915" value="&#10005; CLEAR ALL" onclick="circuitSim0915.clearAll()">
-<div class="cs_rpsep0915"></div>
-<div class="cs_rptitle0915">SAVE / LOAD</div>
-<input type="button" class="cs_rpbtn0915" value="&#11015; SAVE TO TEXT"   onclick="circuitSim0915.saveCircuit()">
-<input type="button" class="cs_rpbtn0915" value="&#11014; LOAD FROM TEXT" onclick="circuitSim0915.loadCircuit()">
-<textarea id="cs_circuitdata0915" class="cs_textarea0915"
+<div class="cs_rpsep"></div>
+<div class="cs_rptitle">READINGS</div>
+<div class="cs_rpreadout" id="cs_readout"><span style="color:var(--cs-text2)">Click a component,<br>or use &#8592;/&#8594; keys,<br>to see its readings.</span></div>
+<div class="cs_rpsep"></div>
+<input type="button" class="cs_rpbtn cs_danger" value="&#10005; CLEAR ALL" onclick="csSim.clearAll()">
+<div class="cs_rpsep"></div>
+<div class="cs_rptitle">SAVE / LOAD</div>
+<input type="button" class="cs_rpbtn" value="&#11015; SAVE TO TEXT"   onclick="csSim.saveCircuit()">
+<input type="button" class="cs_rpbtn" value="&#11014; LOAD FROM TEXT" onclick="csSim.loadCircuit()">
+<textarea id="cs_circuitdata" class="cs_textarea"
 placeholder="Circuit JSON appears here after Save. Paste to Load.">{"v":2,"idCounter":81,"components":[{"id":11,"type":"wire","gx":12,"gy":7,"rot":1,"props":{},"_t0":{"gx":12,"gy":5},"_t1":{"gx":12,"gy":8}},
 {"id":12,"type":"voltmeter","gx":14,"gy":5,"rot":2,"props":{}},
 {"id":13,"type":"resistor","gx":5,"gy":16,"rot":0,"props":{"R":300}},
@@ -159,16 +169,54 @@ placeholder="Circuit JSON appears here after Save. Paste to Load.">{"v":2,"idCou
 {"id":79,"type":"wire","gx":8,"gy":28,"rot":1,"props":{},"_t0":{"gx":8,"gy":27},"_t1":{"gx":8,"gy":28}},
 {"id":80,"type":"wire","gx":8,"gy":28,"rot":0,"props":{},"_t0":{"gx":8,"gy":28},"_t1":{"gx":7,"gy":28}}]}
 </textarea>
-<div class="cs_rpdimtext0915" style="margin-top:auto;line-height:1.5">
+<div class="cs_rpdimtext" style="margin-top:auto;line-height:1.5">
 KEYS: R=rotate · Del=delete<br>Esc=cancel
 </div>
 </div><!-- cs_rpanel -->
-</div><!-- #csroot0915 -->
+</div><!-- #csroot -->
+<div class="cs_descwrap">
+<button type="button" class="cs_descbtn" id="cs_descbtn" aria-expanded="false" aria-controls="cs_desc" onclick="csA11y.toggleDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="cs_desc" id="cs_desc" role="region" aria-labelledby="cs_descbtn" style="display:none">
+<p>A circuit construction board. Pick a tool on the left (wire, resistor, capacitor, inductor, battery, switch, voltmeter, ammeter, node marker, ground) and click the grid to place it; a wire is drawn by clicking its start and then its end. Press <b>R</b> to rotate the selected part and <b>Del</b> to delete it; double-click a switch to open or close it. Each part&rsquo;s value is set in the Properties panel.</p>
+<p>Press <b>RUN / UPDATE</b> to solve the circuit: the simulator finds the voltage of every node and the current in every branch (DC steady state, so a capacitor carries no current and an inductor acts as a wire). The moving dots show the current, in the conventional direction (+ to &minus;) or as electron flow; voltage shading colors each wire by its potential. Click any part, or step through the parts with the arrow keys, to read its current, the voltage across it and the power.</p>
+<p class="cs_eq">`V = IR` &nbsp;&nbsp;&nbsp; `P = IV` &nbsp;&nbsp;&nbsp; `sum I_(in) = sum I_(out)` &nbsp;&nbsp;&nbsp; `sum Delta V = 0` around a loop</p>
+<p>A voltmeter is ideal (it draws no current) and must be connected across a part; an ammeter is ideal (no voltage drop) and must be connected in series. SAVE TO TEXT writes the circuit as text that LOAD FROM TEXT reads back, so a circuit can be shared or kept.</p>
+<p>On a phone the tools form a row above the board, and the board scrolls inside its frame.</p>
+</div>
+</div>
+</div><!-- #csouter -->
+
+<script>
+var csA11y = (function(){
+var st = { hc:false, lm:false, cb:false, nr:true };
+function gid(i){ return document.getElementById(i); }
+function apply(){
+var o = gid('csouter'); if (!o) return;
+o.classList.toggle('cs_hc', st.hc); o.classList.toggle('cs_lm', st.lm); o.classList.toggle('cs_cb', st.cb);
+[['HC','hc'],['LM','lm'],['CB','cb'],['NR','nr']].forEach(function(p){ var b = gid('cs_btn' + p[0] + ''); if (b){ b.classList.toggle('cs_a11yon', st[p[1]]); b.setAttribute('aria-pressed', st[p[1]] ? 'true' : 'false'); } });
+var nb = gid('cs_btnNR'); if (nb) nb.textContent = 'NARRATION: ' + (st.nr ? 'ON' : 'OFF');
+var nar = gid('cs_nar'); if (nar) nar.style.display = st.nr ? '' : 'none';
+if (typeof csSim !== 'undefined') csSim.redraw();
+}
+return {
+modes: function(){ return st; },
+toggle: function(k){ st[k] = !st[k]; if (k === 'hc' && st.hc) st.lm = false; if (k === 'lm' && st.lm) st.hc = false; apply(); },
+narrate: function(m){ if (!st.nr) return; var n = gid('cs_nar'); if (n) n.textContent = m; },
+toggleDesc: function(){
+var b = gid('cs_descbtn'), d = gid('cs_desc'); if (!b || !d) return;
+var open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none';
+b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.innerHTML = (open ? '▾' : '▸') + ' SIM DESCRIPTION';
+if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); }
+},
+init: apply
+};
+})();
+</script>
 <style>
 /* ════════════════════════════════════════════════
-All rules scoped to #csroot0915
+All rules scoped to #csroot
 ════════════════════════════════════════════════ */
-#csroot0915 {
+#csroot {
 --cs-bg:     #0a0c0f;
 --cs-grid:   #1a1f26;
 --cs-panel:  #111418;
@@ -185,8 +233,8 @@ flex-direction: row;
 align-items: stretch;
 width: 100%;
 max-width: 1000px;
-min-height: 860px;
-height: 860px;
+min-height: 640px;
+height: 780px;
 background: var(--cs-bg);
 color: var(--cs-text);
 font-family: 'Rajdhani', Arial, sans-serif;
@@ -198,27 +246,27 @@ border: 1px solid var(--cs-border);
 position: relative;
 user-select: none;
 }
-#csroot0915 *, #csroot0915 *::before, #csroot0915 *::after {
+#csroot *, #csroot *::before, #csroot *::after {
 box-sizing: border-box; margin: 0; padding: 0;
 }
 /* Visually hidden, but still read by screen readers */
-#csroot0915 .cs_sronly0915 {
+#csroot .cs_sronly {
 position: absolute; width: 1px; height: 1px;
 padding: 0; margin: -1px; overflow: hidden;
 clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
 /* ── Toolbar ── */
-#csroot0915 .cs_toolbar0915 {
+#csroot .cs_toolbar {
 width: 68px; flex-shrink: 0;
 background: var(--cs-panel);
 border-right: 1px solid var(--cs-border);
 display: flex; flex-direction: column; align-items: center;
 padding: 7px 4px; gap: 3px; overflow-y: auto; z-index: 10;
 }
-#csroot0915 .cs_tbsep0915 {
+#csroot .cs_tbsep {
 width: 44px; height: 1px; background: var(--cs-border); margin: 3px 0;
 }
-#csroot0915 .cs_tbbtn0915 {
+#csroot .cs_tbbtn {
 width: 52px; height: 52px;
 border: 1px solid var(--cs-border); border-radius: 5px;
 background: transparent; cursor: pointer;
@@ -226,28 +274,28 @@ display: flex; flex-direction: column; align-items: center; justify-content: cen
 gap: 2px; color: var(--cs-text2);
 font-family: var(--cs-mono); font-size: 9px;
 }
-#csroot0915 .cs_tbbtn0915:hover {
+#csroot .cs_tbbtn:hover {
 border-color: var(--cs-accent); color: var(--cs-accent); background: #0d1520;
 }
-#csroot0915 .cs_active0915 {
+#csroot .cs_active {
 border-color: var(--cs-accent); color: var(--cs-accent);
 background: #0d2030; box-shadow: 0 0 8px rgba(0,212,255,0.3);
 }
-#csroot0915 .cs_tbbtn0915 svg { width: 26px; height: 26px; }
-#csroot0915 .cs_tblabel0915 { font-size: 7px; text-align: center; line-height: 1.1; }
+#csroot .cs_tbbtn svg { width: 26px; height: 26px; }
+#csroot .cs_tblabel { font-size: 7px; text-align: center; line-height: 1.1; }
 /* ── Canvas wrap ── */
-#csroot0915 .cs_canvaswrap0915 {
-flex: 1; position: relative; overflow: hidden; min-width: 0;
+#csroot .cs_canvaswrap {
+flex: 1; position: relative; overflow: auto; -webkit-overflow-scrolling: touch; min-width: 0;
 }
-#csroot0915 #cs_canvas0915 { display: block; cursor: crosshair; }
-#csroot0915 .cs_hint0915 {
+#csroot #cs_canvas { display: block; cursor: crosshair; }
+#csroot .cs_hint {
 position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%);
 font-family: var(--cs-mono); font-size: 9px; color: var(--cs-text2);
 background: rgba(10,12,15,0.88); padding: 3px 9px; border-radius: 3px;
 border: 1px solid var(--cs-border); pointer-events: none; white-space: nowrap;
 }
 /* ── Right panel ── */
-#csroot0915 .cs_rpanel0915 {
+#csroot .cs_rpanel {
 width: 192px; flex-shrink: 0;
 background: var(--cs-panel);
 border-left: 1px solid var(--cs-border);
@@ -255,68 +303,112 @@ display: flex; flex-direction: column;
 padding: 9px 7px; gap: 7px; font-size: 11px;
 overflow-y: auto;
 }
-#csroot0915 .cs_rptitle0915 {
+#csroot .cs_rptitle {
 font-family: var(--cs-mono); font-size: 9px; color: var(--cs-accent);
 border-bottom: 1px solid var(--cs-border); padding-bottom: 5px;
 letter-spacing: 1px; flex-shrink: 0;
 }
-#csroot0915 .cs_rpsep0915 { height: 1px; background: var(--cs-border); flex-shrink: 0; }
-#csroot0915 .cs_rpdimtext0915 {
+#csroot .cs_rpsep { height: 1px; background: var(--cs-border); flex-shrink: 0; }
+#csroot .cs_rpdimtext {
 font-family: var(--cs-mono); font-size: 9px; color: var(--cs-text2); line-height: 1.6;
 }
 /* Properties rows (injected via innerHTML) */
-#csroot0915 .cs_rprow0915 { display: flex; flex-direction: column; gap: 3px; }
-#csroot0915 .cs_rprow0915 label { font-size: 9px; color: var(--cs-text2); font-family: var(--cs-mono); }
-#csroot0915 .cs_rprow0915 input[type=text],
-#csroot0915 .cs_rprow0915 select {
+#csroot .cs_rprow { display: flex; flex-direction: column; gap: 3px; }
+#csroot .cs_rprow label { font-size: 9px; color: var(--cs-text2); font-family: var(--cs-mono); }
+#csroot .cs_rprow input[type=text],
+#csroot .cs_rprow select {
 background: #0d1520; border: 1px solid var(--cs-border);
 border-radius: 3px; color: var(--cs-text);
 font-family: var(--cs-mono); font-size: 10px; padding: 3px 5px; width: 100%;
 }
-#csroot0915 .cs_rprow0915 input[type=text]:focus,
-#csroot0915 .cs_rprow0915 select:focus { outline: none; border-color: var(--cs-accent); }
+#csroot .cs_rprow input[type=text]:focus,
+#csroot .cs_rprow select:focus { outline: none; border-color: var(--cs-accent); }
 /* Buttons */
-#csroot0915 .cs_rpbtn0915 {
+#csroot .cs_rpbtn {
 width: 100%; padding: 5px; border: 1px solid var(--cs-border);
 border-radius: 4px; background: transparent; color: var(--cs-text2);
 font-family: var(--cs-mono); font-size: 9px; cursor: pointer; flex-shrink: 0;
 }
-#csroot0915 .cs_rpbtn0915:hover { border-color: var(--cs-accent); color: var(--cs-accent); }
-#csroot0915 .cs_danger0915:hover { border-color: #ff4040; color: #ff4040; }
+#csroot .cs_rpbtn:hover { border-color: var(--cs-accent); color: var(--cs-accent); }
+#csroot .cs_danger:hover { border-color: #ff4040; color: #ff4040; }
 /* Toggle rows */
-#csroot0915 .cs_togglerow0915 {
+#csroot .cs_togglerow {
 display: flex; align-items: center; gap: 5px;
 font-size: 9px; font-family: var(--cs-mono); color: var(--cs-text2);
 flex-shrink: 0;
 }
-#csroot0915 .cs_togglerow0915 input[type=checkbox],
-#csroot0915 .cs_togglerow0915 input[type=radio] {
+#csroot .cs_togglerow input[type=checkbox],
+#csroot .cs_togglerow input[type=radio] {
 accent-color: var(--cs-accent); cursor: pointer;
 }
 /* Readout */
-#csroot0915 .cs_rpreadout0915 {
+#csroot .cs_rpreadout {
 background: #060a0d; border: 1px solid var(--cs-border);
 border-radius: 4px; padding: 7px;
 font-family: var(--cs-mono); font-size: 9px; line-height: 1.8;
 color: var(--cs-text2); flex-shrink: 0;
 }
-#csroot0915 .cs_rpreadout0915 span { color: var(--cs-green); }
+#csroot .cs_rpreadout span { color: var(--cs-green); }
 /* Textarea */
-#csroot0915 .cs_textarea0915 {
+#csroot .cs_textarea {
 width: 100%; height: 58px; resize: vertical;
 background: #060a0d; border: 1px solid var(--cs-border);
 border-radius: 3px; color: var(--cs-text2);
 font-family: var(--cs-mono); font-size: 8px; padding: 4px;
 flex-shrink: 0;
 }
+
+/* ── page chrome, themes, phones (added) ── */
+.cs_outer { width:100%; max-width:1000px; margin:0 auto; display:flex; flex-direction:column; gap:8px; font-family:Arial, sans-serif; box-sizing:border-box;
+ --o-bg:#0a0c0f; --o-panel:#111418; --o-bd:#2a3040; --o-text:#c8d4e0; --o-dim:#8a96a8; --o-acc:#00d4ff; --o-on:#3ad08f; --o-onbg:rgba(58,208,143,.14); --o-nbg:#2a2410; --o-nbd:#e0b040; --o-ntx:#f0e2b8;
+ background:var(--o-bg); color:var(--o-text); padding:10px; border-radius:6px; }
+.cs_outer * { box-sizing:border-box; }
+.cs_outer.cs_lm { --o-bg:#e9edf1; --o-panel:#ffffff; --o-bd:#c3cad3; --o-text:#1d232a; --o-dim:#556070; --o-acc:#0077aa; --o-on:#12805a; --o-onbg:rgba(18,128,90,.12); --o-nbg:#ffefc0; --o-ntx:#333; }
+.cs_outer.cs_hc { --o-bg:#000; --o-panel:#000; --o-bd:#fff; --o-text:#fff; --o-dim:#fff; --o-acc:#ffff00; --o-on:#ffff00; --o-onbg:#ffff00; --o-nbg:#000; --o-nbd:#ffd700; --o-ntx:#fff; }
+.cs_outer.cs_cb { --o-on:#56b4e9; --o-onbg:rgba(86,180,233,.15); }
+.cs_outer.cs_lm.cs_cb { --o-on:#0072b2; --o-onbg:rgba(0,114,178,.12); }
+.cs_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+.cs_a11ybtn { padding:5px 10px; font-size:.72rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--o-panel); border:1px solid var(--o-bd); color:var(--o-dim); }
+.cs_a11ybtn.cs_a11yon { background:var(--o-onbg); border-color:var(--o-on); color:var(--o-on); font-weight:bold; }
+.cs_hc .cs_a11ybtn.cs_a11yon { color:#000; }
+.cs_title { text-align:center; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--o-acc); }
+.cs_narbar { min-height:30px; padding:6px 12px; background:var(--o-nbg); border-left:4px solid var(--o-nbd); color:var(--o-ntx); font-style:italic; font-size:.9rem; line-height:1.45; border-radius:3px; }
+.cs_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.cs_descbtn { padding:8px 18px; font-family:monospace; font-size:.8rem; letter-spacing:.08em; cursor:pointer; background:var(--o-panel); border:1px solid var(--o-acc); color:var(--o-acc); border-radius:3px; font-weight:bold; }
+.cs_desc { width:100%; background:var(--o-panel); border:1px solid var(--o-bd); border-left:4px solid var(--o-acc); border-radius:4px; padding:12px 16px; line-height:1.55; font-size:.92rem; }
+.cs_desc p { margin:0 0 9px; }
+.cs_eq { text-align:center; }
+.cs_outer button:focus-visible, .cs_outer [role=button]:focus-visible, .cs_outer input:focus-visible, .cs_outer select:focus-visible { outline:2px solid var(--o-acc); outline-offset:2px; }
+/* the board in light mode and high contrast */
+.cs_lm #csroot { --cs-bg:#ffffff; --cs-grid:#e8ecf0; --cs-panel:#f4f6f9; --cs-border:#c3cad3; --cs-accent:#0077aa; --cs-accent2:#c94a10; --cs-green:#1a7a1a; --cs-yellow:#8a6a00; --cs-text:#1d232a; --cs-text2:#4a5565; }
+.cs_hc #csroot { --cs-bg:#000; --cs-grid:#000; --cs-panel:#000; --cs-border:#fff; --cs-accent:#ffff00; --cs-accent2:#ff9955; --cs-green:#66ff66; --cs-yellow:#ffff00; --cs-text:#fff; --cs-text2:#fff; }
+.cs_cb #csroot { --cs-green:#56b4e9; }
+.cs_lm.cs_cb #csroot { --cs-green:#0072b2; }
+.cs_lm #csroot .cs_tbbtn:hover, .cs_lm #csroot .cs_active { background:#e0f0f8; }
+.cs_lm #csroot .cs_rprow input[type=text], .cs_lm #csroot .cs_rprow select, .cs_lm #csroot .cs_rpreadout, .cs_lm #csroot .cs_textarea { background:#ffffff; }
+.cs_hc #csroot .cs_rprow input[type=text], .cs_hc #csroot .cs_rprow select, .cs_hc #csroot .cs_rpreadout, .cs_hc #csroot .cs_textarea, .cs_hc #csroot .cs_tbbtn:hover, .cs_hc #csroot .cs_active { background:#000; }
+.cs_lm #csroot .cs_hint { background:rgba(255,255,255,.9); }
+#csroot .cs_rpbtn, #csroot .cs_togglerow, #csroot .cs_rprow label, #csroot .cs_rpdimtext, #csroot .cs_rpreadout { font-size:11px; }
+#csroot .cs_tblabel { font-size:8px; }
+@media (max-width:760px) {
+ .cs_outer { padding:8px 4px; }
+ #csroot { flex-direction:column; height:auto; min-height:0; }
+ #csroot .cs_toolbar { width:100%; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--cs-border); padding:6px; }
+ #csroot .cs_tbbtn { flex:0 0 auto; }
+ #csroot .cs_tbsep { width:1px; height:44px; margin:0 3px; }
+ #csroot .cs_canvaswrap { flex:0 0 auto; height:520px; }
+ #csroot .cs_hint { position:sticky; left:0; bottom:auto; transform:none; white-space:normal; display:block; margin:0; border-radius:0; }
+ #csroot .cs_rpanel { width:100%; border-left:none; border-top:1px solid var(--cs-border); overflow:visible; }
+}
+@media (pointer:coarse) { .cs_a11ybtn, .cs_descbtn, #csroot .cs_rpbtn { min-height:44px; } #csroot .cs_tbbtn { width:56px; height:56px; } }
 </style>
 <script>
 var circuitSim = function() {
 /* ── DOM refs ── */
-var ROOT   = document.getElementById('csroot0915');
-var canvas = document.getElementById('cs_canvas0915');
+var ROOT   = document.getElementById('csroot');
+var canvas = document.getElementById('cs_canvas');
 var ctx    = canvas.getContext('2d');
-var wrap   = document.getElementById('cs_canvaswrap0915');
+var wrap   = document.getElementById('cs_canvaswrap');
 var GRID   = 24;
 var W, H;
 /* ── Helpers ── */
@@ -324,8 +416,10 @@ function el(id)       { return document.getElementById(id); }
 function set(id, txt) { var e = el(id); if (e) e.textContent = txt; }
 function setHTML(id, html) { var e = el(id); if (e) e.innerHTML = html; }
 /* ── Resize canvas to fill wrap ── */
+var MINW = 460, MINH = 780;
 function resize() {
-W = wrap.clientWidth; H = wrap.clientHeight;
+W = Math.max(wrap.clientWidth, MINW); H = Math.max(wrap.clientHeight, MINH);
+canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
 canvas.width = W; canvas.height = H;
 redraw();
 }
@@ -397,11 +491,11 @@ ground:    'Click node to place ground',
 };
 function setTool(t) {
 tool = t; wireStart = null;
-var btns = ROOT.getElementsByClassName('cs_tbbtn0915');
-for (var _bi = 0; _bi < btns.length; _bi++) btns[_bi].classList.remove('cs_active0915');
-var btn = el('cs_tb-' + t + '0915');
-if (btn) btn.classList.add('cs_active0915');
-set('cs_hint0915', HINTS[t] || '');
+var btns = ROOT.getElementsByClassName('cs_tbbtn');
+for (var _bi = 0; _bi < btns.length; _bi++) btns[_bi].classList.remove('cs_active');
+var btn = el('cs_tb-' + t + '');
+if (btn) btn.classList.add('cs_active');
+set('cs_hint', HINTS[t] || '');
 redraw();
 }
 /* ── Canvas events ── */
@@ -538,12 +632,12 @@ return null;
 }
 /* ── Properties panel ── */
 function showProps(comp) {
-var area = el('cs_proparea0915'); if (!area) return;
+var area = el('cs_proparea'); if (!area) return;
 if (!comp) {
-area.innerHTML = '<div class="cs_rpdimtext0915">Select a component<br>to edit its properties.</div>';
+area.innerHTML = '<div class="cs_rpdimtext">Select a component<br>to edit its properties.</div>';
 return;
 }
-var html = '<div class="cs_rprow0915"><label>TYPE</label>'
+var html = '<div class="cs_rprow"><label>TYPE</label>'
 + '<div style="font-family:var(--cs-mono);font-size:10px;color:var(--cs-accent)">'
 + comp.type.toUpperCase() + ' #' + comp.id + '</div></div>';
 if (comp.type === 'resistor')  html += propInput('R (\u03a9)', 'R', comp.props.R, comp.id);
@@ -551,20 +645,20 @@ if (comp.type === 'capacitor') html += propInput('C (F)', 'C', comp.props.C, com
 if (comp.type === 'inductor')  html += propInput('L (H)', 'L', comp.props.L, comp.id);
 if (comp.type === 'battery')   html += propInput('Voltage (V)', 'V', comp.props.V, comp.id);
 if (comp.type === 'switch') {
-html += '<div class="cs_rprow0915"><label>STATE</label>'
-+ '<select onchange="circuitSim0915.setProp(' + comp.id + ',\'closed\',this.value===\'true\')">'
+html += '<div class="cs_rprow"><label>STATE</label>'
++ '<select onchange="csSim.setProp(' + comp.id + ',\'closed\',this.value===\'true\')">'
 + '<option value="true"'  + (comp.props.closed  ? ' selected' : '') + '>CLOSED</option>'
 + '<option value="false"' + (!comp.props.closed ? ' selected' : '') + '>OPEN</option>'
 + '</select></div>';
 }
 if (comp.type === 'marker') html += propInput('Label', 'label', comp.props.label, comp.id);
-html += '<input type="button" class="cs_rpbtn0915" value="\u27f3 ROTATE" onclick="circuitSim0915.rotateComp(' + comp.id + ')">';
-html += '<input type="button" class="cs_rpbtn0915 cs_danger0915" value="\u2715 DELETE" onclick="circuitSim0915.deleteComp(' + comp.id + ')">';
+html += '<input type="button" class="cs_rpbtn" value="\u27f3 ROTATE" onclick="csSim.rotateComp(' + comp.id + ')">';
+html += '<input type="button" class="cs_rpbtn cs_danger" value="\u2715 DELETE" onclick="csSim.deleteComp(' + comp.id + ')">';
 area.innerHTML = html;
 }
 function propInput(label, key, val, id) {
-return '<div class="cs_rprow0915"><label>' + label + '</label>'
-+ '<input type="text" value="' + val + '" onchange="circuitSim0915.setProp(' + id + ',\'' + key + '\',this.value)"></div>';
+return '<div class="cs_rprow"><label>' + label + '</label>'
++ '<input type="text" value="' + val + '" onchange="csSim.setProp(' + id + ',\'' + key + '\',this.value)"></div>';
 }
 function setProp(id, key, val) {
 var comp = components.find(function(c) { return c.id === id; });
@@ -996,14 +1090,15 @@ prose += simMsgProse;
 return { html: html, prose: prose };
 }
 function updateReadout() {
-var e = el('cs_readout0915');
-var live = el('cs_live0915');
+var e = el('cs_readout');
+var live = el('cs_live');
 var comp = selected !== null
 ? components.find(function(c) { return c.id === selected; })
 : null;
 var r = readingsFor(comp);
 if (e) e.innerHTML = r.html;
 if (live) live.textContent = r.prose;
+if (r.prose) csA11y.narrate(r.prose);
 }
 /* ── Animation ── */
 function startAnim() {
@@ -1023,12 +1118,38 @@ if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
 redraw();
 }
 /* ── Rendering ── */
+/* ── colours: the original (dark) colour is the key; light / high-contrast / colour-blind replace it ── */
+var PALS = {
+lm: {'#00d4ff':'#0077aa','#c8d8e8':'#33404d','rgba(180,200,220,0.75)':'rgba(40,50,60,0.8)','rgba(0,212,255,0.75)':'rgba(0,119,170,0.8)','rgba(0,212,255,0.6)':'rgba(0,119,170,0.7)',
+ 'rgba(0,212,255,0.5)':'rgba(0,119,170,0.6)','rgba(0,212,255,0.20)':'rgba(0,119,170,0.18)','#ffd700':'#b07a00','#ff80c0':'#c2187a','#ff6b35':'#c94a10','#f0c840':'#8a5e00',
+ '#c040ff':'#7a2fc0','#aab0c0':'#4a5060','#a0c0ff':'#2a50a0','#80ff80':'#1a7a1a','#40e0ff':'#007a99','#40c8ff':'#0070a0','#39ff14':'#1a8a00','#0a0c0f':'#ffffff',
+ 'rgba(255,255,255,0.04)':'rgba(0,0,0,0.07)','rgba(255,255,255,0.07)':'rgba(0,0,0,0.16)'},
+hc: {'#00d4ff':'#00ffff','#c8d8e8':'#ffffff','rgba(180,200,220,0.75)':'#ffffff','#ffd700':'#ffff00','#ff80c0':'#ff99dd','#ff6b35':'#ff9955','#f0c840':'#ffff00',
+ '#c040ff':'#dd99ff','#aab0c0':'#ffffff','#a0c0ff':'#aaccff','#80ff80':'#88ff88','#40e0ff':'#00ffff','#40c8ff':'#66ddff','#39ff14':'#66ff66','#0a0c0f':'#000000',
+ 'rgba(255,255,255,0.04)':'rgba(255,255,255,0.10)','rgba(255,255,255,0.07)':'rgba(255,255,255,0.22)'},
+cb: {'#ffd700':'#f0e442','#40e0ff':'#56b4e9','#ff80c0':'#e69f00','#80ff80':'#56b4e9','#39ff14':'#009e73','#ff6b35':'#d55e00','#c040ff':'#cc79a7'},
+lmcb: {'#ffd700':'#9a8a00','#40e0ff':'#0072b2','#ff80c0':'#b45f00','#80ff80':'#0072b2','#39ff14':'#007a5a','#ff6b35':'#a33f00','#c040ff':'#a8507f'}
+};
+function K(c){
+var m = csA11y.modes(), out = c;
+if (m.hc && PALS.hc[c]) out = PALS.hc[c]; else if (m.lm && PALS.lm[c]) out = PALS.lm[c];
+if (m.cb){ var t = m.lm ? PALS.lmcb : PALS.cb; if (t[c] && !m.hc) out = t[c]; }
+return out;
+}
+/* voltage shading: blue (low) to red (high); colour-blind safe: dark blue to yellow (cividis-like) */
+function vShade(t){
+if (csA11y.modes().cb){
+var c0 = [0,32,76], c1 = [255,233,69], r = Math.round(c0[0] + (c1[0]-c0[0])*t), g = Math.round(c0[1] + (c1[1]-c0[1])*t), b = Math.round(c0[2] + (c1[2]-c0[2])*t);
+return 'rgba(' + r + ',' + g + ',' + b + ',0.7)';
+}
+return 'hsla(' + ((1-t)*240) + ',100%,' + (csA11y.modes().lm ? '42' : '55') + '%,0.6)';
+}
 function redraw() {
 if (!W || !H) return;
 ctx.clearRect(0, 0, W, H);
 drawGrid();
-var showFlow = el('cs_chkflow0915') && el('cs_chkflow0915').checked;
-var showVolt = el('cs_chkvolt0915') && el('cs_chkvolt0915').checked;
+var showFlow = el('cs_chkflow') && el('cs_chkflow').checked;
+var showVolt = el('cs_chkvolt') && el('cs_chkvolt').checked;
 if (showVolt && simResults) drawVoltageShading();
 for (var i = 0; i < components.length; i++) drawComp(components[i], showFlow);
 drawConnectionPoints();
@@ -1036,10 +1157,10 @@ drawGhost();
 if (wireStart) drawWireGhost();
 }
 function drawGrid() {
-ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 0.5;
+ctx.strokeStyle = K('rgba(255,255,255,0.04)'); ctx.lineWidth = 0.5;
 for (var x = 0; x < W; x += GRID) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
 for (var y = 0; y < H; y += GRID) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-ctx.fillStyle = 'rgba(255,255,255,0.07)';
+ctx.fillStyle = K('rgba(255,255,255,0.07)');
 for (var gx = 0; gx < W; gx += GRID) for (var gy = 0; gy < H; gy += GRID) {
 ctx.beginPath(); ctx.arc(gx, gy, 1, 0, Math.PI*2); ctx.fill();
 }
@@ -1059,7 +1180,7 @@ var vv0 = voltages[k0], vv1 = voltages[k1];
 if (vv0===undefined && vv1===undefined) continue;
 var v = vv0!==undefined ? vv0 : vv1;
 var t = (v-vmin)/range;
-ctx.strokeStyle = 'hsla(' + ((1-t)*240) + ',100%,55%,0.55)';
+ctx.strokeStyle = vShade(t);
 ctx.lineWidth = 6;
 ctx.beginPath();
 ctx.moveTo(fromGrid(vt2[0].gx), fromGrid(vt2[0].gy));
@@ -1087,7 +1208,7 @@ case 'marker':    drawMarkerComp(c, sel); break;
 }
 ctx.restore();
 if (sel) {
-ctx.strokeStyle = 'rgba(0,212,255,0.6)'; ctx.lineWidth = 1;
+ctx.strokeStyle = K('rgba(0,212,255,0.6)'); ctx.lineWidth = 1;
 ctx.setLineDash([4,3]);
 ctx.strokeRect(fromGrid(c.gx)-GRID*2.5, fromGrid(c.gy)-GRID, GRID*5, GRID*2);
 ctx.setLineDash([]);
@@ -1098,7 +1219,7 @@ ctx.restore(); ctx.save();
 var terms = getActualTerminals(c);
 var x1=fromGrid(terms[0].gx), y1=fromGrid(terms[0].gy);
 var x2=fromGrid(terms[1].gx), y2=fromGrid(terms[1].gy);
-ctx.strokeStyle = sel ? '#00d4ff' : '#c8d8e8';
+ctx.strokeStyle = sel ? K('#00d4ff') : K('#c8d8e8');
 ctx.lineWidth = sel ? 2.5 : 2;
 ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
 // Animated flow dots -- now powered by propagated wire currents
@@ -1107,12 +1228,12 @@ var cur = simResults.currents[c.id];
 if (cur !== undefined && Math.abs(cur) > 1e-9) {
 var dx = x2-x1, dy = y2-y1, len = Math.sqrt(dx*dx+dy*dy);
 if (len < 2) return;
-var isElec = el('cs_flowelec0915') && el('cs_flowelec0915').checked;
+var isElec = el('cs_flowelec') && el('cs_flowelec').checked;
 // cur sign: positive means current flows from t0 → t1 (in conventional direction).
 var sign = (cur>0?1:-1) * (isElec?-1:1);
 var speed = Math.min(0.8, Math.max(0.15, Math.log(Math.abs(cur)*1e4+1)/Math.LN10*0.3));
 var dotCount = Math.max(1, Math.floor(len/24));
-ctx.fillStyle = isElec ? '#40e0ff' : '#ffd700';
+ctx.fillStyle = isElec ? K('#40e0ff') : K('#ffd700');
 for (var k = 0; k < dotCount; k++) {
 var tp = ((k/dotCount) + flowPhase*sign*speed) % 1;
 if (tp < 0) tp += 1;
@@ -1122,7 +1243,7 @@ ctx.beginPath(); ctx.arc(x1+dx*tp, y1+dy*tp, 3, 0, Math.PI*2); ctx.fill();
 }
 }
 function drawResistor(c, sel) {
-var col = sel ? '#00d4ff' : '#f0c840';
+var col = sel ? K('#00d4ff') : K('#f0c840');
 ctx.strokeStyle = col; ctx.lineWidth = 1.8;
 ctx.beginPath(); ctx.moveTo(-2*R_HALF,0); ctx.lineTo(-R_HALF,0); ctx.stroke();
 ctx.beginPath(); ctx.moveTo(R_HALF,0); ctx.lineTo(2*R_HALF,0); ctx.stroke();
@@ -1138,7 +1259,7 @@ ctx.stroke();
 labelComp(c, fmtR(c.props.R));
 }
 function drawCapacitor(c, sel) {
-var col = sel ? '#00d4ff' : '#40c8ff';
+var col = sel ? K('#00d4ff') : K('#40c8ff');
 ctx.strokeStyle = col; ctx.lineWidth = 1.8;
 // leads extend closer to the plates (tighter gap)
 ctx.beginPath(); ctx.moveTo(-2*R_HALF,0); ctx.lineTo(-R_HALF*0.35,0); ctx.stroke();
@@ -1151,7 +1272,7 @@ var cv = c.props.C;
 labelComp(c, cv < 1e-3 ? (cv*1e6).toFixed(1)+'\u03bcF' : cv+'F');
 }
 function drawInductor(c, sel) {
-var col = sel ? '#00d4ff' : '#c040ff';
+var col = sel ? K('#00d4ff') : K('#c040ff');
 ctx.strokeStyle = col; ctx.lineWidth = 1.8;
 ctx.beginPath(); ctx.moveTo(-2*R_HALF,0); ctx.lineTo(-R_HALF*1.2,0); ctx.stroke();
 ctx.beginPath(); ctx.moveTo(R_HALF*1.2,0); ctx.lineTo(2*R_HALF,0); ctx.stroke();
@@ -1164,7 +1285,7 @@ var lv = c.props.L;
 labelComp(c, lv<1 ? (lv*1e3).toFixed(1)+'mH' : lv+'H');
 }
 function drawBatteryComp(c, sel) {
-var col = sel ? '#00d4ff' : '#ff6b35';
+var col = sel ? K('#00d4ff') : K('#ff6b35');
 ctx.strokeStyle = col; ctx.lineWidth = 1.8;
 // tighter plate gap
 ctx.beginPath(); ctx.moveTo(-2*R_HALF,0); ctx.lineTo(-R_HALF*0.25,0); ctx.stroke();
@@ -1182,7 +1303,7 @@ ctx.fillText('\u2212', -R_HALF*0.55, -R_HALF*0.6);
 labelComp(c, (c.props.V||9)+'V');
 }
 function drawSwitch(c, sel) {
-var col = sel ? '#00d4ff' : '#39ff14';
+var col = sel ? K('#00d4ff') : K('#39ff14');
 ctx.strokeStyle = col; ctx.lineWidth = 1.8;
 ctx.beginPath(); ctx.moveTo(-2*R_HALF,0); ctx.lineTo(-R_HALF,0); ctx.stroke();
 ctx.beginPath(); ctx.moveTo(R_HALF,0); ctx.lineTo(2*R_HALF,0); ctx.stroke();
@@ -1196,7 +1317,7 @@ labelComp(c, c.props.closed ? 'CLOSED' : 'OPEN');
 }
 function drawMeter(c, sel, letter) {
 var isV = letter === 'V';
-var col = sel ? '#00d4ff' : (isV ? '#ff80c0' : '#80ff80');
+var col = sel ? K('#00d4ff') : (isV ? K('#ff80c0') : K('#80ff80'));
 ctx.strokeStyle = col; ctx.lineWidth = 1.8;
 ctx.beginPath(); ctx.moveTo(-2*R_HALF,0); ctx.lineTo(-R_HALF,0); ctx.stroke();
 ctx.beginPath(); ctx.moveTo(R_HALF,0); ctx.lineTo(2*R_HALF,0); ctx.stroke();
@@ -1235,7 +1356,7 @@ ctx.textBaseline='alphabetic'; ctx.restore();
 function drawGroundComp(c, sel) {
 ctx.restore(); ctx.save();
 ctx.translate(fromGrid(c.gx), fromGrid(c.gy));
-var col = sel ? '#00d4ff' : '#aab0c0';
+var col = sel ? K('#00d4ff') : K('#aab0c0');
 ctx.strokeStyle=col; ctx.lineWidth=1.8;
 ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,R_HALF); ctx.stroke();
 ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(-R_HALF*0.9,R_HALF); ctx.lineTo(R_HALF*0.9,R_HALF); ctx.stroke();
@@ -1245,16 +1366,16 @@ ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(-R_HALF*0.2,R_HALF*2); ctx.lineTo
 function drawMarkerComp(c, sel) {
 ctx.restore(); ctx.save();
 ctx.translate(fromGrid(c.gx), fromGrid(c.gy));
-var col = sel ? '#00d4ff' : '#a0c0ff';
+var col = sel ? K('#00d4ff') : K('#a0c0ff');
 ctx.fillStyle=col; ctx.beginPath(); ctx.arc(0,0,6,0,Math.PI*2); ctx.fill();
-ctx.fillStyle='#0a0c0f'; ctx.beginPath(); ctx.arc(0,0,3,0,Math.PI*2); ctx.fill();
+ctx.fillStyle=K('#0a0c0f'); ctx.beginPath(); ctx.arc(0,0,3,0,Math.PI*2); ctx.fill();
 ctx.fillStyle=col; ctx.font='bold 10px monospace';
 ctx.textAlign='left'; ctx.fillText(c.props.label||'N', 10, -8);
 }
 function labelComp(c, text) {
 if (!text) return;
 ctx.save(); ctx.rotate(-c.rot * Math.PI/2);
-ctx.fillStyle='rgba(180,200,220,0.75)'; ctx.font="10px 'Share Tech Mono',monospace";
+ctx.fillStyle=K('rgba(180,200,220,0.75)'); ctx.font="10px 'Share Tech Mono',monospace";
 ctx.textAlign='center'; ctx.fillText(text, 0, -R_HALF*0.75); ctx.restore();
 }
 function drawConnectionPoints() {
@@ -1273,11 +1394,11 @@ var px = fromGrid(+parts[0]);
 var py = fromGrid(+parts[1]);
 var count = tally[key];
 if (count >= 3) {
-ctx.fillStyle = '#c8d8e8';
+ctx.fillStyle = K('#c8d8e8');
 ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI*2); ctx.fill();
 } else {
-ctx.strokeStyle = 'rgba(0,212,255,0.75)';
-ctx.fillStyle   = 'rgba(0,212,255,0.20)';
+ctx.strokeStyle = K('rgba(0,212,255,0.75)');
+ctx.fillStyle   = K('rgba(0,212,255,0.20)');
 ctx.lineWidth   = 1.2;
 ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI*2);
 ctx.fill(); ctx.stroke();
@@ -1299,11 +1420,11 @@ function drawWireGhost() {
 if (!wireStart || !ghostPos) return;
 var x1=fromGrid(wireStart.gx), y1=fromGrid(wireStart.gy);
 var x2=fromGrid(ghostPos.gx), y2=fromGrid(ghostPos.gy);
-ctx.strokeStyle='rgba(0,212,255,0.5)'; ctx.lineWidth=1.5;
+ctx.strokeStyle=K('rgba(0,212,255,0.5)'); ctx.lineWidth=1.5;
 ctx.setLineDash([6,4]);
 ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y1); ctx.lineTo(x2,y2); ctx.stroke();
 ctx.setLineDash([]);
-ctx.fillStyle='#00d4ff'; ctx.beginPath(); ctx.arc(x1,y1,5,0,Math.PI*2); ctx.fill();
+ctx.fillStyle=K('#00d4ff'); ctx.beginPath(); ctx.arc(x1,y1,5,0,Math.PI*2); ctx.fill();
 }
 /* ── Save / Load ── */
 function saveCircuit() {
@@ -1316,14 +1437,14 @@ return obj;
 })
 };
 var json = JSON.stringify(data);
-var ta = el('cs_circuitdata0915'); if (!ta) return;
+var ta = el('cs_circuitdata'); if (!ta) return;
 ta.value = json; ta.select();
 try { navigator.clipboard.writeText(json); } catch(ex) {}
 ta.style.borderColor = 'var(--cs-accent)';
 setTimeout(function() { ta.style.borderColor = 'var(--cs-border)'; }, 1500);
 }
 function loadCircuit() {
-var ta = el('cs_circuitdata0915'); if (!ta) return;
+var ta = el('cs_circuitdata'); if (!ta) return;
 var json = ta.value.trim();
 if (!json) { ta.style.borderColor='#ff4040'; setTimeout(function(){ta.style.borderColor='var(--cs-border)';},1500); return; }
 return loadCircuitFromJSON(json, ta);
@@ -1356,7 +1477,7 @@ return false;
 }
 }
 function loadSample() {
-var ta = el('cs_circuitdata0915');
+var ta = el('cs_circuitdata');
 if (ta && ta.value && ta.value.trim()) {
 if (loadCircuitFromJSON(ta.value.trim(), ta)) return;
 }
@@ -1409,7 +1530,8 @@ loadCircuit:  loadCircuit
 };
 </script>
 <script>
-var circuitSim0915 = new circuitSim();
+var csSim = new circuitSim();
+csA11y.init();
 </script>
-
-</body></html>
+</body>
+</html>

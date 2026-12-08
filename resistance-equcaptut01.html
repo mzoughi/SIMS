@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+// Configure MathJax to load the AsciiMath input component
+window.MathJax = {
+loader: { load: ['input/asciimath', 'output/chtml'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Capacitance: Equivalent Capacitance Tutorial</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics,Taha, Mzoughi, pupil,learning, teaching, teach, learn, capacitance, capacitor, series, parallel, equivalent capacitance, charge, energy, circuit, tutorial, lesson, scientific">
+<meta name="description" content="A tutorial for finding the equivalent capacitance of a capacitor network, and the charge and energy it stores.">
+<style>
+body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; }
+.page { width:920px; max-width:100%; margin:0 auto; }
+.eqqs { max-width:920px; margin:14px auto 0; color:#1d232a; line-height:1.5; }
+.eqqs li { margin-bottom:10px; }
+@media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }
+</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<main class="page">
+<div id="ctRoot"></div>
+<!-- Equivalent capacitance tutorial. DC circuit. Series: 1/Ceq = 1/C1+1/C2. Parallel: Ceq = C1+C2.
+Completion shows Ceq (uF), Q = Ceq V (uC), U = 1/2 Ceq V^2 (uJ).
+Completion is written to the hidden answer box <span aria-hidden="true">________________</span> as "complete"; it is never lowered. -->
+<style>
+/* ===== Equivalent-circuit tutorials: shared look (dark default; light, high contrast, colour-blind safe) ===== */
+.eqt { --eq-bg:#0f1117; --eq-panel:#181c27; --eq-inset:#0a0d14; --eq-border:#2a3050; --eq-bw:1px; --eq-text:#d0d8f0; --eq-muted:#8f9bb8;
+ --eq-accent:#00d4ff; --eq-accentbg:rgba(0,212,255,.12); --eq-hi:#ffdd66; --eq-good:#6ee7b7; --eq-goodbg:rgba(110,231,183,.12); --eq-bad:#f87171; --eq-badbg:rgba(248,113,113,.10);
+ --eq-btn:#1f2434; --eq-tbtn:#2a2e3a; --eq-tbtnbd:#404a60; --eq-tbtnfg:#9aa8c4; --eq-on:#00e8d0; --eq-onbg:rgba(0,232,208,.12); --eq-onfg:#00e8d0; --eq-focus:#ffdd66;
+ --eq-narbg:#111828; --eq-narbd:#2255aa; --eq-narfg:#a8c4f0; --eq-svgbg:#0a0d14; --eq-comp:#1f2434; --eq-wire:#d0d8f0; --eq-node:#00d4ff;
+ --eq-res:#4a90d9; --eq-sel:#f0c040; --eq-merged:#2aaa4a; --eq-boxfill:#071a07; --eq-fs:14px; }
+.eqt.eq-cb { --eq-good:#56b4e9; --eq-goodbg:rgba(86,180,233,.13); --eq-bad:#e69f00; --eq-badbg:rgba(230,159,0,.12); --eq-res:#56b4e9; --eq-sel:#e69f00; --eq-merged:#009e73; }
+.eqt.eq-lm { --eq-bg:#f4f6fa; --eq-panel:#ffffff; --eq-inset:#f0f2f8; --eq-border:#aab4cc; --eq-text:#1a1e30; --eq-muted:#4f5675;
+ --eq-accent:#2255cc; --eq-accentbg:rgba(34,85,204,.10); --eq-hi:#884400; --eq-good:#12805c; --eq-goodbg:rgba(18,128,92,.10); --eq-bad:#c62828; --eq-badbg:rgba(198,40,40,.08);
+ --eq-btn:#e8ecf4; --eq-tbtn:#e8ecf4; --eq-tbtnbd:#aab4cc; --eq-tbtnfg:#3a4060; --eq-on:#00796b; --eq-onbg:rgba(0,121,107,.12); --eq-onfg:#00695c; --eq-focus:#b35c00;
+ --eq-narbg:#e8f0ff; --eq-narbd:#6688cc; --eq-narfg:#112244; --eq-svgbg:#f8fafe; --eq-comp:#f8fafe; --eq-wire:#1a1e30; --eq-node:#2255cc;
+ --eq-res:#1a4a8a; --eq-sel:#8a6000; --eq-merged:#2a7a3a; --eq-boxfill:#e8f5e8; }
+.eqt.eq-lm.eq-cb { --eq-good:#0072b2; --eq-goodbg:rgba(0,114,178,.10); --eq-bad:#b45f00; --eq-badbg:rgba(180,95,0,.10); --eq-res:#0072b2; --eq-sel:#b45f00; --eq-merged:#007a5a; }
+.eqt.eq-hc { --eq-bg:#000; --eq-panel:#000; --eq-inset:#000; --eq-border:#fff; --eq-bw:2px; --eq-text:#fff; --eq-muted:#fff;
+ --eq-accent:#ffff00; --eq-accentbg:rgba(255,255,0,.18); --eq-hi:#ffff00; --eq-good:#66ff66; --eq-goodbg:#000; --eq-bad:#ff6b6b; --eq-badbg:#000;
+ --eq-btn:#000; --eq-tbtn:#000; --eq-tbtnbd:#fff; --eq-tbtnfg:#fff; --eq-on:#ffff00; --eq-onbg:#ffff00; --eq-onfg:#000; --eq-focus:#00ffff;
+ --eq-narbg:#000; --eq-narbd:#fff; --eq-narfg:#fff; --eq-svgbg:#000; --eq-comp:#000; --eq-wire:#fff; --eq-node:#ffff00;
+ --eq-res:#ffff00; --eq-sel:#ff8800; --eq-merged:#00ff88; --eq-boxfill:#000; }
+.eqt.eq-hc.eq-cb { --eq-good:#66ccff; --eq-bad:#ffb000; --eq-res:#66ccff; --eq-sel:#ffb000; --eq-merged:#ffffff; }
+
+.eqt { display:block; width:100%; max-width:920px; margin:0 auto; box-sizing:border-box; background:var(--eq-bg); color:var(--eq-text);
+ font-family:'Noto Sans','Segoe UI',Arial,sans-serif; font-size:var(--eq-fs); line-height:1.4; padding:14px 12px 18px; border:var(--eq-bw) solid var(--eq-border); border-radius:6px; }
+.eqt *, .eqt *::before, .eqt *::after { box-sizing:border-box; }
+.eqt mjx-container, .eqt mjx-container * { box-sizing:content-box; }
+.eqt button:focus-visible, .eqt [tabindex]:focus-visible { outline:2px solid var(--eq-focus); outline-offset:2px; }
+.eqt .cta11y { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; padding-bottom:10px; border-bottom:var(--eq-bw) solid var(--eq-border); }
+.eqt .cta11ybtn { background:var(--eq-tbtn); border:var(--eq-bw) solid var(--eq-tbtnbd); color:var(--eq-tbtnfg); padding:5px 10px; border-radius:3px; font-size:11px; letter-spacing:.5px; font-family:monospace; cursor:pointer; }
+.eqt .cta11ybtn:hover { color:var(--eq-on); border-color:var(--eq-on); }
+.eqt .cta11yon, .eqt .cta11yon:hover { background:var(--eq-onbg); border-color:var(--eq-on); color:var(--eq-onfg); font-weight:bold; }
+.eqt .ctnarbar { display:none; background:var(--eq-narbg); border:var(--eq-bw) solid var(--eq-narbd); border-left-width:4px; color:var(--eq-narfg); padding:8px 12px; border-radius:3px; font-size:13px; font-style:italic; margin-bottom:10px; min-height:32px; }
+.eqt .ctnarbar.ctnarshow { display:block; }
+.eqt .cttitle { font-size:calc(var(--eq-fs) * 1.15); font-weight:600; margin:0 0 4px; color:var(--eq-text); }
+.eqt .ctsubtitle { color:var(--eq-muted); font-size:calc(var(--eq-fs) * .92); margin-bottom:12px; }
+.eqt .ctstagebar { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+.eqt .ctpill { background:var(--eq-panel); border:var(--eq-bw) solid var(--eq-border); color:var(--eq-muted); padding:4px 11px; border-radius:14px; font-size:11px; letter-spacing:.5px; }
+.eqt .ctpillactive { background:var(--eq-accentbg); border-color:var(--eq-accent); color:var(--eq-accent); font-weight:600; }
+.eqt .ctlayout { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:12px; }
+.eqt .ctcanvasWrap { overflow-x:auto; -webkit-overflow-scrolling:touch; background:var(--eq-panel); border:var(--eq-bw) solid var(--eq-border); border-radius:4px; padding:12px; min-width:0; }
+.eqt .cthint { color:var(--eq-muted); font-size:calc(var(--eq-fs) * .86); margin-bottom:8px; line-height:1.4; }
+.eqt .ctsvg { width:100%; height:auto; aspect-ratio:880 / 510; background:var(--eq-svgbg); border:var(--eq-bw) solid var(--eq-border); border-radius:3px; display:block; touch-action:manipulation; }
+.eqt .ctside { background:var(--eq-panel); border:var(--eq-bw) solid var(--eq-border); border-radius:4px; padding:12px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.eqt .ctsideh { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--eq-muted); margin:0 0 4px; font-weight:600; }
+.eqt .ctselist { background:var(--eq-inset); border:var(--eq-bw) solid var(--eq-border); border-radius:3px; padding:8px 10px; min-height:56px; font-family:Consolas,Monaco,monospace; font-size:13px; }
+.eqt .ctempty { color:var(--eq-muted); font-style:italic; font-family:inherit; }
+.eqt .ctseitem { color:var(--eq-accent); margin:2px 0; }
+.eqt .ctbtnrow { display:flex; gap:6px; flex-wrap:wrap; }
+.eqt .ctbtn { flex:1; min-width:78px; background:var(--eq-btn); border:var(--eq-bw) solid var(--eq-border); color:var(--eq-text); padding:7px 9px; border-radius:3px; font-size:calc(var(--eq-fs) * .86); font-family:inherit; cursor:pointer; }
+.eqt .ctbtn:hover:not(:disabled) { border-color:var(--eq-accent); color:var(--eq-accent); background:var(--eq-accentbg); }
+.eqt .ctbtn:disabled { opacity:.45; cursor:not-allowed; }
+.eqt .ctbtndanger:hover:not(:disabled) { border-color:var(--eq-bad); color:var(--eq-bad); background:var(--eq-badbg); }
+.eqt .ctbtnlearn { background:var(--eq-accentbg) !important; border-color:var(--eq-hi) !important; color:var(--eq-hi) !important; }
+.eqt .ctbtndead { background:var(--eq-badbg) !important; border-color:var(--eq-bad) !important; color:var(--eq-bad) !important; font-weight:600; flex:1 1 100%; }
+.eqt .ctbtnnext { background:var(--eq-goodbg) !important; border-color:var(--eq-good) !important; color:var(--eq-good) !important; font-weight:600; padding:8px 18px !important; flex:0 0 auto !important; font-size:13px !important; }
+.eqt .ctfb { background:var(--eq-inset); border:var(--eq-bw) solid var(--eq-border); border-radius:3px; padding:8px 10px; font-size:calc(var(--eq-fs) * .86); line-height:1.5; min-height:60px; color:var(--eq-text); }
+.eqt .ctfbgood { border-color:var(--eq-good); color:var(--eq-good); }
+.eqt .ctfbbad { border-color:var(--eq-bad); color:var(--eq-bad); }
+.eqt .ctfbinfo { border-color:var(--eq-hi); color:var(--eq-hi); }
+.eqt .ctformula { color:var(--eq-hi); font-family:Consolas,Monaco,monospace; font-size:13px; margin-top:5px; }
+.eqt .ctprogress { color:var(--eq-muted); font-size:12px; text-align:center; margin-top:4px; }
+.eqt .ctcomplete { display:none; background:var(--eq-goodbg); border:var(--eq-bw) solid var(--eq-good); color:var(--eq-good); padding:10px 12px; border-radius:3px; margin-top:8px; font-size:calc(var(--eq-fs) * .86); text-align:center; }
+.eqt .ctcomplete.ctshow { display:block; }
+.eqt .ctcompmsg { margin-bottom:8px; }
+.eqt .ctmuted { color:var(--eq-muted); font-size:11px; margin-top:6px; }
+.eqt .ctresults { background:var(--eq-accentbg); border:var(--eq-bw) solid var(--eq-accent); border-radius:3px; padding:10px 14px; margin:10px 0; text-align:left; font-family:Consolas,Monaco,monospace; }
+.eqt .ctresultline { color:var(--eq-text); font-size:14px; padding:4px 0; }
+.eqt .ctresultlabel { display:inline-block; min-width:32px; font-weight:700; color:var(--eq-accent); margin-right:6px; }
+.eqt .ctresultval { color:var(--eq-hi); }
+.eqt .ctsr { position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+/* circuit drawing */
+.eqt svg .ctcomp { fill:var(--eq-comp); stroke:var(--eq-wire); stroke-width:1.6; cursor:pointer; }
+.eqt svg .ctcomp:hover { stroke:var(--eq-accent); }
+.eqt svg .ctcompsel { stroke:var(--eq-accent) !important; stroke-width:2.6 !important; fill:var(--eq-accentbg) !important; }
+.eqt svg .ctcomp:focus { outline:none; }
+.eqt svg .ctcomp:focus-visible { stroke:var(--eq-focus) !important; stroke-width:2.6 !important; }
+.eqt svg .ctwire, .eqt svg .ctcapwire { stroke:var(--eq-wire); stroke-width:1.6; fill:none; }
+.eqt svg .ctcapplate { stroke:var(--eq-hi); stroke-width:2.5; fill:none; stroke-linecap:round; }
+.eqt svg .ctlabel { fill:var(--eq-text); font-size:16px; font-family:inherit; text-anchor:middle; pointer-events:none; user-select:none; }
+.eqt svg .ctval { fill:var(--eq-hi); font-size:15px; text-anchor:middle; pointer-events:none; user-select:none; }
+.eqt svg .ctnode { fill:var(--eq-node); pointer-events:none; }
+.eqt.eq-hc svg .ctwire, .eqt.eq-hc svg .ctcapwire, .eqt.eq-hc svg .ctcomp { stroke-width:2; }
+/* capacitor network (equivalent capacitance tutorial) */
+.eqt.eqcap svg .ctcomp { fill:transparent; stroke:transparent; stroke-width:0; }
+.eqt.eqcap svg .ctcomp:focus-visible { outline:2px solid var(--eq-focus); outline-offset:2px; }
+.eqt.eqcap svg .ctlabel { font-size:15px; }
+.eqt.eqcap svg .ctval { font-size:13px; }
+.eqt svg .ctplate { stroke:var(--eq-wire); stroke-width:2.8; stroke-linecap:round; fill:none; pointer-events:none; }
+.eqt svg .ctplateSel { stroke:var(--eq-accent); stroke-width:2.8; stroke-linecap:round; fill:none; pointer-events:none; }
+.eqt svg .cthit { fill:transparent; stroke:transparent; cursor:pointer; }
+.eqt svg .cthitSel { fill:var(--eq-accentbg); stroke:var(--eq-accent); stroke-width:1.6; cursor:pointer; }
+.eqt.eq-hc svg .ctplate, .eqt.eq-hc svg .ctplateSel { stroke-width:3.5; }
+/* progress record and description */
+.eqt .eqrecord { display:none; margin:0 0 10px; padding:7px 12px; border:var(--eq-bw) solid var(--eq-good); border-radius:3px; background:var(--eq-goodbg); color:var(--eq-good); font-size:calc(var(--eq-fs) * .86); }
+.eqt .eqdescwrap { width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:12px; }
+.eqt .eqdescbtn { padding:8px 18px; font-family:monospace; font-size:.8rem; letter-spacing:.08em; cursor:pointer; background:var(--eq-tbtn); border:var(--eq-bw) solid var(--eq-hi); color:var(--eq-hi); border-radius:3px; font-weight:bold; }
+.eqt .eqdescbtn[aria-expanded="true"] { background:var(--eq-accentbg); }
+.eqt .eqdesc { width:100%; background:var(--eq-panel); border:var(--eq-bw) solid var(--eq-border); border-left:4px solid var(--eq-hi); border-radius:4px; padding:12px 16px; color:var(--eq-text); font-size:calc(var(--eq-fs) * .95); line-height:1.55; text-align:left; }
+.eqt .eqdesc p { margin:0 0 9px; }
+.eqt .eqdesc p:last-child { margin-bottom:0; }
+.eqt .eqeq { text-align:center; font-size:1.05em; }
+.eqstage { margin-top:14px; }
+.eqt.eqrecordbox { border-color:var(--eq-good); color:var(--eq-good); font-weight:600; }
+.eqt.eqrecordbox b { color:var(--eq-text); }
+@media (max-width:760px) {
+.eqt .ctlayout { grid-template-columns:minmax(0,1fr); }
+}
+/* phones: the circuit keeps a readable size and scrolls sideways inside its own frame */
+@media (max-width:640px) {
+ .eqt { padding:10px 6px 14px; }
+.eqt .ctcanvasWrap { padding:8px; }
+.eqt .ctsvg { min-width:600px; }
+.eqt .cthint::after { content:" Swipe the diagram sideways to see all of it."; }
+}
+@media (pointer:coarse) {
+.eqt .ctbtn, .eqt .cta11ybtn, .eqt .eqdescbtn { min-height:44px; }
+}
+
+</style>
+<script>
+(function(){
+'use strict';
+var thisq = '';
+var rootElId = 'ctRoot' + thisq;
+var stateKey = 'ctState_' + thisq;
+if (!window[stateKey]) {
+window[stateKey] = { a11y: (window['ctA11y_' + thisq] = window['ctA11y_' + thisq] || { lm:false, nr:true, hc:false, cb:false, fs:0 }) };
+}
+var S = window[stateKey];
+/* ---- completion report to the hidden MOM answer box ('complete' or 'incomplete:k'; never lowered) ---- */
+function eqBox(){ var p = String(3); while (p.length < 3) p = '0' + p; return document.getElementById('qn' + thisq + p); }
+function eqRank(v){
+v = String(v || '').replace(/\s+/g, '').toLowerCase();
+if (v === 'complete') return 9;
+var m = v.match(/^incomplete:(\d+)/);
+return m ? Math.min(9, parseInt(m[1], 10)) : -1;
+}
+function eqReport(k){
+var box = eqBox(); if (!box) return false;
+if (eqRank(box.value) >= k) return true;
+box.value = k >= 9 ? 'complete' : ('incomplete:' + k);
+['input','change'].forEach(function(t){
+var ev; try { ev = new Event(t, { bubbles:true }); } catch(e){ ev = document.createEvent('Event'); ev.initEvent(t, true, true); }
+box.dispatchEvent(ev);
+});
+return true;
+}
+function eqToggleDesc(){
+var b = document.getElementById('eqDescBtn' + thisq), d = document.getElementById('eqDesc' + thisq); if (!b || !d) return;
+var open = (d.style.display === 'none');
+d.style.display = open ? 'block' : 'none';
+b.setAttribute('aria-expanded', open ? 'true' : 'false');
+b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); }
+}
+function restore(tries){
+var box = eqBox();
+if (!box && tries < 20) { setTimeout(function(){ restore(tries + 1); }, 250); return; }
+var k = box ? eqRank(box.value) : -1, r = document.getElementById('eqRecord' + thisq);
+if (k < 9 || !r) return;
+r.innerHTML = 'This tutorial was completed in an earlier session. Your completion is recorded.';
+r.style.display = 'block';
+}
+
+/* =========================================================
+CIRCUIT MODEL
+10 capacitors (µF) + 12 V DC source.
+Nodes: N1(top-left/V+), N2(top mid-left), N3(top centre),
+N4(top-right), N5(bottom-right), N6(bottom-mid),
+N7(bottom mid-left), N8(bottom-left/V−).
+C values (µF): C10=8, C8=8, C2=2, C3=2, C1=6, C6=1,
+C9=5, C5=2, C7=4, C4=2
+V = 12 V
+========================================================= */
+function makeInitialCircuit() {
+return {
+nextId: 100,
+mergeCount: 0,
+components: [
+// Top wire: N1--C10--N2--C8--N3--C2--N4
+{ id:'C10', kind:'capacitor', value:8,  a:'N1', b:'N2', label:'C\u2081\u2080',
+geom:{ x1:90,  y1:30,  x2:270, y2:30  } },
+{ id:'C8',  kind:'capacitor', value:8,  a:'N2', b:'N3', label:'C\u2088',
+geom:{ x1:330, y1:30,  x2:510, y2:30  } },
+{ id:'C2',  kind:'capacitor', value:2, a:'N3', b:'N4', label:'C\u2082',
+geom:{ x1:570, y1:30,  x2:790, y2:30  } },
+// Right vertical: N4--C3--N5
+{ id:'C3',  kind:'capacitor', value:2,  a:'N4', b:'N5', label:'C\u2083',
+geom:{ x1:820, y1:60,  x2:820, y2:440 } },
+// Bottom wire: N5--C1--N6--C6--N7
+{ id:'C1',  kind:'capacitor', value:6,  a:'N6', b:'N5', label:'C\u2081',
+geom:{ x1:570, y1:470, x2:790, y2:470 } },
+{ id:'C6',  kind:'capacitor', value:1, a:'N7', b:'N6', label:'C\u2086',
+geom:{ x1:330, y1:470, x2:510, y2:470 } },
+// Internal verticals
+{ id:'C9',  kind:'capacitor', value:5,  a:'N2', b:'N7', label:'C\u2089',
+geom:{ x1:300, y1:60,  x2:300, y2:440 } },
+{ id:'C5',  kind:'capacitor', value:2,  a:'N3', b:'N6', label:'C\u2085',
+geom:{ x1:540, y1:60,  x2:540, y2:440 } },
+// Diagonals
+{ id:'C7',  kind:'capacitor', value:4,  a:'N3', b:'N7', label:'C\u2087',
+geom:{ x1:510, y1:60,  x2:330, y2:440 } },
+{ id:'C4',  kind:'capacitor', value:2, a:'N3', b:'N5', label:'C\u2084',
+geom:{ x1:570, y1:60,  x2:790, y2:440 } },
+// N8 is joined to N7 by the bottom-left wire
+{ id:'W78', kind:'wire', a:'N7', b:'N8', geom:{ x1:300, y1:470, x2:60, y2:470 } },
+// DC voltage source: left vertical N1(+) to N8(−)
+{ id:'E',   kind:'battery',   value:12, a:'N1', b:'N8', label:'V',
+geom:{ x1:60,  y1:140, x2:60,  y2:360 } }
+]
+};
+}
+if (!S.circuit)  S.circuit  = makeInitialCircuit();
+if (!S.selected) S.selected = [];
+/* =========================================================
+TOPOLOGY HELPERS
+========================================================= */
+function buildNodeCanon() {
+var parent = {};
+function find(x) {
+if (parent[x] === undefined) parent[x] = x;
+while (parent[x] !== x) { parent[x] = parent[parent[x]] || x; x = parent[x]; }
+return x;
+}
+function union(x,y) { var rx=find(x), ry=find(y); if (rx!==ry) parent[rx]=ry; }
+S.circuit.components.forEach(function(c){ if (c.kind==='absorbed') return; find(c.a); find(c.b); });
+S.circuit.components.forEach(function(c){ if (c.kind==='wire') union(c.a,c.b); });
+return find;
+}
+function nodeDegree(node) {
+var canon = buildNodeCanon(), target = canon(node), d = 0;
+S.circuit.components.forEach(function(c){
+if (c.kind==='wire'||c.kind==='absorbed') return;
+if (canon(c.a)===target) d++;
+if (canon(c.b)===target) d++;
+});
+return d;
+}
+function getById(id) {
+for (var i=0; i<S.circuit.components.length; i++)
+if (S.circuit.components[i].id===id) return S.circuit.components[i];
+return null;
+}
+function buildAdjacency() {
+var canon = buildNodeCanon(), adj = {};
+S.circuit.components.forEach(function(c){
+if (c.kind==='wire'||c.kind==='absorbed') return;
+var a=canon(c.a), b=canon(c.b);
+if (a===b) return;
+if (!adj[a]) adj[a]=[];
+if (!adj[b]) adj[b]=[];
+adj[a].push({to:b, edgeId:c.id});
+adj[b].push({to:a, edgeId:c.id});
+});
+return adj;
+}
+function enumerateSimpleCycles() {
+var adj = buildAdjacency(), canon = buildNodeCanon();
+var cycles = [], seen = {};
+var comps = S.circuit.components.filter(function(c){ return c.kind!=='wire'&&c.kind!=='absorbed'; });
+comps.forEach(function(startEdge){
+var u=canon(startEdge.a), v=canon(startEdge.b), eid=startEdge.id;
+if (u===v) return;
+var paths=[], visitedNodes={};
+visitedNodes[v]=true;
+function dfs(cur, edgesUsed, nodesUsed){
+var neighbors=adj[cur]||[];
+for (var i=0; i<neighbors.length; i++){
+var n=neighbors[i];
+if (n.edgeId===eid||edgesUsed.indexOf(n.edgeId)>=0) continue;
+if (n.to===u&&cur!==u){ paths.push(edgesUsed.concat([n.edgeId])); continue; }
+if (nodesUsed[n.to]) continue;
+nodesUsed[n.to]=true;
+dfs(n.to, edgesUsed.concat([n.edgeId]), nodesUsed);
+delete nodesUsed[n.to];
+}
+}
+dfs(v,[],visitedNodes);
+paths.forEach(function(p){
+var ce=p.concat([eid]), sk=ce.slice().sort().join(',');
+if (!seen[sk]){ seen[sk]=true; var s={}; ce.forEach(function(e){s[e]=true;}); cycles.push(s); }
+});
+});
+return cycles;
+}
+function checkSeries(c1,c2){
+if (c1.kind!=='capacitor'||c2.kind!=='capacitor')
+return {ok:false, reason:'Only two capacitors can be combined.'};
+if (c1.id===c2.id) return {ok:false, reason:'Choose two different capacitors.'};
+var cycles=enumerateSimpleCycles(), anyContaining=false;
+for (var i=0; i<cycles.length; i++){
+var h1=!!cycles[i][c1.id], h2=!!cycles[i][c2.id];
+if (h1||h2) anyContaining=true;
+if (h1!==h2)
+return {ok:false, reason:'There is a loop through one capacitor that does not pass through the other \u2014 they are not in series.'};
+}
+if (!anyContaining) {
+var canon = buildNodeCanon();
+var a1=canon(c1.a), b1=canon(c1.b), a2=canon(c2.a), b2=canon(c2.b);
+var shared = [];
+if (a1===a2) shared.push(a1);
+if (a1===b2) shared.push(a1);
+if (b1===a2) shared.push(b1);
+if (b1===b2) shared.push(b1);
+var uniq = shared.filter(function(v,i,a){return a.indexOf(v)===i;});
+if (uniq.length===1) {
+var sharedNode = uniq[0];
+var deg = 0;
+S.circuit.components.forEach(function(c){
+if (c.kind==='wire'||c.kind==='absorbed'||c.kind==='battery') return;
+var ca=canon(c.a), cb=canon(c.b);
+if (ca===sharedNode||cb===sharedNode) deg++;
+});
+if (deg===2) return {ok:true};
+return {ok:false, reason:'The middle node connects to more than these two capacitors \u2014 they are not in series.'};
+}
+if (uniq.length===2 || (a1===a2&&b1===b2) || (a1===b2&&b1===a2))
+return {ok:false, reason:'These capacitors share both nodes \u2014 they are in parallel, not series.'};
+return {ok:false, reason:'These capacitors do not appear to be directly connected.'};
+}
+return {ok:true};
+}
+function checkParallel(c1,c2){
+if (c1.kind!=='capacitor'||c2.kind!=='capacitor')
+return {ok:false, reason:'Only two capacitors can be combined.'};
+if (c1.id===c2.id) return {ok:false, reason:'Choose two different capacitors.'};
+var cycles=enumerateSimpleCycles();
+for (var i=0; i<cycles.length; i++){
+var keys=Object.keys(cycles[i]);
+if (keys.length===2&&cycles[i][c1.id]&&cycles[i][c2.id]) return {ok:true};
+}
+return {ok:false, reason:'There is no loop containing only these two components \u2014 they are not in parallel.'};
+}
+/* =========================================================
+HELPERS
+========================================================= */
+function fmt(v){
+if (Math.abs(v-Math.round(v))<1e-9) return String(Math.round(v));
+return String(parseFloat(v.toFixed(2)));
+}
+/* =========================================================
+RENDER
+========================================================= */
+function svgEl(tag,attrs,text){
+var el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+for (var k in attrs) el.setAttribute(k,attrs[k]);
+if (text!=null) el.textContent=text;
+return el;
+}
+function nodePos(){
+return {
+N1:{x:60,  y:30 }, N2:{x:300, y:30 }, N3:{x:540, y:30 }, N4:{x:820, y:30 },
+N5:{x:820, y:470}, N6:{x:540, y:470}, N7:{x:300, y:470}, N8:{x:60,  y:470}
+};
+}
+function render(){
+var svg=document.getElementById('ctSvg'+thisq);
+if (!svg) return;
+while (svg.firstChild) svg.removeChild(svg.firstChild);
+var t=document.createElementNS('http://www.w3.org/2000/svg','title');
+t.textContent='Capacitor network: 10 capacitors, 1 DC voltage source';
+svg.appendChild(t);
+drawSkeletonWires(svg);
+S.circuit.components.forEach(function(c){ drawComponent(svg,c); });
+var pos=nodePos();
+['N1','N2','N3','N4','N5','N6','N7','N8'].forEach(function(n){
+if (pos[n]&&nodeDegree(n)>=3)
+svg.appendChild(svgEl('circle',{cx:pos[n].x,cy:pos[n].y,r:3.5,'class':'ctnode'}));
+});
+}
+function drawSkeletonWires(svg){
+var pos=nodePos(), kinds={};
+S.circuit.components.forEach(function(c){kinds[c.id]=c.kind;});
+function isAbsent(id){return kinds[id]==='absorbed';}
+function w(x1,y1,x2,y2,dep){
+if (dep&&dep.length&&dep.every(isAbsent)) return;
+svg.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,'class':'ctwire'}));
+}
+// Top rail
+w(pos.N1.x,pos.N1.y,90,30,['C10']); w(270,30,pos.N2.x,pos.N2.y,['C10']);
+w(pos.N2.x,pos.N2.y,330,30,['C8']); w(510,30,pos.N3.x,pos.N3.y,['C8']);
+w(pos.N3.x,pos.N3.y,570,30,['C2']); w(790,30,pos.N4.x,pos.N4.y,['C2']);
+// Right vertical
+w(pos.N4.x,pos.N4.y,820,60,['C3']); w(820,440,pos.N5.x,pos.N5.y,['C3']);
+// Bottom rail
+w(pos.N5.x,pos.N5.y,790,470,['C1']); w(570,470,pos.N6.x,pos.N6.y,['C1']);
+w(pos.N6.x,pos.N6.y,510,470,['C6']); w(330,470,pos.N7.x,pos.N7.y,['C6']);
+w(pos.N7.x,pos.N7.y,pos.N8.x,pos.N8.y);
+// Left vertical (battery)
+w(pos.N1.x,pos.N1.y,60,140); w(60,360,pos.N8.x,pos.N8.y);
+// Internal verticals
+w(pos.N2.x,pos.N2.y,300,60,['C9']); w(300,440,pos.N7.x,pos.N7.y,['C9']);
+w(pos.N3.x,pos.N3.y,540,60,['C5']); w(540,440,pos.N6.x,pos.N6.y,['C5']);
+// Diagonals
+w(pos.N3.x,pos.N3.y,510,60,['C7']); w(330,440,pos.N7.x,pos.N7.y,['C7']);
+w(pos.N3.x,pos.N3.y,570,60,['C4']); w(790,440,pos.N5.x,pos.N5.y,['C4']);
+}
+function drawComponent(svg,c){
+if (c.kind==='absorbed') return;
+if (c.kind==='wire'){
+svg.appendChild(svgEl('line',{x1:c.geom.x1,y1:c.geom.y1,x2:c.geom.x2,y2:c.geom.y2,'class':'ctwire'}));
+return;
+}
+if (c.kind==='battery') drawBattery(svg,c);
+else drawCapacitor(svg,c);
+}
+function drawCapacitor(svg,c){
+var x1=c.geom.x1, y1=c.geom.y1, x2=c.geom.x2, y2=c.geom.y2;
+var mx=(x1+x2)/2, my=(y1+y2)/2;
+var dx=x2-x1, dy=y2-y1;
+var len=Math.sqrt(dx*dx+dy*dy);
+var ux=dx/len, uy=dy/len;
+var px=-uy,  py=ux;
+var plateHalfLen = 16;
+var gap          = 7;
+var p1x=mx-ux*gap, p1y=my-uy*gap;
+var p2x=mx+ux*gap, p2y=my+uy*gap;
+var sel = S.selected.indexOf(c.id) >= 0;
+svg.appendChild(svgEl('line',{x1:x1,y1:y1,x2:p1x,y2:p1y,'class':'ctwire'}));
+svg.appendChild(svgEl('line',{x1:p2x,y1:p2y,x2:x2,y2:y2,'class':'ctwire'}));
+var ang = Math.atan2(dy,dx)*180/Math.PI;
+var hitW = gap*2 + 14, hitH = plateHalfLen*2 + 6;
+var hitRect = svgEl('rect',{
+x: -hitW/2, y: -hitH/2, width: hitW, height: hitH, rx:3, ry:3,
+transform: 'translate('+mx+','+my+') rotate('+ang+')',
+'class': 'cthit' + (sel?' cthitSel':''),
+'data-id': c.id, tabindex: 0, role: 'button',
+'aria-label': describeComponent(c) + (sel?', selected':''),
+'aria-pressed': sel ? 'true' : 'false'
+});
+attachHandlers(hitRect,c);
+svg.appendChild(hitRect);
+var plateClass = sel ? 'ctplateSel' : 'ctplate';
+svg.appendChild(svgEl('line',{
+x1: p1x+px*plateHalfLen, y1: p1y+py*plateHalfLen,
+x2: p1x-px*plateHalfLen, y2: p1y-py*plateHalfLen,
+'class': plateClass
+}));
+svg.appendChild(svgEl('line',{
+x1: p2x+px*plateHalfLen, y1: p2y+py*plateHalfLen,
+x2: p2x-px*plateHalfLen, y2: p2y-py*plateHalfLen,
+'class': plateClass
+}));
+var labOff = 28;
+var isHoriz = Math.abs(dy) < Math.abs(dx)*0.3;
+var lpx=px, lpy=py;
+if (isHoriz){ lpx=0; lpy=(my>440)?-1:1; }
+else {
+var dot=lpx*(mx-440)+lpy*(my-250);
+if (dot<0){lpx=-lpx;lpy=-lpy;}
+}
+var labX=mx+lpx*labOff, labY=my+lpy*labOff;
+svg.appendChild(svgEl('text',{x:labX,y:labY-2,'class':'ctlabel'},c.label));
+svg.appendChild(svgEl('text',{x:labX,y:labY+17,'class':'ctval'},fmt(c.value)+'\u00a0\u03bcF'));
+}
+function drawBattery(svg,c){
+var x1=c.geom.x1,y1=c.geom.y1,x2=c.geom.x2,y2=c.geom.y2;
+var mx=(x1+x2)/2, my=(y1+y2)/2;
+var dx=x2-x1, dy=y2-y1, len=Math.sqrt(dx*dx+dy*dy);
+var ux=dx/len, uy=dy/len, px=-uy, py=ux;
+var longL=24, shortL=14, halfGap=4;
+var lx=mx-ux*halfGap, ly=my-uy*halfGap;
+var sx=mx+ux*halfGap, sy=my+uy*halfGap;
+svg.appendChild(svgEl('line',{x1:x1,y1:y1,x2:lx,y2:ly,'class':'ctwire'}));
+svg.appendChild(svgEl('line',{x1:lx+px*longL/2,y1:ly+py*longL/2,x2:lx-px*longL/2,y2:ly-py*longL/2,'class':'ctwire','stroke-width':2.8}));
+svg.appendChild(svgEl('line',{x1:sx+px*shortL/2,y1:sy+py*shortL/2,x2:sx-px*shortL/2,y2:sy-py*shortL/2,'class':'ctwire','stroke-width':2.8}));
+svg.appendChild(svgEl('line',{x1:sx,y1:sy,x2:x2,y2:y2,'class':'ctwire'}));
+var dot=px*(mx-440)+py*(my-250);
+var pxL=(dot<0)?-px:px, pyL=(dot<0)?-py:py;
+var labX=mx+pxL*22, labY=my+pyL*22;
+svg.appendChild(svgEl('text',{x:labX,y:labY-2,'class':'ctlabel'},c.label));
+svg.appendChild(svgEl('text',{x:labX,y:labY+17,'class':'ctval'},c.value+'\u00a0V'));
+}
+function attachHandlers(el,c){
+el.addEventListener('click',function(){toggleSelection(c.id);});
+el.addEventListener('keydown',function(ev){
+if (ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggleSelection(c.id);}
+else if (ev.key==='ArrowRight'||ev.key==='ArrowDown'){ev.preventDefault();focusNeighbor(c.id,+1);}
+else if (ev.key==='ArrowLeft'||ev.key==='ArrowUp'){ev.preventDefault();focusNeighbor(c.id,-1);}
+});
+}
+function focusNeighbor(id,dir){
+var caps=S.circuit.components.filter(function(c){return c.kind==='capacitor';});
+if (!caps.length) return;
+var idx=-1;
+for (var i=0;i<caps.length;i++) if (caps[i].id===id){idx=i;break;}
+var n=caps.length, nextId=caps[((idx+dir)%n+n)%n].id;
+setTimeout(function(){var el=document.getElementById(rootElId).querySelector('[data-id="'+nextId+'"]');if(el)el.focus();},0);
+}
+function describeComponent(c){
+if (c.kind==='battery') return 'DC voltage source, '+c.value+' volts';
+return 'Capacitor '+c.label+', '+fmt(c.value)+' microfarads';
+}
+/* =========================================================
+SELECTION + UI
+========================================================= */
+function toggleSelection(id){
+var c=getById(id);
+if (!c) return;
+if (c.kind==='battery'){
+announce('The voltage source cannot be combined. Select two capacitors.');
+setFeedback('The voltage source cannot be combined. Select two capacitors.','bad');
+return;
+}
+if (c.kind==='wire'){
+announce('That position is now a wire from a previous merge. Pick another capacitor.');
+setFeedback('That spot is now a wire from a previous merge.','info');
+return;
+}
+if (!S.lastClickLabels) S.lastClickLabels=[];
+var idx=S.selected.indexOf(id);
+if (idx>=0){S.selected.splice(idx,1);S.lastClickLabels.splice(idx,1);}
+else {
+if (S.selected.length>=2){S.selected.shift();S.lastClickLabels.shift();}
+S.selected.push(id);
+S.lastClickLabels.push(c.label);
+}
+refreshUI();
+}
+function refreshUI(){ render(); updateSelectedList(); updateButtons(); updateProgress(); }
+function updateSelectedList(){
+var div=document.getElementById('ctSel'+thisq);
+if (!S.selected.length){div.innerHTML='<span class="ctempty">Click two capacitors\u2026</span>';return;}
+div.innerHTML=S.selected.map(function(id){
+var c=getById(id);
+return '<div class="ctseitem">'+c.label+' = '+fmt(c.value)+' \u03bcF</div>';
+}).join('');
+}
+function updateButtons(){
+var can=S.selected.length===2;
+document.getElementById('ctBtnSer'+thisq).disabled=!can;
+document.getElementById('ctBtnPar'+thisq).disabled=!can;
+}
+function updateProgress(){
+var n=S.circuit.components.filter(function(c){return c.kind==='capacitor';}).length;
+var note=document.getElementById('ctProg'+thisq);
+if (note) note.textContent=n+' capacitor'+(n===1?'':'s')+' in circuit';
+}
+function setFeedback(msg,tone){
+var fb=document.getElementById('ctFb'+thisq);
+fb.className='ctfb'+(tone==='good'?' ctfbgood':tone==='bad'?' ctfbbad':tone==='info'?' ctfbinfo':'');
+fb.innerHTML=msg;
+}
+function announce(msg){
+var live=document.getElementById('ctLive'+thisq);
+var nar=document.getElementById('ctNar'+thisq);
+if (live){live.textContent='';setTimeout(function(){live.textContent=msg;},50);}
+if (nar&&S.a11y.nr) nar.textContent=msg;
+}
+/* =========================================================
+OPERATIONS
+Series:   Ceq = C1·C2 / (C1+C2)
+Parallel: Ceq = C1 + C2
+========================================================= */
+function trySeries(){
+if (S.selected.length!==2) return;
+var c1=getById(S.selected[0]), c2=getById(S.selected[1]);
+var res=checkSeries(c1,c2);
+if (!res.ok){setFeedback('<strong>Not in series.</strong> '+res.reason,'bad');announce('Incorrect. '+res.reason);return;}
+var Ca=c1.value, Cb=c2.value, newVal=(Ca*Cb)/(Ca+Cb);
+var la=S.lastClickLabels[0], lb=S.lastClickLabels[1];
+var newLabel=la+'\u2014'+lb;
+c1.value=newVal; c1.label=newLabel; c2.kind='wire';
+setFeedback('<strong>Correct \u2014 in series.</strong>'
++'<div class="ctformula">'
++'1/C\u2091\u2099 = 1/'+la+' + 1/'+lb+' = 1/'+fmt(Ca)+' + 1/'+fmt(Cb)
++' &nbsp;\u21d2&nbsp; C\u2091\u2099 = ('+fmt(Ca)+'\u00d7'+fmt(Cb)+')/('+fmt(Ca)+'+'+fmt(Cb)+')'
++' = <strong>'+fmt(newVal)+'</strong> \u03bcF'
++'</div>','good');
+announce('Series merge: C equivalent = '+fmt(newVal)+' microfarads.');
+S.selected=[];S.lastClickLabels=[];S.mergesPerformed=(S.mergesPerformed||0)+1;
+refreshUI(); checkComplete();
+}
+function tryParallel(){
+if (S.selected.length!==2) return;
+var c1=getById(S.selected[0]), c2=getById(S.selected[1]);
+var res=checkParallel(c1,c2);
+if (!res.ok){setFeedback('<strong>Not in parallel.</strong> '+res.reason,'bad');announce('Incorrect. '+res.reason);return;}
+function isOblique(c){
+var ddx=Math.abs(c.geom.x2-c.geom.x1), ddy=Math.abs(c.geom.y2-c.geom.y1);
+return Math.min(ddx,ddy)>Math.max(ddx,ddy)*0.2;
+}
+var kept=c1,absorbed=c2,la=S.lastClickLabels[0],lb=S.lastClickLabels[1];
+if (isOblique(c1)&&!isOblique(c2)){kept=c2;absorbed=c1;la=S.lastClickLabels[1];lb=S.lastClickLabels[0];}
+var Ca=kept.value, Cb=absorbed.value, newVal=Ca+Cb;
+var newLabel=la+'\u2225'+lb;
+kept.value=newVal; kept.label=newLabel; absorbed.kind='absorbed';
+setFeedback('<strong>Correct \u2014 in parallel.</strong>'
++'<div class="ctformula">'
++'C\u2091\u2099 = '+la+' + '+lb+' = '+fmt(Ca)+' + '+fmt(Cb)+' = <strong>'+fmt(newVal)+'</strong> \u03bcF'
++'</div>','good');
+announce('Parallel merge: C equivalent = '+fmt(newVal)+' microfarads.');
+S.selected=[];S.lastClickLabels=[];S.mergesPerformed=(S.mergesPerformed||0)+1;
+refreshUI(); checkComplete();
+}
+function clearSelection(){S.selected=[];setFeedback('Selection cleared.');refreshUI();}
+function resetCircuit(){
+S.circuit=makeInitialCircuit();S.selected=[];
+document.getElementById('ctComp'+thisq).classList.remove('ctshow');
+setFeedback('Circuit reset.'); refreshUI();
+}
+/* =========================================================
+COMPLETION
+Q = C_eq · V   (µC)
+U = ½ · C_eq · V²  (µJ)
+========================================================= */
+function isIrreducible(){
+var C=S.circuit.components.filter(function(c){return c.kind==='capacitor';});
+for (var i=0;i<C.length;i++)
+for (var j=i+1;j<C.length;j++)
+if (checkSeries(C[i],C[j]).ok||checkParallel(C[i],C[j]).ok) return false;
+return true;
+}
+function checkComplete(){
+if (!isIrreducible()) return;
+var caps=S.circuit.components.filter(function(c){return c.kind==='capacitor';});
+var batts=S.circuit.components.filter(function(c){return c.kind==='battery';});
+var banner=document.getElementById('ctComp'+thisq);
+if (caps.length!==1){
+banner.classList.add('ctshow');
+banner.innerHTML='<div class="ctcompmsg">No further series or parallel reductions are possible, but '
++caps.length+' capacitors remain. This network cannot be fully simplified by series/parallel rules alone.</div>';
+return;
+}
+var Ceq=caps[0].value;
+var V=(batts.length>0)?batts[0].value:10;
+var Q=Ceq*V;
+var U=0.5*Ceq*V*V;
+var nM=S.mergesPerformed||0;
+banner.classList.add('ctshow');
+banner.innerHTML=''
++'<div class="ctcompmsg">'
++'\u2713 Network reduced to a single capacitor in '+nM+' merge'+(nM===1?'':'s')+'.'
++'</div>'
++'<div class="ctresults">'
++'<div class="ctresultline"><span class="ctresultlabel">C<sub>eq</sub></span>'
++'<span class="ctresultval">'+fmt(Ceq)+' \u03bcF</span></div>'
++'<div class="ctresultline"><span class="ctresultlabel">Q</span>'
++'<span class="ctresultval">= C<sub>eq</sub> \u00b7 V = '+fmt(Ceq)+' \u00b7 '+fmt(V)
++' = '+fmt(Q)+' \u03bcC</span></div>'
++'<div class="ctresultline"><span class="ctresultlabel">U</span>'
++'<span class="ctresultval">= \u00bdC<sub>eq</sub>V\u00b2 = \u00bd \u00b7 '+fmt(Ceq)+' \u00b7 '+fmt(V)+'\u00b2'
++' = '+fmt(U)+' \u03bcJ</span></div>'
++'</div>';
+eqReport(9);
+var fin=document.createElement('div'); fin.className='ctcompmsg'; fin.innerHTML=eqBox()?'Your completion has been recorded. Select <b>Submit</b> to receive credit.':'Take a snapshot of the result for your records.'; banner.appendChild(fin);
+announce('Network reduced. C equivalent = '+fmt(Ceq)+' microfarads. Charge Q = '+fmt(Q)+' microcoulombs. Energy U = '+fmt(U)+' microjoules.');
+}
+/* =========================================================
+ACCESSIBILITY
+========================================================= */
+function applyA11y() {
+var host = document.getElementById(rootElId); if (!host) return;
+var root = host.querySelector('.ctroot'); if (!root) return;
+var A = S.a11y;
+root.classList.toggle('eq-lm', !!A.lm); root.classList.toggle('eq-hc', !!A.hc); root.classList.toggle('eq-cb', !!A.cb);
+root.style.setProperty('--eq-fs', ['14px','16px','19px'][A.fs]);
+setBtn('ctBtnHC', A.hc, 'HIGH CONTRAST');
+setBtn('ctBtnLM', A.lm, 'LIGHT MODE');
+setBtn('ctBtnCB', A.cb, 'COLOR-BLIND SAFE');
+setBtn('ctBtnNR', A.nr, 'NARRATION', true);
+setBtn('ctBtnFS', A.fs > 0, 'FONT SIZE: ' + ['NORMAL','LARGE','XL'][A.fs]);
+var nar = document.getElementById('ctNar' + thisq);
+if (nar) nar.classList.toggle('ctnarshow', !!A.nr);
+}
+function setBtn(idBase, on, label, withSuffix) {
+var b = document.getElementById(idBase + thisq);
+if (!b) return;
+b.classList.toggle('cta11yon', !!on);
+b.setAttribute('aria-pressed', on ? 'true' : 'false');
+b.textContent = withSuffix ? (label + ': ' + (on ? 'ON' : 'OFF')) : label;
+}
+/* display options are shared by every stage of this question: HIGH CONTRAST and LIGHT MODE exclude each other,
+COLOR-BLIND SAFE combines with either; every stage redraws at once */
+function toggleA11y(key) {
+var A = S.a11y;
+if (key === 'fs') A.fs = (A.fs + 1) % 3; else A[key] = !A[key];
+if (key === 'hc' && A.hc) A.lm = false;
+if (key === 'lm' && A.lm) A.hc = false;
+var ev; try { ev = new CustomEvent('ctA11yChange', { detail:{ thisq:thisq } }); } catch(e){ ev = document.createEvent('CustomEvent'); ev.initCustomEvent('ctA11yChange', false, false, { thisq:thisq }); }
+document.dispatchEvent(ev);
+}
+function eqBindA11y() {
+['HC','LM','CB','NR','FS'].forEach(function(k){
+var b = document.getElementById('ctBtn' + k + thisq);
+if (b) b.addEventListener('click', function(){ toggleA11y(k.toLowerCase()); });
+});
+document.addEventListener('ctA11yChange', function(e){ if (e.detail && e.detail.thisq === thisq) { applyA11y(); render(); } });
+}
+/* =========================================================
+DOM
+========================================================= */
+function buildDOM(){
+var root=document.getElementById(rootElId);
+root.innerHTML=''
++'<div class="eqt eqcap ctroot" role="region" aria-label="Equivalent capacitance tutorial">'
++'  <div class="cta11y" role="toolbar" aria-label="Display options">'
++ '    <button type="button" class="cta11ybtn" id="ctBtnHC' + thisq + '" aria-pressed="false">HIGH CONTRAST</button>'
++ '    <button type="button" class="cta11ybtn" id="ctBtnLM' + thisq + '" aria-pressed="false">LIGHT MODE</button>'
++ '    <button type="button" class="cta11ybtn" id="ctBtnCB' + thisq + '" aria-pressed="false">COLOR-BLIND SAFE</button>'
++ '    <button type="button" class="cta11ybtn cta11yon" id="ctBtnNR' + thisq + '" aria-pressed="true">NARRATION: ON</button>'
++ '    <button type="button" class="cta11ybtn" id="ctBtnFS' + thisq + '" aria-pressed="false">FONT SIZE: NORMAL</button>'
++'  </div>'
++'  <div id="ctNar'+thisq+'" class="ctnarbar ctnarshow" role="status" aria-live="polite" aria-atomic="true"></div>'
++'  <div class=\"eqrecord\" id=\"eqRecord'+thisq+'\" role=\"status\"></div>'
++'  <h3 class="cttitle">Equivalent Capacitance</h3>'
++'  <div class="ctsubtitle">This network has 10 capacitors and a 12\u00a0V DC source. Use series and parallel reductions to simplify it down to a single equivalent capacitor, then read off C<sub>eq</sub>, Q, and U.</div>'
++'  <div class="ctlayout">'
++'    <div class="ctcanvasWrap">'
++'      <div class="cthint">Click two capacitors and choose Series or Parallel. Repeat until one capacitor remains \u2014 that\u2019s C<sub>eq</sub>.</div>'
++'      <svg class="ctsvg" id="ctSvg'+thisq+'" viewBox="0 0 880 510" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Capacitor network"></svg>'
++'      <div class="ctcomplete" id="ctComp'+thisq+'" role="status"></div>'
++'    </div>'
++'    <aside class="ctside" aria-label="Simplification controls">'
++'      <div>'
++'        <h2 class="ctsideh">Selected</h2>'
++'        <div class="ctselist" id="ctSel'+thisq+'" aria-live="polite"></div>'
++'      </div>'
++'      <div>'
++'        <h2 class="ctsideh">Operation</h2>'
++'        <div class="ctbtnrow">'
++'          <button type="button" class="ctbtn" id="ctBtnSer'+thisq+'" disabled>Series</button>'
++'          <button type="button" class="ctbtn" id="ctBtnPar'+thisq+'" disabled>Parallel</button>'
++'        </div>'
++'      </div>'
++'      <div>'
++'        <h2 class="ctsideh">Rules</h2>'
++'        <div class="ctfb ctfbinfo" style="line-height:1.8;">'
++'          <strong>Series:</strong> 1/C<sub>eq</sub> = 1/C<sub>1</sub> + 1/C<sub>2</sub><br>'
++'          <strong>Parallel:</strong> C<sub>eq</sub> = C<sub>1</sub> + C<sub>2</sub>'
++'        </div>'
++'      </div>'
++'      <div>'
++'        <h2 class="ctsideh">Feedback</h2>'
++'        <div class="ctfb" id="ctFb'+thisq+'">Find pairs of capacitors in series or parallel and merge them. Keep going until one capacitor remains \u2014 that\u2019s C<sub>eq</sub>.</div>'
++'      </div>'
++'      <div class="ctbtnrow">'
++'        <button type="button" class="ctbtn ctbtndanger" id="ctBtnClr'+thisq+'">Clear</button>'
++'        <button type="button" class="ctbtn" id="ctBtnRst'+thisq+'">Reset</button>'
++'      </div>'
++'      <div class="ctprogress" id="ctProg'+thisq+'"></div>'
++'    </aside>'
++'  </div>'
++'  <span class="ctsr" id="ctLive'+thisq+'" aria-live="polite" aria-atomic="true"></span>'
++'<div class="eqdescwrap"><button type="button" class="eqdescbtn" id="eqDescBtn'+thisq+'" aria-expanded="false" aria-controls="eqDesc'+thisq+'">&#9656; SIM DESCRIPTION</button><div class="eqdesc" id="eqDesc'+thisq+'" role="region" aria-labelledby="eqDescBtn'+thisq+'" style="display:none"><p>This tutorial finds the equivalent capacitance of a network of ten capacitors connected to a DC source by repeatedly combining pairs that are in series or in parallel. Select two capacitors in the diagram (click or tap them, or use the keyboard), then choose <b>Series</b> or <b>Parallel</b>. A correct choice replaces the pair by one equivalent capacitor; otherwise the feedback explains why the pair cannot be combined that way.</p><p>The rules for capacitors are the reverse of those for resistors. Capacitors in parallel share the same voltage and their charges add; capacitors in series carry the same charge and their voltages add:</p><p class="eqeq">`C_p = C_1 + C_2` &nbsp;&nbsp;&nbsp; `1/C_s = 1/C_1 + 1/C_2`</p><p>When a single capacitor is left across the source, the tutorial shows the equivalent capacitance `C_(eq)`, the charge drawn from the source `Q = C_(eq) V`, and the energy stored in the network `U = 1/2 C_(eq) V^2`. Reducing the network completely records the completion.</p><p>The display options (high contrast, light mode, color-blind safe colors, narration and font size) are at the top. On a phone the diagram keeps a readable size and can be swiped sideways inside its frame.</p><p>This tutorial is useful for studying capacitors in series and in parallel, equivalent capacitance, stored charge and stored energy.</p></div></div>'
++'</div>';
+document.getElementById('ctBtnSer'+thisq).addEventListener('click',trySeries);
+document.getElementById('ctBtnPar'+thisq).addEventListener('click',tryParallel);
+document.getElementById('ctBtnClr'+thisq).addEventListener('click',clearSelection);
+document.getElementById('ctBtnRst'+thisq).addEventListener('click',resetCircuit);
+}
+function init(){
+buildDOM(); eqBindA11y(); var db=document.getElementById('eqDescBtn'+thisq); if (db) db.addEventListener('click', eqToggleDesc); restore(0); applyA11y(); refreshUI();
+announce('Ready. This is a 10-capacitor network with a 12 volt DC source. Find series and parallel pairs to simplify it down to a single equivalent capacitor.');
+}
+if (document.getElementById(rootElId)) init();
+else document.addEventListener('DOMContentLoaded',init);
+})();
+</script>
+<div class="eqqs"><ol>Find:
+<li>The capacitance seen by the battery:<br>`C_{"equ"} = ` <span aria-hidden="true">________________</span></li>
+<li>The charge stored by the network:<br>`Q = ` <span aria-hidden="true">________________</span></li>
+<li>The Energy stored by the network:<br>`U = ` <span aria-hidden="true">________________</span></li>
+</ol>
+</div>
+</main>
+</body>
+</html>

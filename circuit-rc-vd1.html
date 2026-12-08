@@ -10,208 +10,195 @@ loader: { load: ['input/asciimath', 'output/chtml'] }
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Physics Simulations-Series RC Circuit</title>
+<title>Physics Simulations-RC Circuit with just a Voltmeter</title>
 <meta name="author" content="Taha Mzoughi">
+<meta name="description" content="An RC circuit whose capacitor voltage is read by a voltmeter of unknown resistance: use the discharge time constant to find the meter resistance.">
 <meta name="keywords" content="physics,Taha, Mzoughi, pupil,learning, teaching,Oscilloscope, teach, learn,Circuit, DC, RC,capacitance,capacitor,,Resistor,Reactance,Phasor,Diagram,Impedance,Electric, Electricity, Builder, lesson, scientific">
 <link rel="shortcut icon" href=mzy.ico>   </head>
-<body style=margin:25px>
-<div id="rc4root1005" width=850px>
+<body style="margin:0;padding:24px 12px;background:#e9edf2;">
+<div id="rc4root">
 <!-- ── Accessibility toolbar ── -->
-<div class="rc4_a11y1005" id="rc4A11yBar1005" role="toolbar" aria-label="Display options" width="900">
-<button type="button" class="rc4_a11ybtn1005" id="rc4BtnHC1005" onclick="rc4A11y1005.toggle('hc')" aria-pressed="false">HIGH CONTRAST</button>
-<button type="button" class="rc4_a11ybtn1005" id="rc4BtnLM1005" onclick="rc4A11y1005.toggle('lm')" aria-pressed="false">LIGHT MODE</button>
-<button type="button" class="rc4_a11ybtn1005" id="rc4BtnCB1005" onclick="rc4A11y1005.toggle('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
-<button type="button" class="rc4_a11ybtn1005 rc4_a11yon1005" id="rc4BtnNR1005" onclick="rc4A11y1005.toggle('nr')" aria-pressed="true">NARRATION: ON</button>
+<div class="rc4_a11y" id="rc4A11yBar" role="toolbar" aria-label="Display options">
+<button type="button" class="rc4_a11ybtn" id="rc4BtnHC" onclick="rc4A11y.toggle('hc')" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="rc4_a11ybtn" id="rc4BtnLM" onclick="rc4A11y.toggle('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="rc4_a11ybtn" id="rc4BtnCB" onclick="rc4A11y.toggle('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="rc4_a11ybtn rc4_a11yon" id="rc4BtnNR" onclick="rc4A11y.toggle('nr')" aria-pressed="true">NARRATION: ON</button>
 </div>
 <!-- ── Title ── -->
-<div class="rc4_tbar1005" width="820"><h3>RC Circuit with just a Voltmeter</h3></div>
+<div class="rc4_tbar"><h3>RC Circuit with just a Voltmeter</h3></div>
 <!-- ── Canvas ── -->
-<div class="rc4_mcontent1005">
-<canvas id="rc4Canvas1005" width="900" height="460"></canvas>
+<div class="rc4_mcontent">
+<canvas id="rc4Canvas" width="900" height="460" role="img" aria-label="RC circuit with a battery, switch, R1, an optional resistor R and a voltmeter across the capacitor, with the capacitor voltage graphed against time. Use the Graph Data slider to read points on the curve."></canvas>
 </div>
 <!-- ── Narration bar ── -->
-<div id="rc4NarBar1005" class="rc4_narbar1005" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="rc4NarBar" class="rc4_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
 <!-- ── Playback controls ── -->
-<div class="rc4_bbar1005">
-<input type="button" id="rc4Play1005" value="Play"
-onclick="if(this.value=='Play'){RC41005.start();this.value='Pause';}else{this.value='Play';RC41005.pause();}">
-<input type="button" value="Step &gt;&gt;" onclick="RC41005.step()">
-<input type="button" value="Reset" onclick="RC41005.reset(); document.getElementById('rc4Play1005').value='Play';">
-<input type="button" id="rc4SwBtn1005" value="SW: OPEN" onclick="RC41005.flipSwitch()">
+<div class="rc4_bbar">
+<input type="button" id="rc4Play" value="Play"
+onclick="if(this.value=='Play'){RC4sim.start();this.value='Pause';}else{this.value='Play';RC4sim.pause();}">
+<input type="button" value="Step &gt;&gt;" onclick="RC4sim.step()">
+<input type="button" value="Reset" onclick="RC4sim.reset(); document.getElementById('rc4Play').value='Play';">
+<input type="button" id="rc4SwBtn" value="SW: OPEN" onclick="RC4sim.flipSwitch()">
 <span>&nbsp;Graph:</span>
-<button type="button" class="rc4_gbtn1005 rc4_gon1005" id="rc4WAuto1005" onclick="RC41005.setWindow('auto')">Auto</button>
-<button type="button" class="rc4_gbtn1005" id="rc4W11005" onclick="RC41005.setWindow(1)">1&nbsp;&tau;</button>
-<button type="button" class="rc4_gbtn1005" id="rc4W21005" onclick="RC41005.setWindow(2)">2&nbsp;&tau;</button>
-<button type="button" class="rc4_gbtn1005" id="rc4W31005" onclick="RC41005.setWindow(3)">3&nbsp;&tau;</button>
+<button type="button" class="rc4_gbtn rc4_gon" id="rc4WAuto" onclick="RC4sim.setWindow('auto')">Auto</button>
+<button type="button" class="rc4_gbtn" id="rc4W1" onclick="RC4sim.setWindow(1)">1&nbsp;&tau;</button>
+<button type="button" class="rc4_gbtn" id="rc4W2" onclick="RC4sim.setWindow(2)">2&nbsp;&tau;</button>
+<button type="button" class="rc4_gbtn" id="rc4W3" onclick="RC4sim.setWindow(3)">3&nbsp;&tau;</button>
 </div>
 <!-- ── Graph marker (reads off a point on the VC curve) ── -->
-<div class="rc4_srow1005">
-<div class="rc4_slbl1005">Graph Data</div>
-<div class="rc4_smid1005"><input type="range" id="rc4Marker1005" min="0" max="10" step="0.001" value="0"
-     oninput="RC41005.setMarker(this.value)"></div>
-<div class="rc4_sval1005" style="width:220px;"><span id="rc4MarkerVal1005">t = 0.000 s, VC = 0.0000 V</span></div>
+<div class="rc4_srow">
+<div class="rc4_slbl">Graph Data</div>
+<div class="rc4_smid"><input type="range" aria-label="Graph data marker" id="rc4Marker" min="0" max="10" step="0.001" value="0"
+     oninput="RC4sim.setMarker(this.value)"></div>
+<div class="rc4_sval"><span id="rc4MarkerVal">t = 0.000 s, VC = 0.0000 V</span></div>
 </div>
 <!-- ── Sliders ── -->
-<div class="rc4_srowA1005">
-<div class="rc4_slbl1005">R1 (Ω) -- 0 = short</div>
-<div class="rc4_smid1005"><input style="width:420px;" type="range" id="rc4SR11005" min="0" max="80" step="0.25" value="40"
-     oninput="document.getElementById('rc4VR11005').textContent=this.value; RC41005.reset();"></div>
-<div class="rc4_sval1005" style="width:220px;"><span id="rc4VR11005">40</span> Ω</div>
+<div class="rc4_srowA">
+<div class="rc4_slbl">R1 (Ω) -- 0 = short</div>
+<div class="rc4_smid"><input type="range" aria-label="R1" id="rc4SR1" min="0" max="80" step="0.25" value="40"
+     oninput="document.getElementById('rc4VR1').textContent=this.value; RC4sim.reset();"></div>
+<div class="rc4_sval"><span id="rc4VR1">40</span> Ω</div>
 </div>
-<div class="rc4_srowB1005">
-<div class="rc4_slbl1005">R (Ω) -- 0 = remove</div>
-<div class="rc4_smid1005"><input type="range" id="rc4SR1005" min="0" max="80" step="0.25" value="50"
-     oninput="document.getElementById('rc4VR_lbl1005').textContent=this.value; RC41005.reset();"></div>
-<div class="rc4_sval1005"><span id="rc4VR_lbl1005">50</span> Ω</div>
+<div class="rc4_srowB">
+<div class="rc4_slbl">R (Ω) -- 0 = remove</div>
+<div class="rc4_smid"><input type="range" aria-label="R" id="rc4SR" min="0" max="80" step="0.25" value="50"
+     oninput="document.getElementById('rc4VR_lbl').textContent=this.value; RC4sim.reset();"></div>
+<div class="rc4_sval"><span id="rc4VR_lbl">50</span> Ω</div>
 </div>
-<div class="rc4_srowC1005">
-<div class="rc4_slbl1005">Capacitance C</div>
-<div class="rc4_smid1005"><input type="range" id="rc4SC1005" min="0.01" max="0.09" step="0.005" value="0.06"
-     oninput="RC41005.reset();"></div>
-<div class="rc4_sval1005">(hidden)</div>
+<div class="rc4_srowC">
+<div class="rc4_slbl">Capacitance C</div>
+<div class="rc4_smid"><input type="range" aria-label="Capacitance C" id="rc4SC" min="0.01" max="0.09" step="0.005" value="0.06"
+     oninput="RC4sim.reset();"></div>
+<div class="rc4_sval">(hidden)</div>
 </div>
 <!-- ── Description ── -->
-<div class="rc4_flex1005" style=width:880px>
-A voltmeter (a large, unknown resistance <em>R<sub>v</sub></em> -- not displayed) is always connected directly
-across the capacitor.
-<br><strong>SW CLOSED (charge):</strong> Battery drives current through R1 to node A, which is the <em>same</em>
-node as the capacitor and the voltmeter (no resistor between them). If R is included, it also bleeds current to
-ground, in parallel with the voltmeter. Steady-state VC = E·R<sub>gnd</sub>/(R1+R<sub>gnd</sub>), where
-R<sub>gnd</sub> = R ‖ R<sub>v</sub>. τ<sub>charge</sub> = (R1 ‖ R<sub>gnd</sub>)·C.<br>
-<strong>SW OPEN (discharge):</strong> Battery disconnected. The capacitor discharges through the voltmeter
-(and R, if included) back to ground. τ<sub>discharge</sub> = R<sub>gnd</sub>·C.<br>
-<strong>To find R<sub>v</sub>:</strong> set R = 0 and discharge -- now τ = R<sub>v</sub>·C, so
-R<sub>v</sub> = τ / C. Then set a known R and discharge again; τ = (R‖R<sub>v</sub>)·C gives a second,
-independent way to check your value of R<sub>v</sub>.
+<div class="rc4_descwrap">
+<button type="button" class="rc4_descbtn" id="rc4DescBtn" aria-expanded="false" aria-controls="rc4Desc" onclick="rc4A11y.toggleDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="rc4_desc" id="rc4Desc" role="region" aria-labelledby="rc4DescBtn" style="display:none">
+<p>A voltmeter (a large, unknown resistance R<sub>v</sub>, not displayed) is always connected directly across the capacitor. <b>Switch closed (charge):</b> the battery drives current through R1 to node A, which is the same node as the capacitor and the voltmeter. If R is included it also drains current to ground, in parallel with the voltmeter, so the capacitor charges toward `V_C = E R_(gnd)/(R_1 + R_(gnd))` with `R_(gnd) = R || R_v` and `tau_(charge) = (R_1 || R_(gnd)) C`.</p>
+<p><b>Switch open (discharge):</b> the battery is disconnected and the capacitor discharges through the voltmeter (and R, if included): `tau_(discharge) = R_(gnd) C`.</p>
+<p><b>To find R<sub>v</sub>:</b> set R = 0 and discharge: then `tau = R_v C`, so `R_v = tau/C`. Then choose a known R and discharge again; `tau = (R || R_v) C` gives a second, independent check of R<sub>v</sub>. The 1&tau;, 2&tau; and 3&tau; graph views start at the moment the switch opens, and the Graph Data slider reads (t, V<sub>C</sub>) off the curve.</p>
 </div>
-</div><!-- #rc4root1005 -->
+</div>
+</div><!-- #rc4root -->
 <!-- ════════════════ STYLES ════════════════ -->
 <style>
-#rc4root1005 { font-family: Arial, sans-serif; }
-#rc4root1005 {
---rc4-bg: #fffde7; --rc4-graph-bg: #e0f7fa;
---rc4-ui-bg: #f90; --rc4-ctrl-bg: #ddeebb;
---rc4-slider-bg: #cce; --rc4-info-bg: #fffde7;
---rc4-text: #000; --rc4-wire: #555;
---rc4-charge: #0044cc;
---rc4-vc: #0044cc; --rc4-vr1: #cc0000;
---rc4-narbar: #ffefc0; --rc4-narborder: #e0b040;
+#rc4root { --rc4-bg:#0f141b; --rc4-graph-bg:#151c25; --rc4-text:#e6ecf2; --rc4-grid:#2c3644; --rc4-wire:#9aa6b4; --rc4-charge:#5aa0ff; --rc4-vc:#5aa0ff; --rc4-vr:#ff6a5a; --rc4-vr1:#ff6a5a; --rc4-vr2:#3ad08f; --rc4-vr3:#e8a020; --rc4-fit:#ff79c6; --rc4-cursor:#c792ea; --rc4-mfit:#ffb020; }
+#rc4root.rc4_lm { --rc4-bg:#ffffff; --rc4-graph-bg:#f4fbfd; --rc4-text:#222222; --rc4-grid:#cfd8dc; --rc4-wire:#555555; --rc4-charge:#0044cc; --rc4-vc:#0044cc; --rc4-vr:#cc0000; --rc4-vr1:#cc0000; --rc4-vr2:#007700; --rc4-vr3:#aa6600; --rc4-fit:#c0392b; --rc4-cursor:#7b1fa2; --rc4-mfit:#e67e00; }
+#rc4root.rc4_hc { --rc4-bg:#000000; --rc4-graph-bg:#0a0a0a; --rc4-text:#ffffff; --rc4-grid:#444444; --rc4-wire:#dddddd; --rc4-charge:#00ffff; --rc4-vc:#00ffee; --rc4-vr:#ffcc00; --rc4-vr1:#ffcc00; --rc4-vr2:#66ff66; --rc4-vr3:#ff8800; --rc4-fit:#ff5555; --rc4-cursor:#ff66ff; --rc4-mfit:#ffaa00; }
+#rc4root.rc4_cb { --rc4-charge:#56b4e9; --rc4-vc:#56b4e9; --rc4-vr:#e69f00; --rc4-vr1:#e69f00; --rc4-vr2:#009e73; --rc4-vr3:#f0e442; --rc4-fit:#cc79a7; --rc4-cursor:#ffffff; --rc4-mfit:#f0e442; }
+#rc4root.rc4_lm.rc4_cb { --rc4-charge:#0072b2; --rc4-vc:#0072b2; --rc4-vr:#d55e00; --rc4-vr1:#d55e00; --rc4-vr2:#009e73; --rc4-vr3:#a08000; --rc4-fit:#cc79a7; --rc4-cursor:#333333; --rc4-mfit:#a08000; }
+#rc4root.rc4_hc.rc4_cb { --rc4-charge:#66ccff; --rc4-vc:#66ccff; --rc4-vr:#ffb000; --rc4-vr1:#ffb000; --rc4-vr2:#00e0a0; --rc4-vr3:#f0e442; --rc4-fit:#ff8ad0; --rc4-cursor:#ffffff; --rc4-mfit:#f0e442; }
+#rc4root { --u-bg:#1a1c1f; --u-panel:#22262b; --u-hi:#2c3138; --u-lo:#14161a; --u-bd:#3a4048; --u-bd2:#525c66; --u-text:#d4dbe2; --u-dim:#8a94a3; --u-acc:#e8a020; --u-on:#3ad08f; --u-onbg:rgba(58,208,143,.14);
+ --u-val:#ffdd66; --u-nbg:#2a2410; --u-nbd:#e0b040; --u-ntx:#f0e2b8;
+ background:var(--u-bg); color:var(--u-text); font-family:Arial, sans-serif; font-size:14px; padding:12px 10px 16px; border-radius:6px; box-sizing:border-box; width:100%; max-width:920px; margin:0 auto 10px; display:flex; flex-direction:column; gap:8px; }
+#rc4root.rc4_lm { --u-bg:#e9edf1; --u-panel:#ffffff; --u-hi:#f1f4f7; --u-lo:#f4f6f9; --u-bd:#c3cad3; --u-bd2:#9aa3ae; --u-text:#1d232a; --u-dim:#556070; --u-acc:#a8620a; --u-on:#12805a; --u-onbg:rgba(18,128,90,.12); --u-val:#8a4a00; --u-nbg:#ffefc0; --u-ntx:#333; }
+#rc4root.rc4_hc { --u-bg:#000; --u-panel:#000; --u-hi:#111; --u-lo:#000; --u-bd:#fff; --u-bd2:#fff; --u-text:#fff; --u-dim:#fff; --u-acc:#ffd700; --u-on:#ffff00; --u-onbg:#ffff00; --u-val:#ffff00; --u-nbg:#000; --u-nbd:#ffd700; --u-ntx:#fff; }
+#rc4root.rc4_cb { --u-on:#56b4e9; --u-onbg:rgba(86,180,233,.15); }
+#rc4root.rc4_lm.rc4_cb { --u-on:#0072b2; --u-onbg:rgba(0,114,178,.12); }
+#rc4root * { box-sizing:border-box; }
+#rc4root h3 { margin:0; font-size:1.02em; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--u-acc); text-align:center; }
+#rc4root p { margin:0 0 8px; }
+#rc4root button:focus-visible, #rc4root input:focus-visible, #rc4root select:focus-visible, #rc4root textarea:focus-visible { outline:2px solid var(--u-acc); outline-offset:2px; }
+#rc4root .rc4_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; width:auto; height:auto; padding:0; background:none; }
+#rc4root .rc4_a11ybtn { padding:5px 10px; font-size:.72rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--u-hi); border:1px solid var(--u-bd2); color:var(--u-dim); }
+#rc4root .rc4_a11ybtn.rc4_a11yon { background:var(--u-onbg); border-color:var(--u-on); color:var(--u-on); font-weight:bold; }
+#rc4root.rc4_hc .rc4_a11ybtn.rc4_a11yon { color:#000; }
+#rc4root .rc4_tbar { width:auto; height:auto; padding:2px 4px; background:none; text-align:center; }
+#rc4root .rc4_narbar { width:auto; min-height:30px; padding:6px 12px; background:var(--u-nbg); border-left:4px solid var(--u-nbd); color:var(--u-ntx); font-style:italic; font-size:.9em; line-height:1.45; border-radius:3px; }
+#rc4root .rc4_mcontent, #rc4root .rc4_main { width:auto; height:auto; background:var(--u-panel); border:1px solid var(--u-bd); border-radius:6px; padding:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+#rc4root .rc4_main { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+#rc4root canvas { display:block; width:100%; height:auto; margin:0 auto; border:none; }
+#rc4root .rc4_main canvas { flex:1 1 300px; min-width:0; max-width:460px; }
+#rc4root .rc4_bbar, #rc4root .rc4_graphsel, #rc4root .rc4_row { width:auto; height:auto; min-height:0; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:center; background:var(--u-lo); border:1px solid var(--u-bd); border-radius:6px; padding:8px 10px; color:var(--u-text); font-size:.9em; }
+#rc4root .rc4_row { justify-content:flex-start; }
+#rc4root input[type=button], #rc4root button.rc4_swbtn, #rc4root .rc4_gbtn { padding:6px 12px; font-family:monospace; font-size:.82em; cursor:pointer; background:var(--u-hi); border:1px solid var(--u-bd2); color:var(--u-text); border-radius:3px; margin:0; font-weight:normal; }
+#rc4root input[type=button]:hover, #rc4root .rc4_swbtn:hover, #rc4root .rc4_gbtn:hover { border-color:var(--u-acc); }
+#rc4root .rc4_swon, #rc4root .rc4_gon { background:var(--u-acc) !important; border-color:var(--u-acc) !important; color:#1a1f24 !important; font-weight:bold !important; }
+#rc4root input[type=button]:disabled { opacity:.45; cursor:not-allowed; }
+#rc4root select, #rc4root input[type=number], #rc4root input[type=text] { background:var(--u-hi); color:var(--u-text); border:1px solid var(--u-bd2); border-radius:3px; padding:4px; font-size:.95em; max-width:100%; }
+#rc4root input[type=range] { accent-color:var(--u-acc); cursor:pointer; min-width:0; max-width:100%; }
+#rc4root input[type=checkbox] { accent-color:var(--u-acc); }
+#rc4root .rc4_lab, #rc4root .rc4_gap { font-weight:bold; margin:0; }
+#rc4root .rc4_val { font-family:monospace; color:var(--u-val); min-width:64px; }
+#rc4root .rc4_note { font-size:.85em; color:var(--u-dim); }
+#rc4root .rc4_srow, #rc4root .rc4_srowA, #rc4root .rc4_srowB, #rc4root .rc4_srowC, #rc4root .rc4_fbar, #rc4root .rc4_footer { width:auto; height:auto; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; background:var(--u-panel); border:1px solid var(--u-bd); border-radius:6px; padding:6px 10px; margin:0; }
+#rc4root .rc4_slbl, #rc4root .rc4_left { flex:0 0 190px; width:auto; padding:0; font-size:.88em; font-weight:bold; color:var(--u-dim); text-align:left; }
+#rc4root .rc4_smid, #rc4root .rc4_center { flex:1 1 220px; width:auto; padding:0; min-width:0; }
+#rc4root .rc4_smid input, #rc4root .rc4_center input { width:100% !important; }
+#rc4root .rc4_sval, #rc4root .rc4_right { flex:0 0 auto; width:auto !important; padding:0; font-family:monospace; color:var(--u-val); font-weight:bold; text-align:left; }
+#rc4root .rc4_read, #rc4root .rc4_stats { padding:6px 12px; background:var(--u-panel); border:1px solid var(--u-bd); border-left:4px solid var(--u-acc); border-radius:4px; font-family:monospace; font-size:.85em; line-height:1.55; display:flex; flex-wrap:wrap; gap:2px 20px; min-height:30px; }
+#rc4root .rc4_fitres { color:var(--u-on); font-weight:bold; }
+#rc4root .rc4_csv { width:100%; height:170px; font-family:monospace; font-size:.8em; background:var(--u-lo); color:var(--u-text); border:1px solid var(--u-bd); border-radius:4px; }
+#rc4root .rc4_mfgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:6px 12px; background:var(--u-lo); border:1px solid var(--u-bd); border-radius:6px; padding:8px 10px; }
+#rc4root .rc4_mfcell { display:flex; align-items:center; gap:6px; min-width:0; }
+#rc4root .rc4_mfcell input[type=range] { flex:1 1 auto; min-width:60px; }
+#rc4root .rc4_mfcell input[type=number] { width:86px; }
+#rc4root .rc4_mfu { font-size:.85em; color:var(--u-dim); }
+#rc4root .rc4_mfres { font-family:monospace; color:var(--u-val); }
+#rc4root .rc4_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#rc4root .rc4_descbtn { padding:8px 18px; font-family:monospace; font-size:.8em; letter-spacing:.08em; cursor:pointer; background:var(--u-hi); border:1px solid var(--u-acc); color:var(--u-acc); border-radius:3px; font-weight:bold; }
+#rc4root .rc4_desc { width:100%; background:var(--u-panel); border:1px solid var(--u-bd); border-left:4px solid var(--u-acc); border-radius:4px; padding:12px 16px; color:var(--u-text); font-size:.92em; line-height:1.55; }
+#rc4root .rc4_eq { text-align:center; }
+#rc4root .rc4_send { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; background:var(--u-lo); border:1px solid var(--u-on); border-radius:6px; padding:8px 10px; font-size:.9em; }
+@media (max-width:640px) {
+ #rc4root { padding:10px 6px 14px; }
+ #rc4root .rc4_mcontent canvas { min-width:640px; }
+ #rc4root .rc4_slbl, #rc4root .rc4_left { flex-basis:100%; }
 }
-#rc4root1005 .rc4_a11y1005 { width:890px; display:flex; gap:6px; padding:5px 5px; background:#222; flex-wrap:wrap; }
-#rc4root1005 .rc4_a11ybtn1005 {
-padding:4px 10px; font-size:.72rem; font-family:monospace; letter-spacing:.06em;
-border-radius:3px; cursor:pointer; background:#2a2e3a; border:1px solid #404a60; color:#7a8aaa;
-transition:border-color .15s,color .15s;
+@media (pointer:coarse) {
+ #rc4root input[type=button], #rc4root button, #rc4root select { min-height:44px; }
+ #rc4root input[type=range] { height:30px; }
+ #rc4root input[type=checkbox] { width:22px; height:22px; vertical-align:middle; }
 }
-#rc4root1005 .rc4_a11ybtn1005:hover { border-color:#00e8d0; color:#00e8d0; }
-#rc4root1005 .rc4_a11yon1005 { background:rgba(0,232,208,.12); border-color:#00e8d0; color:#00e8d0; }
-#rc4root1005 .rc4_narbar1005 {
-width:878px; min-height:28px; padding:2px 10px;
-background:var(--rc4-narbar); border-left:4px solid var(--rc4-narborder);
-font-size:.88rem; color:var(--rc4-text); font-style:italic;
-}
-#rc4root1005 .rc4_tbar1005 { width:890px; height:30px;font-size:.78rem;  background:var(--rc4-ui-bg); text-align:center; padding:5px; }
-#rc4root1005 .rc4_mcontent1005 { width:890px; }
-#rc4root1005 .rc4_bbar1005 { width:890px; background:var(--rc4-ctrl-bg); padding:5px; text-align:center; }
-#rc4root1005 .rc4_bbar1005 input { margin:2px 4px; padding:4px 10px; cursor:pointer; }
-#rc4root1005 .rc4_graphsel1005 {
-width:878px; background:#e8e8f8; padding:6px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
-}
-#rc4root1005 .rc4_gbtn1005 {
-padding:3px 14px; border-radius:12px; border:2px solid #aaa;
-background:#fff; cursor:pointer; font-size:.9rem; font-weight:bold;
-}
-#rc4root1005 .rc4_gon1005 { border-color:#333; background:#333; color:#fff; }
-#rc4root1005 .rc4_srow1005 {
-width:900px; height:36px; display:flex; align-items:center;
-background:var(--rc4-slider-bg); border-bottom:1px solid #bbc;
-}
-#rc4root1005 .rc4_srowA1005 {
-width:900px; height:36px; display:flex; align-items:center;
-background:#cfe; border-bottom:1px solid #bbc;
-}
-#rc4root1005 .rc4_srowB1005 {
-width:900px; height:36px; display:flex; align-items:center;
-background:#fce; border-bottom:1px solid #bbc;
-}
-#rc4root1005 .rc4_srowC1005 {
-width:900px; height:36px; display:flex; align-items:center;
-background:#ffa; border-bottom:1px solid #bbc;
-}
-#rc4root1005 .rc4_slbl1005 { width:200px; padding:0 8px; font-size:.85rem; }
-#rc4root1005 .rc4_smid1005 { flex:1; padding:0 8px; }
-#rc4root1005 .rc4_smid1005 input { width:100%; }
-#rc4root1005 .rc4_sval1005 { width:100px; padding:0 8px; font-size:.9rem; font-weight:bold; }
-#rc4root1005 .rc4_flex1005 { width:890px; min-height:80px; background:var(--rc4-info-bg); padding:8px 12px; font-size:.88rem; }
 </style>
 <!-- ════════════════ ACCESSIBILITY CONTROLLER ════════════════ -->
 <script>
-var rc4A11y1005 = (function(){
-var ROOT = null;
-var states = { hc:false, lm:false, cb:false, nr:true };
-var THEMES = {
-hc: {
-'--rc4-bg':'#000','--rc4-graph-bg':'#001a1a','--rc4-ui-bg':'#1a1200','--rc4-ctrl-bg':'#001200',
-'--rc4-slider-bg':'#00001a','--rc4-info-bg':'#0a0a00','--rc4-text':'#fff','--rc4-wire':'#ccc',
-'--rc4-charge':'#00ffff','--rc4-vc':'#00ffee','--rc4-vr1':'#ffcc00',
-'--rc4-narbar':'#111','--rc4-narborder':'#ffcc00'
-},
-lm: {
-'--rc4-bg':'#fff','--rc4-graph-bg':'#e8f8ff','--rc4-ui-bg':'#f0a000','--rc4-ctrl-bg':'#c8e8a0',
-'--rc4-slider-bg':'#b8b8e8','--rc4-info-bg':'#fffff0','--rc4-text':'#000','--rc4-wire':'#333',
-'--rc4-charge':'#0033aa','--rc4-vc':'#0033aa','--rc4-vr1':'#aa0000',
-'--rc4-narbar':'#fff8dc','--rc4-narborder':'#c08000'
-},
-cb: {
-'--rc4-charge':'#0072b2','--rc4-vc':'#0072b2','--rc4-vr1':'#d55e00'
+var rc4A11y = (function(){
+var ROOT = null, st = { hc:false, lm:false, cb:false, nr:true };
+var DARK = {'#000':'#e6ecf2','#000000':'#e6ecf2','black':'#e6ecf2','#111':'#e6ecf2','#222':'#e6ecf2','#333':'#c8d0d8','#444':'#b8c0c8','#555':'#9aa6b4','#888':'#8a96a6','#999':'#8a96a6','#aaa':'#3a4654','#ccc':'#4a5664','#c00':'#ff6a5a','#cc0000':'#ff6a5a','#e00':'#ff6a5a','#d00':'#ff6a5a','red':'#ff6a5a','#aa0000':'#ff6a5a','#080':'#3ad08f','#007700':'#3ad08f','#06c':'#5aa0ff','#0044cc':'#5aa0ff','#0033aa':'#5aa0ff','blue':'#5aa0ff','#aa6600':'#e8a020','magenta':'#ff66ff','orange':'#ffa040','purple':'#c792ea','#e0f7fa':'#151c25','#fffde7':'#0f141b','rgba(0,0,0,0.25)':'rgba(255,255,255,0.3)'}, HC = {'#000':'#ffffff','#000000':'#ffffff','black':'#ffffff','#111':'#ffffff','#222':'#ffffff','#333':'#ffffff','#444':'#ffffff','#555':'#ffffff','#888':'#cccccc','#999':'#cccccc','#aaa':'#555555','#ccc':'#666666','#c00':'#ff5555','#cc0000':'#ff5555','#e00':'#ff5555','#d00':'#ff5555','red':'#ff5555','#aa0000':'#ff5555','#080':'#66ff66','#007700':'#66ff66','#06c':'#66ccff','#0044cc':'#66ccff','#0033aa':'#66ccff','blue':'#66ccff','#aa6600':'#ffaa00','magenta':'#ff66ff','orange':'#ffaa00','purple':'#dd99ff','#e0f7fa':'#0a0a0a','#fffde7':'#000000','rgba(0,0,0,0.25)':'rgba(255,255,255,0.45)'}, CB = {'#c00':'#e69f00','#cc0000':'#e69f00','#e00':'#e69f00','#d00':'#e69f00','red':'#e69f00','#aa0000':'#e69f00','#080':'#009e73','#007700':'#009e73','#06c':'#56b4e9','#0044cc':'#56b4e9','#0033aa':'#56b4e9','blue':'#56b4e9','#aa6600':'#f0e442','magenta':'#cc79a7','orange':'#e69f00','purple':'#cc79a7'}, LMCB = {'#c00':'#d55e00','#cc0000':'#d55e00','#e00':'#d55e00','#d00':'#d55e00','red':'#d55e00','#aa0000':'#d55e00','#080':'#009e73','#007700':'#009e73','#06c':'#0072b2','#0044cc':'#0072b2','#0033aa':'#0072b2','blue':'#0072b2','#aa6600':'#a08000','magenta':'#cc79a7','orange':'#d55e00','purple':'#a8507f'}, HCCB = {'#c00':'#ffb000','#cc0000':'#ffb000','#e00':'#ffb000','#d00':'#ffb000','red':'#ffb000','#aa0000':'#ffb000','#080':'#00e0a0','#007700':'#00e0a0','#06c':'#66ccff','#0044cc':'#66ccff','#0033aa':'#66ccff','blue':'#66ccff','#aa6600':'#f0e442'};
+/* drawing colours: the original light-page colour is the key; dark (default), high contrast and colour-blind replace it */
+function K(c){
+var k = String(c).toLowerCase().replace(/\s+/g, '');
+if (st.hc) return (st.cb && HCCB[k]) || HC[k] || c;
+if (st.lm) return (st.cb && LMCB[k]) || c;
+return (st.cb && CB[k]) || DARK[k] || c;
 }
-};
-var DEFAULTS = {
-'--rc4-bg':'#fffde7','--rc4-graph-bg':'#e0f7fa','--rc4-ui-bg':'#f90','--rc4-ctrl-bg':'#ddeebb',
-'--rc4-slider-bg':'#cce','--rc4-info-bg':'#fffde7','--rc4-text':'#000','--rc4-wire':'#555',
-'--rc4-charge':'#0044cc','--rc4-vc':'#0044cc','--rc4-vr1':'#cc0000',
-'--rc4-narbar':'#ffefc0','--rc4-narborder':'#e0b040'
-};
-function applyVars(theme,on){
-if(!ROOT) return;
-var vars=THEMES[theme];
-for(var p in vars) ROOT.style.setProperty(p, on?vars[p]:DEFAULTS[p]);
-}
-function styleBtn(id,active){
-var b=document.getElementById(id); if(!b) return;
-if(active){ b.style.background='rgba(0,232,208,.12)'; b.style.borderColor='#00e8d0'; b.style.color='#00e8d0'; }
-else      { b.style.background='#2a2e3a'; b.style.borderColor='#404a60'; b.style.color='#7a8aaa'; }
-b.setAttribute('aria-pressed',active?'true':'false');
-}
-function applyCanvas(){
-var cv=document.getElementById('rc4Canvas1005');
-if(cv) cv.style.filter=states.lm?'invert(1) hue-rotate(180deg) brightness(0.9)':'';
-}
-function applyNarration(){
-var nb=document.getElementById('rc4NarBar1005');
-if(nb) nb.style.display=states.nr?'block':'none';
-var btn=document.getElementById('rc4BtnNR1005');
-if(btn){ btn.textContent='NARRATION:'+(states.nr?'ON':'OFF'); styleBtn('rc4BtnNR1005',states.nr); }
-}
+function btn(id, on, label){ var b = document.getElementById(id); if (!b) return; b.classList.toggle('rc4_a11yon', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (label) b.textContent = label; }
 function apply(){
-if(!ROOT) return;
-applyVars('hc',states.hc); applyVars('lm',states.lm); applyVars('cb',states.cb);
-applyCanvas();
-styleBtn('rc4BtnHC1005',states.hc); styleBtn('rc4BtnLM1005',states.lm); styleBtn('rc4BtnCB1005',states.cb);
-applyNarration();
+if (!ROOT) return;
+ROOT.classList.toggle('rc4_hc', st.hc); ROOT.classList.toggle('rc4_lm', st.lm); ROOT.classList.toggle('rc4_cb', st.cb);
+btn('rc4BtnHC', st.hc); btn('rc4BtnLM', st.lm); btn('rc4BtnCB', st.cb); btn('rc4BtnNR', st.nr, 'NARRATION: ' + (st.nr ? 'ON' : 'OFF'));
+var nb = document.getElementById('rc4NarBar'); if (nb) nb.style.display = st.nr ? 'block' : 'none';
 }
 return {
-init:    function(){ ROOT=document.getElementById('rc4root1005'); apply(); },
-toggle:  function(k){ states[k]=!states[k]; if(k==='hc'&&states.hc) states.lm=false; if(k==='lm'&&states.lm) states.hc=false; apply(); },
-isNarOn: function(){ return states.nr; },
-narrate: function(msg){ if(!states.nr) return; var nb=document.getElementById('rc4NarBar1005'); if(nb) nb.textContent=msg; },
-getColor:function(role){ var el=document.getElementById('rc4root1005'); return el?getComputedStyle(el).getPropertyValue('--rc4-'+role).trim():''; }
+init: function(){ ROOT = document.getElementById('rc4root'); apply(); },
+toggle: function(k){
+st[k] = !st[k];
+if (k === 'hc' && st.hc) st.lm = false;
+if (k === 'lm' && st.lm) st.hc = false;
+apply();
+if (typeof RC4sim !== 'undefined' && RC4sim.redraw) RC4sim.redraw();
+},
+isNarOn: function(){ return st.nr; },
+modes: function(){ return st; },
+narrate: function(msg){ if (!st.nr) return; var nb = document.getElementById('rc4NarBar'); if (nb) nb.textContent = msg; },
+getColor: function(role){ var r = document.getElementById('rc4root'); return r ? getComputedStyle(r).getPropertyValue('--rc4-' + role).trim() : ''; },
+K: K,
+toggleDesc: function(){
+var b = document.getElementById('rc4DescBtn'), d = document.getElementById('rc4Desc'); if (!b || !d) return;
+var open = (d.style.display === 'none');
+d.style.display = open ? 'block' : 'none';
+b.setAttribute('aria-expanded', open ? 'true' : 'false');
+b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); }
+}
 };
 })();
 </script>
 <script>
 var RC4 = function(){
-var cv  = document.getElementById('rc4Canvas1005');
+var cv  = document.getElementById('rc4Canvas');
 var ctx = cv.getContext('2d');
 var W=cv.width, H=cv.height;
 /* ══ Circuit geometry ══
@@ -268,16 +255,16 @@ var xMajorTicks=1;
 var arraySize=8001, hist;
 var dotOff=0, DOT_STEP=0.04, NDOTS=6;
 var _narTau1=false,_narFull=false,_narDis2=false;
-function narrate(m){ rc4A11y1005.narrate(m); }
+function narrate(m){ rc4A11y.narrate(m); }
 function col(role){
-var v=rc4A11y1005.getColor(role);
-var def={bg:'#fffde7','graph-bg':'#e0f7fa',wire:'#555',charge:'#0044cc',vc:'#0044cc',vr1:'#cc0000'};
-return v||def[role]||'#000';
+var v=rc4A11y.getColor(role);
+var def={bg:rc4A11y.K('#fffde7'),'graph-bg':rc4A11y.K('#e0f7fa'),wire:rc4A11y.K('#555'),charge:rc4A11y.K('#0044cc'),vc:rc4A11y.K('#0044cc'),vr1:rc4A11y.K('#cc0000')};
+return v||def[role]||rc4A11y.K('#000');
 }
 function readSliders(){
-R1=parseFloat(document.getElementById('rc4SR11005').value);
-R =parseFloat(document.getElementById('rc4SR1005').value);
-C =parseFloat(document.getElementById('rc4SC1005').value);
+R1=parseFloat(document.getElementById('rc4SR1').value);
+R =parseFloat(document.getElementById('rc4SR').value);
+C =parseFloat(document.getElementById('rc4SC').value);
 }
 /* ══ Physics ══
 The voltmeter (resistance Rv, hidden) is always in parallel with C. R (0 = removed)
@@ -338,9 +325,9 @@ swClosed=false; dotOff=0;
 xMajorTicks=1;
 dischargeStartIndex=null;
 markerT=0;
-var mkr=document.getElementById('rc4Marker1005');
+var mkr=document.getElementById('rc4Marker');
 if(mkr) mkr.value=0;
-var mkrLbl=document.getElementById('rc4MarkerVal1005');
+var mkrLbl=document.getElementById('rc4MarkerVal');
 if(mkrLbl) mkrLbl.textContent='t = 0.000 s, VC = 0.0000 V';
 _narTau1=false;_narFull=false;_narDis2=false;
 hist=new Array(arraySize);
@@ -354,7 +341,7 @@ narrate('Ready. R1='+R1+'\u03A9, R='+(R>0?R+'\u03A9':'removed')+
 'SW open. Vc='+Vc.toFixed(2)+'V when closed. Press Play.');
 }
 function updateSwBtn(){
-var b=document.getElementById('rc4SwBtn1005');
+var b=document.getElementById('rc4SwBtn');
 if(b) b.value='SW: '+(swClosed?'CLOSED':'OPEN');
 }
 /* ══ Draw ══ */
@@ -412,7 +399,7 @@ ctx.font='bold 12px Arial'; ctx.textAlign='left';
 var lx=GX-60, ly=H-40;
 ctx.fillStyle=col('vc');  ctx.fillText('VC  = '+VC.toFixed(3)+' V',lx,ly);
 ctx.fillStyle=col('vr1'); ctx.fillText('VR1 = '+VR1.toFixed(3)+' V',lx,ly+16);
-ctx.fillStyle='#555';
+ctx.fillStyle=rc4A11y.K('#555');
 ctx.fillText('I = '+I.toFixed(4)+' A',  lx+150,ly);
 ctx.fillText('t = '+time.toFixed(2)+' s',lx+150,ly+16);
 if(Math.abs(I)>1e-6) drawDots(cc);
@@ -437,7 +424,7 @@ ctx.strokeStyle=wc; ctx.lineWidth=2.5;
 ctx.beginPath(); ctx.moveTo(x0,y);
 for(var i=0;i<n;i++) ctx.lineTo(x0+seg*(i+0.5), y+(i%2===0?-RES_H:RES_H));
 ctx.lineTo(x0+w,y); ctx.stroke();
-ctx.fillStyle='#333'; ctx.font='11px Arial'; ctx.textAlign='center';
+ctx.fillStyle=rc4A11y.K('#333'); ctx.font='11px Arial'; ctx.textAlign='center';
 ctx.fillText(label, x0+w/2, y-RES_H-4);
 }
 /* ── Vertical resistor (fixed height RES_W, centered in segment) ── */
@@ -451,7 +438,7 @@ ctx.beginPath(); ctx.moveTo(x,zTop);
 for(var i=0;i<n;i++) ctx.lineTo(x+(i%2===0?-RES_H:RES_H), zTop+seg*(i+0.5));
 ctx.lineTo(x,zBot); ctx.stroke();
 ctx.beginPath(); ctx.moveTo(x,zBot); ctx.lineTo(x,yEnd); ctx.stroke();
-ctx.fillStyle='#333'; ctx.font='11px Arial'; ctx.textAlign='left';
+ctx.fillStyle=rc4A11y.K('#333'); ctx.font='11px Arial'; ctx.textAlign='left';
 ctx.fillText(label, x+RES_H+4, ymid+4);
 }
 /* ── Voltmeter symbol: circle with "V", no resistance and no label shown ── */
@@ -462,7 +449,7 @@ ctx.strokeStyle=wc; ctx.lineWidth=2.5;
 ctx.beginPath(); ctx.moveTo(x,yStart); ctx.lineTo(x,ymid-rad); ctx.stroke();
 ctx.beginPath(); ctx.moveTo(x,ymid+rad); ctx.lineTo(x,yEnd); ctx.stroke();
 ctx.beginPath(); ctx.arc(x,ymid,rad,0,2*Math.PI); ctx.stroke();
-ctx.fillStyle='#333'; ctx.font='bold 14px Arial'; ctx.textAlign='center';
+ctx.fillStyle=rc4A11y.K('#333'); ctx.font='bold 14px Arial'; ctx.textAlign='center';
 if(ctx.textBaseline!==undefined) ctx.textBaseline='middle';
 ctx.fillText('V', x, ymid+1);
 ctx.textBaseline='alphabetic';
@@ -477,21 +464,21 @@ ctx.lineWidth=3;
 ctx.beginPath(); ctx.moveTo(x-20,ymid-gapY); ctx.lineTo(x+20,ymid-gapY); ctx.stroke();
 ctx.lineWidth=1.5;
 ctx.beginPath(); ctx.moveTo(x-11,ymid+gapY); ctx.lineTo(x+11,ymid+gapY); ctx.stroke();
-ctx.fillStyle='red';  ctx.font='13px Arial'; ctx.textAlign='left';
+ctx.fillStyle=rc4A11y.K('red');  ctx.font='13px Arial'; ctx.textAlign='left';
 ctx.fillText('+', x+24, ymid-gapY+5);
-ctx.fillStyle='blue';
+ctx.fillStyle=rc4A11y.K('blue');
 ctx.fillText('\u2212', x+24, ymid+gapY+5);
 ctx.lineWidth=2.5;
-ctx.fillStyle='#333'; ctx.font='bold 12px Arial'; ctx.textAlign='left';
+ctx.fillStyle=rc4A11y.K('#333'); ctx.font='bold 12px Arial'; ctx.textAlign='left';
 ctx.fillText('E='+Vmax+'V', x+28, ymid-gapY-8);
 }
 /* ── SPST switch -- vertical, on left rail lower segment ── */
 function drawSPST(x,yt,yb,closed,wc){
 ctx.strokeStyle=wc; ctx.lineWidth=2.5;
 ctx.beginPath(); ctx.moveTo(x,yb); ctx.lineTo(x,yBot); ctx.stroke();
-dot(x,yt,4,'#080');
-dot(x,yb,4,'#080');
-ctx.strokeStyle='#c00'; ctx.lineWidth=3;
+dot(x,yt,4,rc4A11y.K('#080'));
+dot(x,yb,4,rc4A11y.K('#080'));
+ctx.strokeStyle=rc4A11y.K('#c00'); ctx.lineWidth=3;
 if(closed){
 ctx.beginPath(); ctx.moveTo(x,yt); ctx.lineTo(x,yb); ctx.stroke();
 } else {
@@ -499,9 +486,9 @@ var armLen=yb-yt;
 ctx.beginPath(); ctx.moveTo(x,yt);
 ctx.lineTo(x+14, yt+armLen*0.75); ctx.stroke();
 }
-ctx.fillStyle='#444'; ctx.font='bold 10px Arial'; ctx.textAlign='left';
+ctx.fillStyle=rc4A11y.K('#444'); ctx.font='bold 10px Arial'; ctx.textAlign='left';
 ctx.fillText('SW', x+18, yt-2);
-ctx.fillStyle=closed?'#080':'#888';
+ctx.fillStyle=closed?rc4A11y.K('#080'):rc4A11y.K('#888');
 ctx.fillText(closed?'CLOSED':'OPEN', x+18, yt+11);
 }
 /* ── Capacitor ── */
@@ -603,7 +590,7 @@ tMax = graphWindow * getDischargeTau();
 if(!isFinite(tMax) || tMax<=0) tMax = 10;
 nXdiv = graphWindow*5;
 }
-ctx.strokeStyle='#aaa'; ctx.lineWidth=1;
+ctx.strokeStyle=rc4A11y.K('#aaa'); ctx.lineWidth=1;
 var nYdiv=6;
 for(var i=0;i<=nYdiv;i++){
 var yg=gy0+gh*i/nYdiv;
@@ -613,23 +600,23 @@ for(var i=0;i<=nXdiv;i++){
 var xg=gx0+gw*i/nXdiv;
 ctx.beginPath(); ctx.moveTo(xg,gy0); ctx.lineTo(xg,gy0+gh); ctx.stroke();
 }
-ctx.strokeStyle='#000'; ctx.lineWidth=2;
+ctx.strokeStyle=rc4A11y.K('#000'); ctx.lineWidth=2;
 ctx.beginPath(); ctx.moveTo(gx0,gy0); ctx.lineTo(gx0,gy0+gh); ctx.stroke();
 ctx.beginPath(); ctx.moveTo(gx0,gy0+gh); ctx.lineTo(gx0+gw,gy0+gh); ctx.stroke();
 /* VC only ranges 0..Vmax, so use the full height for resolution */
 var yScale=gh/Vmax, xScale=gw/tMax;
-ctx.fillStyle='#000'; ctx.font='11px Arial'; ctx.textAlign='right';
+ctx.fillStyle=rc4A11y.K('#000'); ctx.font='11px Arial'; ctx.textAlign='right';
 for(var i=0;i<=nYdiv;i++){
 ctx.fillText((Vmax-Vmax*i/nYdiv).toFixed(1), gx0-4, gy0+gh*i/nYdiv+4);
 }
 ctx.textAlign='center';
 for(var i=0;i<=5;i++) ctx.fillText((tMax*i/5).toFixed(2), gx0+gw*i/5, gy0+gh+14);
-ctx.font='bold 12px Arial'; ctx.fillStyle='#333'; ctx.textAlign='center';
+ctx.font='bold 12px Arial'; ctx.fillStyle=rc4A11y.K('#333'); ctx.textAlign='center';
 ctx.fillText(graphWindow==='auto' ? 't (s)' : 't since discharge start (s)', gx0+gw/2, GY+GH+4);
 ctx.save(); ctx.translate(GX+10,gy0+gh/2); ctx.rotate(-Math.PI/2);
 ctx.fillText('Voltage (V)',0,0); ctx.restore();
 ctx.font='bold 13px Arial'; ctx.fillStyle=col('vc'); ctx.textAlign='center';
-//ctx.fillText('V\u2C7C vs. time', gx0+gw/2, gy0-10);
+//ctx.fillText('V_C vs. time', gx0+gw/2, gy0-10);
 var maxIdx=Math.min(index-1,arraySize-1);
 if(maxIdx>=originIdx){
 ctx.strokeStyle=col('vc'); ctx.lineWidth=2;
@@ -646,7 +633,7 @@ ctx.stroke();
 }
 /* ── Interactive marker: keep the slider's range synced to this graph's window,
  then look up and display the (t, VC) coordinate it points to. ── */
-var slider=document.getElementById('rc4Marker1005');
+var slider=document.getElementById('rc4Marker');
 if(slider){
 var maxStr=tMax.toFixed(3);
 if(slider.max!==maxStr) slider.max=maxStr;
@@ -654,7 +641,7 @@ if(markerT>tMax) markerT=tMax;
 var valStr=markerT.toFixed(3);
 if(slider.value!==valStr) slider.value=valStr;
 }
-var lbl=document.getElementById('rc4MarkerVal1005');
+var lbl=document.getElementById('rc4MarkerVal');
 if(maxIdx>=originIdx){
 var markerIdx=originIdx+Math.round(markerT/deltat);
 if(markerIdx<originIdx) markerIdx=originIdx;
@@ -665,11 +652,11 @@ var mtRel=(markerIdx-originIdx)*deltat;
 var mpx=gx0+mtRel*xScale;
 var mpy=gy0+gh-mh.VC*yScale;
 if(mpx>=gx0 && mpx<=gx0+gw){
-ctx.strokeStyle='#e00'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+ctx.strokeStyle=rc4A11y.K('#c00'); ctx.lineWidth=1; ctx.setLineDash([3,3]);
 ctx.beginPath(); ctx.moveTo(mpx,gy0); ctx.lineTo(mpx,gy0+gh); ctx.stroke();
 ctx.beginPath(); ctx.moveTo(gx0,mpy); ctx.lineTo(gx0+gw,mpy); ctx.stroke();
 ctx.setLineDash([]);
-ctx.fillStyle='#e00';
+ctx.fillStyle=rc4A11y.K('#c00');
 ctx.beginPath(); ctx.arc(mpx,mpy,5,0,2*Math.PI); ctx.fill();
 }
 if(lbl) lbl.textContent='t = '+mtRel.toFixed(3)+' s,  VC = '+mh.VC.toFixed(4)+' V';
@@ -734,16 +721,17 @@ if(!runFlag) draw();
 },
 setWindow: function(w){
 graphWindow=w;
-var ids={'auto':'rc4WAuto1005',1:'rc4W11005',2:'rc4W21005',3:'rc4W31005'};
+var ids={'auto':'rc4WAuto',1:'rc4W1',2:'rc4W2',3:'rc4W3'};
 for(var k in ids){
 var b=document.getElementById(ids[k]);
-if(b) b.className='rc4_gbtn1005'+(String(k)===String(w)?' rc4_gon1005':'');
+if(b) b.className='rc4_gbtn'+(String(k)===String(w)?' rc4_gon':'');
 }
 if(w!=='auto' && dischargeStartIndex===null){
 narrate('Tip: open the switch to start the discharge -- the '+w+'\u03C4 window times from that moment.');
 }
 if(!runFlag) draw();
 },
+redraw: function(){ draw(); },
 setMarker: function(t){
 markerT=parseFloat(t);
 if(isNaN(markerT)||markerT<0) markerT=0;
@@ -753,9 +741,9 @@ if(!runFlag) draw();
 };
 </script>
 <script>
-var RC41005 = new RC4();
-rc4A11y1005.init();
-RC41005.init();
+var RC4sim = new RC4();
+rc4A11y.init();
+RC4sim.init();
 </script>
 
 

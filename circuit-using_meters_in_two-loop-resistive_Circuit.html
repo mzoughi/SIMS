@@ -109,7 +109,7 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 #cmRoot .cm_narbar { min-height:30px; padding:6px 12px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.92em; font-style:italic; line-height:1.45; border-radius:3px; }
 #cmRoot .cm_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
 #cmRoot .cm_descbtn { padding:8px 18px; font-family:monospace; font-size:.8em; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
-#cmRoot .cm_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.95em; line-height:1.55; }
+#cmRoot .cm_desc { width:100%; background:var(--c-panel); border:1px solid var(--c-bd); border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:var(--c-text); font-size:.95em; line-height:1.55; }
 #cmRoot .cm_desc p { margin:0 0 9px; }
 #cmRoot [hidden] { display:none !important; }
 #cmRoot button:focus-visible, #cmRoot input:focus-visible, #cmRoot select:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
@@ -129,7 +129,7 @@ var thisq = '';
 var CFG = { topo:'par', V:9, R1:100, R2:150, R3:200, V2:0, hideR:0, showSliders:1 };
 function el(id){ return document.getElementById(id + thisq); }
 var ROOT = el('cmRoot'), canvas = el('cmCv'), ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height, DPR = window.devicePixelRatio || 1;
-var OX = 30, OY = 95;   /* the drawing is cropped to the board */
+var OX = CFG.topo === 'series' ? 100 : 30, OY = 95;   /* the drawing is cropped to the board */
 canvas.width = W*DPR; canvas.height = H*DPR; ctx.scale(DPR, DPR); ctx.translate(-OX, -OY);
 /* ══════════ the board ══════════ */
 var N, ZONES, LEADS, ZL, RES, SRC2 = CFG.topo === 'two', PAR = CFG.topo !== 'series';
@@ -168,12 +168,12 @@ var conn, zoneDev, armed = null, sel = null, hov = null, last = null, wasTripped
 var th = { hc:false, lm:false, cb:false, nr:true, big:false };
 function ck(a, b){ return [a, b].sort().join('|'); }
 function defConn(){ var s = new Set(); ZL.forEach(function(z){ if (ZONES[z].w) s.add(ck(ZONES[z].a, ZONES[z].b)); }); return s; }
-function tid(z, n){ return 'Z' + z + '_T' + n; } function isT(id){ return /^Z\d+_T[12]$/.test(id); }
+function tid(z, n){ return 'Z' + z + '_T' + n; } function isT(id){ return /^Z\d+_T[12](?![\s\S])/.test(id); }
 function tpos(z){ var Z = ZONES[z], a = N[Z.a], b = N[Z.b], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, ux = dx/L, uy = dy/L, h = Math.max(4, Math.min(9, L*0.5 - 7)), cx = (a.x + b.x)/2, cy = (a.y + b.y)/2;
   return { T1:{x:cx - ux*h, y:cy - uy*h}, T2:{x:cx + ux*h, y:cy + uy*h} }; }
 var STUBZ = {}; ZL.forEach(function(z){ STUBZ[ZONES[z].a] = z; STUBZ[ZONES[z].b] = z; });
-function pos(id){ if (N[id]) return N[id]; var m = /^Z(\d+)_T([12])$/.exec(id); if (m){ var t = tpos(+m[1]); return m[2] === '1' ? t.T1 : t.T2; } return null; }
-function lab(id){ if (LBL[id]) return LBL[id]; var m = /^Z(\d+)_T([12])$/.exec(id); if (m) return 'Zone ' + m[1] + ' ' + (DEV[zoneDev[+m[1]]] || 'device') + ', terminal ' + m[2]; return id; }
+function pos(id){ if (N[id]) return N[id]; var m = /^Z(\d+)_T([12])(?![\s\S])/.exec(id); if (m){ var t = tpos(+m[1]); return m[2] === '1' ? t.T1 : t.T2; } return null; }
+function lab(id){ if (LBL[id]) return LBL[id]; var m = /^Z(\d+)_T([12])(?![\s\S])/.exec(id); if (m) return 'Zone ' + m[1] + ' ' + (DEV[zoneDev[+m[1]]] || 'device') + ', terminal ' + m[2]; return id; }
 function allIds(){ var ids = Object.keys(N).slice(); ZL.forEach(function(z){ if (zoneDev[z]){ ids.push(tid(z, 1)); ids.push(tid(z, 2)); } }); return ids; }
 function deg(id){ var c = 0; conn.forEach(function(k){ if (k.split('|').indexOf(id) >= 0) c++; }); return c; }
 /* ══════════ placing devices and wires ══════════ */
