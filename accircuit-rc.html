@@ -12,197 +12,244 @@ loader: { load: ['input/asciimath', 'output/chtml'] }
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Physics Simulations- AC Circuits: RC Series Circuit</title>
 <meta name="author" content="Taha Mzoughi">
+<meta name="description" content="A series RC circuit driven by a function generator, with a dual-channel oscilloscope, rotating phasors, an impedance diagram and phase-measurement cursors.">
 <meta name="keywords" content="physics,Taha, Mzoughi, pupil,learning, teaching, teach, learn,AC,circuit,RC,series,capacitor,resistor,reactance,impedance,phase,phasor,oscilloscope,function generator,lesson,scientific">
 <link rel="shortcut icon" href=mzy.ico>   </head>
-<body style=margin:25px>
-<div id="rcRoot1007">
+<body style="margin:0;padding:24px 12px;background:#e9edf2;">
+<div id="rcRoot">
 <!-- ── Accessibility toolbar ── -->
-<div class="rc_a11y1007" id="rcA11yBar1007" role="toolbar" aria-label="Display options">
-<button type="button" class="rc_a11ybtn1007" id="rcBtnHC1007" onclick="rcA11y1007.toggle('hc')" aria-pressed="false">HIGH CONTRAST</button>
-<button type="button" class="rc_a11ybtn1007" id="rcBtnLM1007" onclick="rcA11y1007.toggle('lm')" aria-pressed="false">LIGHT MODE</button>
-<button type="button" class="rc_a11ybtn1007" id="rcBtnCB1007" onclick="rcA11y1007.toggle('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
-<button type="button" class="rc_a11ybtn1007 rc_a11yon1007" id="rcBtnNR1007" onclick="rcA11y1007.toggle('nr')" aria-pressed="true">NARRATION: ON</button>
+<div class="rc_a11y" id="rcA11yBar" role="toolbar" aria-label="Display options">
+<button type="button" class="rc_a11ybtn" id="rcBtnHC" onclick="rcA11y.toggle('hc')" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="rc_a11ybtn" id="rcBtnLM" onclick="rcA11y.toggle('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="rc_a11ybtn" id="rcBtnCB" onclick="rcA11y.toggle('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="rc_a11ybtn" id="rcBtnNR" onclick="rcA11y.toggle('nr')" aria-pressed="true">NARRATION: ON</button>
 </div>
-<div class="tbar1007"><h3>RC Series Circuit &mdash; Function Generator &amp; Dual-Channel Scope</h3></div>
+<div class="rc_tbar"><h3>RC Series Circuit &mdash; Function Generator &amp; Dual-Channel Scope</h3></div>
 <!-- ── View tabs ── -->
-<div class="tabs1007" id="rcTabs1007">
-<button type="button" class="rc_tabbtn1007 rc_tabon1007" id="rcTabScope1007" onclick="rcSim1007.setTab('scope')">CIRCUIT + SCOPE</button>
-<button type="button" class="rc_tabbtn1007" id="rcTabPhasor1007" onclick="rcSim1007.setTab('phasor')">PHASOR DIAGRAM</button>
-<button type="button" class="rc_tabbtn1007" id="rcTabEq1007" onclick="rcSim1007.setTab('equations')">EQUATIONS</button>
+<div class="rc_tabs" id="rcTabs">
+<button type="button" class="rc_tabbtn rc_tabon" id="rcTabScope" aria-pressed="true" onclick="rcSim.setTab('scope')">CIRCUIT + SCOPE</button>
+<button type="button" class="rc_tabbtn" id="rcTabPhasor" aria-pressed="false" onclick="rcSim.setTab('phasor')">PHASOR DIAGRAM</button>
+<button type="button" class="rc_tabbtn" id="rcTabEq" aria-pressed="false" onclick="rcSim.setTab('equations')">EQUATIONS</button>
 </div>
 <!-- ── Phasor-tab sub-toggle: voltage phasors vs. impedance diagram ── -->
-<div class="rc_subbar1007" id="rcPhasorModeBar1007" role="group" aria-label="Phasor diagram representation" style="display:none;">
-<span class="rc_sublabel1007">Show:</span>
-<button type="button" class="rc_subbtn1007 rc_subon1007" id="rcModeV1007" onclick="rcSim1007.setPhasorMode('voltage')" aria-pressed="true">Voltage phasors</button>
-<button type="button" class="rc_subbtn1007" id="rcModeZ1007" onclick="rcSim1007.setPhasorMode('impedance')" aria-pressed="false">Impedance diagram</button>
+<div class="rc_subbar" id="rcPhasorModeBar" role="group" aria-label="Phasor diagram representation" style="display:none;">
+<span class="rc_sublabel">Show:</span>
+<button type="button" class="rc_subbtn rc_subon" id="rcModeV" onclick="rcSim.setPhasorMode('voltage')" aria-pressed="true">Voltage phasors</button>
+<button type="button" class="rc_subbtn" id="rcModeZ" onclick="rcSim.setPhasorMode('impedance')" aria-pressed="false">Impedance diagram</button>
 </div>
-<div class="mcontent1007">
-<canvas id="rcCanvas1007" style="margin:auto;display:block;border:1px solid #ccc" width="700" height="460"></canvas>
-<div id="rcEqPanel1007" class="rc_eqpanel1007" style="display:none;"></div>
+<div class="rc_mcontent">
+<canvas id="rcCanvas" width="700" height="460" role="img" aria-label="Series circuit driven by a function generator, with oscilloscope probes; the right side shows the oscilloscope screen, the phasor diagram or the impedance diagram, chosen with the tabs. The narration line describes what is shown."></canvas>
+<div id="rcEqPanel" class="rc_eqpanel" style="display:none;"></div>
 </div>
-<div id="rcNarBar1007" class="rc_narbar1007" role="status" aria-live="polite" aria-atomic="true"></div>
-<div class="bbar1007">
-<input type="button" id="rcPlay1007" value="Play"
-onclick="if(this.value=='Play'){rcSim1007.pl();this.value='Pause';}else{this.value='Play';rcSim1007.ps();}">
-<input type="button" value="Step" onclick="document.getElementById('rcPlay1007').value='Play';rcSim1007.step();">
-<input type="button" value="New Components" onclick="document.getElementById('rcPlay1007').value='Play';rcSim1007.rst();">
-<input type="button" value="Clear Cursors" onclick="rcSim1007.clearCursors();">
+<p class="rc_swipe" aria-hidden="true">Swipe the diagram sideways to see all of it.</p>
+<div id="rcNarBar" class="rc_narbar" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="rc_bbar">
+<input type="button" id="rcPlay" value="Play"
+onclick="if(this.value=='Play'){rcSim.pl();this.value='Pause';}else{this.value='Play';rcSim.ps();}">
+<input type="button" value="Step" onclick="document.getElementById('rcPlay').value='Play';rcSim.step();">
+<input type="button" value="New Components" onclick="document.getElementById('rcPlay').value='Play';rcSim.rst();">
+<input type="button" value="Clear Cursors" onclick="rcSim.clearCursors();">
 </div>
-<div class="footer1007">
-<div class="rowgrp1007">
+<div class="rc_row rc_currow" id="rcCurRow">
+<b>Phase cursors:</b>
+<label for="rcCurA">1</label><input type="range" id="rcCurA" min="0" max="1000" step="1" value="0" aria-label="Cursor 1 position" oninput="rcSim.setCursor(1,this.value)">
+<label for="rcCurB">2</label><input type="range" id="rcCurB" min="0" max="1000" step="1" value="0" aria-label="Cursor 2 position" oninput="rcSim.setCursor(2,this.value)">
+<span class="rc_note">or tap / drag on the scope screen</span>
+</div>
+<div class="rc_footer">
+<div class="rc_rowgrp">
 <label>R (&Omega;):
-<input type="range" id="rcR1007" min="500" max="10000" step="50" value="3000"
-oninput="document.getElementById('rcRVal1007').textContent=this.value; rcSim1007.redraw();">
-<span id="rcRVal1007">3000</span>
+<input type="range" id="rcR" min="500" max="10000" step="50" value="3000"
+oninput="document.getElementById('rcRVal').textContent=this.value; rcSim.redraw();">
+<span id="rcRVal">3000</span>
 </label>
 <label>C (nF):
-<input type="range" id="rcC1007" min="10" max="300" step="5" value="75"
-oninput="document.getElementById('rcCVal1007').textContent=this.value; rcSim1007.redraw();">
-<span id="rcCVal1007">75</span>
+<input type="range" id="rcC" min="10" max="300" step="5" value="75"
+oninput="document.getElementById('rcCVal').textContent=this.value; rcSim.redraw();">
+<span id="rcCVal">75</span>
 </label>
 <label>f<sub>o</sub> (Hz):
-<input type="range" id="rcF1007" min="50" max="5000" step="10" value="1200"
-oninput="document.getElementById('rcFVal1007').textContent=this.value; rcSim1007.redraw();">
-<span id="rcFVal1007">1200</span>
+<input type="range" id="rcF" min="50" max="5000" step="10" value="1200"
+oninput="document.getElementById('rcFVal').textContent=this.value; rcSim.redraw();">
+<span id="rcFVal">1200</span>
 </label>
 <label>V<sub>m</sub> (V):
-<input type="range" id="rcVm1007" min="1" max="10" step="0.5" value="5"
-oninput="document.getElementById('rcVmVal1007').textContent=this.value; rcSim1007.redraw();">
-<span id="rcVmVal1007">5</span>
+<input type="range" id="rcVm" min="1" max="10" step="0.5" value="5"
+oninput="document.getElementById('rcVmVal').textContent=this.value; rcSim.redraw();">
+<span id="rcVmVal">5</span>
 </label>
 </div>
-<div class="rowgrp1007">
+<div class="rc_rowgrp">
 <label>CH1 (V<sub>R</sub>) V/div:
-<select id="rcV11007" onchange="rcSim1007.redraw();">
+<select id="rcV1" onchange="rcSim.redraw();">
 <option>0.5</option><option selected>1</option><option>2</option><option>5</option>
 </select>
 </label>
 <label>CH2 (V<sub>C</sub>) V/div:
-<select id="rcV21007" onchange="rcSim1007.redraw();">
+<select id="rcV2" onchange="rcSim.redraw();">
 <option>0.5</option><option selected>1</option><option>2</option><option>5</option>
 </select>
 </label>
 <label>Time/div (ms):
-<select id="rcT1007" onchange="rcSim1007.redraw();">
+<select id="rcT" onchange="rcSim.redraw();">
 <option>0.1</option><option>0.2</option><option selected>0.5</option><option>1</option><option>2</option>
 </select>
 </label>
-<label class="rc_chk1007"><input type="checkbox" id="rcTol1007" onchange="rcSim1007.rst();"> Simulate component tolerance (experimental error)</label>
+<label class="rc_chk"><input type="checkbox" id="rcTol" onchange="rcSim.rst();"> Simulate component tolerance (experimental error)</label>
+</div>
+</div>
+<div class="rc_descwrap">
+<button type="button" class="rc_descbtn" id="rcDescBtn" aria-expanded="false" aria-controls="rcDesc" onclick="rcA11y.toggleDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="rc_desc" id="rcDesc" role="region" aria-labelledby="rcDescBtn" style="display:none">
+<p>A function generator drives a resistor R and a capacitor C in series with `v(t) = V_m sin(omega t)`. Oscilloscope channel 1 shows the voltage across the resistor, V<sub>R</sub>, which is in phase with the current; channel 2 shows the voltage across the capacitor, V<sub>C</sub>.</p>
+<p class="rc_eq">`X_C = 1/(omega C)` &nbsp;&nbsp; `Z = sqrt(R^2 + X_C^2)` &nbsp;&nbsp; `I_m = V_m/Z` &nbsp;&nbsp; `tan phi = X_C/R`</p>
+<p>The current (and V<sub>R</sub>) leads the source by &phi;, and V<sub>C</sub> always lags V<sub>R</sub> by 90&deg;. When the frequency is tuned so that X<sub>C</sub> = R, the two traces have equal amplitude and &phi; = 45&deg;.</p>
+<p>Use the tabs to switch between the oscilloscope, the rotating phasor diagram (with an impedance-diagram option) and the live equations. Drag on the scope screen, tap it, or use the cursor sliders to place two phase-measurement cursors; the time between them gives the phase difference `Delta phi = 360^@ f Delta t`. <b>Simulate component tolerance</b> gives each part a small random error, as real parts have, and <b>New Components</b> draws new errors.</p>
+<p>This simulation was developed by Taha Mzoughi.</p>
 </div>
 </div>
 </div>
 <style>
-* { margin: 0; box-sizing: border-box; }
-div { width: 703px; margin: 0; }
-#rcRoot1007 {
---rc-bg:        #ffffff;
---rc-scope-bg:  #0b1a0f;
---rc-grid:      #2c4a34;
---rc-vr:        #e0a800;
---rc-vc:        #00b7c2;
---rc-src:       #888888;
---rc-text:      #111111;
---rc-struct:    #111111;
---rc-good:      #1a8a3a;
---rc-toolbar-bg:#222;
---rc-cursor:    #d33fd3;
+#rcRoot { --rc-bg:#0f141b; --rc-graph-bg:#151c25; --rc-text:#e6ecf2; --rc-grid:#2c3644; --rc-wire:#9aa6b4; --rc-charge:#5aa0ff; --rc-vc:#5aa0ff; --rc-vr:#ff6a5a; --rc-vr1:#ff6a5a; --rc-vr2:#3ad08f; --rc-vr3:#e8a020; --rc-fit:#ff79c6; --rc-cursor:#c792ea; }
+#rcRoot.rc_lm { --rc-bg:#ffffff; --rc-graph-bg:#f4fbfd; --rc-text:#222222; --rc-grid:#cfd8dc; --rc-wire:#555555; --rc-charge:#0044cc; --rc-vc:#0044cc; --rc-vr:#cc0000; --rc-vr1:#cc0000; --rc-vr2:#007700; --rc-vr3:#aa6600; --rc-fit:#c0392b; --rc-cursor:#7b1fa2; }
+#rcRoot.rc_hc { --rc-bg:#000000; --rc-graph-bg:#0a0a0a; --rc-text:#ffffff; --rc-grid:#444444; --rc-wire:#dddddd; --rc-charge:#00ffff; --rc-vc:#00ffee; --rc-vr:#ffcc00; --rc-vr1:#ffcc00; --rc-vr2:#66ff66; --rc-vr3:#ff8800; --rc-fit:#ff5555; --rc-cursor:#ff66ff; }
+#rcRoot.rc_cb { --rc-charge:#56b4e9; --rc-vc:#56b4e9; --rc-vr:#e69f00; --rc-vr1:#e69f00; --rc-vr2:#009e73; --rc-vr3:#f0e442; --rc-fit:#cc79a7; --rc-cursor:#ffffff; }
+#rcRoot.rc_lm.rc_cb { --rc-charge:#0072b2; --rc-vc:#0072b2; --rc-vr:#d55e00; --rc-vr1:#d55e00; --rc-vr2:#009e73; --rc-vr3:#a08000; --rc-fit:#cc79a7; --rc-cursor:#333333; }
+#rcRoot.rc_hc.rc_cb { --rc-charge:#66ccff; --rc-vc:#66ccff; --rc-vr:#ffb000; --rc-vr1:#ffb000; --rc-vr2:#00e0a0; --rc-vr3:#f0e442; --rc-fit:#ff8ad0; --rc-cursor:#ffffff; }
+#rcRoot { --u-bg:#1a1c1f; --u-panel:#22262b; --u-hi:#2c3138; --u-lo:#14161a; --u-bd:#3a4048; --u-bd2:#525c66; --u-text:#d4dbe2; --u-dim:#8a94a3; --u-acc:#e8a020; --u-on:#3ad08f; --u-onbg:rgba(58,208,143,.14);
+ --u-val:#ffdd66; --u-nbg:#2a2410; --u-nbd:#e0b040; --u-ntx:#f0e2b8;
+ background:var(--u-bg); color:var(--u-text); font-family:Arial, sans-serif; font-size:14px; padding:12px 10px 16px; border-radius:6px; box-sizing:border-box; width:100%; max-width:940px; margin:0 auto 10px; display:flex; flex-direction:column; gap:8px; }
+#rcRoot.rc_lm { --u-bg:#e9edf1; --u-panel:#ffffff; --u-hi:#f1f4f7; --u-lo:#f4f6f9; --u-bd:#c3cad3; --u-bd2:#9aa3ae; --u-text:#1d232a; --u-dim:#556070; --u-acc:#a8620a; --u-on:#12805a; --u-onbg:rgba(18,128,90,.12); --u-val:#8a4a00; --u-nbg:#ffefc0; --u-ntx:#333; }
+#rcRoot.rc_hc { --u-bg:#000; --u-panel:#000; --u-hi:#111; --u-lo:#000; --u-bd:#fff; --u-bd2:#fff; --u-text:#fff; --u-dim:#fff; --u-acc:#ffd700; --u-on:#ffff00; --u-onbg:#ffff00; --u-val:#ffff00; --u-nbg:#000; --u-nbd:#ffd700; --u-ntx:#fff; }
+#rcRoot.rc_cb { --u-on:#56b4e9; --u-onbg:rgba(86,180,233,.15); }
+#rcRoot.rc_lm.rc_cb { --u-on:#0072b2; --u-onbg:rgba(0,114,178,.12); }
+#rcRoot.rc_hc.rc_cb { --u-on:#ffff00; --u-onbg:#ffff00; }
+#rcRoot * { box-sizing:border-box; }
+#rcRoot h3 { margin:0; font-size:1.02em; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--u-acc); text-align:center; }
+#rcRoot p { margin:0 0 8px; }
+#rcRoot button:focus-visible, #rcRoot input:focus-visible, #rcRoot select:focus-visible, #rcRoot textarea:focus-visible { outline:2px solid var(--u-acc); outline-offset:2px; }
+#rcRoot .rc_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; width:auto; height:auto; padding:0; background:none; }
+#rcRoot .rc_a11ybtn { padding:5px 10px; font-size:.72rem; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--u-hi); border:1px solid var(--u-bd2); color:var(--u-dim); }
+#rcRoot .rc_a11ybtn.rc_a11yon { background:var(--u-onbg); border-color:var(--u-on); color:var(--u-on); font-weight:bold; }
+#rcRoot.rc_hc .rc_a11ybtn.rc_a11yon { color:#000; }
+#rcRoot .rc_tbar { width:auto; height:auto; padding:2px 4px; background:none; text-align:center; }
+#rcRoot .rc_narbar { width:auto; min-height:30px; padding:6px 12px; background:var(--u-nbg); border-left:4px solid var(--u-nbd); color:var(--u-ntx); font-style:italic; font-size:.9em; line-height:1.45; border-radius:3px; }
+#rcRoot .rc_mcontent, #rcRoot .rc_main { width:auto; height:auto; background:var(--u-panel); border:1px solid var(--u-bd); border-radius:6px; padding:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+#rcRoot .rc_main { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+#rcRoot canvas { display:block; width:100%; height:auto; margin:0 auto; border:none; }
+#rcRoot .rc_main canvas { flex:1 1 300px; min-width:0; max-width:460px; }
+#rcRoot .rc_bbar, #rcRoot .rc_graphsel, #rcRoot .rc_row { width:auto; height:auto; min-height:0; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:center; background:var(--u-lo); border:1px solid var(--u-bd); border-radius:6px; padding:8px 10px; color:var(--u-text); font-size:.9em; }
+#rcRoot .rc_row { justify-content:flex-start; }
+#rcRoot input[type=button], #rcRoot button.rc_swbtn, #rcRoot .rc_gbtn { padding:6px 12px; font-family:monospace; font-size:.82em; cursor:pointer; background:var(--u-hi); border:1px solid var(--u-bd2); color:var(--u-text); border-radius:3px; margin:0; font-weight:normal; }
+#rcRoot input[type=button]:hover, #rcRoot .rc_swbtn:hover, #rcRoot .rc_gbtn:hover { border-color:var(--u-acc); }
+#rcRoot .rc_swon, #rcRoot .rc_gon { background:var(--u-acc) !important; border-color:var(--u-acc) !important; color:#1a1f24 !important; font-weight:bold !important; }
+#rcRoot input[type=button]:disabled { opacity:.45; cursor:not-allowed; }
+#rcRoot select, #rcRoot input[type=number], #rcRoot input[type=text] { background:var(--u-hi); color:var(--u-text); border:1px solid var(--u-bd2); border-radius:3px; padding:4px; font-size:.95em; max-width:100%; }
+#rcRoot input[type=range] { accent-color:var(--u-acc); cursor:pointer; min-width:0; max-width:100%; }
+#rcRoot input[type=checkbox] { accent-color:var(--u-acc); }
+#rcRoot .rc_lab, #rcRoot .rc_gap { font-weight:bold; margin:0; }
+#rcRoot .rc_val { font-family:monospace; color:var(--u-val); min-width:64px; }
+#rcRoot .rc_note { font-size:.85em; color:var(--u-dim); }
+#rcRoot .rc_srow, #rcRoot .rc_srowA, #rcRoot .rc_srowB, #rcRoot .rc_srowC, #rcRoot .rc_fbar, #rcRoot .rc_footer { width:auto; height:auto; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; background:var(--u-panel); border:1px solid var(--u-bd); border-radius:6px; padding:6px 10px; margin:0; }
+#rcRoot .rc_slbl, #rcRoot .rc_left { flex:0 0 190px; width:auto; padding:0; font-size:.88em; font-weight:bold; color:var(--u-dim); text-align:left; }
+#rcRoot .rc_smid, #rcRoot .rc_center { flex:1 1 220px; width:auto; padding:0; min-width:0; }
+#rcRoot .rc_smid input, #rcRoot .rc_center input { width:100% !important; }
+#rcRoot .rc_sval, #rcRoot .rc_right { flex:0 0 auto; width:auto !important; padding:0; font-family:monospace; color:var(--u-val); font-weight:bold; text-align:left; }
+#rcRoot .rc_read, #rcRoot .rc_stats { padding:6px 12px; background:var(--u-panel); border:1px solid var(--u-bd); border-left:4px solid var(--u-acc); border-radius:4px; font-family:monospace; font-size:.85em; line-height:1.55; display:flex; flex-wrap:wrap; gap:2px 20px; min-height:30px; }
+#rcRoot .rc_fitres { color:var(--u-on); font-weight:bold; }
+#rcRoot .rc_csv { width:100%; height:170px; font-family:monospace; font-size:.8em; background:var(--u-lo); color:var(--u-text); border:1px solid var(--u-bd); border-radius:4px; }
+#rcRoot .rc_mfgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:6px 12px; background:var(--u-lo); border:1px solid var(--u-bd); border-radius:6px; padding:8px 10px; }
+#rcRoot .rc_mfcell { display:flex; align-items:center; gap:6px; min-width:0; }
+#rcRoot .rc_mfcell input[type=range] { flex:1 1 auto; min-width:60px; }
+#rcRoot .rc_mfcell input[type=number] { width:86px; }
+#rcRoot .rc_mfu { font-size:.85em; color:var(--u-dim); }
+#rcRoot .rc_mfres { font-family:monospace; color:var(--u-val); }
+#rcRoot .rc_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#rcRoot .rc_descbtn { padding:8px 18px; font-family:monospace; font-size:.8em; letter-spacing:.08em; cursor:pointer; background:var(--u-hi); border:1px solid var(--u-acc); color:var(--u-acc); border-radius:3px; font-weight:bold; }
+#rcRoot .rc_desc { width:100%; background:var(--u-panel); border:1px solid var(--u-bd); border-left:4px solid var(--u-acc); border-radius:4px; padding:12px 16px; color:var(--u-text); font-size:.92em; line-height:1.55; }
+#rcRoot .rc_eq { text-align:center; }
+#rcRoot .rc_send { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; background:var(--u-lo); border:1px solid var(--u-on); border-radius:6px; padding:8px 10px; font-size:.9em; }
+@media (max-width:640px) {
+ #rcRoot { padding:10px 6px 14px; }
+ #rcRoot .rc_mcontent canvas { min-width:640px; }
+ #rcRoot .rc_slbl, #rcRoot .rc_left { flex-basis:100%; }
 }
-#rcRoot1007 .rc_a11y1007 {
-display:flex; gap:6px; padding:6px 8px;
-background:var(--rc-toolbar-bg); flex-wrap:wrap; width:703px;
+@media (pointer:coarse) {
+ #rcRoot input[type=button], #rcRoot button, #rcRoot select { min-height:44px; }
+ #rcRoot input[type=range] { height:30px; }
+ #rcRoot input[type=checkbox] { width:22px; height:22px; vertical-align:middle; }
 }
-#rcRoot1007 .rc_a11ybtn1007 {
-padding:4px 10px; font-size:.72rem; font-family:monospace;
-letter-spacing:.06em; border-radius:3px; cursor:pointer;
-background:#2a2e3a; border:1px solid #404a60; color:#7a8aaa;
-transition:border-color .15s,color .15s;
-}
-#rcRoot1007 .rc_a11ybtn1007:hover { border-color:#00e8d0; color:#00e8d0; }
-#rcRoot1007 .rc_a11yon1007 { background:rgba(0,232,208,.12); border-color:#00e8d0; color:#00e8d0; }
-#rcRoot1007 .rc_narbar1007 {
-width:703px; min-height:28px; padding:5px 10px;
-background:#ffefc0; border-left:4px solid #e0b040;
-font-size:.86rem; color:#333; font-style:italic;
-}
-.tbar1007    { padding:4px; height:35px; background-color:#f90; text-align:center; line-height:42px; width:703px;}
-.tbar1007 h3 { font-size:1.05rem; font-weight:bold; }
-.tabs1007    { width:703px; display:flex; background:#333; }
-.rc_tabbtn1007 {
-flex:1; padding:8px 4px; font-size:.78rem; font-family:sans-serif; letter-spacing:.03em;
-background:#333; color:#aaa; border:none; border-right:1px solid #222; cursor:pointer;
-}
-.rc_tabbtn1007:hover { background:#444; color:#fff; }
-.rc_tabon1007 { background:#f90 !important; color:#111 !important; font-weight:bold; }
-.rc_subbar1007 { width:703px; display:flex; align-items:center; justify-content:center; gap:6px; padding:4px; background:#fff3e0; border-bottom:1px solid #e0c090; font-family:sans-serif; font-size:.8rem; }
-.rc_sublabel1007 { font-weight:bold; color:#333; margin-right:4px; }
-.rc_subbtn1007 { padding:3px 12px; border:1px solid #c08030; border-radius:12px; background:#fff; color:#7a4a10; cursor:pointer; font-size:.78rem; }
-.rc_subbtn1007:hover { background:#ffe8c8; }
-.rc_subon1007 { background:#f90 !important; color:#111 !important; border-color:#d07000 !important; font-weight:bold; }
-.mcontent1007 { height:462px; width:703px; position:relative; }
-.rc_eqpanel1007 {
-width:680px; height:440px; margin:10px auto; padding:14px 20px; overflow-y:auto;
-background:var(--rc-bg); color:var(--rc-text); font-family:'Cambria','Georgia',serif; font-size:1rem; line-height:1.9;
-}
-.rc_eqpanel1007 h4 { margin-top:14px; font-family:sans-serif; color:#c05a00; }
-.rc_eqpanel1007 .rc_eqline1007 { margin:6px 0 6px 10px; font-size:1.05rem; }
-.bbar1007    { height:50px; background-color:#df9; padding:10px; text-align:center; width:703px;}
-.bbar1007 input[type=button] { margin:0 4px; padding:4px 12px; cursor:pointer; }
-.footer1007  { width:703px; background-color:#fce4ec; padding:8px; font-size:.85rem; }
-.rowgrp1007  { display:flex; flex-wrap:wrap; gap:14px; align-items:center; padding:4px 2px; width:100%; justify-content:center;}
-.rowgrp1007 label { display:flex; align-items:center; gap:4px; }
-.rc_chk1007  { font-weight:bold; }
+#rcRoot { --rc-bg:#161b22; --rc-scope-bg:#0b1a0f; --rc-grid:#2c4a34; --rc-axis2:rgba(255,255,255,0.25); --rc-vr:#f0c020; --rc-vl:#a08cff; --rc-vc:#22d0dc; --rc-src:#a8b2bf; --rc-ch1:#f0c020; --rc-ch2:#22d0dc; --rc-text:#e6ecf2; --rc-struct:#d4dbe2; --rc-good:#3ad08f; --rc-cursor:#ff66ff; --rc-warn:#ffb060; }
+#rcRoot.rc_lm { --rc-bg:#ffffff; --rc-scope-bg:#f2f8f3; --rc-grid:#c5dacb; --rc-axis2:rgba(0,0,0,0.3); --rc-vr:#a06a00; --rc-vl:#5c3fd6; --rc-vc:#007a88; --rc-src:#555555; --rc-ch1:#a06a00; --rc-ch2:#007a88; --rc-text:#111111; --rc-struct:#111111; --rc-good:#157a30; --rc-cursor:#b030b0; --rc-warn:#a04a00; }
+#rcRoot.rc_hc { --rc-bg:#000000; --rc-scope-bg:#000000; --rc-grid:#555555; --rc-axis2:rgba(255,255,255,0.6); --rc-vr:#ffff00; --rc-vl:#c299ff; --rc-vc:#00e8ff; --rc-src:#ffffff; --rc-ch1:#ffff00; --rc-ch2:#00e8ff; --rc-text:#ffffff; --rc-struct:#ffffff; --rc-good:#30ff70; --rc-cursor:#ff66ff; --rc-warn:#ffaa00; }
+#rcRoot.rc_cb { --rc-vr:#e69f00; --rc-vl:#cc79a7; --rc-vc:#56b4e9; --rc-ch1:#e69f00; --rc-ch2:#56b4e9; --rc-good:#009e73; --rc-cursor:#f0e442; }
+#rcRoot.rc_lm.rc_cb { --rc-vr:#d55e00; --rc-vl:#a8507f; --rc-vc:#0072b2; --rc-ch1:#d55e00; --rc-ch2:#0072b2; --rc-good:#007a5a; --rc-cursor:#a8507f; }
+#rcRoot.rc_hc.rc_cb { --rc-vr:#ffb000; --rc-vl:#ff8ad0; --rc-vc:#66ccff; --rc-ch1:#ffb000; --rc-ch2:#66ccff; --rc-good:#00e0a0; --rc-cursor:#ffffff; }
+
+#rcRoot .rc_tabs { display:flex; border:1px solid var(--u-bd); border-radius:6px; overflow:hidden; background:var(--u-lo); }
+#rcRoot .rc_tabbtn { flex:1 1 0; min-width:0; padding:9px 4px; font-family:monospace; font-size:.78em; letter-spacing:.04em; background:var(--u-lo); color:var(--u-dim); border:none; border-right:1px solid var(--u-bd); cursor:pointer; }
+#rcRoot .rc_tabbtn:last-child { border-right:none; }
+#rcRoot .rc_tabbtn:hover { color:var(--u-text); }
+#rcRoot .rc_tabon { background:var(--u-acc) !important; color:#1a1f24 !important; font-weight:bold; }
+#rcRoot.rc_hc .rc_tabon { background:#ffff00 !important; color:#000 !important; }
+#rcRoot .rc_subbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; padding:6px; background:var(--u-lo); border:1px solid var(--u-bd); border-radius:6px; font-size:.85em; }
+#rcRoot .rc_sublabel { font-weight:bold; }
+#rcRoot .rc_subbtn { padding:5px 14px; border:1px solid var(--u-bd2); border-radius:14px; background:var(--u-hi); color:var(--u-text); cursor:pointer; font-size:.9em; }
+#rcRoot .rc_subon { background:var(--u-acc) !important; color:#1a1f24 !important; border-color:var(--u-acc) !important; font-weight:bold; }
+#rcRoot.rc_hc .rc_subon { color:#000 !important; }
+#rcRoot .rc_eqpanel { width:auto; height:auto; max-height:520px; overflow-y:auto; padding:10px 16px; background:var(--rc-bg); color:var(--rc-text); font-family:Cambria, Georgia, serif; font-size:1rem; line-height:1.8; }
+#rcRoot .rc_eqpanel h4 { margin:12px 0 2px; font-family:Arial, sans-serif; color:var(--u-acc); }
+#rcRoot .rc_eqline { margin:4px 0 4px 10px; overflow-wrap:anywhere; }
+#rcRoot .rc_rowgrp { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; width:100%; padding:3px 0; }
+#rcRoot .rc_rowgrp label { display:inline-block; white-space:nowrap; }
+#rcRoot .rc_rowgrp input, #rcRoot .rc_rowgrp select { vertical-align:middle; margin:0 4px; }
+#rcRoot .rc_rowgrp input[type=range] { width:150px; }
+#rcRoot .rc_rowgrp label > span { font-family:monospace; color:var(--u-val); min-width:40px; }
+#rcRoot .rc_chk { font-weight:bold; }
+#rcRoot .rc_currow input[type=range] { flex:1 1 140px; min-width:100px; }
+#rcRoot .rc_swipe { display:none; margin:0; font-size:.8em; color:var(--u-dim); text-align:center; }
+@media (max-width:640px) { #rcRoot .rc_swipe { display:block; } #rcRoot .rc_rowgrp label { white-space:normal; } #rcRoot .rc_footer > .rc_rowgrp:not(.lrc_ctrlrow) label { display:block; width:100%; } #rcRoot .rc_footer > .rc_rowgrp:not(.lrc_ctrlrow) input[type=range] { width:calc(100% - 150px); } }
 </style>
-<!-- ════════ A11Y CONTROLLER ════════ -->
 <script>
-var rcA11y1007 = (function(){
-var ROOT = null;
-var states = { hc:false, lm:false, cb:false, nr:true };
-var THEMES = {
-hc:{'--rc-bg':'#000','--rc-scope-bg':'#000','--rc-grid':'#444','--rc-vr':'#ffff00','--rc-vc':'#00e8ff','--rc-src':'#fff','--rc-text':'#fff','--rc-struct':'#fff','--rc-good':'#30ff70','--rc-toolbar-bg':'#000','--rc-cursor':'#ff66ff'},
-lm:{'--rc-bg':'#f0f0f0','--rc-scope-bg':'#12261a','--rc-grid':'#33553f','--rc-vr':'#c98a00','--rc-vc':'#0090a0','--rc-src':'#555','--rc-text':'#000','--rc-struct':'#000','--rc-good':'#157a30','--rc-toolbar-bg':'#444','--rc-cursor':'#b030b0'},
-cb:{'--rc-bg':'#fff','--rc-scope-bg':'#0b1a0f','--rc-grid':'#2c4a34','--rc-vr':'#d55e00','--rc-vc':'#0072b2','--rc-src':'#666','--rc-text':'#000','--rc-struct':'#333','--rc-good':'#009e73','--rc-toolbar-bg':'#222','--rc-cursor':'#cc79a7'}
-};
-var DEFS = {'--rc-bg':'#fff','--rc-scope-bg':'#0b1a0f','--rc-grid':'#2c4a34','--rc-vr':'#e0a800','--rc-vc':'#00b7c2','--rc-src':'#888','--rc-text':'#111','--rc-struct':'#111','--rc-good':'#1a8a3a','--rc-toolbar-bg':'#222','--rc-cursor':'#d33fd3'};
-function applyVars(k,on){ if(!ROOT)return; var v=THEMES[k]; for(var p in v) ROOT.style.setProperty(p,on?v[p]:DEFS[p]); }
-function styleBtn(id,on){
-var b=document.getElementById(id); if(!b)return;
-b.style.background=on?'rgba(0,232,208,.12)':'#2a2e3a';
-b.style.borderColor=on?'#00e8d0':'#404a60';
-b.style.color=on?'#00e8d0':'#7a8aaa';
-b.setAttribute('aria-pressed',on?'true':'false');
+var rcA11y = (function(){
+var ROOT = null, st = { hc:false, lm:false, cb:false, nr:true };
+var DARK = {'#000':'#e6ecf2','#000000':'#e6ecf2','black':'#e6ecf2','#111':'#e6ecf2','#222':'#e6ecf2','#333':'#c8d0d8','#444':'#b8c0c8','#555':'#9aa6b4','#888':'#8a96a6','#999':'#8a96a6','#aaa':'#3a4654','#ccc':'#4a5664','#c00':'#ff6a5a','#cc0000':'#ff6a5a','#e00':'#ff6a5a','#d00':'#ff6a5a','red':'#ff6a5a','#aa0000':'#ff6a5a','#080':'#3ad08f','#007700':'#3ad08f','#06c':'#5aa0ff','#0044cc':'#5aa0ff','#0033aa':'#5aa0ff','blue':'#5aa0ff','#aa6600':'#e8a020','magenta':'#ff66ff','orange':'#ffa040','purple':'#c792ea','#e0f7fa':'#151c25','#fffde7':'#0f141b','rgba(0,0,0,0.25)':'rgba(255,255,255,0.3)'}, HC = {'#000':'#ffffff','#000000':'#ffffff','black':'#ffffff','#111':'#ffffff','#222':'#ffffff','#333':'#ffffff','#444':'#ffffff','#555':'#ffffff','#888':'#cccccc','#999':'#cccccc','#aaa':'#555555','#ccc':'#666666','#c00':'#ff5555','#cc0000':'#ff5555','#e00':'#ff5555','#d00':'#ff5555','red':'#ff5555','#aa0000':'#ff5555','#080':'#66ff66','#007700':'#66ff66','#06c':'#66ccff','#0044cc':'#66ccff','#0033aa':'#66ccff','blue':'#66ccff','#aa6600':'#ffaa00','magenta':'#ff66ff','orange':'#ffaa00','purple':'#dd99ff','#e0f7fa':'#0a0a0a','#fffde7':'#000000','rgba(0,0,0,0.25)':'rgba(255,255,255,0.45)'}, CB = {'#c00':'#e69f00','#cc0000':'#e69f00','#e00':'#e69f00','#d00':'#e69f00','red':'#e69f00','#aa0000':'#e69f00','#080':'#009e73','#007700':'#009e73','#06c':'#56b4e9','#0044cc':'#56b4e9','#0033aa':'#56b4e9','blue':'#56b4e9','#aa6600':'#f0e442','magenta':'#cc79a7','orange':'#e69f00','purple':'#cc79a7'}, LMCB = {'#c00':'#d55e00','#cc0000':'#d55e00','#e00':'#d55e00','#d00':'#d55e00','red':'#d55e00','#aa0000':'#d55e00','#080':'#009e73','#007700':'#009e73','#06c':'#0072b2','#0044cc':'#0072b2','#0033aa':'#0072b2','blue':'#0072b2','#aa6600':'#a08000','magenta':'#cc79a7','orange':'#d55e00','purple':'#a8507f'}, HCCB = {'#c00':'#ffb000','#cc0000':'#ffb000','#e00':'#ffb000','#d00':'#ffb000','red':'#ffb000','#aa0000':'#ffb000','#080':'#00e0a0','#007700':'#00e0a0','#06c':'#66ccff','#0044cc':'#66ccff','#0033aa':'#66ccff','blue':'#66ccff','#aa6600':'#f0e442'};
+/* drawing colours: the original light-page colour is the key; dark (default), high contrast and colour-blind replace it */
+function K(c){
+var k = String(c).toLowerCase().replace(/\s+/g, '');
+if (st.hc) return (st.cb && HCCB[k]) || HC[k] || c;
+if (st.lm) return (st.cb && LMCB[k]) || c;
+return (st.cb && CB[k]) || DARK[k] || c;
 }
-function applyNarBar(){
-var nb=document.getElementById('rcNarBar1007');
-if(nb) nb.style.display=states.nr?'block':'none';
-var btn=document.getElementById('rcBtnNR1007');
-if(btn){ btn.textContent='NARRATION: '+(states.nr?'ON':'OFF'); styleBtn('rcBtnNR1007',states.nr); }
-}
+function btn(id, on, label){ var b = document.getElementById(id); if (!b) return; b.classList.toggle('rc_a11yon', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (label) b.textContent = label; }
 function apply(){
-if(!ROOT)return;
-applyVars('hc',states.hc); applyVars('lm',states.lm); applyVars('cb',states.cb);
-applyNarBar();
-styleBtn('rcBtnHC1007',states.hc);
-styleBtn('rcBtnLM1007',states.lm);
-styleBtn('rcBtnCB1007',states.cb);
+if (!ROOT) return;
+ROOT.classList.toggle('rc_hc', st.hc); ROOT.classList.toggle('rc_lm', st.lm); ROOT.classList.toggle('rc_cb', st.cb);
+btn('rcBtnHC', st.hc); btn('rcBtnLM', st.lm); btn('rcBtnCB', st.cb); btn('rcBtnNR', st.nr, 'NARRATION: ' + (st.nr ? 'ON' : 'OFF'));
+var nb = document.getElementById('rcNarBar'); if (nb) nb.style.display = st.nr ? 'block' : 'none';
 }
 return {
-init:function(){ ROOT=document.getElementById('rcRoot1007'); apply(); },
-toggle:function(k){
-states[k]=!states[k];
-if(k==='hc'&&states.hc) states.lm=false;
-if(k==='lm'&&states.lm) states.hc=false;
+init: function(){ ROOT = document.getElementById('rcRoot'); apply(); },
+toggle: function(k){
+st[k] = !st[k];
+if (k === 'hc' && st.hc) st.lm = false;
+if (k === 'lm' && st.lm) st.hc = false;
 apply();
-if(window.rcSim1007) window.rcSim1007.redraw();
+if (typeof rcSim !== 'undefined' && rcSim.redraw) rcSim.redraw();
 },
-narrate:function(msg){
-if(!states.nr)return;
-var nb=document.getElementById('rcNarBar1007');
-if(nb) nb.textContent=msg;
-},
-col:function(prop,def){
-if(!ROOT) return def;
-var v=ROOT.style.getPropertyValue(prop);
-return (v&&v.trim())?v.trim():def;
+isNarOn: function(){ return st.nr; },
+modes: function(){ return st; },
+narrate: function(msg){ if (!st.nr) return; var nb = document.getElementById('rcNarBar'); if (nb) nb.textContent = msg; },
+getColor: function(role){ var r = document.getElementById('rcRoot'); return r ? getComputedStyle(r).getPropertyValue('--rc-' + role).trim() : ''; },
+col: function(p, d){ var r = document.getElementById('rcRoot'); var v = r ? getComputedStyle(r).getPropertyValue(p).trim() : ''; return v || d; },
+K: K,
+toggleDesc: function(){
+var b = document.getElementById('rcDescBtn'), d = document.getElementById('rcDesc'); if (!b || !d) return;
+var open = (d.style.display === 'none');
+d.style.display = open ? 'block' : 'none';
+b.setAttribute('aria-expanded', open ? 'true' : 'false');
+b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); }
 }
 };
 })();
@@ -210,15 +257,15 @@ return (v&&v.trim())?v.trim():def;
 <!-- ════════ SIMULATION ════════
 Pattern: mirrors the working VGG (Van de Graaff) example.
 - var simObj = function() { ... rst(); return {rst,pl,ps,step,...}; }
-- var simObj1007 = new simObj();
+- var simObj = new simObj();
 - Animation: recursive window.setTimeout(runMotion, 40) guarded by runFlag
 - rst() is called immediately inside the constructor (no deferred boot)
 -->
 <script>
 var rcGen = function() {
-var canvas  = document.getElementById('rcCanvas1007');
+var canvas  = document.getElementById('rcCanvas');
 var ctx     = canvas.getContext('2d');
-var eqPanel = document.getElementById('rcEqPanel1007');
+var eqPanel = document.getElementById('rcEqPanel');
 var W = canvas.width, H = canvas.height;
 var timer, runFlag = 0;
 var tab = 'scope';                 /* 'scope' | 'phasor' | 'equations' */
@@ -237,18 +284,18 @@ rollTolerances();
 /* ── cursor state (phase measurement tool, scope tab only) ── */
 var cur1X = null, cur2X = null, dragCur = null;
 /* ── color helper ── */
-function c(prop, def) { return rcA11y1007.col(prop, def); }
-function tolOn() { var el=document.getElementById('rcTol1007'); return el && el.checked; }
+function c(prop, def) { return rcA11y.col(prop, def); }
+function tolOn() { var el=document.getElementById('rcTol'); return el && el.checked; }
 /* ── read current control values ── */
 function controls() {
 return {
-Rset:  parseFloat(document.getElementById('rcR1007').value),
-Cset:  parseFloat(document.getElementById('rcC1007').value),   /* nF */
-Fset:  parseFloat(document.getElementById('rcF1007').value),
-Vm:    parseFloat(document.getElementById('rcVm1007').value),
-v1div: parseFloat(document.getElementById('rcV11007').value),
-v2div: parseFloat(document.getElementById('rcV21007').value),
-tdiv:  parseFloat(document.getElementById('rcT1007').value)    /* ms */
+Rset:  parseFloat(document.getElementById('rcR').value),
+Cset:  parseFloat(document.getElementById('rcC').value),   /* nF */
+Fset:  parseFloat(document.getElementById('rcF').value),
+Vm:    parseFloat(document.getElementById('rcVm').value),
+v1div: parseFloat(document.getElementById('rcV1').value),
+v2div: parseFloat(document.getElementById('rcV2').value),
+tdiv:  parseFloat(document.getElementById('rcT').value)    /* ms */
 };
 }
 /* ── physics ── */
@@ -341,7 +388,7 @@ ctx.fillText('R = '+p.R.toFixed(0)+' \u03A9', 20, 340);
 ctx.fillText('C = '+(p.C*1e9).toFixed(1)+' nF', 20, 358);
 ctx.fillText('f = '+p.f.toFixed(1)+' Hz', 20, 376);
 if (tolOn()) {
-ctx.fillStyle = '#a04a00'; ctx.font = 'italic 11px monospace';
+ctx.fillStyle = c('--rc-warn','#a04a00'); ctx.font = 'italic 11px monospace';
 ctx.fillText('(values include component', 20, 396);
 ctx.fillText('tolerance / meas. error)', 20, 410);
 }
@@ -370,7 +417,7 @@ var gyy = scopeY + j3*scopeH/rows;
 ctx.beginPath(); ctx.moveTo(scopeX, gyy); ctx.lineTo(scopeX+scopeW, gyy); ctx.stroke();
 }
 var midY = scopeY + scopeH/2;
-ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+ctx.strokeStyle = c('--rc-axis2','rgba(255,255,255,0.25)');
 ctx.beginPath(); ctx.moveTo(scopeX, midY); ctx.lineTo(scopeX+scopeW, midY); ctx.stroke();
 ctx.beginPath(); ctx.moveTo(scopeX+scopeW/2, scopeY); ctx.lineTo(scopeX+scopeW/2, scopeY+scopeH); ctx.stroke();
 var pxPerDivY = scopeH/rows;
@@ -407,12 +454,12 @@ if (cur2X!==null) drawCursor(cur2X, '2');
 /* legend / settings text */
 ctx.textAlign='left'; ctx.font='11px monospace';
 ctx.fillStyle = c('--rc-vr','#e0a800');
-ctx.fillText('CH1: V\u1D63  '+p.k.v1div+' V/div', scopeX+4, scopeY+scopeH+14);
+ctx.fillText('CH1: V\u1D63  '+p.k.v1div+' V/div', scopeX+4, scopeY+scopeH+14, W - (scopeX+4) - 6);
 ctx.fillStyle = c('--rc-vc','#00b7c2');
-ctx.fillText('CH2: V\u1D04  '+p.k.v2div+' V/div', scopeX+150, scopeY+scopeH+14);
+ctx.fillText('CH2: V\u1D04  '+p.k.v2div+' V/div', scopeX+150, scopeY+scopeH+14, W - (scopeX+150) - 6);
 ctx.fillStyle = c('--rc-text','#111');
-ctx.fillText('Time/div: '+p.k.tdiv+' ms', scopeX+4, scopeY+scopeH+28);
-ctx.fillText('Drag on the screen to place phase-measurement cursors.', scopeX+4, scopeY+scopeH+42);
+ctx.fillText('Time/div: '+p.k.tdiv+' ms', scopeX+4, scopeY+scopeH+28, W - (scopeX+4) - 6);
+ctx.fillText('Drag on the screen to place phase-measurement cursors.', scopeX+4, scopeY+scopeH+42, W - (scopeX+4) - 6);
 }
 function drawCursor(x, label) {
 ctx.strokeStyle = c('--rc-cursor','#d33fd3'); ctx.lineWidth = 1;
@@ -461,8 +508,8 @@ ctx.font='12px monospace';
 ctx.fillStyle = c('--rc-text','#111');
 ctx.fillText('\u03C6 = '+(p.phi*180/Math.PI).toFixed(1)+'\u00B0', cx+30, cy-30);
 ctx.font='12px monospace';
-ctx.fillText('\u2220(V\u1D63 \u2192 V\u1D04) = 90.0\u00B0 (always, for series RC)', scopeX+4, scopeY+scopeH+18);
-ctx.fillText('\u2220(v \u2192 V\u1D63) = \u03C6 = '+(p.phi*180/Math.PI).toFixed(1)+'\u00B0  (changes with frequency)', scopeX+4, scopeY+scopeH+34);
+ctx.fillText('\u2220(V\u1D63 \u2192 V\u1D04) = 90.0\u00B0 (always, for series RC)', scopeX+4, scopeY+scopeH+18, W - (scopeX+4) - 6);
+ctx.fillText('\u2220(v \u2192 V\u1D63) = \u03C6 = '+(p.phi*180/Math.PI).toFixed(1)+'\u00B0  (changes with frequency)', scopeX+4, scopeY+scopeH+34, W - (scopeX+4) - 6);
 }
 /* ── impedance diagram (phasor tab, impedance mode) ──
    Z = R - jXc. R lies along the +real axis, -jXc points straight down,
@@ -534,24 +581,24 @@ if (Math.abs(p.phi) > 0.07) { var bA = Math.abs(p.phi)/2, bR = arcR + 10;
         ctx.textAlign = 'center'; ctx.fillText('\u03C6', ox + bR*Math.cos(bA), oy + bR*Math.sin(bA) + 4); ctx.textAlign = 'left'; }
 /* notes under the panel */
 ctx.font = '12px monospace'; ctx.fillStyle = textCol;
-ctx.fillText('Z = R \u2212 jX\u1D04,   |Z| = \u221A(R\u00B2+X\u1D04\u00B2) = '+p.Z.toFixed(0)+' \u03A9', scopeX+4, scopeY+scopeH+18);
-ctx.fillText('\u03C6 = arctan(X\u1D04/R) = '+(p.phi*180/Math.PI).toFixed(1)+'\u00B0', scopeX+4, scopeY+scopeH+34);
-ctx.fillText('Multiply each side by I\u2098 to get V\u1D63, V\u1D04 and V\u2098.', scopeX+4, scopeY+scopeH+50);
+ctx.fillText('Z = R \u2212 jX\u1D04,   |Z| = \u221A(R\u00B2+X\u1D04\u00B2) = '+p.Z.toFixed(0)+' \u03A9', scopeX+4, scopeY+scopeH+18, W - (scopeX+4) - 6);
+ctx.fillText('\u03C6 = arctan(X\u1D04/R) = '+(p.phi*180/Math.PI).toFixed(1)+'\u00B0', scopeX+4, scopeY+scopeH+34, W - (scopeX+4) - 6);
+ctx.fillText('Multiply each side by I\u2098 to get V\u1D63, V\u1D04 and V\u2098.', scopeX+4, scopeY+scopeH+50, W - (scopeX+4) - 6);
 }
 /* ── shared readout strip (bottom of canvas, all tabs) ── */
 function drawReadout(p) {
 var y0 = 380;
 ctx.fillStyle = c('--rc-text','#111'); ctx.font='12px monospace'; ctx.textAlign='left';
-ctx.fillText('Xc = '+p.Xc.toFixed(1)+' \u03A9    Z = '+p.Z.toFixed(1)+' \u03A9    \u03C6 = '+(p.phi*180/Math.PI).toFixed(1)+'\u00B0', 350, y0);
-ctx.fillText('V\u1D63(pk) = '+p.VRm.toFixed(2)+' V    V\u1D04(pk) = '+p.VCm.toFixed(2)+' V', 350, y0+16);
+ctx.fillText('Xc = '+p.Xc.toFixed(1)+' \u03A9    Z = '+p.Z.toFixed(1)+' \u03A9    \u03C6 = '+(p.phi*180/Math.PI).toFixed(1)+'\u00B0', 350, y0, W - (350) - 6);
+ctx.fillText('V\u1D63(pk) = '+p.VRm.toFixed(2)+' V    V\u1D04(pk) = '+p.VCm.toFixed(2)+' V', 350, y0+16, W - (350) - 6);
 var balanced = Math.abs(p.Xc - p.R)/p.R < 0.03;
 if (balanced) {
 ctx.fillStyle = c('--rc-good','#1a8a3a'); ctx.font='bold 13px monospace';
-ctx.fillText('\u2713 Xc \u2248 R  \u2192  V\u1D63 \u2248 V\u1D04  (\u03C6 \u2248 45\u00B0)  BALANCED', 350, y0+38);
+ctx.fillText('\u2713 Xc \u2248 R  \u2192  V\u1D63 \u2248 V\u1D04  (\u03C6 \u2248 45\u00B0)  BALANCED', 350, y0+38, W - (350) - 6);
 } else {
 ctx.fillStyle = c('--rc-text','#111'); ctx.font='12px monospace';
 var hint = p.Xc > p.R ? 'Raise f (or lower C) to bring Xc down toward R.' : 'Lower f (or raise C) to bring Xc up toward R.';
-ctx.fillText(hint, 350, y0+38);
+ctx.fillText(hint, 350, y0+38, W - (350) - 6);
 }
 /* cursor readout */
 if (cur1X!==null && cur2X!==null) {
@@ -559,7 +606,7 @@ var t1 = xToTime(cur1X, p.k.tdiv), t2 = xToTime(cur2X, p.k.tdiv);
 var dt = Math.abs(t2-t1);
 var dphi = (dt * p.f * 360) % 360;
 ctx.fillStyle = c('--rc-cursor','#d33fd3'); ctx.font='12px monospace';
-ctx.fillText('Cursors: \u0394t = '+(dt*1000).toFixed(3)+' ms   \u21D2  \u0394\u03C6 = '+dphi.toFixed(1)+'\u00B0', 350, y0+56);
+ctx.fillText('Cursors: \u0394t = '+(dt*1000).toFixed(3)+' ms   \u21D2  \u0394\u03C6 = '+dphi.toFixed(1)+'\u00B0', 350, y0+56, W - (350) - 6);
 }
 }
 /* ── equations panel (DOM) ── */
@@ -568,21 +615,21 @@ function renderEquations(p) {
 var wRound = fmtNum(p.w,1);
 var html = '';
 html += '<h4>Circuit relations</h4>';
-html += '<div class="rc_eqline1007">X<sub>C</sub> = 1 / (2&pi;f C) = '+p.Xc.toFixed(1)+' &Omega;</div>';
-html += '<div class="rc_eqline1007">Z = &radic;(R&sup2; + X<sub>C</sub>&sup2;) = '+p.Z.toFixed(1)+' &Omega;</div>';
-html += '<div class="rc_eqline1007">&phi; = arctan(X<sub>C</sub>/R) = '+(p.phi*180/Math.PI).toFixed(2)+'&deg;  (current &amp; V<sub>R</sub> lead the source by &phi;)</div>';
-html += '<div class="rc_eqline1007">I<sub>m</sub> = V<sub>m</sub> / Z = '+(p.Im*1000).toFixed(2)+' mA</div>';
+html += '<div class="rc_eqline">X<sub>C</sub> = 1 / (2&pi;f C) = '+p.Xc.toFixed(1)+' &Omega;</div>';
+html += '<div class="rc_eqline">Z = &radic;(R&sup2; + X<sub>C</sub>&sup2;) = '+p.Z.toFixed(1)+' &Omega;</div>';
+html += '<div class="rc_eqline">&phi; = arctan(X<sub>C</sub>/R) = '+(p.phi*180/Math.PI).toFixed(2)+'&deg;  (current &amp; V<sub>R</sub> lead the source by &phi;)</div>';
+html += '<div class="rc_eqline">I<sub>m</sub> = V<sub>m</sub> / Z = '+(p.Im*1000).toFixed(2)+' mA</div>';
 html += '<h4>Time-domain waveforms</h4>';
-html += '<div class="rc_eqline1007">v(t) = '+p.k.Vm.toFixed(2)+' sin('+wRound+' t)  V</div>';
-html += '<div class="rc_eqline1007">v<sub>R</sub>(t) = I<sub>m</sub> R sin(&omega;t + &phi;) = '+p.VRm.toFixed(2)+' sin('+wRound+' t + '+(p.phi).toFixed(3)+')  V</div>';
-html += '<div class="rc_eqline1007">v<sub>C</sub>(t) = I<sub>m</sub> X<sub>C</sub> sin(&omega;t + &phi; &minus; 90&deg;) = '+p.VCm.toFixed(2)+' sin('+wRound+' t + '+(p.phi-Math.PI/2).toFixed(3)+')  V</div>';
+html += '<div class="rc_eqline">v(t) = '+p.k.Vm.toFixed(2)+' sin('+wRound+' t)  V</div>';
+html += '<div class="rc_eqline">v<sub>R</sub>(t) = I<sub>m</sub> R sin(&omega;t + &phi;) = '+p.VRm.toFixed(2)+' sin('+wRound+' t + '+(p.phi).toFixed(3)+')  V</div>';
+html += '<div class="rc_eqline">v<sub>C</sub>(t) = I<sub>m</sub> X<sub>C</sub> sin(&omega;t + &phi; &minus; 90&deg;) = '+p.VCm.toFixed(2)+' sin('+wRound+' t + '+(p.phi-Math.PI/2).toFixed(3)+')  V</div>';
 html += '<h4>Key facts to verify experimentally</h4>';
-html += '<div class="rc_eqline1007">&bull; v<sub>C</sub> always lags v<sub>R</sub> by exactly 90&deg;, for any R, C, f.</div>';
-html += '<div class="rc_eqline1007">&bull; When you tune f so that X<sub>C</sub> = R, then V<sub>R</sub>(pk) = V<sub>C</sub>(pk), and &phi; = 45&deg; (halfway between 0&deg; and 90&deg;).</div>';
-html += '<div class="rc_eqline1007">&bull; At f &rarr; 0, X<sub>C</sub> &rarr; &infin;, &phi; &rarr; 90&deg; (nearly all of v(t) appears across C).</div>';
-html += '<div class="rc_eqline1007">&bull; At f &rarr; &infin;, X<sub>C</sub> &rarr; 0, &phi; &rarr; 0&deg; (nearly all of v(t) appears across R).</div>';
+html += '<div class="rc_eqline">&bull; v<sub>C</sub> always lags v<sub>R</sub> by exactly 90&deg;, for any R, C, f.</div>';
+html += '<div class="rc_eqline">&bull; When you tune f so that X<sub>C</sub> = R, then V<sub>R</sub>(pk) = V<sub>C</sub>(pk), and &phi; = 45&deg; (halfway between 0&deg; and 90&deg;).</div>';
+html += '<div class="rc_eqline">&bull; At f &rarr; 0, X<sub>C</sub> &rarr; &infin;, &phi; &rarr; 90&deg; (nearly all of v(t) appears across C).</div>';
+html += '<div class="rc_eqline">&bull; At f &rarr; &infin;, X<sub>C</sub> &rarr; 0, &phi; &rarr; 0&deg; (nearly all of v(t) appears across R).</div>';
 html += '<h4>Currently set values</h4>';
-html += '<div class="rc_eqline1007">R = '+p.R.toFixed(0)+' &Omega;,  C = '+(p.C*1e9).toFixed(2)+' nF,  f = '+p.f.toFixed(1)+' Hz,  V<sub>m</sub> = '+p.k.Vm.toFixed(2)+' V'+(tolOn()?'  <i>(includes simulated component tolerance)</i>':'')+'</div>';
+html += '<div class="rc_eqline">R = '+p.R.toFixed(0)+' &Omega;,  C = '+(p.C*1e9).toFixed(2)+' nF,  f = '+p.f.toFixed(1)+' Hz,  V<sub>m</sub> = '+p.k.Vm.toFixed(2)+' V'+(tolOn()?'  <i>(includes simulated component tolerance)</i>':'')+'</div>';
 eqPanel.innerHTML = html;
 }
 /* ── full redraw ── */
@@ -592,12 +639,14 @@ ctx.clearRect(0,0,W,H);
 ctx.fillStyle = c('--rc-bg','#fff'); ctx.fillRect(0,0,W,H);
 if (tab === 'equations') {
 canvas.style.display = 'none';
+syncCurSliders();
 eqPanel.style.display = 'block';
 renderEquations(p);
 return;
 }
 canvas.style.display = 'block';
 eqPanel.style.display = 'none';
+syncCurSliders();
 drawSchematic(p);
 if (tab === 'scope') drawScopePanel(p); else drawPhasorPanel(p);
 drawReadout(p);
@@ -611,7 +660,7 @@ if (!force && tab === lastNarratedTab && balanced === lastNarratedBalanced) retu
 lastNarratedTab = tab; lastNarratedBalanced = balanced;
 var msg = '';
 if (tab === 'scope') {
-msg = 'Oscilloscope showing CH1, the resistor voltage in yellow, and CH2, the capacitor voltage in cyan. ';
+msg = 'Oscilloscope showing CH1, the resistor voltage, and CH2, the capacitor voltage. ';
 msg += 'At the current frequency of '+p.f.toFixed(0)+' Hz, the reactance Xc is '+p.Xc.toFixed(0)+' ohms versus R of '+p.R.toFixed(0)+' ohms. ';
 msg += balanced ? 'The two traces now have equal amplitude -- the balanced condition Xc equals R has been reached.'
 : 'The traces have unequal amplitude; adjust frequency to make Xc equal R.';
@@ -622,7 +671,7 @@ msg = 'Phasor diagram, rotating counterclockwise, showing the source voltage, th
 } else {
 msg = 'Equations panel showing the live time-domain expressions for the source, resistor, and capacitor voltages.';
 }
-rcA11y1007.narrate(msg);
+rcA11y.narrate(msg);
 }
 /* ── animation loop ── */
 function runMotion() {
@@ -651,24 +700,24 @@ function redraw() { drawFrame(); }
 function setTab(t) {
 tab = t;
 ['scope','phasor','equations'].forEach(function(nm){
-var el = document.getElementById('rcTab'+nm.charAt(0).toUpperCase()+nm.slice(1)+'1007');
-if (nm==='scope') el = document.getElementById('rcTabScope1007');
-if (nm==='phasor') el = document.getElementById('rcTabPhasor1007');
-if (nm==='equations') el = document.getElementById('rcTabEq1007');
-if (el) el.classList.toggle('rc_tabon1007', nm===t);
+var el = document.getElementById('rcTab'+nm.charAt(0).toUpperCase()+nm.slice(1)+'');
+if (nm==='scope') el = document.getElementById('rcTabScope');
+if (nm==='phasor') el = document.getElementById('rcTabPhasor');
+if (nm==='equations') el = document.getElementById('rcTabEq');
+if (el) { el.classList.toggle('rc_tabon', nm===t); el.setAttribute('aria-pressed', nm===t ? 'true' : 'false'); }
 });
-var modeBar = document.getElementById('rcPhasorModeBar1007');
+var modeBar = document.getElementById('rcPhasorModeBar');
 if (modeBar) modeBar.style.display = (t === 'phasor') ? 'flex' : 'none';
 drawFrame(); sceneNarration(true);
 }
 function setPhasorMode(m) {
 phasorMode = m;
-var bv = document.getElementById('rcModeV1007'), bz = document.getElementById('rcModeZ1007');
-if (bv) { bv.classList.toggle('rc_subon1007', m === 'voltage');   bv.setAttribute('aria-pressed', m === 'voltage' ? 'true' : 'false'); }
-if (bz) { bz.classList.toggle('rc_subon1007', m === 'impedance'); bz.setAttribute('aria-pressed', m === 'impedance' ? 'true' : 'false'); }
+var bv = document.getElementById('rcModeV'), bz = document.getElementById('rcModeZ');
+if (bv) { bv.classList.toggle('rc_subon', m === 'voltage');   bv.setAttribute('aria-pressed', m === 'voltage' ? 'true' : 'false'); }
+if (bz) { bz.classList.toggle('rc_subon', m === 'impedance'); bz.setAttribute('aria-pressed', m === 'impedance' ? 'true' : 'false'); }
 drawFrame(); sceneNarration(true);
 }
-function clearCursors() { cur1X = null; cur2X = null; drawFrame(); }
+function clearCursors() { cur1X = null; cur2X = null; drawFrame(); rcA11y.narrate('Cursors cleared.'); }
 /* ── mouse interaction for phase-measurement cursors ── */
 function localX(evt) {
 var rect = canvas.getBoundingClientRect();
@@ -679,15 +728,10 @@ canvas.addEventListener('mousedown', function(evt){
 if (tab !== 'scope') return;
 var x = localX(evt);
 if (x < scopeX || x > scopeX+scopeW) return;
-if (cur1X === null || Math.abs(x-cur1X) <= Math.abs(x-(cur2X===null?1e9:cur2X))) {
-if (cur1X === null) { cur1X = x; }
-else if (cur2X === null) { cur2X = x; }
-else { dragCur = Math.abs(x-cur1X) < Math.abs(x-cur2X) ? 1 : 2; }
-}
-if (cur1X !== null && cur2X !== null && dragCur === null) {
-dragCur = Math.abs(x-cur1X) < Math.abs(x-cur2X) ? 1 : 2;
-}
-drawFrame();
+if (cur1X === null) cur1X = x;
+else if (cur2X === null) cur2X = x;
+else { dragCur = Math.abs(x-cur1X) <= Math.abs(x-cur2X) ? 1 : 2; if (dragCur === 1) cur1X = x; else cur2X = x; }
+drawFrame(); curNarrate();
 });
 canvas.addEventListener('mousemove', function(evt){
 if (tab !== 'scope' || dragCur === null) return;
@@ -695,16 +739,33 @@ var x = Math.max(scopeX, Math.min(scopeX+scopeW, localX(evt)));
 if (dragCur===1) cur1X = x; else cur2X = x;
 drawFrame();
 });
-window.addEventListener('mouseup', function(){ dragCur = null; });
+window.addEventListener('mouseup', function(){ if (dragCur !== null) curNarrate(); dragCur = null; });
+/* ── cursor sliders: 0..1000 across the screen ── */
+function syncCurSliders(){
+var a = document.getElementById('rcCurA'), b = document.getElementById('rcCurB');
+if (a && cur1X !== null) a.value = Math.round((cur1X-scopeX)/scopeW*1000);
+if (b && cur2X !== null) b.value = Math.round((cur2X-scopeX)/scopeW*1000);
+var row = document.getElementById('rcCurRow'); if (row) row.style.display = (tab === 'scope') ? '' : 'none';
+}
+function setCursor(n, v){
+var x = scopeX + Math.max(0, Math.min(1000, +v))/1000*scopeW;
+if (n === 1) cur1X = x; else cur2X = x;
+if (tab !== 'scope') setTab('scope'); else drawFrame();
+curNarrate();
+}
+function curNarrate(){
+if (cur1X === null || cur2X === null) { rcA11y.narrate('Cursor 1 is placed. Place cursor 2 on the matching point of the other trace to measure the time shift.'); return; }
+var p = physics(), dt = Math.abs(xToTime(cur2X, p.k.tdiv) - xToTime(cur1X, p.k.tdiv));
+rcA11y.narrate('Cursors are ' + (dt*1000).toFixed(3) + ' milliseconds apart. At ' + p.f.toFixed(1) + ' hertz that is a phase difference of ' + ((dt*p.f*360) % 360).toFixed(1) + ' degrees.');
+}
 /* boot */
 rst();
-return { pl:pl, ps:ps, step:step, rst:rst, redraw:redraw, setTab:setTab, setPhasorMode:setPhasorMode, clearCursors:clearCursors };
+return { pl:pl, ps:ps, step:step, rst:rst, redraw:redraw, setTab:setTab, setPhasorMode:setPhasorMode, clearCursors:clearCursors, setCursor:setCursor };
 };
-var rcSim1007 = new rcGen();
+var rcSim = new rcGen();
 </script>
 <script>
-rcA11y1007.init();
+rcA11y.init(); rcSim.redraw();
 </script>
-
 </body>
 </html>
