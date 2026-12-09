@@ -27,6 +27,7 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 <div class="foc_a11y" role="toolbar" aria-label="Display options">
 <button type="button" class="foc_a11ybtn" id="focBtnHC" onclick="focA11y.toggle('hc')" aria-pressed="false">HIGH CONTRAST</button>
 <button type="button" class="foc_a11ybtn" id="focBtnLM" onclick="focA11y.toggle('lm')" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="foc_a11ybtn" id="focBtnCB" onclick="focA11y.toggle('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
 <button type="button" class="foc_a11ybtn" id="focBtnNR" onclick="focA11y.toggle('nr')" aria-pressed="true">NARRATION: ON</button>
 </div>
 <!-- Header -->
@@ -286,6 +287,90 @@ width:100%; max-width:860px; margin:0 auto 10px; border-radius:6px; position:rel
 </style>
 
 <script>
+/* ═══ canvas colours for each display mode: the drawing was written for a dark background; every colour it sets
+   passes through map(), so the picture is redrawn in dark, light or high-contrast colours, and with colour-blind safe
+   (Okabe-Ito) hues, never colour-inverted. ═══ */
+var focCvt = (function(){
+var BASE = 'dark', HCN = true, st = { lm:false, hc:false, cb:false }, memo = {}, key = 'x', cvs = [];
+var probe = document.createElement('canvas').getContext('2d');
+function ovr(){ return null; }
+function parse(c){ probe.fillStyle = '#010203'; probe.fillStyle = c; var s = String(probe.fillStyle), m;
+  if (s === '#010203' && String(c).toLowerCase() !== '#010203') return null;
+  if (s.charAt(0) === '#') return [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16), 1];
+  m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; var p = m[1].split(',').map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+function hsl(r, g, b){ r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn)/2, h = 0, s = 0, d = mx - mn;
+  if (d > 1e-6){ s = l > 0.5 ? d/(2 - mx - mn) : d/(mx + mn); if (mx === r) h = (g - b)/d + (g < b ? 6 : 0); else if (mx === g) h = (b - r)/d + 2; else h = (r - g)/d + 4; h *= 60; }
+  return [h, s, l]; }
+function out(h, s, l, a){ return 'hsla(' + h.toFixed(1) + ', ' + (100*Math.max(0, Math.min(1, s))).toFixed(1) + '%, ' + (100*Math.max(0, Math.min(1, l))).toFixed(1) + '%, ' + a + ')'; }
+/* colour-blind safe: each hue goes to the nearest Okabe-Ito hue (vermilion, orange, yellow, bluish green, sky blue, blue, reddish purple) */
+function cbHue(h, l){ if (h >= 340 || h < 18) return [26, 1]; if (h < 48) return [41, 1]; if (h < 72) return [56, 0.86]; if (h < 160) return [164, 1];
+  if (h < 205) return [202, 0.77]; if (h < 260) return [l > 0.55 ? 202 : 205, l > 0.55 ? 0.77 : 1]; return [327, 0.5]; }
+function toDark(h, s, l, k){ if (s < 0.18 || l >= 0.8 || l <= 0.2) return [h, Math.min(s, l >= 0.8 ? 0.06 : 0.35), 0.07 + (1 - l)*0.83];
+  if (l > 0.62 && k !== 's') return [h, s*0.75, 0.15 + (1 - l)*0.35]; return [h, s, Math.max(l, h > 200 && h < 290 ? 0.68 : 0.58)]; }   /* blues need more lightness to show on a dark ground */
+function toLight(h, s, l){ if (s < 0.18 || l <= 0.2 || l >= 0.8) return [h, Math.min(s, 0.35), 0.97 - l*0.85];
+  if (l < 0.36) return [h, s*0.6, 0.9 - l*0.3]; return [h, s, Math.min(l, 0.42)]; }
+function toHC(h, s, l){ if (s < 0.18) return [h, 0, l < 0.4 ? l*0.25 : Math.min(1, 0.35 + l*0.8)]; if (l < 0.3) return [h, s, l*0.5]; return [h, 1, Math.max(h > 200 && h < 290 ? 0.7 : 0.6, l)]; }
+/* a large filled rectangle in a bright colour is a background (a label box), not a ray: it gets a deep tint, so its text stays readable */
+function boxFill(c){
+  var m = st.hc ? 'h' : (st.lm ? 'l' : 'd'); if (BASE !== 'light' || m === 'l' || (m === 'h' && HCN)) return null;
+  var p = parse(c); if (!p) return null; var H = hsl(p[0], p[1], p[2]); if (H[1] < 0.3 || H[2] < 0.42 || H[2] >= 0.8) return null;
+  var h = H[0]; if (st.cb){ h = cbHue(h, H[2])[0]; }
+  return out(h, m === 'h' ? 0.6 : 0.45, m === 'h' ? 0.08 : 0.17, p[3]); }
+function map(c, kind){
+  if (typeof c !== 'string') return c;
+  var k = key + (kind || 'f') + c; if (memo[k] !== undefined) return memo[k];
+  var p = parse(c), o = c;
+  if (p){
+    var H = hsl(p[0], p[1], p[2]), h = H[0], s = H[1], l = H[2], m = st.hc ? 'h' : (st.lm ? 'l' : 'd'), q = null, ch = false;
+    q = ovr(h, s, l, m);   /* a sim's own rule (e.g. the colour of a medium) comes first */
+    if (!q && st.cb && s > 0.3 && l > 0.12 && l < 0.92){ var A = cbHue(h, l); h = A[0]; s = A[1]; ch = true; }
+    if (!q){
+      if (m === 'h' && !HCN){ var d = BASE === 'light' ? toDark(h, s, l, kind) : [h, s, l]; q = toHC(d[0], d[1], d[2]); }
+      else if (m === 'd' && BASE === 'light') q = toDark(h, s, l, kind);
+      else if (m === 'l' && BASE === 'dark') q = toLight(h, s, l);
+      else if (ch) q = [h, s, l];
+    }
+    if (q) o = out(q[0], q[1], q[2], p[3]);
+  }
+  memo[k] = o; return o; }
+/* an SVG drawing: its colour attributes are remapped each time the drawing changes (the original colour is kept in data-c0-*) */
+var SVGA = ['fill', 'stroke', 'stop-color', 'flood-color'], svgs = [];
+function svgPass(svg){
+  [].forEach.call(svg.querySelectorAll('*'), function(e){ var c = e.__cvc || (e.__cvc = {});
+    SVGA.forEach(function(a){ var v = e.getAttribute(a); if (v === null) return; var o = e.getAttribute('data-c0-' + a);
+      if (o === null || c[a] !== v){ o = v; e.setAttribute('data-c0-' + a, v); } var m = map(o); c[a] = m; if (m !== v) e.setAttribute(a, m); }); }); }
+function hook(cv){
+  if (!cv || cv.__cvt) return; cv.__cvt = true;
+  if (cv.tagName.toLowerCase() === 'svg'){ svgs.push(cv);
+    new MutationObserver(function(){ svgPass(cv); }).observe(cv, { childList:true, subtree:true, attributes:true, attributeFilter:SVGA });
+    return; }
+  cvs.push(cv);
+  var ctx = cv.getContext('2d'), P = CanvasRenderingContext2D.prototype;
+  ['fillStyle', 'strokeStyle', 'shadowColor'].forEach(function(n){ var d = Object.getOwnPropertyDescriptor(P, n);
+    Object.defineProperty(ctx, n, { configurable:true, get:function(){ return d.get.call(ctx); }, set:function(v){ if (n === 'fillStyle') ctx.__fs0 = v; d.set.call(ctx, map(v, n === 'strokeStyle' ? 's' : 'f')); } }); });
+  var fr = P.fillRect, fd = Object.getOwnPropertyDescriptor(P, 'fillStyle');
+  ctx.fillRect = function(x, y, w, h){ var b = (typeof ctx.__fs0 === 'string' && Math.abs(w) >= 12 && Math.abs(h) >= 12 && Math.abs(w*h) >= 1500 && Math.abs(w*h) < 0.5*cv.width*cv.height) ? boxFill(ctx.__fs0) : null;
+    if (!b) return fr.call(ctx, x, y, w, h); var keep = fd.get.call(ctx); fd.set.call(ctx, b); fr.call(ctx, x, y, w, h); fd.set.call(ctx, keep); };
+  /* the same for a box drawn as rect() + fill() */
+  var box = null;
+  ctx.beginPath = function(){ box = { a:0, ok:true }; return P.beginPath.call(ctx); };
+  ctx.rect = function(x, y, w, h){ if (box && Math.abs(w) >= 12 && Math.abs(h) >= 12) box.a += Math.abs(w*h); else if (box) box.ok = false; return P.rect.apply(ctx, arguments); };
+  ['moveTo', 'lineTo', 'arc', 'arcTo', 'bezierCurveTo', 'quadraticCurveTo', 'ellipse'].forEach(function(n){ if (P[n]) ctx[n] = function(){ if (box) box.ok = false; return P[n].apply(ctx, arguments); }; });
+  ctx.fill = function(){ var b = (box && box.ok && box.a >= 1500 && box.a < 0.5*cv.width*cv.height && typeof ctx.__fs0 === 'string') ? boxFill(ctx.__fs0) : null;
+    if (!b) return P.fill.apply(ctx, arguments); var keep = fd.get.call(ctx); fd.set.call(ctx, b); P.fill.apply(ctx, arguments); fd.set.call(ctx, keep); };
+  ['createLinearGradient', 'createRadialGradient'].forEach(function(n){ var f = P[n]; ctx[n] = function(){ var g = f.apply(ctx, arguments), add = g.addColorStop;
+    g.addColorStop = function(t, c){ return add.call(g, t, map(c)); }; return g; }; });
+  var bg = getComputedStyle(cv).backgroundColor; cv.__bg0 = (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') ? bg : null; }
+function set(m){
+  st.lm = !!m.lm; st.hc = !!m.hc; st.cb = !!m.cb; key = (st.hc ? 'h' : (st.lm ? 'l' : 'd')) + (st.cb ? 'c' : '') + '|'; memo = {};
+  cvs.forEach(function(cv){ cv.style.filter = ''; if (cv.__bg0) cv.style.backgroundColor = map(cv.__bg0); });
+  svgs.forEach(function(sv){ sv.style.filter = ''; svgPass(sv); }); }
+(function(){ var r = document.getElementById('focroot'); if (r) [].forEach.call(r.querySelectorAll('#focScene, #focRays'), hook); })();
+set({});
+return { set:set, map:map, hook:hook };
+})();
+</script>
+<script>
 /* ════════════════════════════════════════════════
 Accessibility controller
 Themes are applied by overriding CSS custom properties on the root
@@ -293,7 +378,7 @@ Themes are applied by overriding CSS custom properties on the root
 ════════════════════════════════════════════════ */
 var focA11y = (function(){
 var ROOT = null;
-var states = { hc: false, lm: false, nr: true };
+var states = { hc: false, lm: false, cb: false, nr: true };
 var THEMES = {
 hc: {
 '--foc-chassis':'#000000','--foc-panel':'#000000','--foc-panel-hi':'#111111','--foc-panel-lo':'#000000',
@@ -333,12 +418,10 @@ function apply() {
 if (!ROOT) return;
 applyAll();
 /* Light mode: the bench scene and the ray diagram are inverted to a light look */
-var lmFilter = states.lm ? 'invert(1) hue-rotate(180deg) brightness(0.92)' : '';
-['focScene','focRays'].forEach(function(id){
-var cv = document.getElementById(id); if (cv) cv.style.filter = lmFilter;
-});
+focCvt.set(states);
 styleBtn('focBtnHC', states.hc);
 styleBtn('focBtnLM', states.lm);
+styleBtn('focBtnCB', states.cb);
 var nb = document.getElementById('focNarBar');
 if (nb) nb.style.display = states.nr ? 'block' : 'none';
 var btn = document.getElementById('focBtnNR');
@@ -674,7 +757,7 @@ var sc = g('focScene'); if(sc) sc.innerHTML = s;
 function parseNum(v){
 if(v === undefined || v === null) return NaN;
 v = String(v).replace(/\u2212/g, '-').replace(',', '.').trim();
-if(v === '' || !/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(v)) return NaN;
+if(v === '' || !/^[-+]?\d*\.?\d+(e[-+]?\d+)?(?![\s\S])/i.test(v)) return NaN;
 return parseFloat(v);
 }
 function drawRays(){
@@ -1191,6 +1274,38 @@ return { redraw:redraw, mode:setMode, resetRulers:function(){ defaultRulers(); r
 })();
 </script>
 
+<!-- SIM description: a button below the sim toggles the description into view (math in AsciiMath, typeset when opened) -->
+<style>
+#focroot .fo_descwrap { width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; }
+#focroot .fo_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--foc-panel-hi); border:1px solid var(--foc-accent); color:var(--foc-accent); border-radius:3px; font-weight:bold; min-height:36px; }
+#focroot .fo_descbtn[aria-expanded="true"] { background:rgba(232,160,32,.12); }
+#focroot .fo_desc { width:100%; background:var(--foc-panel); border:1px solid var(--foc-border); border-left:4px solid var(--foc-accent); border-radius:4px; padding:12px 16px; color:var(--foc-text); font-size:.86rem; line-height:1.55; text-align:left; }
+#focroot .fo_desc p { margin:0 0 9px 0; }
+#focroot .fo_desc p:last-child { margin-bottom:0; }
+#focroot .fo_eq { text-align:center; font-size:1rem; }
+</style>
+<div class="fo_descwrap">
+<button type="button" class="fo_descbtn" id="foDescBtn" aria-expanded="false" aria-controls="foDesc" onclick="foDescT()">&#9656; SIM DESCRIPTION</button>
+<div class="fo_desc" id="foDesc" role="region" aria-labelledby="foDescBtn" style="display:none">
+<p>This simulation is a lab for finding the focal length of mirrors and lenses from the shape of their curved face. A random kit holds a concave mirror, a convex mirror, a plano-convex lens and a plano-concave lens, each with its own size and curvature; lenses are made of materials of different index `n_L`.</p>
+<p>Measure the width `w` of the curved face and the depth `d` of the curve (the sagitta), either as in the lab, by tracing the item on a sheet of graph paper and using a ruler, or with a caliper and a depth gauge. The curved face is part of a circle of radius `R`, so</p>
+<p class="fo_eq">`(R - d)^2 + (w/2)^2 = R^2 rArr R = ((w/2)^2 + d^2)/(2d)`.</p>
+<p>For a mirror, `f = R/2`: positive (converging) for a concave mirror, negative (diverging) for a convex one. For a lens with one flat face, the lensmaker's equation gives</p>
+<p class="fo_eq">`f = +- (n_m R)/(n_L - n_m)`,</p>
+<p>where `n_m` is the index of the surrounding medium (air or water). Enter `w`, `d`, `R` and `f`: the optical bench draws parallel light focused at the `f` you entered, so it can be checked against the item.</p>
+<p>This simulation is useful for studying mirrors and lenses, their focal length, the lensmaker's equation, and measurement on graph paper or with a caliper and a depth gauge.</p>
+</div>
+</div>
+<script>
+function foDescT(){
+var b = document.getElementById('foDescBtn'), d = document.getElementById('foDesc'); if (!b || !d) return;
+var open = (d.style.display === 'none');
+d.style.display = open ? 'block' : 'none';
+b.setAttribute('aria-expanded', open ? 'true' : 'false');
+b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); }
+}
+</script>
 </div><!-- #focroot -->
 </main>
 </body>

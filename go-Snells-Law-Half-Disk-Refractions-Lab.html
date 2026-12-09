@@ -275,8 +275,10 @@ function send(what){
   runs.forEach(function(r){ var x = qx[3](r), y = qy[3](r); if (x !== null && y !== null && isFinite(x) && isFinite(y)) P.push([x, y]); });
   var F = fit(P, el('dcOrig').checked), v = null, lab = '';
   if (what === 'slope' && F){ v = F.m; lab = 'slope'; } else if (what === 'intercept' && F){ v = F.b; lab = 'intercept'; }
+  else if (what === 'slopeu' && F && F.sm !== null){ v = F.sm; lab = 'slope uncertainty'; }
   else if (what === 'mean' && P.length){ v = P.reduce(function(a, p){ return a + p[1]; }, 0)/P.length; lab = 'mean of ' + qy[1]; }
-  if (v === null){ if (msg) msg.textContent = what === 'mean' ? 'Record a run first.' : 'Record at least two runs first.'; return; }
+  else if (what === 'sd' && P.length > 1){ var mu = P.reduce(function(a, p){ return a + p[1]; }, 0)/P.length; v = Math.sqrt(P.reduce(function(a, p){ return a + (p[1] - mu)*(p[1] - mu); }, 0)/(P.length - 1)); lab = 'standard deviation of ' + qy[1]; }
+  if (v === null){ if (msg) msg.textContent = what === 'mean' ? 'Record a run first.' : (what === 'slopeu' ? 'Record at least three runs for the uncertainty of the slope.' : 'Record at least two runs first.'); return; }
   var k = Number(el('dcSendBox').value || 0), pp = String(k); while (pp.length < 3) pp = '0' + pp; var b = document.getElementById('qn' + QID + pp);
   if (!b){ if (msg) msg.textContent = 'That answer box is not on the page.'; return; }
   b.value = String(parseFloat(v.toPrecision(5)));

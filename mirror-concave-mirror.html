@@ -40,7 +40,7 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 </div>
 <!-- Ray diagram -->
 <div class="sn_diagpanel">
-<div class="sn_diaglabel"><b>RAY DIAGRAM</b><span class="sn_diagnote">use the sliders below to move the object, the screen and the eye, and to change the lens</span></div>
+<div class="sn_diaglabel"><b>RAY DIAGRAM</b><span class="sn_diagnote">use the sliders below to set the mirror, its size and its position</span></div>
 <!-- Canvas -->
 <div class="mcontent">
 <canvas id="cmCv" style="margin:auto;border:1px solid" width="600" height="300"></canvas>
@@ -106,15 +106,7 @@ if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise(
 }
 </script>
 </div><!-- #cmRoot -->
-<div class="sn_qwrap">
-<hr><br><hr>
-<p>Part of the lab involves investigating a concave mirror. Set the radius of the mirror to `200\ "mm`. What is the resulting focal length `f`?<br>`f\ =\ ` _____</p>
-<p>Where is the focal point of a concave mirror located relative to the mirror surface?</p>
-<p>How do parallel incoming rays behave after reflecting off a concave mirror?</p>
-<p>How does increasing the magnitude of the radius of curvature `|R|` affect the focal length `f`?</p>
-<p>Does changing the refractive index of the surrounding medium affect the focal length of the mirror? Explain.</p>
-<p>How does changing the diameter of the mirror affect the focal length?</p>
-</div>
+
 
 <style>
 /* ════════ Hall effect template, scoped to #cmRoot (mobile friendly) ════════ */
@@ -216,6 +208,90 @@ width:100%; max-width:880px; margin:0 auto 10px; border-radius:6px; position:rel
 #cmRoot .sn_views { gap:5px; padding:6px; }
 }
 </style>
+<script>
+/* ═══ canvas colours for each display mode: the drawing was written for a light background; every colour it sets
+   passes through map(), so the picture is redrawn in dark, light or high-contrast colours, and with colour-blind safe
+   (Okabe-Ito) hues, never colour-inverted. ═══ */
+var cmCvt = (function(){
+var BASE = 'light', HCN = true, st = { lm:false, hc:false, cb:false }, memo = {}, key = 'x', cvs = [];
+var probe = document.createElement('canvas').getContext('2d');
+function ovr(){ return null; }
+function parse(c){ probe.fillStyle = '#010203'; probe.fillStyle = c; var s = String(probe.fillStyle), m;
+  if (s === '#010203' && String(c).toLowerCase() !== '#010203') return null;
+  if (s.charAt(0) === '#') return [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16), 1];
+  m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; var p = m[1].split(',').map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+function hsl(r, g, b){ r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn)/2, h = 0, s = 0, d = mx - mn;
+  if (d > 1e-6){ s = l > 0.5 ? d/(2 - mx - mn) : d/(mx + mn); if (mx === r) h = (g - b)/d + (g < b ? 6 : 0); else if (mx === g) h = (b - r)/d + 2; else h = (r - g)/d + 4; h *= 60; }
+  return [h, s, l]; }
+function out(h, s, l, a){ return 'hsla(' + h.toFixed(1) + ', ' + (100*Math.max(0, Math.min(1, s))).toFixed(1) + '%, ' + (100*Math.max(0, Math.min(1, l))).toFixed(1) + '%, ' + a + ')'; }
+/* colour-blind safe: each hue goes to the nearest Okabe-Ito hue (vermilion, orange, yellow, bluish green, sky blue, blue, reddish purple) */
+function cbHue(h, l){ if (h >= 340 || h < 18) return [26, 1]; if (h < 48) return [41, 1]; if (h < 72) return [56, 0.86]; if (h < 160) return [164, 1];
+  if (h < 205) return [202, 0.77]; if (h < 260) return [l > 0.55 ? 202 : 205, l > 0.55 ? 0.77 : 1]; return [327, 0.5]; }
+function toDark(h, s, l, k){ if (s < 0.18 || l >= 0.8 || l <= 0.2) return [h, Math.min(s, l >= 0.8 ? 0.06 : 0.35), 0.07 + (1 - l)*0.83];
+  if (l > 0.62 && k !== 's') return [h, s*0.75, 0.15 + (1 - l)*0.35]; return [h, s, Math.max(l, h > 200 && h < 290 ? 0.68 : 0.58)]; }   /* blues need more lightness to show on a dark ground */
+function toLight(h, s, l){ if (s < 0.18 || l <= 0.2 || l >= 0.8) return [h, Math.min(s, 0.35), 0.97 - l*0.85];
+  if (l < 0.36) return [h, s*0.6, 0.9 - l*0.3]; return [h, s, Math.min(l, 0.42)]; }
+function toHC(h, s, l){ if (s < 0.18) return [h, 0, l < 0.4 ? l*0.25 : Math.min(1, 0.35 + l*0.8)]; if (l < 0.3) return [h, s, l*0.5]; return [h, 1, Math.max(h > 200 && h < 290 ? 0.7 : 0.6, l)]; }
+/* a large filled rectangle in a bright colour is a background (a label box), not a ray: it gets a deep tint, so its text stays readable */
+function boxFill(c){
+  var m = st.hc ? 'h' : (st.lm ? 'l' : 'd'); if (BASE !== 'light' || m === 'l' || (m === 'h' && HCN)) return null;
+  var p = parse(c); if (!p) return null; var H = hsl(p[0], p[1], p[2]); if (H[1] < 0.3 || H[2] < 0.42 || H[2] >= 0.8) return null;
+  var h = H[0]; if (st.cb){ h = cbHue(h, H[2])[0]; }
+  return out(h, m === 'h' ? 0.6 : 0.45, m === 'h' ? 0.08 : 0.17, p[3]); }
+function map(c, kind){
+  if (typeof c !== 'string') return c;
+  var k = key + (kind || 'f') + c; if (memo[k] !== undefined) return memo[k];
+  var p = parse(c), o = c;
+  if (p){
+    var H = hsl(p[0], p[1], p[2]), h = H[0], s = H[1], l = H[2], m = st.hc ? 'h' : (st.lm ? 'l' : 'd'), q = null, ch = false;
+    q = ovr(h, s, l, m);   /* a sim's own rule (e.g. the colour of a medium) comes first */
+    if (!q && st.cb && s > 0.3 && l > 0.12 && l < 0.92){ var A = cbHue(h, l); h = A[0]; s = A[1]; ch = true; }
+    if (!q){
+      if (m === 'h' && !HCN){ var d = BASE === 'light' ? toDark(h, s, l, kind) : [h, s, l]; q = toHC(d[0], d[1], d[2]); }
+      else if (m === 'd' && BASE === 'light') q = toDark(h, s, l, kind);
+      else if (m === 'l' && BASE === 'dark') q = toLight(h, s, l);
+      else if (ch) q = [h, s, l];
+    }
+    if (q) o = out(q[0], q[1], q[2], p[3]);
+  }
+  memo[k] = o; return o; }
+/* an SVG drawing: its colour attributes are remapped each time the drawing changes (the original colour is kept in data-c0-*) */
+var SVGA = ['fill', 'stroke', 'stop-color', 'flood-color'], svgs = [];
+function svgPass(svg){
+  [].forEach.call(svg.querySelectorAll('*'), function(e){ var c = e.__cvc || (e.__cvc = {});
+    SVGA.forEach(function(a){ var v = e.getAttribute(a); if (v === null) return; var o = e.getAttribute('data-c0-' + a);
+      if (o === null || c[a] !== v){ o = v; e.setAttribute('data-c0-' + a, v); } var m = map(o); c[a] = m; if (m !== v) e.setAttribute(a, m); }); }); }
+function hook(cv){
+  if (!cv || cv.__cvt) return; cv.__cvt = true;
+  if (cv.tagName.toLowerCase() === 'svg'){ svgs.push(cv);
+    new MutationObserver(function(){ svgPass(cv); }).observe(cv, { childList:true, subtree:true, attributes:true, attributeFilter:SVGA });
+    return; }
+  cvs.push(cv);
+  var ctx = cv.getContext('2d'), P = CanvasRenderingContext2D.prototype;
+  ['fillStyle', 'strokeStyle', 'shadowColor'].forEach(function(n){ var d = Object.getOwnPropertyDescriptor(P, n);
+    Object.defineProperty(ctx, n, { configurable:true, get:function(){ return d.get.call(ctx); }, set:function(v){ if (n === 'fillStyle') ctx.__fs0 = v; d.set.call(ctx, map(v, n === 'strokeStyle' ? 's' : 'f')); } }); });
+  var fr = P.fillRect, fd = Object.getOwnPropertyDescriptor(P, 'fillStyle');
+  ctx.fillRect = function(x, y, w, h){ var b = (typeof ctx.__fs0 === 'string' && Math.abs(w) >= 12 && Math.abs(h) >= 12 && Math.abs(w*h) >= 1500 && Math.abs(w*h) < 0.5*cv.width*cv.height) ? boxFill(ctx.__fs0) : null;
+    if (!b) return fr.call(ctx, x, y, w, h); var keep = fd.get.call(ctx); fd.set.call(ctx, b); fr.call(ctx, x, y, w, h); fd.set.call(ctx, keep); };
+  /* the same for a box drawn as rect() + fill() */
+  var box = null;
+  ctx.beginPath = function(){ box = { a:0, ok:true }; return P.beginPath.call(ctx); };
+  ctx.rect = function(x, y, w, h){ if (box && Math.abs(w) >= 12 && Math.abs(h) >= 12) box.a += Math.abs(w*h); else if (box) box.ok = false; return P.rect.apply(ctx, arguments); };
+  ['moveTo', 'lineTo', 'arc', 'arcTo', 'bezierCurveTo', 'quadraticCurveTo', 'ellipse'].forEach(function(n){ if (P[n]) ctx[n] = function(){ if (box) box.ok = false; return P[n].apply(ctx, arguments); }; });
+  ctx.fill = function(){ var b = (box && box.ok && box.a >= 1500 && box.a < 0.5*cv.width*cv.height && typeof ctx.__fs0 === 'string') ? boxFill(ctx.__fs0) : null;
+    if (!b) return P.fill.apply(ctx, arguments); var keep = fd.get.call(ctx); fd.set.call(ctx, b); P.fill.apply(ctx, arguments); fd.set.call(ctx, keep); };
+  ['createLinearGradient', 'createRadialGradient'].forEach(function(n){ var f = P[n]; ctx[n] = function(){ var g = f.apply(ctx, arguments), add = g.addColorStop;
+    g.addColorStop = function(t, c){ return add.call(g, t, map(c)); }; return g; }; });
+  var bg = getComputedStyle(cv).backgroundColor; cv.__bg0 = (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') ? bg : null; }
+function set(m){
+  st.lm = !!m.lm; st.hc = !!m.hc; st.cb = !!m.cb; key = (st.hc ? 'h' : (st.lm ? 'l' : 'd')) + (st.cb ? 'c' : '') + '|'; memo = {};
+  cvs.forEach(function(cv){ cv.style.filter = ''; if (cv.__bg0) cv.style.backgroundColor = map(cv.__bg0); });
+  svgs.forEach(function(sv){ sv.style.filter = ''; svgPass(sv); }); }
+(function(){ var r = document.getElementById('cmRoot'); if (r) [].forEach.call(r.querySelectorAll('canvas'), hook); })();
+set({});
+return { set:set, map:map, hook:hook };
+})();
+</script>
 <!-- ════════════════ ACCESSIBILITY CONTROLLER ════════════════ -->
 <script>
 var cmA11y = (function(){
@@ -234,7 +310,7 @@ b.setAttribute('aria-pressed', active ? 'true' : 'false');
 }
 function applyCanvas() {
 var cv = document.getElementById('cmCv');
-if (cv) cv.style.filter = states.lm ? 'invert(1) hue-rotate(180deg) brightness(0.9)' : '';
+if (cv) cmCvt.set(states);
 }
 function applyNarBar() {
 var nb = document.getElementById('cmNarBar');

@@ -97,6 +97,7 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 <div><canvas id="dcG" width="440" height="300" role="img" aria-label="Graph of the recorded runs" aria-describedby="dcFitTxt"></canvas><div class="dc_fit" id="dcFitTxt" role="status" aria-live="polite"></div></div>
 <div class="dc_tblwrap"><table class="dc_tbl" aria-label="Recorded runs"><thead id="dcTH"></thead><tbody id="dcTB"></tbody></table></div>
 </div>
+
 <div class="dc_msg" id="dcMsg">No runs yet: set an angle of incidence and press Record this run.</div>
 </div>
 <style>
@@ -110,7 +111,7 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 #snellRoot .dc_btn:hover { border-color:var(--tp-accent); }
 #snellRoot .dc_rec { border-color:var(--tp-accent); color:var(--tp-accent); font-weight:bold; }
 #snellRoot .dc_body { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:10px; padding:10px; }
-#snellRoot .dc_body canvas { display:block; width:100%; height:auto; background:#fff; border:1px solid var(--tp-border); border-radius:3px; }
+#snellRoot .dc_body canvas { display:block; width:100%; height:auto; background:transparent; border:1px solid var(--tp-border); border-radius:3px; }
 #snellRoot .dc_fit { margin-top:6px; font-family:monospace; font-size:.78rem; color:var(--tp-val); line-height:1.5; }
 #snellRoot .dc_tblwrap { overflow:auto; max-height:300px; border:1px solid var(--tp-border); border-radius:3px; }
 #snellRoot .dc_tbl { border-collapse:collapse; width:100%; font-family:monospace; font-size:.72rem; }
@@ -131,7 +132,7 @@ get:function(){ var s = snell._state(), r = s.ray; if (!r || r.entryTIR || r.mis
 var ti = Math.abs(r.thQ); return { ti:ti, tset:Math.abs(s.thI), tr:ti, tt:r.tir ? null : r.thT, n1:s.n1, n2:s.n2, nIn:s.n2, nOut:s.n1, x:s.x2*2 }; } };
 var runs = [];
 /* the data are kept in the browser, so that they survive submitting the answers (the page reloads) */
-var KEY = 'snLabData|' + location.pathname + '|inverted-half-disk|q';
+var KEY = 'snLabData|' + location.pathname + '|inverted-half-disk|q' + '';
 function store(){ try { var o = { runs:runs, offset:OFFSET, ui:{ x:el('dcX').value, y:el('dcY').value, fit:el('dcFit').checked, orig:el('dcOrig').checked, stat:el('dcStat').checked, err:el('dcErr').value } }; localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){} }
 function restore(){ try { var t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; } catch(e){ return null; } }
 var SAVED = restore();
@@ -191,7 +192,7 @@ if (u === null || u === undefined || !isFinite(u)) return v.toFixed(4); if (u ==
 var d = Math.max(0, Math.min(6, 1 - Math.floor(Math.log(u)/Math.LN10))); return '(' + v.toFixed(d) + ' \u00B1 ' + u.toFixed(d) + ')'; }
 function draw(){ if (ready) store();
 var C = el('dcG'), DPR = window.devicePixelRatio || 1, W = 440, H = 300; if (C.width !== W*DPR){ C.width = W*DPR; C.height = H*DPR; }
-var g = C.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+var g = C.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = '#fffffe'; g.fillRect(0, 0, W, H);
 var qx = q(el('dcX').value), qy = q(el('dcY').value), P = [], skipped = 0;
 runs.forEach(function(r){ var x = qx[3](r), y = qy[3](r); if (x === null || y === null || !isFinite(x) || !isFinite(y)) skipped++; else P.push([x, y]); });
 var X0 = 58, X1 = W - 14, Y0 = H - 40, Y1 = 14;
@@ -237,7 +238,7 @@ el('dcFitTxt').textContent = txt; el('dcFitTxt').style.whiteSpace = 'pre-line';
 }
 function nice(v){ var a = Math.abs(v); return a >= 100 ? v.toFixed(0) : (a >= 10 ? v.toFixed(1) : v.toFixed(2)); }
 function interpret(xk, yk, m, sm){
-function idx(v, u){ return u === null || u === undefined ? v.toFixed(3) : pm(v, u).replace(/^\(|\)$/g, ''); }
+function idx(v, u){ return u === null || u === undefined ? v.toFixed(3) : pm(v, u).replace(/^\(|\)(?![\s\S])/g, ''); }
 function one(){ if (sm === null || sm === undefined || !(sm > 0)) return ''; var k = Math.abs(m - 1)/sm; return '\nyour slope ' + pm(m, sm) + ': ' + (k <= 2 ? 'consistent with 1 (within ' + (k < 1 ? '1 standard error' : '2 standard errors') + ')' : 'differs from 1 by ' + k.toFixed(1) + ' standard errors'); }
 /* what the slope means, by Snell's law: n_in sin(theta_i) = n_out sin(theta_t) */
 var r = runs[runs.length - 1], nIn = r.nIn, nOut = r.nOut, same = runs.every(function(z){ return z.n1 === r.n1 && z.n2 === r.n2; });
@@ -266,7 +267,26 @@ if (SAVED){ if (SAVED.runs && SAVED.runs.length) runs = SAVED.runs; var u = SAVE
 el('dcErr').addEventListener('change', store);
 table(); draw(); ready = true;
 if (runs.length) say(runs.length + ' run' + (runs.length > 1 ? 's' : '') + ' kept from before (they are saved in this browser). Clear all data to start again.');
-return { record:record, undo:undo, clear:clear, copy:copy, draw:draw, _runs:function(){ return runs; } };
+var QID = '';
+function boxes(){ var out = []; for (var k=0; k<20; k++){ var pp = String(k); while (pp.length < 3) pp = '0' + pp; if (document.getElementById('qn' + QID + pp)) out.push(k); } return out; }
+function fillBoxes(){ var row = el('dcSend'), sel = el('dcSendBox'); if (!row || !sel) return; var bx = boxes(); row.style.display = bx.length ? 'flex' : 'none'; var cur = sel.value;
+  sel.innerHTML = bx.map(function(k){ return '<option value="' + k + '">part ' + String.fromCharCode(97 + k) + ')</option>'; }).join(''); if (cur) sel.value = cur; }
+function send(what){
+  var qx = q(el('dcX').value), qy = q(el('dcY').value), P = [], msg = el('dcSendMsg');
+  runs.forEach(function(r){ var x = qx[3](r), y = qy[3](r); if (x !== null && y !== null && isFinite(x) && isFinite(y)) P.push([x, y]); });
+  var F = fit(P, el('dcOrig').checked), v = null, lab = '';
+  if (what === 'slope' && F){ v = F.m; lab = 'slope'; } else if (what === 'intercept' && F){ v = F.b; lab = 'intercept'; }
+  else if (what === 'slopeu' && F && F.sm !== null){ v = F.sm; lab = 'slope uncertainty'; }
+  else if (what === 'mean' && P.length){ v = P.reduce(function(a, p){ return a + p[1]; }, 0)/P.length; lab = 'mean of ' + qy[1]; }
+  else if (what === 'sd' && P.length > 1){ var mu = P.reduce(function(a, p){ return a + p[1]; }, 0)/P.length; v = Math.sqrt(P.reduce(function(a, p){ return a + (p[1] - mu)*(p[1] - mu); }, 0)/(P.length - 1)); lab = 'standard deviation of ' + qy[1]; }
+  if (v === null){ if (msg) msg.textContent = what === 'mean' ? 'Record a run first.' : (what === 'slopeu' ? 'Record at least three runs for the uncertainty of the slope.' : 'Record at least two runs first.'); return; }
+  var k = Number(el('dcSendBox').value || 0), pp = String(k); while (pp.length < 3) pp = '0' + pp; var b = document.getElementById('qn' + QID + pp);
+  if (!b){ if (msg) msg.textContent = 'That answer box is not on the page.'; return; }
+  b.value = String(parseFloat(v.toPrecision(5)));
+  ['input', 'change'].forEach(function(t){ var ev; try { ev = new Event(t, { bubbles:true }); } catch(e){ ev = document.createEvent('Event'); ev.initEvent(t, true, true); } b.dispatchEvent(ev); });
+  if (msg) msg.textContent = 'Sent the ' + lab + ' (' + b.value + ') to part ' + String.fromCharCode(97 + k) + ').'; }
+setTimeout(fillBoxes, 0); setTimeout(fillBoxes, 700);
+return { record:record, undo:undo, clear:clear, copy:copy, draw:draw, send:send, _runs:function(){ return runs; } };
 })();
 </script>
 <div class="sn_descwrap">
@@ -352,8 +372,8 @@ width:100%; max-width:860px; margin:0 auto 10px; border-radius:6px; position:rel
 #snellRoot .sn_narbar { width:100%; min-height:28px; padding:6px 12px; background:var(--tp-nar-bg); border:none; border-left:4px solid var(--tp-nar-border); font-size:.82rem; color:var(--tp-nar-text); font-style:italic; line-height:1.45; border-radius:3px; }
 /* checkbox bar */
 #snellRoot .bbar { height:auto; width:auto; background:none; padding:0 0 6px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; text-align:left; font-size:.78rem; color:var(--tp-text); border-bottom:1px dashed var(--tp-border); }
-#snellRoot .bbar &gt; div { width:auto; padding:0; flex:1 1 100%; }
-#snellRoot .bbar &gt; p { flex:1 1 100%; }
+#snellRoot .bbar > div { width:auto; padding:0; flex:1 1 100%; }
+#snellRoot .bbar > p { flex:1 1 100%; }
 #snellRoot .bbar label { display:flex; align-items:center; gap:6px; cursor:pointer; white-space:normal; }
 #snellRoot input[type=checkbox] { accent-color:var(--tp-accent); width:15px; height:15px; flex-shrink:0; }
 /* slider rows */
@@ -362,7 +382,7 @@ width:100%; max-width:860px; margin:0 auto 10px; border-radius:6px; position:rel
 #snellRoot .footer .left { width:auto; padding:0; font-size:.72rem; font-weight:600; letter-spacing:.02em; color:var(--tp-dim); }
 #snellRoot .footer .center { width:auto; flex:none; padding:0; display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; color:var(--tp-text); }
 #snellRoot .footer input[type=range] { flex:1 1 120px; width:auto !important; min-width:0; accent-color:var(--tp-accent); }
-#snellRoot .footer .center &gt; span[id] { font-family:monospace; color:var(--tp-val); font-weight:bold; }
+#snellRoot .footer .center > span[id] { font-family:monospace; color:var(--tp-val); font-weight:bold; }
 #snellRoot select { max-width:100%; background:var(--tp-panel-hi); color:var(--tp-text); border:1px solid var(--tp-border-hi); border-radius:3px; padding:3px 5px; font-size:.76rem; }
 #snellRoot hr { border:none; border-top:1px solid var(--tp-border); }
 #snellRoot .REM { font-size:.7rem; color:var(--tp-dim); font-style:italic; line-height:1.4; }
@@ -373,7 +393,7 @@ width:100%; max-width:860px; margin:0 auto 10px; border-radius:6px; position:rel
 /* narrow screens: stack the columns */
 @media (max-width:820px) {
 #snellRoot .sn_instrument { grid-template-columns:minmax(0,1fr); }
-#snellRoot .sn_instrument &gt; * { grid-column:auto; }
+#snellRoot .sn_instrument > * { grid-column:auto; }
 }
 /* phones and tablets: bigger touch targets */
 @media (pointer:coarse) {
@@ -387,12 +407,23 @@ width:100%; max-width:860px; margin:0 auto 10px; border-radius:6px; position:rel
 @media (max-width:560px) {
 #snellRoot { padding:10px 6px 14px; }
 }
+#snellRoot .sn_descwrap { width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; }
+#snellRoot .sn_descbtn { padding:8px 18px; font-family:monospace; font-size:.74rem; letter-spacing:.08em; cursor:pointer; background:var(--tp-panel-hi); border:1px solid var(--tp-accent); color:var(--tp-accent); border-radius:3px; font-weight:bold; }
+#snellRoot .sn_descbtn[aria-expanded="true"] { background:rgba(232,160,32,.12); }
+#snellRoot .sn_desc { width:100%; background:var(--tp-panel); border:1px solid var(--tp-border); border-left:4px solid var(--tp-accent); border-radius:4px; padding:12px 16px; color:var(--tp-text); font-size:.86rem; line-height:1.55; }
+#snellRoot .sn_desc p { margin:0 0 9px 0; }
+#snellRoot .sn_desc p:last-child { margin-bottom:0; }
+#snellRoot .sn_eq { text-align:center; font-size:1rem; }
 </style>
 <!-- ════════════════ ACCESSIBILITY CONTROLLER ════════════════ -->
 <script>
 var snellA11y = (function(){
-var ROOT = null;
-var states = { hc: false, lm: false, cb: false, nr: true };
+/* Display options. Dark is the default: the drawing is dark, with bright rays. LIGHT MODE gives the original light drawing,
+   HIGH CONTRAST a black drawing with the brightest colours, COLOR-BLIND SAFE the Okabe-Ito colours on top of either.
+   Every colour the canvas is given passes through map(): fixed colours by table, the medium's blue shade (which shows
+   the index of refraction: the denser, the deeper) by its own scale; the drawing is never colour-inverted. */
+var ROOT = null, redrawFn = null;
+var states = { hc:false, lm:false, cb:false, nr:true };
 var THEMES = {
 hc: {
 '--sn-incident': '#ffff00',
@@ -426,60 +457,67 @@ var DEFAULTS = {
 '--sn-normal':   '#494',
 '--sn-toolbar-bg': '#222'
 };
-function applyVars(theme, on) {
-if (!ROOT) return;
-var vars = THEMES[theme];
-for (var p in vars) ROOT.style.setProperty(p, on ? vars[p] : DEFAULTS[p]);
-}
-function styleBtn(id, active) {
-var b = document.getElementById(id); if (!b) return;
-b.classList.toggle('sn_a11yon', active);
-b.setAttribute('aria-pressed', active ? 'true' : 'false');
-}
-function applyCanvas() {
-var cv = document.getElementById('snellRoot').querySelector('canvas');
-if (cv) cv.style.filter = states.lm ? 'invert(1) hue-rotate(180deg) brightness(0.9)' : '';
-}
-function applyNarBar() {
-var nb = document.getElementById('snNarBar');
-if (nb) nb.style.display = states.nr ? 'block' : 'none';
-var btn = document.getElementById('snBtnNR');
-if (btn) { btn.textContent = 'NARRATION: ' + (states.nr ? 'ON' : 'OFF'); styleBtn('snBtnNR', states.nr); }
-}
-function apply() {
-if (!ROOT) return;
-applyVars('hc', states.hc);
-applyVars('lm', states.lm);
-applyVars('cb', states.cb);
-applyCanvas();
-ROOT.classList.toggle('sn_hc', states.hc); ROOT.classList.toggle('sn_lm', states.lm); ROOT.classList.toggle('sn_cb', states.cb);
-styleBtn('snBtnHC', states.hc);
-styleBtn('snBtnLM', states.lm);
-styleBtn('snBtnCB', states.cb);
-applyNarBar();
-}
-function getCol(prop) {
-if (!ROOT) return DEFAULTS[prop];
-return getComputedStyle(ROOT).getPropertyValue(prop).trim() || DEFAULTS[prop];
-}
+var DARKROLE = { '--sn-incident':'#ff5a4a', '--sn-reflect':'#ff8a6a', '--sn-refract':'#c78cff', '--sn-dot':'#ff66cc', '--sn-arrow':'#5ad05a', '--sn-normal':'#5fbf6f',
+  '--sn-reflect12':'#ff8a6a', '--sn-trans12':'#ffb347', '--sn-reflect23':'#4fd8ff', '--sn-trans23':'#5ad05a', '--sn-trans21':'#7fa8ff', '--sn-reflect23b':'#ff77ff', '--sn-trans32':'#c78cff', '--sn-toolbar-bg':'#222' };
+var CBDARK = { '#0072b2':'#56b4e9', '#000000':'#ffffff', '#000':'#ffffff' };
+var CBHC = { '#0072b2':'#56b4e9', '#000000':'#ffffff', '#000':'#ffffff', '#d55e00':'#ff8c3a', '#009e73':'#2fd6a0', '#cc79a7':'#f0a0d0' };
+/* fixed colours of the drawing (written for a light background) */
+var TDARK = { '#fffffe':'#14171b', '#222222':'#d0d6de', '#444444':'#a8b2bf', '#333333':'#c8d0d8', '#111111':'#e8eef4', '#000000':'#e8eef4', '#999999':'#6b7480', '#ffffdd':'#14171b', '#ffffff':'#ffffff',
+  'rgba(255, 255, 255, 0.35)':'rgba(20, 24, 30, 0.55)', 'rgba(0, 0, 0, 0.22)':'rgba(255, 255, 255, 0.3)', 'rgba(0, 0, 0, 0.12)':'rgba(255, 255, 255, 0.16)', '#0000ff':'#7fb0ff', '#c2185b':'#ff5c9a', '#993300':'#ff9d5c', '#cc0000':'#ff6b6b',
+  '#12805a':'#3ad08f', '#1f5fd6':'#6ea4ff', 'rgba(18, 128, 90, 0.14)':'rgba(58, 208, 143, 0.16)', 'rgba(18, 128, 90, 0.7)':'rgba(58, 208, 143, 0.8)' };
+var THC = { '#fffffe':'#000000', '#222222':'#ffffff', '#444444':'#ffffff', '#333333':'#ffffff', '#111111':'#ffffff', '#000000':'#ffffff', '#999999':'#ffffff', '#ffffdd':'#000000', '#ffffff':'#ffffff',
+  'rgba(255, 255, 255, 0.35)':'rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0.22)':'rgba(255, 255, 255, 0.6)', 'rgba(0, 0, 0, 0.12)':'rgba(255, 255, 255, 0.35)', '#0000ff':'#66ccff', '#c2185b':'#ff66cc', '#993300':'#ffaa00', '#cc0000':'#ff5555',
+  '#12805a':'#00ff88', '#1f5fd6':'#66ccff', 'rgba(18, 128, 90, 0.14)':'rgba(0, 255, 136, 0.18)', 'rgba(18, 128, 90, 0.7)':'#00ff88' };
+var TCB = { '#c2185b':'#cc79a7', '#cc0000':'#d55e00', '#ff6b6b':'#ff8c3a', '#ff5555':'#ff8c3a', '#12805a':'#0072b2', '#3ad08f':'#56b4e9', '#00ff88':'#56b4e9' };
+var probe = document.createElement('canvas').getContext('2d'), memo = {}, mkey = '';
+function norm(c){ probe.fillStyle = '#010203'; probe.fillStyle = c; var s = String(probe.fillStyle); return s === '#010203' && c !== '#010203' ? c : s; }
+function mode(){ return states.hc ? 'h' : (states.lm ? 'l' : 'd'); }
+function medium(n){   /* the blue shade of a medium, from its index (n = 1: palest) */
+  var t = Math.max(0, Math.min(1, (n - 1)/1.5)), a, b;
+  if (states.hc){ a = [0, 0, 0]; b = [24, 40, 120]; } else { a = [27, 33, 48]; b = [58, 78, 160]; }
+  return 'rgb(' + [0, 1, 2].map(function(i){ return Math.round(a[i] + (b[i] - a[i])*t); }).join(', ') + ')'; }
+function map(c){
+  if (typeof c !== 'string') return c;
+  var k = mkey + '|' + c; if (memo[k] !== undefined) return memo[k];
+  var n = norm(c), out = c, m;
+  if (mode() !== 'l'){
+    m = /^#([0-9a-f]{2})([0-9a-f]{2})ff(?![\s\S])/.exec(n);
+    if (m && m[1] === m[2] && parseInt(m[1], 16) >= 100 && parseInt(m[1], 16) <= 225) out = medium(1 + (220 - parseInt(m[1], 16))/50);
+    else { var T = mode() === 'h' ? THC : TDARK; if (T[n] !== undefined) out = T[n]; }
+  }
+  if (states.cb){ var o = norm(out); if (TCB[o] !== undefined) out = TCB[o]; }
+  memo[k] = out; return out; }
+/* every canvas of the simulation: colours set on it go through map() */
+function hook(cv){
+  if (!cv || cv.__snhook) return; cv.__snhook = true; var ctx = cv.getContext('2d'), P = CanvasRenderingContext2D.prototype;
+  ['fillStyle', 'strokeStyle', 'shadowColor'].forEach(function(p){ var d = Object.getOwnPropertyDescriptor(P, p);
+    Object.defineProperty(ctx, p, { configurable:true, get:function(){ return d.get.call(ctx); }, set:function(v){ d.set.call(ctx, map(v)); } }); }); }
+function vars(){
+  var o = {}, k, src;
+  for (k in DEFAULTS) o[k] = DEFAULTS[k];
+  if (states.hc){ src = THEMES.hc || {}; for (k in src) o[k] = src[k]; }
+  else if (!states.lm){ for (k in DARKROLE) if (k in o) o[k] = DARKROLE[k]; }
+  if (states.cb && THEMES.cb){ var fix = states.hc ? CBHC : (states.lm ? {} : CBDARK); for (k in THEMES.cb){ var v = THEMES.cb[k]; o[k] = fix[String(v).toLowerCase()] || v; } }
+  return o; }
+function styleBtn(id, on){ var b = document.getElementById(id); if (!b) return; b.classList.toggle('sn_a11yon', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+function apply(){
+  if (!ROOT) return; var v = vars(); for (var p in v) ROOT.style.setProperty(p, v[p]);
+  mkey = mode() + (states.cb ? 'c' : ''); memo = {};
+  ROOT.classList.toggle('sn_hc', states.hc); ROOT.classList.toggle('sn_lm', states.lm); ROOT.classList.toggle('sn_cb', states.cb);
+  var nb = document.getElementById('snNarBar'); if (nb) nb.style.display = states.nr ? 'block' : 'none';
+  var bt = document.getElementById('snBtnNR'); if (bt) bt.textContent = 'NARRATION: ' + (states.nr ? 'ON' : 'OFF');
+  styleBtn('snBtnHC', states.hc); styleBtn('snBtnLM', states.lm); styleBtn('snBtnCB', states.cb); styleBtn('snBtnNR', states.nr);
+  [].forEach.call(ROOT.querySelectorAll('canvas'), function(c){ c.style.filter = ''; });
+  if (redrawFn){ try { redrawFn(); } catch(e){} } }
+(function(){ var r = document.getElementById('snellRoot'); if (r) [].forEach.call(r.querySelectorAll('canvas'), hook); })();
+mkey = 'd';
 return {
-init: function() {
-ROOT = document.getElementById('snellRoot');
-apply();
-},
-toggle: function(k) {
-states[k] = !states[k];
-if (k === 'hc' && states.hc) states.lm = false;
-if (k === 'lm' && states.lm) states.hc = false;
-apply();
-},
-isNarOn: function() { return states.nr; },
-narrate: function(msg) {
-if (!states.nr) return;
-var nb = document.getElementById('snNarBar');
-if (nb) nb.textContent = msg;
-},
-col: function(role) { return getCol('--sn-' + role); }
+  init:function(){ ROOT = document.getElementById('snellRoot'); [].forEach.call(ROOT.querySelectorAll('canvas'), hook); apply(); },
+  toggle:function(k){ states[k] = !states[k]; if (k === 'hc' && states.hc) states.lm = false; if (k === 'lm' && states.lm) states.hc = false; apply(); },
+  narrate:function(msg){ if (!states.nr) return; var nb = document.getElementById('snNarBar'); if (nb) nb.textContent = msg; },
+  col:function(role){ var p = '--sn-' + role; if (!ROOT) return map(DEFAULTS[p] || '#888'); return getComputedStyle(ROOT).getPropertyValue(p).trim() || DEFAULTS[p]; },
+  setRedraw:function(f){ redrawFn = f; },
+  map:map, medium:medium, modes:function(){ return { hc:states.hc, lm:states.lm, cb:states.cb }; }
 };
 })();
 </script>
@@ -564,12 +602,12 @@ var sweep = (dirY < 0) ? 1 : 0;
 var s = [];
 s.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">');
 /* Body */
-s.push('<path d="M ' + (cx-R) + ' ' + cy + ' A ' + R + ' ' + R + ' 0 0 ' + sweep + ' ' + (cx+R) + ' ' + cy + ' Z" fill="rgba(255,255,255,0.35)" stroke="#222" stroke-width="1.2"/>');
+s.push('<path d="M ' + (cx-R) + ' ' + cy + ' A ' + R + ' ' + R + ' 0 0 ' + sweep + ' ' + (cx+R) + ' ' + cy + ' Z" fill="' + snellA11y.map('rgba(255,255,255,0.35)') + '" stroke="' + snellA11y.map('#222') + '" stroke-width="1.2"/>');
 /* Inner reading arc */
 var Ri = 120;
-s.push('<path d="M ' + (cx-Ri) + ' ' + cy + ' A ' + Ri + ' ' + Ri + ' 0 0 ' + sweep + ' ' + (cx+Ri) + ' ' + cy + '" fill="none" stroke="#444" stroke-width="0.8"/>');
+s.push('<path d="M ' + (cx-Ri) + ' ' + cy + ' A ' + Ri + ' ' + Ri + ' 0 0 ' + sweep + ' ' + (cx+Ri) + ' ' + cy + '" fill="none" stroke="' + snellA11y.map('#444') + '" stroke-width="0.8"/>');
 /* Baseline */
-s.push('<line x1="' + (cx-R) + '" y1="' + cy + '" x2="' + (cx+R) + '" y2="' + cy + '" stroke="#222" stroke-width="1"/>');
+s.push('<line x1="' + (cx-R) + '" y1="' + cy + '" x2="' + (cx+R) + '" y2="' + cy + '" stroke="' + snellA11y.map('#222') + '" stroke-width="1"/>');
 for (var a = 0; a <= 90; a++) {
 for (var side = -1; side <= 1; side += 2) {
 if (a === 0 && side === 1) continue;     /* draw the normal only once */
@@ -579,29 +617,29 @@ var uy = dirY * Math.cos(rad);
 var len = (a % 10 === 0) ? 18 : ((a % 5 === 0) ? 11 : 6);
 var w   = (a % 10 === 0) ? 1.2 : 0.7;
 /* Outer scale ticks */
-s.push('<line x1="' + f1(cx + R*ux) + '" y1="' + f1(cy + R*uy) + '" x2="' + f1(cx + (R-len)*ux) + '" y2="' + f1(cy + (R-len)*uy) + '" stroke="#222" stroke-width="' + w + '"/>');
+s.push('<line x1="' + f1(cx + R*ux) + '" y1="' + f1(cy + R*uy) + '" x2="' + f1(cx + (R-len)*ux) + '" y2="' + f1(cy + (R-len)*uy) + '" stroke="' + snellA11y.map('#222') + '" stroke-width="' + w + '"/>');
 /* Inner arc ticks every 5 degrees */
 if (a % 5 === 0) {
 var il = (a % 10 === 0) ? 8 : 5;
-s.push('<line x1="' + f1(cx + Ri*ux) + '" y1="' + f1(cy + Ri*uy) + '" x2="' + f1(cx + (Ri+il)*ux) + '" y2="' + f1(cy + (Ri+il)*uy) + '" stroke="#444" stroke-width="0.8"/>');
+s.push('<line x1="' + f1(cx + Ri*ux) + '" y1="' + f1(cy + Ri*uy) + '" x2="' + f1(cx + (Ri+il)*ux) + '" y2="' + f1(cy + (Ri+il)*uy) + '" stroke="' + snellA11y.map('#444') + '" stroke-width="0.8"/>');
 }
 if (a % 10 === 0) {
 /* Faint guide line from near the center out to the labels */
-s.push('<line x1="' + f1(cx + 14*ux) + '" y1="' + f1(cy + 14*uy) + '" x2="' + f1(cx + (R-44)*ux) + '" y2="' + f1(cy + (R-44)*uy) + '" stroke="rgba(0,0,0,0.22)" stroke-width="0.6" stroke-dasharray="3 3"/>');
+s.push('<line x1="' + f1(cx + 14*ux) + '" y1="' + f1(cy + 14*uy) + '" x2="' + f1(cx + (R-44)*ux) + '" y2="' + f1(cy + (R-44)*uy) + '" stroke="' + snellA11y.map('rgba(0,0,0,0.22)') + '" stroke-width="0.6" stroke-dasharray="3 3"/>');
 /* Degree label (90 is left off: it sits on the flat base, where both protractors meet) */
 if (a < 90) {
 var lr = R - 31;
-s.push('<text x="' + f1(cx + lr*ux) + '" y="' + f1(cy + lr*uy) + '" dy="0.35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#111">' + a + '\u00B0</text>');
+s.push('<text x="' + f1(cx + lr*ux) + '" y="' + f1(cy + lr*uy) + '" dy="0.35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="' + snellA11y.map('#111') + '">' + a + '\u00B0</text>');
 }
 }
 }
 }
 /* Center crosshair */
-s.push('<circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="none" stroke="#222" stroke-width="1"/>');
-s.push('<line x1="' + (cx-8) + '" y1="' + cy + '" x2="' + (cx+8) + '" y2="' + cy + '" stroke="#222" stroke-width="1"/>');
-s.push('<line x1="' + cx + '" y1="' + (cy-8) + '" x2="' + cx + '" y2="' + (cy+8) + '" stroke="#222" stroke-width="1"/>');
+s.push('<circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="none" stroke="' + snellA11y.map('#222') + '" stroke-width="1"/>');
+s.push('<line x1="' + (cx-8) + '" y1="' + cy + '" x2="' + (cx+8) + '" y2="' + cy + '" stroke="' + snellA11y.map('#222') + '" stroke-width="1"/>');
+s.push('<line x1="' + cx + '" y1="' + (cy-8) + '" x2="' + cx + '" y2="' + (cy+8) + '" stroke="' + snellA11y.map('#222') + '" stroke-width="1"/>');
 /* Caption */
-s.push('<text x="' + cx + '" y="' + f1(cy + dirY*62) + '" dy="0.35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#333">angle from normal</text>');
+s.push('<text x="' + cx + '" y="' + f1(cy + dirY*62) + '" dy="0.35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="' + snellA11y.map('#333') + '">angle from normal</text>');
 s.push('</svg>');
 return s.join('');
 }
@@ -852,6 +890,7 @@ showP2 = cb.checked;
 redraw();
 snellA11y.narrate('Protractor for Medium 2 ' + (showP2 ? 'shown.' : 'hidden.'));
 }
+snellA11y.setRedraw(function(){ protractorP1Img = svgToImage(makeProtractorSVG(-1)); protractorP2Img = svgToImage(makeProtractorSVG(1)); imgsLoaded = 0; protractorP1Img.onload = onImgLoad; protractorP2Img.onload = onImgLoad; redraw(); if (typeof snDC !== 'undefined') snDC.draw(); });
 return { shown1: shown1, shown2: shown2, setIncidentAngle: setIncidentAngle, setEntry: setEntry, protTo: protTo, redraw: redraw,
 _state: function(){ return { x1:x1, y1:y1, x2:x2, thI:thI, p1X:p1X, p2X:p2X, ray:rayInfo, src:srcPt, n1:n1, n2:n2 }; },
 toggleP1: toggleP1,
@@ -864,16 +903,7 @@ var snell = new snell();
 snellA11y.init();
 snellA11y.narrate('Ready. n\u2081 = 1.00, n\u2082 = 1.50, \u03B8i = 20\u00B0. Adjust sliders to explore Snell\u2019s law.');
 </script>
-<div class="sn_qwrap">
-<hr>
 
-<hr>
-<ol type="a">
-<li>Keeping the default settings, measure the incidence angle that is first to produce total internal reflection (TIR). Repeat the process five time, <span style=color:blue>each time starting with `theta_i=0^@` and changing `theta_i` until you get TIR</span>. Each time you make a measurement, press "RECORD THIS RUN" to save the data. Graph then `theta_i` versus  `"run #"`. <br>
-What is the average `theta_i` for this graph?<br />`bartheta_c\ =\ bartheta_i\ =\ ` _____ `\ pm\ ` _____ `""^@`</li>
-<li>Take a snap of your graph and paste it in the box below: </li>
-</ol>
-</div>
 </main>
 </body>
 </html>
