@@ -37,7 +37,7 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 </div>
 <!-- Ray diagram -->
 <div class="sn_diagpanel">
-<div class="sn_diaglabel"><b>RAY DIAGRAM</b><span class="sn_diagnote">use the sliders below to move the object, the screen and the eye, and to change the lens</span></div>
+<div class="sn_diaglabel"><b>RAY DIAGRAM</b><span class="sn_diagnote">use the sliders below to set the angle and the indices, and to show and move the protractors</span></div>
 <div class="mcontent"><canvas id="myCanvas" style="margin:auto;border:1px solid" width="600" height="660"></canvas>
 </div>
 </div>
@@ -110,22 +110,7 @@ if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise(
 }
 </script>
 </div><!-- #snellRoot -->
-<div class="sn_qwrap">
-<hr>
 
-<hr>
-<ol type="a">
-<p>The simulation shows a light beam that is aimed at one end of a rectangular slab of transparent material. Two movable protractors are provided; one to measure angles within the slab, the other to measure the angles of the beams emanating from the slab.
-<br>Start with `n_2=1.50` for the index of refraction of the block and `n_1=1.00` for the index of refraction the medium outside the block. Set the angle of incidence of the beam at `i[1]=theta_i=30^@`.</p>
-<li>Use the protractor reading to estimate the angle the transmitted beam [3] makes with the perpendicular to the interface at point `"P"_1`.<br />`t[3]\ =\ ` _____</li>
-<li>Visually estimate the angle beam [3] makes with the perpendicular to the interface at point "a".<br />`i[3]\ =\ ` _____</li>
-<li>Visually estimate the angle the reflected beam [2] makes with the perpendicular to the interface at point "P1".<br />`r[2]\ =\ ` _____</li>
-<li>Visually estimate the angle the reflected beam [4] makes with the perpendicular to the interface at point "P2".<br />`r[4]\ =\ ` _____</li>
-<li>Use the protractor reading to estimate the angle the transmitted beam [5] makes with the perpendicular to the interface at point "P2".<br />`t[5]\ =\ ` _____</li>
-<li>Use the protractor reading to estimate the angle the reflected beam [6] makes with the perpendicular to the interface at point "P3".<br />`r[6]\ =\ ` _____</li>
-<li>Use the protractor reading to estimate the angle the transmitted beam [8] makes with the perpendicular to the interface at point "P4".<br />`t[7]\ =\ ` _____</li>
-</ol>
-</div>
 
 <!--XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX-->
 <style>
@@ -231,8 +216,12 @@ width:100%; max-width:880px; margin:0 auto 10px; border-radius:6px; position:rel
 <!-- ════════════════ ACCESSIBILITY CONTROLLER ════════════════ -->
 <script>
 var snellA11y = (function(){
-var ROOT = null;
-var states = { hc: false, lm: false, cb: false, nr: true };
+/* Display options. Dark is the default: the drawing is dark, with bright rays. LIGHT MODE gives the original light drawing,
+   HIGH CONTRAST a black drawing with the brightest colours, COLOR-BLIND SAFE the Okabe-Ito colours on top of either.
+   Every colour the canvas is given passes through map(): fixed colours by table, the medium's blue shade (which shows
+   the index of refraction: the denser, the deeper) by its own scale; the drawing is never colour-inverted. */
+var ROOT = null, redrawFn = null;
+var states = { hc:false, lm:false, cb:false, nr:true };
 var THEMES = {
 hc: {
 '--sn-toolbar-bg': '#000',
@@ -287,45 +276,67 @@ var DEFAULTS = {
 '--sn-trans32':    'purple',
 '--sn-dot':        'red'
 };
-function applyVars(theme, on) {
-if (!ROOT) return;
-var vars = THEMES[theme];
-for (var p in vars) ROOT.style.setProperty(p, on ? vars[p] : DEFAULTS[p]);
-}
-function styleBtn(id, active) {
-var b = document.getElementById(id); if (!b) return;
-//if (active) { b.style.background='rgba(0,232,208,.12)'; b.style.borderColor='#00e8d0'; b.style.color='#00e8d0'; }
-//else        { b.style.background='#2a2e3a';             b.style.borderColor='#404a60'; b.style.color='#7a8aaa'; }
-b.setAttribute('aria-pressed', active ? 'true' : 'false');
-}
-function applyCanvas() {
-var cv = document.getElementById('snellRoot').querySelector('canvas');
-if (cv) cv.style.filter = states.lm ? 'invert(1) hue-rotate(180deg) brightness(0.9)' : '';
-}
-function applyNarBar() {
-var nb = document.getElementById('snNarBar');
-if (nb) nb.style.display = states.nr ? 'block' : 'none';
-var btn = document.getElementById('snBtnNR');
-if (btn) { btn.textContent = 'NARRATION: ' + (states.nr ? 'ON' : 'OFF'); styleBtn('snBtnNR', states.nr); }
-}
-function apply() {
-if (!ROOT) return;
-ROOT.classList.toggle('sn_hc', states.hc); ROOT.classList.toggle('sn_lm', states.lm); ROOT.classList.toggle('sn_cb', states.cb);
-applyVars('hc', states.hc); applyVars('lm', states.lm); applyVars('cb', states.cb);
-applyCanvas();
-styleBtn('snBtnHC', states.hc); styleBtn('snBtnLM', states.lm); styleBtn('snBtnCB', states.cb);
-applyNarBar();
-}
-function getCol(prop) {
-if (!ROOT) return DEFAULTS[prop] || '#000';
-return getComputedStyle(ROOT).getPropertyValue(prop).trim() || DEFAULTS[prop] || '#000';
-}
+var DARKROLE = { '--sn-incident':'#ff5a4a', '--sn-reflect':'#ff8a6a', '--sn-refract':'#c78cff', '--sn-dot':'#ff66cc', '--sn-arrow':'#5ad05a', '--sn-normal':'#5fbf6f',
+  '--sn-reflect12':'#ff8a6a', '--sn-trans12':'#ffb347', '--sn-reflect23':'#4fd8ff', '--sn-trans23':'#5ad05a', '--sn-trans21':'#7fa8ff', '--sn-reflect23b':'#ff77ff', '--sn-trans32':'#c78cff', '--sn-toolbar-bg':'#222' };
+var CBDARK = { '#0072b2':'#56b4e9', '#000000':'#ffffff', '#000':'#ffffff' };
+var CBHC = { '#0072b2':'#56b4e9', '#000000':'#ffffff', '#000':'#ffffff', '#d55e00':'#ff8c3a', '#009e73':'#2fd6a0', '#cc79a7':'#f0a0d0' };
+/* fixed colours of the drawing (written for a light background) */
+var TDARK = { '#fffffe':'#14171b', '#222222':'#d0d6de', '#444444':'#a8b2bf', '#333333':'#c8d0d8', '#111111':'#e8eef4', '#000000':'#e8eef4', '#999999':'#6b7480', '#ffffdd':'#14171b', '#ffffff':'#ffffff',
+  'rgba(255, 255, 255, 0.35)':'rgba(20, 24, 30, 0.55)', 'rgba(0, 0, 0, 0.22)':'rgba(255, 255, 255, 0.3)', 'rgba(0, 0, 0, 0.12)':'rgba(255, 255, 255, 0.16)', '#0000ff':'#7fb0ff', '#c2185b':'#ff5c9a', '#993300':'#ff9d5c', '#cc0000':'#ff6b6b',
+  '#12805a':'#3ad08f', '#1f5fd6':'#6ea4ff', 'rgba(18, 128, 90, 0.14)':'rgba(58, 208, 143, 0.16)', 'rgba(18, 128, 90, 0.7)':'rgba(58, 208, 143, 0.8)' };
+var THC = { '#fffffe':'#000000', '#222222':'#ffffff', '#444444':'#ffffff', '#333333':'#ffffff', '#111111':'#ffffff', '#000000':'#ffffff', '#999999':'#ffffff', '#ffffdd':'#000000', '#ffffff':'#ffffff',
+  'rgba(255, 255, 255, 0.35)':'rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0.22)':'rgba(255, 255, 255, 0.6)', 'rgba(0, 0, 0, 0.12)':'rgba(255, 255, 255, 0.35)', '#0000ff':'#66ccff', '#c2185b':'#ff66cc', '#993300':'#ffaa00', '#cc0000':'#ff5555',
+  '#12805a':'#00ff88', '#1f5fd6':'#66ccff', 'rgba(18, 128, 90, 0.14)':'rgba(0, 255, 136, 0.18)', 'rgba(18, 128, 90, 0.7)':'#00ff88' };
+var TCB = { '#c2185b':'#cc79a7', '#cc0000':'#d55e00', '#ff6b6b':'#ff8c3a', '#ff5555':'#ff8c3a', '#12805a':'#0072b2', '#3ad08f':'#56b4e9', '#00ff88':'#56b4e9' };
+var probe = document.createElement('canvas').getContext('2d'), memo = {}, mkey = '';
+function norm(c){ probe.fillStyle = '#010203'; probe.fillStyle = c; var s = String(probe.fillStyle); return s === '#010203' && c !== '#010203' ? c : s; }
+function mode(){ return states.hc ? 'h' : (states.lm ? 'l' : 'd'); }
+function medium(n){   /* the blue shade of a medium, from its index (n = 1: palest) */
+  var t = Math.max(0, Math.min(1, (n - 1)/1.5)), a, b;
+  if (states.hc){ a = [0, 0, 0]; b = [24, 40, 120]; } else { a = [27, 33, 48]; b = [58, 78, 160]; }
+  return 'rgb(' + [0, 1, 2].map(function(i){ return Math.round(a[i] + (b[i] - a[i])*t); }).join(', ') + ')'; }
+function map(c){
+  if (typeof c !== 'string') return c;
+  var k = mkey + '|' + c; if (memo[k] !== undefined) return memo[k];
+  var n = norm(c), out = c, m;
+  if (mode() !== 'l'){
+    m = /^#([0-9a-f]{2})([0-9a-f]{2})ff(?![\s\S])/.exec(n);
+    if (m && m[1] === m[2] && parseInt(m[1], 16) >= 100 && parseInt(m[1], 16) <= 225) out = medium(1 + (220 - parseInt(m[1], 16))/50);
+    else { var T = mode() === 'h' ? THC : TDARK; if (T[n] !== undefined) out = T[n]; }
+  }
+  if (states.cb){ var o = norm(out); if (TCB[o] !== undefined) out = TCB[o]; }
+  memo[k] = out; return out; }
+/* every canvas of the simulation: colours set on it go through map() */
+function hook(cv){
+  if (!cv || cv.__snhook) return; cv.__snhook = true; var ctx = cv.getContext('2d'), P = CanvasRenderingContext2D.prototype;
+  ['fillStyle', 'strokeStyle', 'shadowColor'].forEach(function(p){ var d = Object.getOwnPropertyDescriptor(P, p);
+    Object.defineProperty(ctx, p, { configurable:true, get:function(){ return d.get.call(ctx); }, set:function(v){ d.set.call(ctx, map(v)); } }); }); }
+function vars(){
+  var o = {}, k, src;
+  for (k in DEFAULTS) o[k] = DEFAULTS[k];
+  if (states.hc){ src = THEMES.hc || {}; for (k in src) o[k] = src[k]; }
+  else if (!states.lm){ for (k in DARKROLE) if (k in o) o[k] = DARKROLE[k]; }
+  if (states.cb && THEMES.cb){ var fix = states.hc ? CBHC : (states.lm ? {} : CBDARK); for (k in THEMES.cb){ var v = THEMES.cb[k]; o[k] = fix[String(v).toLowerCase()] || v; } }
+  return o; }
+function styleBtn(id, on){ var b = document.getElementById(id); if (!b) return; b.classList.toggle('sn_a11yon', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+function apply(){
+  if (!ROOT) return; var v = vars(); for (var p in v) ROOT.style.setProperty(p, v[p]);
+  mkey = mode() + (states.cb ? 'c' : ''); memo = {};
+  ROOT.classList.toggle('sn_hc', states.hc); ROOT.classList.toggle('sn_lm', states.lm); ROOT.classList.toggle('sn_cb', states.cb);
+  var nb = document.getElementById('snNarBar'); if (nb) nb.style.display = states.nr ? 'block' : 'none';
+  var bt = document.getElementById('snBtnNR'); if (bt) bt.textContent = 'NARRATION: ' + (states.nr ? 'ON' : 'OFF');
+  styleBtn('snBtnHC', states.hc); styleBtn('snBtnLM', states.lm); styleBtn('snBtnCB', states.cb); styleBtn('snBtnNR', states.nr);
+  [].forEach.call(ROOT.querySelectorAll('canvas'), function(c){ c.style.filter = ''; });
+  if (redrawFn){ try { redrawFn(); } catch(e){} } }
+(function(){ var r = document.getElementById('snellRoot'); if (r) [].forEach.call(r.querySelectorAll('canvas'), hook); })();
+mkey = 'd';
 return {
-init:    function() { ROOT = document.getElementById('snellRoot'); apply(); },
-toggle:  function(k) { states[k]=!states[k]; if(k==='hc'&&states.hc) states.lm=false; if(k==='lm'&&states.lm) states.hc=false; apply(); },
-isNarOn: function() { return states.nr; },
-narrate: function(msg) { if(!states.nr) return; var nb=document.getElementById('snNarBar'); if(nb) nb.textContent=msg; },
-col:     function(role) { return getCol('--sn-' + role); }
+  init:function(){ ROOT = document.getElementById('snellRoot'); [].forEach.call(ROOT.querySelectorAll('canvas'), hook); apply(); },
+  toggle:function(k){ states[k] = !states[k]; if (k === 'hc' && states.hc) states.lm = false; if (k === 'lm' && states.lm) states.hc = false; apply(); },
+  narrate:function(msg){ if (!states.nr) return; var nb = document.getElementById('snNarBar'); if (nb) nb.textContent = msg; },
+  col:function(role){ var p = '--sn-' + role; if (!ROOT) return map(DEFAULTS[p] || '#888'); return getComputedStyle(ROOT).getPropertyValue(p).trim() || DEFAULTS[p]; },
+  setRedraw:function(f){ redrawFn = f; },
+  map:map, medium:medium, modes:function(){ return { hc:states.hc, lm:states.lm, cb:states.cb }; }
 };
 })();
 </script>
@@ -422,12 +433,12 @@ var sweep = (dirY < 0) ? 1 : 0;
 var s = [];
 s.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">');
 /* Body */
-s.push('<path d="M ' + (cx-R) + ' ' + cy + ' A ' + R + ' ' + R + ' 0 0 ' + sweep + ' ' + (cx+R) + ' ' + cy + ' Z" fill="rgba(255,255,255,0.35)" stroke="#222" stroke-width="1.2"/>');
+s.push('<path d="M ' + (cx-R) + ' ' + cy + ' A ' + R + ' ' + R + ' 0 0 ' + sweep + ' ' + (cx+R) + ' ' + cy + ' Z" fill="' + snellA11y.map('rgba(255,255,255,0.35)') + '" stroke="' + snellA11y.map('#222') + '" stroke-width="1.2"/>');
 /* Inner reading arc */
 var Ri = 120;
-s.push('<path d="M ' + (cx-Ri) + ' ' + cy + ' A ' + Ri + ' ' + Ri + ' 0 0 ' + sweep + ' ' + (cx+Ri) + ' ' + cy + '" fill="none" stroke="#444" stroke-width="0.8"/>');
+s.push('<path d="M ' + (cx-Ri) + ' ' + cy + ' A ' + Ri + ' ' + Ri + ' 0 0 ' + sweep + ' ' + (cx+Ri) + ' ' + cy + '" fill="none" stroke="' + snellA11y.map('#444') + '" stroke-width="0.8"/>');
 /* Baseline */
-s.push('<line x1="' + (cx-R) + '" y1="' + cy + '" x2="' + (cx+R) + '" y2="' + cy + '" stroke="#222" stroke-width="1"/>');
+s.push('<line x1="' + (cx-R) + '" y1="' + cy + '" x2="' + (cx+R) + '" y2="' + cy + '" stroke="' + snellA11y.map('#222') + '" stroke-width="1"/>');
 for (var a = 0; a <= 90; a++) {
 for (var side = -1; side <= 1; side += 2) {
 if (a === 0 && side === 1) continue;     /* draw the normal only once */
@@ -437,29 +448,29 @@ var uy = dirY * Math.cos(rad);
 var len = (a % 10 === 0) ? 18 : ((a % 5 === 0) ? 11 : 6);
 var w   = (a % 10 === 0) ? 1.2 : 0.7;
 /* Outer scale ticks */
-s.push('<line x1="' + f1(cx + R*ux) + '" y1="' + f1(cy + R*uy) + '" x2="' + f1(cx + (R-len)*ux) + '" y2="' + f1(cy + (R-len)*uy) + '" stroke="#222" stroke-width="' + w + '"/>');
+s.push('<line x1="' + f1(cx + R*ux) + '" y1="' + f1(cy + R*uy) + '" x2="' + f1(cx + (R-len)*ux) + '" y2="' + f1(cy + (R-len)*uy) + '" stroke="' + snellA11y.map('#222') + '" stroke-width="' + w + '"/>');
 /* Inner arc ticks every 5 degrees */
 if (a % 5 === 0) {
 var il = (a % 10 === 0) ? 8 : 5;
-s.push('<line x1="' + f1(cx + Ri*ux) + '" y1="' + f1(cy + Ri*uy) + '" x2="' + f1(cx + (Ri+il)*ux) + '" y2="' + f1(cy + (Ri+il)*uy) + '" stroke="#444" stroke-width="0.8"/>');
+s.push('<line x1="' + f1(cx + Ri*ux) + '" y1="' + f1(cy + Ri*uy) + '" x2="' + f1(cx + (Ri+il)*ux) + '" y2="' + f1(cy + (Ri+il)*uy) + '" stroke="' + snellA11y.map('#444') + '" stroke-width="0.8"/>');
 }
 if (a % 10 === 0) {
 /* Faint guide line from near the center out to the labels */
-s.push('<line x1="' + f1(cx + 14*ux) + '" y1="' + f1(cy + 14*uy) + '" x2="' + f1(cx + (R-44)*ux) + '" y2="' + f1(cy + (R-44)*uy) + '" stroke="rgba(0,0,0,0.22)" stroke-width="0.6" stroke-dasharray="3 3"/>');
+s.push('<line x1="' + f1(cx + 14*ux) + '" y1="' + f1(cy + 14*uy) + '" x2="' + f1(cx + (R-44)*ux) + '" y2="' + f1(cy + (R-44)*uy) + '" stroke="' + snellA11y.map('rgba(0,0,0,0.22)') + '" stroke-width="0.6" stroke-dasharray="3 3"/>');
 /* Degree label (90 is left off: it sits on the interface line) */
 if (a < 90) {
 var lr = R - 31;
-s.push('<text x="' + f1(cx + lr*ux) + '" y="' + f1(cy + lr*uy) + '" dy="0.35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#111">' + a + '\u00B0</text>');
+s.push('<text x="' + f1(cx + lr*ux) + '" y="' + f1(cy + lr*uy) + '" dy="0.35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="' + snellA11y.map('#111') + '">' + a + '\u00B0</text>');
 }
 }
 }
 }
 /* Center crosshair */
-s.push('<circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="none" stroke="#222" stroke-width="1"/>');
-s.push('<line x1="' + (cx-8) + '" y1="' + cy + '" x2="' + (cx+8) + '" y2="' + cy + '" stroke="#222" stroke-width="1"/>');
-s.push('<line x1="' + cx + '" y1="' + (cy-8) + '" x2="' + cx + '" y2="' + (cy+8) + '" stroke="#222" stroke-width="1"/>');
+s.push('<circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="none" stroke="' + snellA11y.map('#222') + '" stroke-width="1"/>');
+s.push('<line x1="' + (cx-8) + '" y1="' + cy + '" x2="' + (cx+8) + '" y2="' + cy + '" stroke="' + snellA11y.map('#222') + '" stroke-width="1"/>');
+s.push('<line x1="' + cx + '" y1="' + (cy-8) + '" x2="' + cx + '" y2="' + (cy+8) + '" stroke="' + snellA11y.map('#222') + '" stroke-width="1"/>');
 /* Caption */
-s.push('<text x="' + cx + '" y="' + f1(cy + dirY*62) + '" dy="0.35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#333">angle from normal</text>');
+s.push('<text x="' + cx + '" y="' + f1(cy + dirY*62) + '" dy="0.35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="' + snellA11y.map('#333') + '">angle from normal</text>');
 s.push('</svg>');
 return s.join('');
 }
@@ -688,6 +699,7 @@ function moveProtractor1(slider)  { moveP('p1',  slider); }
 function moveProtractor2(slider)  { moveP('p2',  slider); }
 function moveProtractor22(slider) { moveP('p22', slider); }
 function moveProtractor3(slider)  { moveP('p3',  slider); }
+snellA11y.setRedraw(function(){ protractorUpImg = svgToImage(makeProtractorSVG(-1)); protractorDownImg = svgToImage(makeProtractorSVG(1)); protractorUpImg.onload = onImgLoad; protractorDownImg.onload = onImgLoad; redraw(); });
 return {
 shown1, shown2, shown3,
 moveProtractor1, moveProtractor22, toggleProtractor1, toggleProtractor22,

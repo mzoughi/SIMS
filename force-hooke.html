@@ -24,19 +24,20 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 <main class="page">
 <div id="mobhook" class="mob_wrap">
 <div class="mob_a11ytop th_a11y" role="toolbar" aria-label="Display options">
-<input type="button" id="btnHC"   value="High Contrast: OFF"  onclick="pushScale.toggleHC()">
-<input type="button" id="thBtnLM" value="Light Mode: OFF" aria-pressed="false"><input type="button" id="btnCB"   value="Color-Blind: OFF"    onclick="pushScale.toggleCB()">
-<input type="button" id="btnNarr" value="Narration: ON"       onclick="pushScale.toggleNarr()">
+<input type="button" id="btnHC"   value="High Contrast: OFF" aria-pressed="false"  onclick="pushScale.toggleHC()">
+<input type="button" id="thBtnLM" value="Light Mode: OFF" aria-pressed="false"><input type="button" id="btnCB"   value="Color-Blind: OFF" aria-pressed="false"    onclick="pushScale.toggleCB()">
+<input type="button" id="btnNarr" value="Narration: ON" aria-pressed="true"       onclick="pushScale.toggleNarr()">
 </div>
 <div id="canvasesdiv" class="tbar th_title"><h3>Hooke's Law - Push Scale</h3></div>
 <div class="mcontent th_diag">
 <div class="hl_cols">
 <div class="hl_left">
 <canvas id="scaleCanvas" width="500" height="220"
- role="img" aria-label="Horizontal spring with block"
+ role="img" aria-label="Horizontal spring with block. Drag the block, or use the Applied force slider, to apply a force."
  aria-describedby="scaleDesc">
 </canvas>
 <p id="scaleDesc" class="sronly"></p>
+<p class="hk_draghint">Drag the block, or use the applied-force slider. A point is added each time the force changes.</p>
 </div>
 <div class="hl_right">
 </div>
@@ -51,13 +52,16 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 <label class="hl_fitlabel th_lbl">
 <input id="showFit" type="checkbox"> Show linear fit
 </label>
+<label class="hl_fitlabel th_lbl">
+<input id="showAvg" type="checkbox"> Average k &plusmn; std. dev.
+</label>
 <input type="button" id="btnClear" value="Clear data"
 onclick="pushScale.clearData()">
 </div>
-<div id="fitResult" role="status" aria-live="polite" class="hl_fitresult th_val th_val"></div>
+<div id="fitResult" role="status" aria-live="polite" class="hl_fitresult th_val th_val" style="white-space:pre-line"></div>
 </div>
 <div class="bbar th_bar">
-<input type="button" id="btnTbl"  value="Data Table: ON"      onclick="pushScale.toggleTable()">
+<input type="button" id="btnTbl"  value="Data Table: ON" aria-pressed="true"      onclick="pushScale.toggleTable()">
 </div>
 <div class="fbar">
 <div class="hl_ctrlbox th_panel">
@@ -219,6 +223,14 @@ ground:  '#999'
 }
 };
 var pal = PALETTES.def;
+/* high contrast + colour-blind safe: the high-contrast palette with Okabe-Ito colours for the arrows, points and fit */
+function palFor() {
+if (!hcMode) return cbMode ? PALETTES.cb : PALETTES.def;
+if (!cbMode) return PALETTES.hc;
+var p = {}, k2; for (k2 in PALETTES.hc) p[k2] = PALETTES.hc[k2];
+p.arrowF = '#d55e00'; p.xarrow = '#d55e00'; p.arrowFs = '#007a5a'; p.dot = '#d55e00'; p.dotBd = '#000'; p.fit = '#0072b2';
+return p;
+}
 var hcMode = false, cbMode = false;
 var showNarration = true, showTable = true;
 /* ── Physics state ── */
@@ -250,6 +262,7 @@ if (idx >= 0) dataPoints[idx] = pt; else dataPoints.push(pt);
 function setBtnActive(id, active) {
 var b = document.getElementById(id);
 if (!b) return;
+b.setAttribute('aria-pressed', active ? 'true' : 'false');
 if (active) {
 b.className = b.className.replace(' hl_active', '') + ' hl_active';
 } else {
@@ -259,24 +272,14 @@ b.className = b.className.replace(' hl_active', '');
 /* ── Public toggles ── */
 function toggleHC() {
 hcMode = !hcMode;
-if (hcMode) {
-cbMode = false;
-setBtnActive('btnCB', false);
-document.getElementById('btnCB').value = 'Color-Blind: OFF';
-}
-pal = hcMode ? PALETTES.hc : (cbMode ? PALETTES.cb : PALETTES.def);
+pal = palFor();
 setBtnActive('btnHC', hcMode); (function(w){ if (!w) return; w.classList.toggle('th_hc', !!hcMode); if (hcMode){ w.classList.remove('th_lm'); var lb = document.getElementById('thBtnLM'); if (lb){ lb.value = 'Light Mode: OFF'; lb.setAttribute('aria-pressed', 'false'); lb.classList.remove('th_on'); } } })(document.getElementById('mobhook'));
 document.getElementById('btnHC').value = hcMode ? 'High Contrast: ON' : 'High Contrast: OFF';
 update();
 }
 function toggleCB() {
 cbMode = !cbMode;
-if (cbMode && hcMode) {
-hcMode = false;
-setBtnActive('btnHC', false);
-document.getElementById('btnHC').value = 'High Contrast: OFF';
-}
-pal = hcMode ? PALETTES.hc : (cbMode ? PALETTES.cb : PALETTES.def);
+pal = palFor();
 setBtnActive('btnCB', cbMode); (function(w){ if (!w) return; w.classList.toggle('th_hc', !!hcMode); if (hcMode){ w.classList.remove('th_lm'); var lb = document.getElementById('thBtnLM'); if (lb){ lb.value = 'Light Mode: OFF'; lb.setAttribute('aria-pressed', 'false'); lb.classList.remove('th_on'); } } })(document.getElementById('mobhook'));
 document.getElementById('btnCB').value = cbMode ? 'Color-Blind: ON' : 'Color-Blind: OFF';
 update();
@@ -578,8 +581,27 @@ for (var j = 0; j < n; j++) {
 var r = Math.abs(pts[j].Fs) - (sl * Math.abs(pts[j].x) + ic);
 ss += r * r;
 }
-var se = Math.sqrt(ss / Math.max(n - 2, 1) / (sxx - sx * sx / n));
-return { slope: sl, intercept: ic, se: se };
+/* standard errors: need one more point than the two parameters */
+var sres = n > 2 ? Math.sqrt(ss / (n - 2)) : null;
+var se = sres !== null ? sres * Math.sqrt(n / dn) : null;
+var sei = sres !== null ? sres * Math.sqrt(sxx / dn) : null;
+return { slope: sl, intercept: ic, se: se, sei: sei, n: n };
+}
+/* spring constant from each point, |F|/|x|: average and standard deviation */
+function kStats() {
+var ks = [];
+for (var i = 0; i < dataPoints.length; i++) { var ax = Math.abs(dataPoints[i].x); if (ax > 1e-9) ks.push(Math.abs(dataPoints[i].Fs) / ax); }
+var n = ks.length; if (!n) return null;
+var m = 0; for (var j = 0; j < n; j++) m += ks[j]; m /= n;
+var q = 0; for (var k3 = 0; k3 < n; k3++) q += (ks[k3] - m) * (ks[k3] - m);
+var sd = n > 1 ? Math.sqrt(q / (n - 1)) : null;
+return { mean: m, sd: sd, n: n };
+}
+/* value +/- uncertainty: uncertainty to 2 significant figures, value to the same decimal place */
+function pm(v, u) {
+if (u === null || !isFinite(u) || u <= 0) return v.toPrecision(4);
+var d = Math.max(0, Math.min(8, 1 - Math.floor(Math.log(u) / Math.LN10)));
+return v.toFixed(d) + ' \u00b1 ' + u.toFixed(d);
 }
 function drawFKX() {
 fctx.clearRect(0, 0, FW, FH);
@@ -657,13 +679,19 @@ fctx.moveTo(px(0), py(fit.intercept));
 fctx.lineTo(px(xM), py(fit.slope * xM + fit.intercept));
 fctx.stroke();
 fctx.restore();
-if (frEl) frEl.textContent = 'Slope = ' + fit.slope.toFixed(1)
-+ ' \u00b1 ' + fit.se.toFixed(1) + ' N/m  (n=' + dataPoints.length + ')';
+if (frEl) frEl.textContent = 'Fit |F| = k|x| + b:  slope k = ' + pm(fit.slope, fit.se) + ' N/m,  intercept b = ' + pm(fit.intercept, fit.sei) + ' N  (n = ' + dataPoints.length + ')'
++ (fit.se === null ? '\n(uncertainties need at least 3 points)' : '');
 } else if (doFit && dataPoints.length < 2) {
 if (frEl) frEl.textContent = 'Need at least 2 points.';
 } else {
 if (frEl) frEl.textContent = '';
 }
+var avEl = document.getElementById('showAvg'), ks = (avEl && avEl.checked) ? kStats() : null;
+if (ks) {
+fctx.save(); fctx.strokeStyle = pal.fit; fctx.globalAlpha = 0.55; fctx.lineWidth = hcMode ? 2.5 : 1.5; fctx.setLineDash([2, 4]);
+fctx.beginPath(); fctx.moveTo(px(0), py(0)); fctx.lineTo(px(xM), py(Math.min(ks.mean * xM, FM))); fctx.stroke(); fctx.restore();
+if (frEl) frEl.textContent += (frEl.textContent ? '\n' : '') + 'Average of |F|/|x| = ' + (ks.sd !== null ? pm(ks.mean, ks.sd) + ' N/m  (\u00b1 = std. dev., n = ' + ks.n + ')' : ks.mean.toPrecision(4) + ' N/m  (one point: no std. dev.)');
+} else if (avEl && avEl.checked && frEl) { frEl.textContent += (frEl.textContent ? '\n' : '') + 'Average: no points yet.'; }
 /* Data points with error bars */
 for (var di = 0; di < dataPoints.length; di++) {
 var p   = dataPoints[di];
@@ -713,6 +741,7 @@ fctx.setLineDash([]);
 }
 /* ── Data table ── */
 function updateDataTable() {
+saveData();
 var tb  = document.getElementById('dataTableBody');
 var tbl = document.getElementById('dataTable');
 var nm  = document.getElementById('noDataMsg');
@@ -753,7 +782,7 @@ var txt  = 'Applied force=' + Fapp.toFixed(1)
 var sfEl = document.getElementById('showFit');
 if (dataPoints.length >= 2 && sfEl && sfEl.checked) {
 var fit = linFit(dataPoints);
-if (fit) txt += ' Fit: slope=' + fit.slope.toFixed(2) + ' \u00b1 ' + fit.se.toFixed(2) + ' N/m.';
+if (fit) txt += ' Fit: slope=' + pm(fit.slope, fit.se) + ' N/m.';
 }
 el.textContent = txt;
 }
@@ -774,6 +803,8 @@ xAbs < 0.0001 ? '0.000 m'
 /* ── Wire show-fit checkbox ── */
 var sfEl = document.getElementById('showFit');
 if (sfEl) sfEl.onchange = function() { drawFKX(); updateNarration(); };
+var saEl = document.getElementById('showAvg');
+if (saEl) saEl.onchange = function() { drawFKX(); };
 /* ── Initialise force slider bounds to match starting k ── */
 (function() {
 var sl = document.getElementById('fSlider');
@@ -790,6 +821,50 @@ drawFKX();
 updateNarration();
 updateDataTable();
 }
+/* ── data kept in this browser (one store per question) ── */
+var STORE_KEY = 'mzHooke_' + 'gh', storeReady = false;
+function saveData() { if (!storeReady) return; try { localStorage.setItem(STORE_KEY, JSON.stringify({ pts: dataPoints, F: Fapp })); } catch (e) {} }
+(function() { try { var d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+if (d && d.pts && d.pts.length) { dataPoints = d.pts; if (isFinite(d.F)) { Fapp = Math.min(FmaxPull(), Math.max(-FmaxPush(), d.F)); var sl = document.getElementById('fSlider'); if (sl) sl.value = Fapp; } }
+} catch (e) {} storeReady = true; })();
+/* ── MOM: send a result to an answer box ── */
+var QIDS = 'gh';
+function sendBoxes() { var out = []; for (var k4 = 0; k4 < 20; k4++) { var pp = String(k4); while (pp.length < 3) pp = '0' + pp; if (document.getElementById('qn' + QIDS + pp)) out.push(k4); } return out; }
+function fillSend() { var row = document.getElementById('dcSend'), sel = document.getElementById('dcSendBox'); if (!row || !sel) return; var bx = sendBoxes();
+row.style.display = bx.length ? 'flex' : 'none'; var cur = sel.value;
+sel.innerHTML = bx.map(function(k5) { return '<option value="' + k5 + '">part ' + String.fromCharCode(97 + k5) + ')</option>'; }).join(''); if (cur) sel.value = cur; }
+function sendVal(what) {
+var msg = document.getElementById('dcSendMsg'), F = linFit(dataPoints), K = kStats(), v = null, lab = '';
+if (what === 'slope' && F) { v = F.slope; lab = 'slope k'; }
+else if (what === 'slopeu' && F && F.se !== null) { v = F.se; lab = 'slope uncertainty'; }
+else if (what === 'intercept' && F) { v = F.intercept; lab = 'intercept'; }
+else if (what === 'mean' && K) { v = K.mean; lab = 'average k'; }
+else if (what === 'sd' && K && K.sd !== null) { v = K.sd; lab = 'standard deviation of k'; }
+if (v === null || !isFinite(v)) { if (msg) msg.textContent = (what === 'slopeu' || what === 'sd') ? 'Not enough points yet: the uncertainty needs at least three points (two for the standard deviation).' : 'Not enough points yet.'; return; }
+var k6 = Number(document.getElementById('dcSendBox').value || 0), pp = String(k6); while (pp.length < 3) pp = '0' + pp;
+var b = document.getElementById('qn' + QIDS + pp);
+if (!b) { if (msg) msg.textContent = 'That answer box is not on the page.'; return; }
+b.value = String(parseFloat(v.toPrecision(5)));
+['input', 'change'].forEach(function(t) { var ev; try { ev = new Event(t, { bubbles: true }); } catch (e) { ev = document.createEvent('Event'); ev.initEvent(t, true, true); } b.dispatchEvent(ev); });
+if (msg) msg.textContent = 'Sent the ' + lab + ' (' + b.value + ', from ' + dataPoints.length + ' point' + (dataPoints.length > 1 ? 's' : '') + ') to part ' + String.fromCharCode(97 + k6) + ').';
+}
+setTimeout(fillSend, 0); setTimeout(fillSend, 800);
+/* ── drag the block to apply the force (the slider still works; a point is recorded when the block is let go) ── */
+(function() {
+var drag = null;
+function pos(e) { var r = sc.getBoundingClientRect(); return { x: (e.clientX - r.left) * SW / r.width, y: (e.clientY - r.top) * SH / r.height }; }
+function onBlock(p) { var bL = bLeft(); return p.x >= bL - 8 && p.x <= bL + BW + 8 && p.y >= CY - BH / 2 - 12 && p.y <= CY + BH / 2 + 12; }
+sc.addEventListener('pointerdown', function(e) { var p = pos(e); if (!onBlock(p)) return; drag = { off: p.x - bLeft() };
+try { sc.setPointerCapture(e.pointerId); } catch (er) {} sc.style.cursor = 'grabbing'; e.preventDefault(); });
+sc.addEventListener('pointermove', function(e) { var p = pos(e);
+if (!drag) { sc.style.cursor = onBlock(p) ? 'grab' : ''; return; }
+var F = Math.round(k * (p.x - drag.off - BX0) / PPM * 2) / 2;
+F = Math.min(FmaxPull(), Math.max(-FmaxPush(), F));
+if (F !== Fapp) { Fapp = F; var sl = document.getElementById('fSlider'); if (sl) sl.value = Fapp; update(); }
+e.preventDefault(); });
+function end() { if (!drag) return; drag = null; sc.style.cursor = ''; recordPoint(); update(); }
+sc.addEventListener('pointerup', end); sc.addEventListener('pointercancel', end);
+})();
 /* Boot */
 update();
 /* Public API */
@@ -800,7 +875,8 @@ toggleNarr:  toggleNarr,
 toggleTable: toggleTable,
 clearData:   clearData,
 setK:        setK,
-setF:        setF
+setF:        setF,
+sendVal:     sendVal
 };
 };
 </script>
@@ -815,6 +891,7 @@ var pushScale = new pushScale();
 <p>The spring pushes back with a force proportional to its displacement from its natural length, and opposite to it (Hooke's law):</p>
 <p class="mob_eq">`F_s = -k x`.</p>
 <p>In equilibrium the spring force balances the applied force. A negative applied force pushes (compresses the spring); a positive one pulls (extends it). The graph of `|F|` against `|x|` is a straight line through the origin, and its slope is the spring constant `k`; the linear fit finds it from the data.</p>
+<p>The force can be applied by dragging the block or with the slider. A linear fit gives the slope and intercept with their uncertainties, and the average of `|F|/|x|` is given with its standard deviation. The points are kept in this browser.</p>
 <p>This simulation is useful for studying Hooke's law, springs, and finding a constant from the slope of a graph.</p>
 </div>
 </div>
@@ -863,6 +940,16 @@ rows wrap, fixed heights relax, wide tables scroll inside the sim -- on a wide s
 /* display options moved to the top */
 #mobhook .mob_a11ytop { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:6px 4px 8px; width:auto; max-width:100%; height:auto; }
 #mobhook .mob_a11ytop input[type=button], #mobhook .mob_a11ytop button { padding:5px 12px; font-size:13px; border:1px solid #8a94a3; border-radius:4px; background:#f4f6f8; color:#1d232a; cursor:pointer; width:auto; height:auto; margin:0; }
+#mobhook .th_a11y input[type=button][aria-pressed="true"] { background:rgba(58,208,143,.14) !important; border-color:var(--t-green) !important; color:var(--t-green) !important; font-weight:bold; }
+#mobhook.th_hc .th_a11y input[type=button][aria-pressed="true"] { background:#ffff00 !important; border-color:#ffff00 !important; color:#000000 !important; }
+#mobhook #scaleCanvas { touch-action:pan-y; }
+#mobhook .hk_draghint { margin:4px 10px 8px !important; font-size:.74rem; color:var(--t-dim); text-align:center; }
+#mobhook .hk_sendrow { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 8px; padding:8px 10px; border-top:1px solid var(--t-border); color:var(--t-text); font-size:.8rem; }
+#mobhook .hk_sendrow select { background:var(--t-panel-hi); color:var(--t-text); border:1px solid var(--t-border-hi); border-radius:3px; padding:4px 6px; font-size:.8rem; }
+#mobhook .hk_sendrow button { font-family:monospace; font-size:.72rem; padding:6px 10px; background:var(--t-panel-hi); border:1px solid var(--t-border-hi); color:var(--t-text); border-radius:3px; cursor:pointer; }
+#mobhook .hk_sendrow button:focus-visible { outline:2px solid var(--t-accent); outline-offset:2px; }
+#mobhook .hk_sendmsg { flex:1 1 100%; text-align:center; color:var(--t-green); font-size:.76rem; }
+@media (pointer:coarse) { #mobhook .hk_sendrow button, #mobhook .hk_sendrow select { min-height:40px; } }
 /* SIM description */
 #mobhook .mob_descwrap { width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; margin:12px 0 6px; }
 #mobhook .mob_descbtn { padding:8px 18px; font-family:monospace; font-size:.8rem; letter-spacing:.08em; cursor:pointer; background:#2c3138; border:1px solid #e8a020; color:#e8a020; border-radius:3px; font-weight:bold; min-height:40px; }
@@ -943,24 +1030,6 @@ color:var(--t-text); font-family:Arial, sans-serif; padding:14px 10px 18px !impo
 #mobhook .th_graph .hl_fitresult { padding:4px 12px 8px !important; text-align:center; }
 </style>
 </div><!-- #mobhook -->
-<hr>
-<hr><h2>Practicing with the simulation</h2><hr>
-<p>Part of the rest of the lab entails the use of the push/pull scale as a launcher of the carts. To be able to do an energy analysis of the motion, we will need to find the spring constant of the scale.</p>
-<ol type="a">
-<br><hr>
-<p>Let us start by using the simulation provided above. Without changing any of the default parameters, Change the applied force, like you will do with the push/pull scale during lab and note the values of the spring displacement `x` and the corresponding applied force. The simulation records those for you and plots them in a graph. You will have to do that manually, using Microsoft Excel, in lab. Continue collecting data with the simulation until you get 5 data poitns or more. Check then, the "Show linear fit" box.</p>
-<hr><br><li>What is the slope of the obtained graph?
-<br>`"slope"\ =\ ` _____ `\ pm\ ` _____ </li>
-<li>What is then the spring constant?
-<br>`k\ =\ ` _____ `\ pm\ ` _____ </li>
-<br><hr>
-<p>In this part of the lab, your aim is to find the spring constant `k` of the push scale.</p>
-<hr><br><li>How are you going to apply a force on the spring scale?</li>
-<li>How are you going to measure the force `|vecF_S|` acting on the spring?</li>
-<li>How are you going to measure `x`, the amount of compression of the spring?</li>
-<li>How do we get the spring constant `k`?</li>
-<li>How do we get the uncertainty in the spring constant `Deltak`?</li>
-</ol>
 </main>
 </body>
 </html>

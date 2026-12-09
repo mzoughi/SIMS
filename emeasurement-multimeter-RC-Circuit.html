@@ -12,7 +12,7 @@ loader: { load: ['input/asciimath', 'output/chtml'] }
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Physics Simulations-Measurement: A Multimeter on an RC Circuit</title>
 <meta name="author" content="Taha Mzoughi">
-<meta name="keywords" content="physics,Taha, Mzoughi, pupil,learning, teaching, teach, learn, light, optics, refraction, refraction, Snell's law, apparent depth, image, Fermat's principle, total internal reflection, critical angle, Snell's window, pool, distortion, lesson, scientific">
+<meta name="keywords" content="physics,Taha, Mzoughi, pupil,learning, teaching, teach, learn, measurement, multimeter, digital multimeter, voltmeter, ammeter, ohmmeter, capacitance, RC circuit, fuse, lesson, scientific">
 <meta name="description" content="Probe an RC circuit with a 3 1/2-digit digital multimeter: voltages, currents, resistances and the capacitance, with the right connections (and a fuse that blows if they are wrong).">
 <style>
 body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; }
@@ -31,7 +31,7 @@ teaching circuit on the right. Students use the multimeter to take
 measurements of circuit components and learn proper measurement
 technique.
 Template variables:
- : MOM instance id
+thisq : MOM instance id
 $R1    : R1 resistance in ohms (e.g., 1000)
 $R2    : R2 resistance in ohms (e.g., 2000)
 $C     : C capacitance in farads (e.g., 1e-6)
@@ -79,8 +79,75 @@ light mode, narration bar, high contrast, font size cycling.
 * Focus preserved across re-renders so keyboard users can interact
 smoothly with the slider, checkboxes, and dropdowns.
 ============================================================
+$value=199.9;
+$dial="F/20u";
+$color="yellow"; 
+$bg='#a8b89a';
+$R1=200;
+$R2=100;
+$C=66E-6;
+$V=150;
 -->
-<div id="mmc_root" style="display:inline-block"></div>
+<style>
+.mmc_root { width:100%; max-width:900px; margin:0 auto; }
+.mmc_wrap { --m-bg:#1a1c1f; --m-panel:#22262b; --m-lo:#14161a; --m-hi:#2c3138; --m-bd:#3a4048; --m-bd2:#525c66; --m-text:#d4dbe2; --m-dim:#8a94a3; --m-acc:#e8a020; --m-on:#3ad08f; --m-onbg:rgba(58,208,143,.14);
+ --m-nbg:#2a2410; --m-nbd:#e0b040; --m-ntx:#f0e2b8; --m-warnbg:#4a3510; --m-warnbd:#fa4; --m-warntx:#fde3b0; --m-fusebg:#4a1010; --m-fusebd:#f55; --m-fusetx:#fdd;
+ background:var(--m-bg); color:var(--m-text); font-family:Arial, sans-serif; font-size:13px; padding:12px 10px 16px; border-radius:6px; box-sizing:border-box; width:100%; display:flex; flex-direction:column; gap:10px; }
+.mmc_wrap.mmc_lm { --m-bg:#e9edf1; --m-panel:#ffffff; --m-lo:#f4f6f9; --m-hi:#f1f4f7; --m-bd:#c3cad3; --m-bd2:#9aa3ae; --m-text:#1d232a; --m-dim:#556070; --m-acc:#a8620a; --m-on:#12805a; --m-onbg:rgba(18,128,90,.12);
+ --m-nbg:#ffefc0; --m-ntx:#333; --m-warnbg:#fff1d6; --m-warnbd:#c77700; --m-warntx:#5a3500; --m-fusebg:#ffe0e0; --m-fusebd:#c00; --m-fusetx:#600; }
+.mmc_wrap.mmc_hc { --m-bg:#000; --m-panel:#000; --m-lo:#000; --m-hi:#111; --m-bd:#fff; --m-bd2:#fff; --m-text:#fff; --m-dim:#fff; --m-acc:#ffd700; --m-on:#ffff00; --m-onbg:#ffff00;
+ --m-nbg:#000; --m-nbd:#ffd700; --m-ntx:#fff; --m-warnbg:#000; --m-warnbd:#ffd700; --m-warntx:#fff; --m-fusebg:#000; --m-fusebd:#ff5555; --m-fusetx:#fff; }
+.mmc_wrap.mmc_cb { --m-on:#56b4e9; --m-onbg:rgba(86,180,233,.15); --m-warnbd:#e69f00; --m-fusebd:#d55e00; }
+.mmc_wrap.mmc_lm.mmc_cb { --m-on:#0072b2; --m-onbg:rgba(0,114,178,.12); --m-warnbd:#b45f00; --m-fusebd:#a33f00; }
+.mmc_wrap.mmc_hc.mmc_cb { --m-on:#ffff00; --m-onbg:#ffff00; }
+.mmc_wrap.mmc_fs1 { font-size:15px; } .mmc_wrap.mmc_fs2 { font-size:17px; }
+.mmc_wrap * { box-sizing:border-box; }
+.mmc_wrap button:focus-visible, .mmc_wrap input:focus-visible, .mmc_wrap select:focus-visible { outline:2px solid var(--m-acc); outline-offset:2px; }
+.mmc_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+.mmc_a11ybtn { padding:5px 10px; font-size:.78em; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--m-hi); border:1px solid var(--m-bd2); color:var(--m-dim); }
+.mmc_a11ybtn.mmc_on { background:var(--m-onbg); border-color:var(--m-on); color:var(--m-on); font-weight:bold; }
+.mmc_wrap.mmc_hc .mmc_a11ybtn.mmc_on { color:#000; }
+.mmc_title { text-align:center; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--m-acc); font-size:1.05em; }
+.mmc_narbar { min-height:30px; padding:6px 12px; background:var(--m-nbg); border-left:4px solid var(--m-nbd); color:var(--m-ntx); font-style:italic; line-height:1.45; border-radius:3px; }
+.mmc_main { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; }
+.mmc_meter { flex:0 1 330px; min-width:240px; margin:0 auto; background:var(--m-panel); border:1px solid var(--m-bd); border-radius:6px; padding:8px; }
+.mmc_msvg { display:block; width:100%; height:auto; max-width:350px; margin:0 auto; }
+.mmc_dial { display:flex; align-items:center; gap:8px; padding:8px 4px 2px; }
+.mmc_dial label { font-weight:bold; }
+.mmc_dial input[type=range] { flex:1; min-width:0; cursor:pointer; accent-color:var(--m-acc); }
+.mmc_dialval { background:#000; color:#0f6; padding:2px 6px; border-radius:3px; font-family:monospace; min-width:80px; text-align:center; display:inline-block; }
+.mmc_right { flex:1 1 360px; min-width:0; display:flex; flex-direction:column; gap:8px; }
+.mmc_schem { border:1px solid var(--m-bd); border-radius:4px; overflow:hidden; background:#fff; }
+.mmc_wrap.mmc_hc .mmc_schem { background:#000; }
+.mmc_ssvg { display:block; width:100%; height:auto; }
+.mmc_panel { background:var(--m-panel); border:1px solid var(--m-bd); border-radius:6px; padding:8px 10px; }
+.mmc_ph { font-family:monospace; font-size:.85em; letter-spacing:.1em; text-transform:uppercase; color:var(--m-dim); margin-bottom:6px; }
+.mmc_prow { display:flex; gap:8px; align-items:center; margin-bottom:5px; }
+.mmc_prow label { min-width:42px; }
+.mmc_wrapr { flex-wrap:wrap; }
+.mmc_prow select { flex:1; min-width:0; }
+.mmc_wrap select, .mmc_wrap input[type=number] { background:var(--m-hi); color:var(--m-text); border:1px solid var(--m-bd2); border-radius:3px; padding:4px; font-size:1em; }
+.mmc_num { width:76px; }
+.mmc_pdot { font-size:1.2em; }
+.mmc_pred { color:#e22; } .mmc_pblk { color:#111; text-shadow:0 0 1px #fff, 0 0 2px #fff; }
+.mmc_arm { padding:4px 8px; background:var(--m-hi); color:var(--m-text); border:1px solid var(--m-bd2); border-radius:3px; cursor:pointer; font-size:.85em; white-space:nowrap; }
+.mmc_arm.mmc_armred { background:#c0161a; border-color:#c0161a; color:#fff; font-weight:bold; }
+.mmc_arm.mmc_armblk { background:#111; border-color:var(--m-text); color:#fff; font-weight:bold; }
+.mmc_leads { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px 8px; }
+.mmc_wrap input[type=checkbox], .mmc_wrap input[type=radio] { accent-color:var(--m-acc); }
+.mmc_warn { background:var(--m-warnbg); color:var(--m-warntx); padding:8px 10px; border-radius:4px; border-left:4px solid var(--m-warnbd); font-style:italic; line-height:1.4; }
+.mmc_warn.mmc_fuse { background:var(--m-fusebg); color:var(--m-fusetx); border-left-color:var(--m-fusebd); }
+.mmc_fusebtn { margin-top:6px; padding:6px 12px; background:var(--m-hi); color:var(--m-text); border:1px solid var(--m-bd2); border-radius:3px; cursor:pointer; font-weight:bold; font-style:normal; }
+.mmc_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.mmc_descbtn { padding:8px 18px; font-family:monospace; font-size:.85em; letter-spacing:.08em; cursor:pointer; background:var(--m-hi); border:1px solid var(--m-acc); color:var(--m-acc); border-radius:3px; font-weight:bold; }
+.mmc_desc { width:100%; background:var(--m-panel); border:1px solid var(--m-bd); border-left:4px solid var(--m-acc); border-radius:4px; padding:12px 16px; line-height:1.55; }
+.mmc_desc p { margin:0 0 9px; }
+.mmc_desc[hidden] { display:none; }
+@media (max-width:560px) { .mmc_wrap { padding:10px 6px 14px; } .mmc_leads { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@media (pointer:coarse) { .mmc_a11ybtn, .mmc_arm, .mmc_fusebtn, .mmc_descbtn, .mmc_wrap select { min-height:44px; }
+ .mmc_wrap input[type=checkbox], .mmc_wrap input[type=radio] { width:22px; height:22px; vertical-align:middle; } .mmc_leads label { padding:4px 0; } }
+</style>
+<div id="mmc_root" class="mmc_root"></div>
 <script>
 (function(){
 var thisq  = '';
@@ -111,16 +178,17 @@ mA jack is fused at 200 mA.
 10A jack is NOT fused but its internal shunt can be damaged
 if you exceed 10A. We treat damage the same as a blown fuse:
 the input is "open" until the user resets.
- A short-lived 'fuseJustBlew' timestamp triggers a one-shot flash
+ A short-lived `fuseJustBlew` timestamp triggers a one-shot flash
  animation in the SVG. */
 fuseBlown: { mA:false, '10A':false },
 fuseJustBlew: null,
-a11y: { lightMode:false, narration:true, highContrast:false, fontSize:'normal', colorBlind:false },
+a11y: { lightMode:false, narration:true, highContrast:false, cb:false, fontSize:'normal' }, descOpen: false,
 lastNarration: '',
 hasShownIntro: false
 };
 }
 var state = window[stateKey];
+if (state.a11y.cb === undefined) state.a11y.cb = false;
 /* ============================================================
  COMPLEX MATH
 ============================================================ */
@@ -443,8 +511,9 @@ var hSegPts=function(cx,cy,SL,ST){var hl=SL/2,ht=ST/2;return(cx-hl+ht)+','+cy+' 
 var vSegPts=function(cx,cy,SL,ST){var hl=SL/2,ht=ST/2;return cx+','+(cy-hl+ht)+' '+(cx-ht)+','+(cy-hl)+' '+(cx-ht)+','+(cy+hl-ht)+' '+cx+','+(cy+hl)+' '+(cx+ht)+','+(cy+hl-ht)+' '+(cx+ht)+','+(cy-hl+ht)};
 var captureFocusId=function(){var ae=document.activeElement;if(!ae||!ae.id)return null;if(ae.id.indexOf('_'+thisq)===-1)return null;return ae.id};
 var restoreFocus=function(id){if(!id)return;var el=document.getElementById(id);if(el&&typeof el.focus==='function'){try{el.focus({preventScroll:true})}catch(e){el.focus()}}};
-var a11yBtnStyle=function(active){var bgC=active?'rgba(0,232,208,.12)':'#2a2e3a';var brdr=active?'#00e8d0':'#404a60';var col=active?'#00e8d0':'#7a8aaa';return'padding:4px 10px;font-size:10px;font-family:monospace;letter-spacing:.06em;border-radius:3px;cursor:pointer;background:'+bgC+';border:1px solid '+brdr+';color:'+col+';'};
+var a11yBtnStyle_unused=function(active){var bgC=active?'rgba(0,232,208,.12)':'#2a2e3a';var brdr=active?'#00e8d0':'#404a60';var col=active?'#00e8d0':'#7a8aaa';return'padding:4px 10px;font-size:10px;font-family:monospace;letter-spacing:.06em;border-radius:3px;cursor:pointer;background:'+bgC+';border:1px solid '+brdr+';color:'+col+';'};
 var narrate=function(msg){state.lastNarration=msg};
+var DESC = '<p>A digital multimeter (left) and a circuit (right): a source V<sub>s</sub> in series with R1, and two more branches, R2 and the capacitor C, all connected between the rails A and B. The values of R1, R2 and C are hidden: measure them.</p><p><b>Setting up a measurement.</b> Turn the dial to a function and range; the jacks the leads must use light up. Place the red and black probes with the lists (or arm a probe and click a test point on the schematic). <b>Voltage</b>: probes across the component, the meter in parallel. DC ranges read 0 for an AC source and AC ranges read 0 for a DC source. <b>Current</b>: the meter must be in series: remove a branch wire (seg1, seg2 or seg3) and put the probes on the two ends of the gap. The mA input is fused at 200 mA; exceeding it blows the fuse. <b>Resistance and capacitance</b>: the component must be isolated: disconnect at least one of its leads first, otherwise the meter also measures the rest of the circuit and warns you.</p><p>With an AC source each component has an impedance: Z<sub>R</sub> = R and |Z<sub>C</sub>| = 1/(2&pi;fC), so the voltages and currents in the R2 and C branches change with the frequency f.</p><p>The display options at the top (high contrast, light mode, color-blind safe colors, narration and font size) restyle the page; every change of dial, probe or wiring is also announced in the narration line.</p>';
 /* ============================================================
  SCHEMATIC RENDERER
 ============================================================ */
@@ -453,7 +522,7 @@ var buildSchematic = function(svgWidth, hc){
 var st = state.circuit;
 var W = svgWidth;
 var H = 320;
-var s = '<svg id="mmc_schem_'+thisq+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="background:'+(hc?'#000':'#fff')+';display:block">';
+var s = '<svg id="mmc_schem_'+thisq+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" class="mmc_ssvg" style="background:'+(hc?'#000':'#fff')+'" role="img" aria-label="Circuit schematic. Choose probe points with the Red and Black lists below, or arm a probe and click a test point.">';
 var stk = hc?'#fff':'#000';
 var lblCol = hc?'#fff':'#000';
 var nodeCol = hc?'#6cf':'#06a';
@@ -603,9 +672,10 @@ var mult = rangeMultiplier(dial);
 var displayValue = rawValue * mult;
 var maxRange = rangeMaxValue(dial);
 /* Overflow if > range max */
-var overflow = (dial !== 'diode') && (Math.abs(displayValue) >= maxRange * 0.99975);   /* 3 1/2 digits: at most 1999 counts */
+var overflow = (Math.abs(displayValue) > maxRange * 1.05);
 var meterOn = (dial !== 'off');
-var hc = state.a11y.highContrast;
+var hc = state.a11y.highContrast, cbm = state.a11y.cb;
+var jackGlow = cbm ? '#56b4e9' : '#3eff70', jackRing = cbm ? '#9fd8ff' : '#0f6', jackTxt = cbm ? '#d6efff' : '#bfffd0';
 var caseColor = hc?'#000':'#e8c41a';
 var caseStroke = hc?'#fff':'#222';
 var lcdBg = hc?'#000':bg;
@@ -623,7 +693,8 @@ var stripeColor = hc?'#666':'#888';
 var parsed = (function(v){
 if (overflow) return { overflow:true, sign:(v<0)?'-':'' };
 var sign=(v<0)?'-':'';var mag=Math.abs(v);
-var dp; if (dial === 'diode' || dial === 'off'){ if(mag>=1000)dp=0;else if(mag>=100)dp=1;else if(mag>=10)dp=2;else dp=3; } else dp = Math.max(0, 3 - Math.round(Math.log(maxRange)/Math.LN10));   /* the range sets the resolution */
+var dp;
+if(mag>=1000)dp=0;else if(mag>=100)dp=1;else if(mag>=10)dp=2;else dp=3;
 var scaled=Math.round(mag*Math.pow(10,dp));
 var digits=String(scaled);
 while(digits.length<4)digits='0'+digits;
@@ -668,7 +739,7 @@ return{svg:out,w:totW,h:totH};
 })();
 /* Dial SVG */
 var buildDialSvg=(function(){
-var CX=175,CY=320,R_DIAL=78,R_TICK_IN=86,R_TICK_OUT=94,R_DOT=100,R_LABEL=112,R_SEP_IN=86,R_SEP_OUT=104,R_GLABEL=150;
+var CX=175,CY=320,R_DIAL=78,R_TICK_IN=86,R_TICK_OUT=94,R_DOT=100,R_LABEL=114,R_SEP_IN=86,R_SEP_OUT=104,R_GLABEL=132;
 var out='';
 out+='<circle cx="'+CX+'" cy="'+CY+'" r="'+R_DIAL+'" fill="'+dialFace+'" stroke="'+dialStroke+'" stroke-width="1.5"/>';
 for(var s=-3;s<=3;s++){var sy=CY+s*7;var dx=Math.sqrt(Math.max(0,(R_DIAL-4)*(R_DIAL-4)-(s*7)*(s*7)));out+='<line x1="'+(CX-dx)+'" y1="'+sy+'" x2="'+(CX+dx)+'" y2="'+sy+'" stroke="'+stripeColor+'" stroke-width="1.3" opacity="0.55"/>'}
@@ -677,7 +748,7 @@ var groupAngles={};
 for(var i=0;i<positions.length;i++){var p=positions[i];if(p.group==='diode')continue;if(!groupAngles[p.group])groupAngles[p.group]=[];groupAngles[p.group].push(p.a)}
 var gMidAngle={};
 for(var gk in groupAngles){var xs=0,ys=0,n=groupAngles[gk].length;for(var j=0;j<n;j++){var rr=groupAngles[gk][j]*Math.PI/180;xs+=Math.sin(rr);ys+=Math.cos(rr)}gMidAngle[gk]=Math.atan2(xs/n,ys/n)*180/Math.PI}
-for(var i=0;i<positions.length;i++){var p=positions[i];var rad=p.a*Math.PI/180;var sn=Math.sin(rad),cs=Math.cos(rad);var tx1=CX+R_TICK_IN*sn,ty1=CY-R_TICK_IN*cs;var tx2=CX+R_TICK_OUT*sn,ty2=CY-R_TICK_OUT*cs;var dx=CX+R_DOT*sn,dy=CY-R_DOT*cs;var RL_=R_LABEL+(i%2?17:0);var lx=CX+RL_*sn,ly=CY-RL_*cs;   /* two rings, alternately: the positions are close together */out+='<line x1="'+tx1.toFixed(1)+'" y1="'+ty1.toFixed(1)+'" x2="'+tx2.toFixed(1)+'" y2="'+ty2.toFixed(1)+'" stroke="'+dialStroke+'" stroke-width="1"/>';out+='<circle cx="'+dx.toFixed(1)+'" cy="'+dy.toFixed(1)+'" r="2" fill="'+dialStroke+'"/>';out+='<text x="'+lx.toFixed(1)+'" y="'+(ly+3.5).toFixed(1)+'" text-anchor="middle" font-size="10" font-weight="bold" font-family="Arial,sans-serif" fill="'+dialText+'">'+p.label+'</text>';out+='<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="10" fill="transparent" style="cursor:pointer" onclick="mmcSliderUpdate_'+thisq+'('+(i+1)+')"><title>'+p.k+'</title></circle>'}   /* tap a position */
+for(var i=0;i<positions.length;i++){var p=positions[i];var rad=p.a*Math.PI/180;var sn=Math.sin(rad),cs=Math.cos(rad);var tx1=CX+R_TICK_IN*sn,ty1=CY-R_TICK_IN*cs;var tx2=CX+R_TICK_OUT*sn,ty2=CY-R_TICK_OUT*cs;var dx=CX+R_DOT*sn,dy=CY-R_DOT*cs;var lx=CX+R_LABEL*sn,ly=CY-R_LABEL*cs;out+='<line x1="'+tx1.toFixed(1)+'" y1="'+ty1.toFixed(1)+'" x2="'+tx2.toFixed(1)+'" y2="'+ty2.toFixed(1)+'" stroke="'+dialStroke+'" stroke-width="1"/>';out+='<circle cx="'+dx.toFixed(1)+'" cy="'+dy.toFixed(1)+'" r="2" fill="'+dialStroke+'"/>';out+='<text x="'+lx.toFixed(1)+'" y="'+(ly+3).toFixed(1)+'" text-anchor="middle" font-size="8" font-family="Arial,sans-serif" fill="'+dialText+'">'+p.label+'</text>'}
 for(var i=0;i<positions.length;i++){if(!positions[i].groupStart)continue;var prevIdx=(i===0)?positions.length-1:i-1;var a1=positions[prevIdx].a,a2=positions[i].a;var diff=a2-a1;while(diff>180)diff-=360;while(diff<-180)diff+=360;var midA=a1+diff/2;var radM=midA*Math.PI/180;var snM=Math.sin(radM),csM=Math.cos(radM);var sx1=CX+R_SEP_IN*snM,sy1=CY-R_SEP_IN*csM;var sx2=CX+R_SEP_OUT*snM,sy2=CY-R_SEP_OUT*csM;out+='<line x1="'+sx1.toFixed(1)+'" y1="'+sy1.toFixed(1)+'" x2="'+sx2.toFixed(1)+'" y2="'+sy2.toFixed(1)+'" stroke="'+dialSEPStroke+'" stroke-width="2"/>'}
 var groupText={'Ohm':'\u03A9','V=':'V\u2550','V~':'V\u223C','F':'F','A~':'A\u223C','A=':'A\u2550'};var glKeys=['Ohm','V=','V~','F','A~','A='];
 for(var gi=0;gi<glKeys.length;gi++){var gk=glKeys[gi];if(typeof gMidAngle[gk]==='undefined')continue;var ga=gMidAngle[gk];var rr=ga*Math.PI/180;var gx=CX+R_GLABEL*Math.sin(rr);var gy=CY-R_GLABEL*Math.cos(rr);out+='<text x="'+gx.toFixed(1)+'" y="'+(gy+4).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="bold" font-family="Arial,sans-serif" fill="'+dialTextM+'">'+groupText[gk]+'</text>'}
@@ -698,27 +769,28 @@ var activeJacks = getActiveJacks(dial);
 var hasJack = function(id){for(var i=0;i<activeJacks.length;i++)if(activeJacks[i]===id)return true;return false};
 /* === Build HTML === */
 var html = '';
-html += '<div role="region" aria-label="Multimeter and circuit lab" style="display:inline-block;font-family:Arial,sans-serif">';
-/* === A11y toolbar === */
-html += '<div role="toolbar" aria-label="Display options" style="display:flex;gap:6px;padding:6px 8px;background:#222;flex-wrap:wrap;width:760px;box-sizing:border-box;border-radius:6px 6px 0 0">';
-html += '<button type="button" id="mmc_btn_lm_'+thisq+'" onclick="mmcToggleA11y_'+thisq+'(\'lightMode\')" aria-pressed="'+state.a11y.lightMode+'" style="'+a11yBtnStyle(state.a11y.lightMode)+'">LIGHT MODE'+(state.a11y.lightMode?': ON':'')+'</button>';
-html += '<button type="button" id="mmc_btn_nr_'+thisq+'" onclick="mmcToggleA11y_'+thisq+'(\'narration\')" aria-pressed="'+state.a11y.narration+'" style="'+a11yBtnStyle(state.a11y.narration)+'">NARRATION: '+(state.a11y.narration?'ON':'OFF')+'</button>';
-html += '<button type="button" id="mmc_btn_hc_'+thisq+'" onclick="mmcToggleA11y_'+thisq+'(\'highContrast\')" aria-pressed="'+state.a11y.highContrast+'" style="'+a11yBtnStyle(state.a11y.highContrast)+'">HIGH CONTRAST'+(state.a11y.highContrast?': ON':'')+'</button>';
-html += '<button type="button" id="mmc_btn_cb_'+thisq+'" onclick="mmcToggleA11y_'+thisq+'(\'colorBlind\')" aria-pressed="'+(!!state.a11y.colorBlind)+'" style="'+a11yBtnStyle(!!state.a11y.colorBlind)+'">COLOR-BLIND SAFE'+(state.a11y.colorBlind?': ON':'')+'</button>';
-var fsLabels={'normal':'NORMAL','large':'LARGE','xl':'XL'};
-html += '<button type="button" id="mmc_btn_fs_'+thisq+'" onclick="mmcCycleFont_'+thisq+'()" aria-label="Font size: '+fsLabels[state.a11y.fontSize]+'. Click to cycle." style="'+a11yBtnStyle(state.a11y.fontSize!=='normal')+'">FONT: '+fsLabels[state.a11y.fontSize]+'</button>';
+var fsCls = {'normal':'', 'large':' mmc_fs1', 'xl':' mmc_fs2'}[state.a11y.fontSize] || '';
+var modeCls = hc ? ' mmc_hc' : (state.a11y.lightMode ? ' mmc_lm' : '') ;
+html += '<div role="region" aria-label="Multimeter and circuit lab" class="mmc_wrap' + modeCls + (cbm ? ' mmc_cb' : '') + fsCls + '">';
+/* === Display options (same order in every sim) === */
+var tb = function(id, key, label, on){ return '<button type="button" class="mmc_a11ybtn' + (on ? ' mmc_on' : '') + '" id="mmc_btn_' + id + '_' + thisq + '" onclick="mmcToggleA11y_' + thisq + '(\'' + key + '\')" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>'; };
+html += '<div role="toolbar" aria-label="Display options" class="mmc_a11y">';
+html += tb('hc', 'highContrast', 'HIGH CONTRAST', state.a11y.highContrast);
+html += tb('lm', 'lightMode', 'LIGHT MODE', state.a11y.lightMode);
+html += tb('cb', 'cb', 'COLOR-BLIND SAFE', state.a11y.cb);
+html += tb('nr', 'narration', 'NARRATION: ' + (state.a11y.narration ? 'ON' : 'OFF'), state.a11y.narration);
+var fsLabels = {'normal':'NORMAL','large':'LARGE','xl':'XL'};
+html += '<button type="button" class="mmc_a11ybtn' + (state.a11y.fontSize !== 'normal' ? ' mmc_on' : '') + '" id="mmc_btn_fs_' + thisq + '" onclick="mmcCycleFont_' + thisq + '()" aria-pressed="' + (state.a11y.fontSize !== 'normal') + '">FONT SIZE: ' + fsLabels[state.a11y.fontSize] + '</button>';
 html += '</div>';
+html += '<div class="mmc_title">Using a Multimeter in an RC Circuit</div>';
 /* === Narration bar === */
-var narStyle = state.a11y.narration ? 'display:block;width:760px;padding:6px 10px;background:#ffefc0;border-left:4px solid #e0b040;font-size:13px;color:#333;font-style:italic;box-sizing:border-box;min-height:20px' : 'display:none';
-html += '<div role="status" aria-live="polite" aria-atomic="true" style="'+narStyle+'">';
-html += state.lastNarration || '&nbsp;';
-html += '</div>';
-/* === Two-column layout: meter on left, circuit + controls on right === */
-html += '<div style="display:flex;background:#222;width:760px;box-sizing:border-box">';
+html += '<div role="status" aria-live="polite" aria-atomic="true" class="mmc_narbar"' + (state.a11y.narration ? '' : ' style="display:none"') + '>' + (state.lastNarration || '&nbsp;') + '</div>';
+/* === Two columns (stacked on phones): meter, then circuit + controls === */
+html += '<div class="mmc_main">';
 /* === LEFT: Multimeter === */
 var svgW=350,svgH=620;
-html += '<div style="flex:0 0 350px;padding:8px 4px 8px 8px">';
-var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+svgW+' '+svgH+'" width="'+svgW+'" height="'+svgH+'" role="img" aria-label="Digital multimeter">';
+html += '<div class="mmc_meter">';
+var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+svgW+' '+svgH+'" class="mmc_msvg" role="img" aria-label="Digital multimeter">';
 s += '<defs><filter id="glow_'+thisq+'" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
 s += '<rect x="4" y="4" width="'+(svgW-8)+'" height="'+(svgH-8)+'" rx="16" fill="'+caseColor+'" stroke="'+caseStroke+'" stroke-width="3"/>';
 s += '<rect x="14" y="14" width="'+(svgW-28)+'" height="'+(svgH-28)+'" rx="10" fill="none" stroke="'+caseStroke+'" stroke-width="1"/>';
@@ -751,8 +823,8 @@ var hi=hasJack(j.id);
 var blown = (j.id === 'mA' || j.id === '10A') && state.fuseBlown[j.id];
 var justBlew = (state.fuseJustBlew === j.id);
 if(hi && !blown){
-s+='<circle cx="'+j.x+'" cy="'+(jackY+34)+'" r="14" fill="#3eff70" opacity="0.55" filter="url(#glow_'+thisq+')"/>';
-s+='<circle cx="'+j.x+'" cy="'+(jackY+34)+'" r="11" fill="none" stroke="#0f6" stroke-width="2"/>';
+s+='<circle cx="'+j.x+'" cy="'+(jackY+34)+'" r="14" fill="'+jackGlow+'" opacity="0.55" filter="url(#glow_'+thisq+')"/>';
+s+='<circle cx="'+j.x+'" cy="'+(jackY+34)+'" r="11" fill="none" stroke="'+jackRing+'" stroke-width="2"/>';
 }
 /* Armed-probe ring -- pulses pink for red probe, white for black probe */
 if (armedJack === j.id && !blown) {
@@ -762,7 +834,7 @@ s+='<animate attributeName="r" values="15;19;15" dur="1.2s" repeatCount="indefin
 s+='<animate attributeName="opacity" values="1;0.4;1" dur="1.2s" repeatCount="indefinite"/>';
 s+='</circle>';
 }
-s+='<text x="'+j.x+'" y="'+(jackY+14)+'" text-anchor="middle" font-size="11" font-weight="bold" fill="'+(hi?'#bfffd0':'#fff')+'" font-family="Arial,sans-serif">'+j.label+'</text>';
+s+='<text x="'+j.x+'" y="'+(jackY+14)+'" text-anchor="middle" font-size="11" font-weight="bold" fill="'+(hi?jackTxt:'#fff')+'" font-family="Arial,sans-serif">'+j.label+'</text>';
 s+='<circle cx="'+j.x+'" cy="'+(jackY+34)+'" r="9" fill="#e0e0e0" stroke="#000" stroke-width="1"/>';
 s+='<circle cx="'+j.x+'" cy="'+(jackY+34)+'" r="4.5" fill="#5a0606" stroke="#000" stroke-width="0.5"/>';
 s+='<polygon points="'+(j.x+14)+','+(jackY+40)+' '+(j.x+22)+','+(jackY+40)+' '+(j.x+18)+','+(jackY+32)+'" fill="#ffd800" stroke="#000" stroke-width="0.5"/>';
@@ -812,16 +884,16 @@ html += s;
 var curIdx = 0;
 if (dial !== 'off') for(var i=0;i<positions.length;i++)if(positions[i].k===dial){curIdx=i+1;break}
 var spokenDial = dialToSpoken(dial);
-html += '<div style="background:#222;color:#eee;padding:6px 8px;font-size:11px;display:flex;align-items:center;gap:6px">';
-html += '<label for="mmc_slider_'+thisq+'" style="font-weight:bold">Dial:</label>';
-html += '<input type="range" min="0" max="'+positions.length+'" step="1" value="'+curIdx+'" id="mmc_slider_'+thisq+'" style="flex:1;cursor:pointer" aria-valuetext="'+spokenDial.replace(/"/g,'&quot;')+'" oninput="mmcSliderUpdate_'+thisq+'(this.value)">';
-html += '<span aria-hidden="true" style="background:#000;color:#0f6;padding:2px 6px;border-radius:3px;font-family:monospace;min-width:80px;text-align:center;display:inline-block">'+(curIdx===0?'OFF':positions[curIdx-1].k)+'</span>';
+html += '<div class="mmc_dial">';
+html += '<label for="mmc_slider_'+thisq+'">Dial:</label>';
+html += '<input type="range" min="0" max="'+positions.length+'" step="1" value="'+curIdx+'" id="mmc_slider_'+thisq+'" aria-valuetext="'+spokenDial.replace(/"/g,'&quot;')+'" oninput="mmcSliderUpdate_'+thisq+'(this.value)">';
+html += '<span aria-hidden="true" class="mmc_dialval">'+(curIdx===0?'OFF':positions[curIdx-1].k)+'</span>';
 html += '</div>';
 html += '</div>';   /* end of left column */
 /* === RIGHT: Schematic + controls === */
-html += '<div style="flex:1;padding:8px;color:#eee;font-size:11px">';
+html += '<div class="mmc_right">';
 /* Schematic */
-html += '<div style="background:#fff;border-radius:4px;border:1px solid #555;margin-bottom:6px">';
+html += '<div class="mmc_schem">';
 html += buildSchematic(390, hc);
 html += '</div>';
 /* Probe selector row */
@@ -830,55 +902,55 @@ var probePoints = ['node_A','node_B','seg1_top','seg1_bot','R1_left','R1_right',
 for(var i=0;i<probePoints.length;i++){
 probeOpts += '<option value="'+probePoints[i]+'">'+probePoints[i].replace(/_/g,' ')+'</option>';
 }
-html += '<div style="background:#1c1c20;padding:6px;border-radius:4px;margin-bottom:6px">';
-html += '<div style="font-weight:bold;margin-bottom:4px;color:#fff">Probes</div>';
-html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:3px">';
-html += '<span style="color:#e22;font-weight:bold">●</span>';
-html += '<label for="mmc_red_'+thisq+'" style="min-width:42px">Red:</label>';
+html += '<div class="mmc_panel">';
+html += '<div class="mmc_ph">Probes</div>';
+html += '<div class="mmc_prow">';
+html += '<span class="mmc_pdot mmc_pred" aria-hidden="true">●</span>';
+html += '<label for="mmc_red_'+thisq+'">Red:</label>';
 html += '<select id="mmc_red_'+thisq+'" onchange="mmcSetProbe_'+thisq+'(\'red\',this.value)">';
 for(var i=0;i<probePoints.length;i++){html += '<option value="'+probePoints[i]+'"'+(state.probes.red===probePoints[i]?' selected':'')+'>'+probePoints[i].replace(/_/g,' ')+'</option>'}
 html += '<option value=""'+(state.probes.red===null?' selected':'')+'>-- none --</option>';
 html += '</select>';
 html += '<button type="button" onclick="mmcArmProbe_'+thisq+'(\'red\')" '+
 'aria-label="Arm red probe for click-to-set on schematic" '+
-'style="padding:2px 6px;background:'+(state.activeProbe==='red'?'#e22':'#444')+';color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px">'+
+'class="mmc_arm'+(state.activeProbe==='red'?' mmc_armred':'')+'" aria-pressed="'+(state.activeProbe==='red')+'">'+
 (state.activeProbe==='red'?'armed':'arm to click')+'</button>';
 html += '</div>';
-html += '<div style="display:flex;gap:6px;align-items:center">';
-html += '<span style="font-weight:bold">●</span>';
-html += '<label for="mmc_blk_'+thisq+'" style="min-width:42px">Black:</label>';
+html += '<div class="mmc_prow">';
+html += '<span class="mmc_pdot mmc_pblk" aria-hidden="true">●</span>';
+html += '<label for="mmc_blk_'+thisq+'">Black:</label>';
 html += '<select id="mmc_blk_'+thisq+'" onchange="mmcSetProbe_'+thisq+'(\'black\',this.value)">';
 for(var i=0;i<probePoints.length;i++){html += '<option value="'+probePoints[i]+'"'+(state.probes.black===probePoints[i]?' selected':'')+'>'+probePoints[i].replace(/_/g,' ')+'</option>'}
 html += '<option value=""'+(state.probes.black===null?' selected':'')+'>-- none --</option>';
 html += '</select>';
 html += '<button type="button" onclick="mmcArmProbe_'+thisq+'(\'black\')" '+
 'aria-label="Arm black probe for click-to-set on schematic" '+
-'style="padding:2px 6px;background:'+(state.activeProbe==='black'?'#222':'#444')+';color:#fff;border:'+(state.activeProbe==='black'?'1px solid #fff':'none')+';border-radius:3px;cursor:pointer;font-size:10px">'+
+'class="mmc_arm'+(state.activeProbe==='black'?' mmc_armblk':'')+'" aria-pressed="'+(state.activeProbe==='black')+'">'+
 (state.activeProbe==='black'?'armed':'arm to click')+'</button>';
 html += '</div></div>';
 /* Source controls */
-html += '<div style="background:#1c1c20;padding:6px;border-radius:4px;margin-bottom:6px">';
-html += '<div style="font-weight:bold;margin-bottom:4px;color:#fff">Source (Vs)</div>';
-html += '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">';
+html += '<div class="mmc_panel">';
+html += '<div class="mmc_ph">Source (Vs)</div>';
+html += '<div class="mmc_prow mmc_wrapr">';
 html += '<label><input type="radio" name="mmc_src_'+thisq+'" value="DC"'+(st.source.type==='DC'?' checked':'')+' onclick="mmcSetSourceType_'+thisq+'(\'DC\')"> DC</label>';
 html += '<label><input type="radio" name="mmc_src_'+thisq+'" value="AC"'+(st.source.type==='AC'?' checked':'')+' onclick="mmcSetSourceType_'+thisq+'(\'AC\')"> AC</label>';
-html += '<span>V:</span><input type="number" step="1" value="'+st.source.V+'" id="mmc_srcV_'+thisq+'" oninput="mmcSetSourceV_'+thisq+'(this.value)" style="width:60px">';
+html += '<span>V:</span><input type="number" step="1" value="'+st.source.V+'" id="mmc_srcV_'+thisq+'" oninput="mmcSetSourceV_'+thisq+'(this.value)" class="mmc_num" aria-label="Source voltage">';
 if (st.source.type === 'AC') {
-html += '<span>Hz:</span><input type="number" step="25" value="'+st.source.freq+'" id="mmc_srcF_'+thisq+'" oninput="mmcSetSourceF_'+thisq+'(this.value)" style="width:65px">';
+html += '<span>Hz:</span><input type="number" step="25" value="'+st.source.freq+'" id="mmc_srcF_'+thisq+'" oninput="mmcSetSourceF_'+thisq+'(this.value)" class="mmc_num" aria-label="Source frequency">';
 }
 html += '</div></div>';
 /* Wire segments */
-html += '<div style="background:#1c1c20;padding:6px;border-radius:4px;margin-bottom:6px">';
-html += '<div style="font-weight:bold;margin-bottom:4px;color:#fff">Branch wires (remove to insert ammeter)</div>';
-html += '<div style="display:flex;gap:10px">';
+html += '<div class="mmc_panel">';
+html += '<div class="mmc_ph">Branch wires (remove to insert ammeter)</div>';
+html += '<div class="mmc_prow mmc_wrapr">';
 html += '<label><input type="checkbox"'+(st.wires.seg1?' checked':'')+' onclick="mmcToggleWire_'+thisq+'(\'seg1\')"> seg1 (source)</label>';
 html += '<label><input type="checkbox"'+(st.wires.seg2?' checked':'')+' onclick="mmcToggleWire_'+thisq+'(\'seg2\')"> seg2 (R2)</label>';
 html += '<label><input type="checkbox"'+(st.wires.seg3?' checked':'')+' onclick="mmcToggleWire_'+thisq+'(\'seg3\')"> seg3 (C)</label>';
 html += '</div></div>';
 /* Component leads */
-html += '<div style="background:#1c1c20;padding:6px;border-radius:4px;margin-bottom:6px">';
-html += '<div style="font-weight:bold;margin-bottom:4px;color:#fff">Component leads (uncheck to disconnect)</div>';
-html += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;font-size:10px">';
+html += '<div class="mmc_panel">';
+html += '<div class="mmc_ph">Component leads (uncheck to disconnect)</div>';
+html += '<div class="mmc_leads">';
 var compLeads = [['R1','R1.l','l'],['R1','R1.r','r'],['R2','R2.l','l'],['R2','R2.r','r'],['C','C.l','l'],['C','C.r','r'],['Vs','Vs.l','l'],['Vs','Vs.r','r']];
 for(var i=0;i<compLeads.length;i++){
 var cl = compLeads[i];
@@ -898,27 +970,24 @@ fuseReminder = (bj === 'mA')
 : '10A input is damaged.';
 }
 var isFuseWarning = !!(meas.fuseBlown) || fuseReminder;
-var bgC = isFuseWarning ? '#5a1010' : '#5a3a10';
-var brdC = isFuseWarning ? '#f33' : '#fa4';
-var txtC = isFuseWarning ? '#fdc' : '#fda';
 var icon = isFuseWarning ? '⚡' : '⚠';
-html += '<div style="background:'+bgC+';color:'+txtC+';padding:8px 10px;border-radius:4px;margin-bottom:6px;border-left:4px solid '+brdC+';font-style:italic">';
+html += '<div class="mmc_warn' + (isFuseWarning ? ' mmc_fuse' : '') + '" role="alert">';
 if (warning) html += icon + ' ' + warning;
 else if (fuseReminder) html += icon + ' ' + fuseReminder;
 if (anyFuseBlown) {
 if (warning || fuseReminder) html += '<br>';
 html += '<button type="button" onclick="mmcReplaceFuse_'+thisq+'()" '+
 'aria-label="Replace blown fuse and reset the meter input" '+
-'style="margin-top:6px;padding:5px 12px;background:#444;color:#fff;border:1px solid #888;border-radius:3px;cursor:pointer;font-size:11px;font-weight:bold;font-style:normal">'+
+'class="mmc_fusebtn">'+
 '🔧 Replace fuse</button>';
 }
 html += '</div>';
 }
 html += '</div>';   /* end right col */
 html += '</div>';   /* end main flex */
+html += '<div class="mmc_descwrap"><button type="button" class="mmc_descbtn" id="mmc_descbtn_' + thisq + '" aria-expanded="' + (state.descOpen ? 'true' : 'false') + '" aria-controls="mmc_desc_' + thisq + '" onclick="mmcToggleDesc_' + thisq + '()">' + (state.descOpen ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION</button>';
+html += '<div class="mmc_desc" id="mmc_desc_' + thisq + '" role="region" aria-labelledby="mmc_descbtn_' + thisq + '"' + (state.descOpen ? '' : ' hidden') + '>' + DESC + '</div></div>';
 html += '</div>';   /* end region */
-if (state.a11y.colorBlind) { var CBMAP = { '#0f6':'#56b4e9', '#3eff70':'#56b4e9', '#0a4':'#0072b2', '#bfffd0':'#cde6f7', '#06a':'#0072b2', '#c00':'#d55e00', '#a00':'#a04000', '#e22':'#d55e00', '#f33':'#e8743b', '#ff3030':'#e8743b', '#ff6666':'#f0a070', '#f88':'#f0b090', '#fa4':'#e69f00', '#ffaa00':'#e69f00', '#ffaa55':'#e8b04a', '#6cf':'#56b4e9' };   /* colour-blind safe (Okabe-Ito): green and red become blue and vermillion */
-  html = html.replace(/#(?:0f6|3eff70|0a4|bfffd0|06a|c00|a00|e22|f33|ff3030|ff6666|f88|fa4|ffaa00|ffaa55|6cf)(?![0-9a-fA-F])/g, function(c){ return CBMAP[c] || c; }); }
 document.getElementById(rootId).innerHTML = html;
 restoreFocus(focusId);
 /* The one-shot flash animation lives in the SVG above; once that SVG
@@ -979,9 +1048,12 @@ render();
 };
 window['mmcToggleA11y_'+thisq] = function(key){
 state.a11y[key] = !state.a11y[key];
+if (key === 'highContrast' && state.a11y.highContrast) state.a11y.lightMode = false;
+if (key === 'lightMode' && state.a11y.lightMode) state.a11y.highContrast = false;
 if (key === 'narration' && state.a11y.narration) narrate('Narration on');
 render();
 };
+window['mmcToggleDesc_'+thisq] = function(){ state.descOpen = !state.descOpen; render(); };
 window['mmcCycleFont_'+thisq] = function(){
 var order = ['normal','large','xl'];
 var idx = order.indexOf(state.a11y.fontSize);
@@ -1001,25 +1073,6 @@ state.hasShownIntro = true;
 state.lastNarration = 'Multimeter and circuit lab ready. The circuit has a source Vs, resistors R1 and R2, and capacitor C. Set the dial, choose probe positions, and observe what the meter reads.';
 }
 render();
-})();
-</script>
-<style>
-@media (max-width: 800px) {
-  #mmc_root, #mmc_root > div { display:block !important; width:100% !important; max-width:100% !important; }
-  #mmc_root [style*="width:760px"] { width:100% !important; max-width:100% !important; }
-  #mmc_root [style*="display:flex;background:#222;width:760px"] { flex-wrap:wrap !important; }
-  #mmc_root [style*="flex:0 0 350px"] { flex:1 1 100% !important; max-width:100% !important; box-sizing:border-box; }
-  #mmc_root [style*="flex:1;padding:8px;color:#eee"] { flex:1 1 100% !important; min-width:0 !important; box-sizing:border-box; }
-  #mmc_root svg { width:100% !important; height:auto !important; max-width:100%; }
-  #mmc_root [style*="flex:0 0 350px"] svg { max-width:420px; display:block; margin:0 auto; }
-  #mmc_root table { display:block; overflow-x:auto; max-width:100%; }
-}
-@media (pointer: coarse) {
-  #mmc_root button { min-height:36px; }
-  #mmc_root input[type=range] { height:28px; }
-  #mmc_root input[type=radio], #mmc_root input[type=checkbox] { width:20px; height:20px; }
-}
-</style>
-</main>
+})();</script></main>
 </body>
 </html>

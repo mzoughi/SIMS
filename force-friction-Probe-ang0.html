@@ -31,6 +31,12 @@ Each completed run is recorded; any measured quantity can be
 plotted against any parameter (e.g. mu_s vs mass).
 ═══════════════════════════════════════════════════════ -->
 <div id="sl_root">
+<div class="sl_a11ytop" role="toolbar" aria-label="Display options">
+<button type="button" id="btnHC" aria-pressed="false" onclick="sim3.toggleHC()">HIGH CONTRAST</button>
+<button type="button" id="btnLM" aria-pressed="false" onclick="sim3.toggleLM()">LIGHT MODE</button>
+<button type="button" id="btnCB" aria-pressed="false" onclick="sim3.toggleCB()">COLOR-BLIND SAFE</button>
+<button type="button" id="btnNarr" class="sl_active" aria-pressed="true" onclick="sim3.toggleNarr()">NARRATION: ON</button>
+</div>
 <div class="sl_tbar"><h3>Friction -- Force Probe &amp; Block on Inclined Track</h3></div>
 <!-- Animation canvas -->
 <div class="sl_mcontent">
@@ -43,12 +49,6 @@ plotted against any parameter (e.g. mu_s vs mass).
 <input type="button" id="btnPause" value="⏸ Pause"  onclick="sim3.pauseSim()">
 <input type="button" id="btnStep"  value="⏭ Step"   onclick="sim3.stepSim()">
 <input type="button" id="btnReset" value="↺ Reset"  onclick="sim3.resetSim()">
-</div>
-<!-- A11y -->
-<div class="sl_bbar sl_a11ybar" role="toolbar" aria-label="Display options">
-<input type="button" id="btnHC"   value="High Contrast: OFF" onclick="sim3.toggleHC()">
-<input type="button" id="btnCB"   value="Color-Blind: OFF"   onclick="sim3.toggleCB()">
-<input type="button" id="btnNarr" value="Narration: ON"       onclick="sim3.toggleNarr()">
 </div>
 <!-- Parameters + Info -->
 <div class="sl_fbar">
@@ -202,6 +202,29 @@ Run Data -- each completed run (block stopped) is recorded automatically
 </div>
 </div>
 <div id="srAnnounce" class="sl_sronly" aria-live="assertive" aria-atomic="true"></div>
+<!-- SIM description: a button below the sim toggles the description into view (math in AsciiMath, typeset when opened) -->
+<div class="mob_descwrap">
+<button type="button" class="mob_descbtn" id="mobDescBtn" aria-expanded="false" aria-controls="mobDesc" onclick="mobDesc()">&#9656; SIM DESCRIPTION</button>
+<div class="mob_desc" id="mobDesc" role="region" aria-labelledby="mobDescBtn" style="display:none">
+<p>This simulation investigates static and kinetic friction by measuring the force needed to push a block along a horizontal track. A spring-tipped force probe pushes the block while the simulation records the probe force, the block's velocity and the time. The results give the coefficients of static and kinetic friction for different materials and conditions.</p>
+<p>You can set the push strength, the block mass, the contact area, and the pair of surfaces.</p>
+<p>While the probe pushes and the block stays at rest, static friction matches the push. The block breaks away when the push reaches the maximum static friction,</p>
+<p class="mob_eq">`F_(max) = mu_s N = mu_s m g`.</p>
+<p>Once the block slides, kinetic friction is constant, `f_k = mu_k N`, so the steady force while sliding gives `mu_k`. The force-time graph shows the force rising to a spike at breakaway and then dropping to the lower kinetic level. It can show the whole run, only the static region, or only the kinetic region, with the minimum, maximum, mean and standard deviation of the force in that region.</p>
+<p>Each completed run is stored in a table (mass, surface, contact area, push, normal force, maximum static force, kinetic force, and the measured `mu_s` and `mu_k`). Any measured quantity can be plotted against any parameter, for example the maximum static force against the normal force, whose slope is `mu_s`. A linear fit gives the slope and intercept with their uncertainties, and the average is given with its standard deviation. The data can be downloaded as a CSV file or copied into a spreadsheet, and they are kept in this browser.</p>
+<p>This simulation is useful for studying static and kinetic friction, coefficients of friction and the normal force, and for showing that friction does not depend on the contact area.</p>
+</div>
+</div>
+<script>
+function mobDesc(){
+var b = document.getElementById('mobDescBtn'), d = document.getElementById('mobDesc'); if (!b || !d) return;
+var open = (d.style.display === 'none');
+d.style.display = open ? 'block' : 'none';
+b.setAttribute('aria-expanded', open ? 'true' : 'false');
+b.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); }
+}
+</script>
 </div><!-- #sl_root -->
 <!-- ══════════ STYLES ══════════ -->
 <style>
@@ -371,6 +394,35 @@ repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255
 #sl_root .sl_plbl { min-width:0 !important; width:100%; }
 #sl_root .sl_prow { flex-wrap:wrap; row-gap:2px; margin-bottom:10px; }
 }
+/* ════════ display modes: light mode, the toolbar on top, send row, SIM description ════════ */
+#sl_root.lm-mode { --tp-chassis:#e9edf1; --tp-panel:#ffffff; --tp-panel-hi:#f1f4f7; --tp-panel-lo:#f4f6f9; --tp-border:#c3cad3; --tp-border-hi:#9aa3ae;
+--tp-text:#1d232a; --tp-dim:#4f5a68; --tp-bright:#000000; --tp-accent:#a35c00; --tp-green:#0f7a52; --tp-val:#8a4500; --tp-warn:#b3261e;
+--tp-focus:#a35c00; --tp-nar-bg:#fff3d0; --tp-nar-border:#c08a00; --tp-nar-text:#3a2e10; }
+#sl_root.lm-mode .sl_mcontent, #sl_root.lm-mode .sl_params, #sl_root.lm-mode .sl_readout, #sl_root.lm-mode .sl_info, #sl_root.lm-mode .sl_prompt, #sl_root.lm-mode .sl_fbar[style*="column"] { box-shadow:0 2px 8px rgba(0,0,0,.08) !important; }
+#sl_root.lm-mode .sl_badge, #sl_root.lm-mode input[type=button].sl_active { background:rgba(15,122,82,.12) !important; }
+#sl_root .sl_a11ytop { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:0 0 10px; padding:0; background:none; border:none; }
+#sl_root .sl_a11ytop button { font-family:monospace; font-size:.68rem; letter-spacing:.06em; padding:4px 10px; background:var(--tp-panel-hi); border:1px solid var(--tp-border-hi);
+  color:var(--tp-dim); border-radius:3px; cursor:pointer; line-height:1.25; white-space:nowrap; }
+#sl_root .sl_a11ytop button:hover { border-color:var(--tp-accent); }
+#sl_root .sl_a11ytop button[aria-pressed="true"] { background:rgba(58,208,143,.14); border-color:var(--tp-green); color:var(--tp-green); font-weight:bold; }
+#sl_root.lm-mode .sl_a11ytop button[aria-pressed="true"] { background:rgba(15,122,82,.12); }
+#sl_root.hc-mode .sl_a11ytop button[aria-pressed="true"] { background:#ffff00; border-color:#ffff00; color:#000000; }
+#sl_root .sl_a11ytop button:focus-visible, #sl_root .sl_sendrow button:focus-visible, #sl_root .mob_descbtn:focus-visible { outline:2px solid var(--tp-focus); outline-offset:2px; }
+#sl_root .sl_sendrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; width:100%; margin:6px 0; padding:8px 10px; background:var(--tp-panel-lo); border:1px solid var(--tp-border);
+  border-radius:4px; color:var(--tp-text); font-size:.8rem; }
+#sl_root .sl_sendrow select { background:var(--tp-panel-hi); color:var(--tp-text); border:1px solid var(--tp-border-hi); border-radius:3px; padding:4px 6px; font-size:.8rem; }
+#sl_root .sl_sendrow button { font-family:monospace; font-size:.72rem; padding:6px 10px; background:var(--tp-panel-hi); border:1px solid var(--tp-border-hi); color:var(--tp-text);
+  border-radius:3px; cursor:pointer; }
+#sl_root .sl_sendrow button:hover { border-color:var(--tp-accent); }
+#sl_root .sl_sendmsg { color:var(--tp-green); font-size:.76rem; flex:1 1 100%; }
+#sl_root .mob_descwrap { width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; margin:14px 0 4px; }
+#sl_root .mob_descbtn { padding:8px 18px !important; font-family:monospace !important; font-size:.8rem !important; letter-spacing:.08em; cursor:pointer; background:var(--tp-panel-hi) !important;
+  border:1px solid var(--tp-accent) !important; color:var(--tp-accent) !important; border-radius:3px; font-weight:bold; min-height:40px; }
+#sl_root .mob_desc { width:100%; background:var(--tp-panel) !important; border:1px solid var(--tp-border) !important; border-left:4px solid var(--tp-accent) !important; border-radius:4px;
+  padding:12px 16px !important; color:var(--tp-text) !important; font-size:.9rem; line-height:1.55; text-align:left; box-sizing:border-box; }
+#sl_root .mob_desc p { margin:0 0 9px 0 !important; color:var(--tp-text) !important; }
+#sl_root .mob_eq { text-align:center; font-size:1rem; }
+@media (pointer:coarse) { #sl_root .sl_a11ytop button { min-height:36px; } #sl_root .sl_sendrow button, #sl_root .sl_sendrow select { min-height:40px; } }
 </style>
 <!-- ══════════ JAVASCRIPT ══════════ -->
 <script>
@@ -488,7 +540,7 @@ else   b.className=b.className.replace(/\bsl_active\b/g,'').trim();
 }
 /* ── A11y ── */
 /* classList (not className) so the host page's own body classes are left alone */
-function toggleHC(){
+function toggleHC0(){
 hcMode=!hcMode;
 if(hcMode){cbMode=false;btnActive('btnCB',false);document.getElementById('btnCB').value='Color-Blind: OFF';}
 pal=hcMode?PAL.hc:(cbMode?PAL.cb:PAL.def);
@@ -497,7 +549,7 @@ btnActive('btnHC',hcMode);
 document.getElementById('btnHC').value=hcMode?'High Contrast: ON':'High Contrast: OFF';
 draw(); redrawGraph(); redrawDataPlot();
 }
-function toggleCB(){
+function toggleCB0(){
 cbMode=!cbMode;
 if(cbMode&&hcMode){hcMode=false;btnActive('btnHC',false);document.getElementById('btnHC').value='High Contrast: OFF';}
 pal=hcMode?PAL.hc:(cbMode?PAL.cb:PAL.def);
@@ -506,7 +558,7 @@ btnActive('btnCB',cbMode);
 document.getElementById('btnCB').value=cbMode?'Color-Blind: ON':'Color-Blind: OFF';
 draw(); redrawGraph(); redrawDataPlot();
 }
-function toggleNarr(){
+function toggleNarr0(){
 showNarration=!showNarration;
 var box=document.getElementById('narrationBox');
 if(box)box.style.display=showNarration?'':'none';
@@ -1063,6 +1115,7 @@ renderRunTable(); redrawDataPlot();
 }
 function fmt(v,d){ return (v===null||v===undefined||!isFinite(v))?'\u2014':v.toFixed(d); }
 function renderRunTable(){
+saveData();
 var body=document.getElementById('runBody'), empty=document.getElementById('runEmpty');
 if(!body) return;
 var html='';
@@ -1300,6 +1353,55 @@ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writ
 else fallback();
 sr('Table copied. Paste it into a spreadsheet.');
 }
+
+/* ══ display modes (template standard): high contrast | light mode | colour-blind safe | narration.
+   High contrast and light mode exclude each other; colour-blind safe combines with either. ══ */
+var lmMode=false, HCCB={probe:'#e69f00', probeSpring:'#e69f00', curve:'#56b4e9', curveHC:'#56b4e9'};
+function modeBtn(id,on){ var b=document.getElementById(id); if(!b) return; b.setAttribute('aria-pressed',on?'true':'false'); b.classList.toggle('sl_active',!!on); }
+function a11ySync(){
+var p=hcMode?PAL.hc:(cbMode?PAL.cb:PAL.def);
+if(hcMode&&cbMode){ p={}; for(var k in PAL.hc) p[k]=PAL.hc[k]; for(var k2 in HCCB) p[k2]=HCCB[k2]; }
+pal=p;
+ROOT_EL.classList.toggle('hc-mode',hcMode); ROOT_EL.classList.toggle('lm-mode',lmMode); ROOT_EL.classList.toggle('cb-mode',cbMode);
+modeBtn('btnHC',hcMode); modeBtn('btnLM',lmMode); modeBtn('btnCB',cbMode);
+draw(); redrawGraph(); redrawDataPlot();
+}
+function toggleHC(){ hcMode=!hcMode; if(hcMode) lmMode=false; a11ySync(); }
+function toggleLM(){ lmMode=!lmMode; if(lmMode) hcMode=false; a11ySync(); }
+function toggleCB(){ cbMode=!cbMode; a11ySync(); }
+function toggleNarr(){ toggleNarr0(); var b=document.getElementById('btnNarr'); if(!b) return; b.textContent='NARRATION: '+(showNarration?'ON':'OFF'); b.removeAttribute('value'); modeBtn('btnNarr',showNarration); }
+
+/* ══ recorded runs are kept in this browser (one store per question) ══ */
+var STORE_KEY='mzFricProbe0_'+'gh', storeReady=false;
+function saveData(){ if(!storeReady) return; try{ localStorage.setItem(STORE_KEY, JSON.stringify({runs:runs, c:runCounter})); }catch(e){} }
+(function(){ try{ var d=JSON.parse(localStorage.getItem(STORE_KEY)||'null'); if(d&&d.runs&&d.runs.length){ runs=d.runs; runCounter=d.c||d.runs.length; } }catch(e){} storeReady=true; })();
+function sendPts(){ var X=QTY[document.getElementById('plotX').value], Y=QTY[document.getElementById('plotY').value], P=[];
+var SS={}; runs.forEach(function(r){ var x=X.get(r), y=Y.get(r); if(x!==null&&y!==null&&isFinite(x)&&isFinite(y)){ P.push({x:x,y:y}); SS[r.surf]=1; } });
+return {pts:P, origin:document.getElementById('plotOrigin').checked, note:(Object.keys(SS).length>1?', all surfaces together':'')}; }
+
+/* ══ MOM: send a result from the graph to an answer box ══ */
+var QIDS='gh';
+function sendBoxes(){ var out=[]; for(var k=0;k<20;k++){ var pp=String(k); while(pp.length<3) pp='0'+pp; if(document.getElementById('qn'+QIDS+pp)) out.push(k); } return out; }
+function fillSend(){ var row=document.getElementById('dcSend'), sel=document.getElementById('dcSendBox'); if(!row||!sel) return; var bx=sendBoxes();
+row.style.display=bx.length?'flex':'none'; var cur=sel.value;
+sel.innerHTML=bx.map(function(k){ return '<option value="'+k+'">part '+String.fromCharCode(97+k)+')</option>'; }).join(''); if(cur) sel.value=cur; }
+function sendVal(what){
+var S=sendPts(), P=S.pts, msg=document.getElementById('dcSendMsg'), v=null, lab='';
+var F=(P.length>=(S.origin?1:2))?linFit(P,S.origin):null, A=P.length?average(P):null;
+if(what==='slope'&&F){ v=F.a; lab='slope'; }
+else if(what==='slopeu'&&F&&F.sa!==null){ v=F.sa; lab='slope uncertainty'; }
+else if(what==='intercept'&&F){ v=F.b; lab='intercept'; }
+else if(what==='mean'&&A){ v=A.mean; lab='average of y'; }
+else if(what==='sd'&&A&&A.sd!==null){ v=A.sd; lab='standard deviation of y'; }
+if(v===null||!isFinite(v)){ if(msg) msg.textContent=(what==='slopeu'||what==='sd')?'Not enough points yet: the uncertainty needs at least three points (two for the standard deviation).':'Not enough points on the graph yet.'; return; }
+var k=Number(document.getElementById('dcSendBox').value||0), pp=String(k); while(pp.length<3) pp='0'+pp;
+var b=document.getElementById('qn'+QIDS+pp);
+if(!b){ if(msg) msg.textContent='That answer box is not on the page.'; return; }
+b.value=String(parseFloat(v.toPrecision(5)));
+['input','change'].forEach(function(t){ var ev; try{ ev=new Event(t,{bubbles:true}); }catch(e){ ev=document.createEvent('Event'); ev.initEvent(t,true,true); } b.dispatchEvent(ev); });
+if(msg) msg.textContent='Sent the '+lab+' ('+b.value+', from '+P.length+' point'+(P.length>1?'s':'')+S.note+') to part '+String.fromCharCode(97+k)+').';
+}
+setTimeout(fillSend,0); setTimeout(fillSend,800);
 /* ── Boot ── */
 resetSim();
 setView('full');
@@ -1307,7 +1409,7 @@ renderRunTable();
 redrawDataPlot();
 return {
 playSim, pauseSim, stepSim, resetSim,
-toggleHC, toggleCB, toggleNarr,
+toggleHC, toggleLM, toggleCB, toggleNarr, sendVal,
 setPush, setMass, setArea, setSurface, setSpeed, setAngle,
 setView, clearGraph, redrawGraph,
 redrawDataPlot, deleteRun, clearRuns, downloadCSV, copyTable
