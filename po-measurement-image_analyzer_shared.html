@@ -1,13 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+// Configure MathJax to load the AsciiMath input component
+window.MathJax = {
+loader: { load: ['input/asciimath', 'output/chtml'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Physics Simulations-Tools: Image Analysis with a Shared Image</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics,Taha, Mzoughi, pupil,learning, teaching, teach, learn, image analysis, measurement, data collection, interference, fringes, fringe spacing, scale, uncertainty, standard deviation, physical optics, lesson, scientific">
 <meta name="description" content="Image analysis with an instructor-provided image and an optional preset, lockable scale: record x and/or y positions and find spacings such as fringe widths.">
-</head>
-<body style="margin:12px;font-family:Arial,Helvetica,sans-serif">
-<div style="max-width:900px;margin:0 0 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px">This is the <b>shared</b> version: the instructor supplies the image (<code>IMAGE_URL</code> at the top of the script) and may give the scale (<code>PRESET_X</code>, <code>PRESET_Y</code>) and lock it (<code>LOCK_SCALE</code>). Here a sample image of interference fringes is loaded, with the scale given from its ruler and left unlocked. Try marking the centres of the bright fringes in &ldquo;x only&rdquo; mode, and look at the spacing.</div><div class="imgan-wrap">
+<style>
+body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; }
+.page { width:920px; max-width:100%; margin:0 auto; }
+@media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }
+</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<main class="page">
+<!--GH--><div style="max-width:900px;margin:0 0 10px;padding:8px 12px;background:#eef6ff;border:1px solid #bcdcff;border-radius:4px;font-size:13px">This is the <b>shared</b> version: the instructor supplies the image (<code>IMAGE_URL</code> at the top of the script) and may give the scale (<code>PRESET_X</code>, <code>PRESET_Y</code>) and lock it (<code>LOCK_SCALE</code>). Here a sample image of interference fringes is loaded, without a preset scale: set it from the ruler in the photograph. Try marking the centres of the bright fringes in &ldquo;x only&rdquo; mode, and look at the spacing.</div><!--/GH-->
+<div class="imgan-wrap">
 <style>
 .imgan-wrap { font-family: Arial, Helvetica, sans-serif; font-size: 14px; max-width: 900px; border: 1px solid #ccc; padding: 14px; border-radius: 6px; background: #fafafa; color: #1d2a36; box-sizing: border-box; }
 .imgan-wrap * { box-sizing: border-box; }
@@ -32,16 +48,52 @@
 .imgan-wrap table.ga-table th, .imgan-wrap table.ga-table td { border-bottom: 1px solid #dde; padding: 3px 6px; text-align: right; }
 .imgan-wrap .ga-tablewrap { max-height: 240px; overflow: auto; }
 .imgan-wrap .ga-del { padding: 0 6px; font-size: 12px; color: #a00; }
-.imgan-wrap.ga-hc { background: #000; color: #fff; } .imgan-wrap.ga-hc .ga-panel, .imgan-wrap.ga-hc .ga-status, .imgan-wrap.ga-hc .ga-note { background: #000; color: #fff; border-color: #fff; } .imgan-wrap.ga-hc button { background: #000; color: #ff0; border-color: #ff0; }
 .imgan-wrap.ga-big { font-size: 17px; } .imgan-wrap.ga-big button { font-size: 15px; }
+/* ════════ display modes: dark is the default, LIGHT MODE the original light look, HIGH CONTRAST black with white and
+   yellow; COLOR-BLIND SAFE (Okabe-Ito marks) works with any of them. The photograph itself is never altered. ════════ */
+.imgan-wrap { --bg:#16191e; --panel:#1e242c; --hi:#262d36; --border:#3a4450; --ctl:#5a6676; --text:#dfe5ec; --muted:#9aa6b2; --acc:#e8a020; --val:#ffd36a;
+  --nbg:#2a2410; --nbd:#e0b040; --ntx:#f0e2b8; --on:#3ad08f; --onbg:rgba(58,208,143,.14); --onfg:#3ad08f; --tb:#1a1d22; }
+.imgan-wrap.ga-lm { --tb:#e9edf2; --hi:#ffffff; --ctl:#8a94a3; --text:#1d232a; --muted:#4a5563; --acc:#a35c00; --on:#0f7a52; --onbg:rgba(15,122,82,.12); --onfg:#0f7a52; }
+.imgan-wrap.ga-hc { --bg:#000000; --panel:#000000; --hi:#111111; --border:#ffffff; --ctl:#ffffff; --text:#ffffff; --muted:#ffffff; --acc:#ffd700; --val:#ffff00;
+  --nbg:#000000; --nbd:#ffd700; --ntx:#ffffff; --on:#ffff00; --onbg:#ffff00; --onfg:#000000; --tb:#000000; }
+.imgan-wrap .ga-toolbar { background:var(--tb); justify-content:center; padding:7px 8px; }
+.imgan-wrap .ga-toolbar button { font-family:monospace; font-size:.74rem; letter-spacing:.06em; padding:5px 10px; background:var(--hi); border:1px solid var(--ctl); color:var(--text); }
+.imgan-wrap .ga-toolbar button:hover { border-color:var(--acc); color:var(--acc); }
+.imgan-wrap .ga-toolbar button.ga-a11yon, .imgan-wrap .ga-toolbar button.ga-a11yon:hover { background:var(--onbg); border-color:var(--on); color:var(--onfg); font-weight:bold; }
+.imgan-wrap button:focus-visible, .imgan-wrap input:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+.imgan-wrap:not(.ga-lm) { background:var(--bg); color:var(--text); border-color:var(--border); }
+.imgan-wrap:not(.ga-lm) .ga-title { color:var(--acc); letter-spacing:.12em; text-transform:uppercase; font-size:1rem; text-align:center; }
+.imgan-wrap:not(.ga-lm) .ga-note { background:var(--panel); border-color:var(--border); border-left:4px solid var(--acc); color:var(--text); }
+.imgan-wrap:not(.ga-lm) .ga-panel { background:var(--panel); border-color:var(--border); }
+.imgan-wrap:not(.ga-lm) .ga-panel h4 { color:var(--acc); }
+.imgan-wrap:not(.ga-lm) button { background:var(--hi); border-color:var(--ctl); color:var(--text); }
+.imgan-wrap:not(.ga-lm) button:hover:not(:disabled) { border-color:var(--acc); }
+.imgan-wrap:not(.ga-lm) button.ga-on { background:var(--onbg); border-color:var(--on); color:var(--onfg); }
+.imgan-wrap:not(.ga-lm) input[type=number], .imgan-wrap:not(.ga-lm) input[type=text] { background:var(--hi); border-color:var(--ctl); color:var(--text); }
+.imgan-wrap input[type=checkbox], .imgan-wrap input[type=radio] { accent-color:var(--acc); }
+.imgan-wrap .ga-status { background:var(--nbg); border-left-color:var(--nbd); color:var(--ntx); }
+.imgan-wrap.ga-lm .ga-status { background:#fff8e0; border-left-color:#e0b040; color:#1d2a36; }
+.imgan-wrap:not(.ga-lm) .ga-pix, .imgan-wrap:not(.ga-lm) [style*="color:#556"], .imgan-wrap:not(.ga-lm) [style*="color:#889"] { color:var(--muted) !important; }
+.imgan-wrap:not(.ga-lm) table.ga-table th, .imgan-wrap:not(.ga-lm) table.ga-table td { border-bottom-color:var(--border); }
+.imgan-wrap:not(.ga-lm) .ga-spacing b { color:var(--val); }
+.imgan-wrap:not(.ga-lm) .ga-del { color:#ff7a6a; }
+.imgan-wrap.ga-hc .ga-view { border-color:#fff; }
+/* SIM description */
+.imgan-wrap .ga-descwrap { display:flex; flex-direction:column; align-items:center; gap:10px; margin:14px 0 4px; }
+.imgan-wrap .ga-descbtn { padding:8px 18px; font-family:monospace; font-size:.8rem; letter-spacing:.08em; font-weight:bold; min-height:40px; background:var(--hi); border:1px solid var(--acc); color:var(--acc); border-radius:3px; }
+.imgan-wrap.ga-lm .ga-descbtn { background:#2c3138; border-color:#e8a020; color:#e8a020; }
+.imgan-wrap .ga-desc { width:100%; background:var(--panel); border:1px solid var(--border); border-left:4px solid var(--acc); border-radius:4px; padding:10px 14px; line-height:1.55; color:var(--text); }
+.imgan-wrap.ga-lm .ga-desc { background:#f6f8fb; border-color:#ccd; border-left-color:#e8a020; }
+.imgan-wrap .ga-desc p { margin:0 0 8px 0; } .imgan-wrap .ga-eq { text-align:center; }
+@media (pointer:coarse) { .imgan-wrap button { min-height:40px; } .imgan-wrap input[type=checkbox], .imgan-wrap input[type=radio] { width:22px; height:22px; } }
 @media (max-width: 600px) { .imgan-wrap { padding: 8px; } .imgan-wrap .ga-row { gap: 6px; } .imgan-wrap button { padding: 8px 10px; } }
 </style>
-<div class="ga-toolbar"><button type="button" class="ga-cb">Colorblind-friendly colors: Off</button><button type="button" class="ga-hcb">High contrast: Off</button><button type="button" class="ga-font">Font size: Normal</button></div>
-<h3>Image Analysis: Measuring Positions on an Image</h3>
+<div class="ga-toolbar" role="toolbar" aria-label="Display options"><button type="button" class="ga-hcb" aria-pressed="false">HIGH CONTRAST</button><button type="button" class="ga-lmb" aria-pressed="false">LIGHT MODE</button><button type="button" class="ga-cb" aria-pressed="false">COLOR-BLIND SAFE</button><button type="button" class="ga-nrb ga-a11yon" aria-pressed="true">NARRATION: ON</button><button type="button" class="ga-font" aria-pressed="false">FONT SIZE: NORMAL</button></div>
+<h3 class="ga-title">Image Analysis: Measuring Positions on an Image</h3>
 <div class="ga-note">The image for this question is loaded for you. The scale may be given; if it is not, set it by clicking two points of known value. Record positions: x only, y only, or both; the table, the spacing and the buttons that send values to the answer boxes update as you go.</div>
 
 <div class="ga-row"><b>View:</b><button type="button" class="ga-zfit">Fit</button><button type="button" class="ga-z1">1:1</button><button type="button" class="ga-zin">+ Zoom in</button><button type="button" class="ga-zout">&minus; Zoom out</button><label><input type="checkbox" class="ga-loupechk" checked> magnifier</label><span class="ga-pix">pixel: &mdash;</span></div>
-<div class="ga-view"><div class="ga-drop">Loading the image&hellip;</div><canvas class="ga-canvas" width="10" height="10" style="display:none"></canvas><canvas class="ga-loupe" width="150" height="150"></canvas></div>
+<div class="ga-view"><div class="ga-drop">Loading the image&hellip;</div><canvas class="ga-canvas" width="10" height="10" style="display:none" role="img" aria-label="The image to measure, with the scale references and the recorded points drawn on it"></canvas><canvas class="ga-loupe" width="150" height="150" aria-hidden="true"></canvas></div>
 <div class="ga-status" role="status" aria-live="polite"></div>
 <div class="ga-panel">
 <h4 style="margin-top:0">1) The scales</h4>
@@ -54,7 +106,7 @@
 <h4 style="margin-top:0">2) Record positions</h4>
 <div class="ga-row"><b>Record:</b><label><input type="radio" name="ga-mode" class="ga-mode" value="x" checked> x only</label><label><input type="radio" name="ga-mode" class="ga-mode" value="y"> y only</label><label><input type="radio" name="ga-mode" class="ga-mode" value="xy"> both x and y</label></div>
 <div class="ga-row"><button type="button" class="ga-mark">Start marking (click on the image)</button><button type="button" class="ga-undo">Undo last</button><button type="button" class="ga-clear">Clear the points</button><button type="button" class="ga-csv">Export CSV</button><label><input type="checkbox" class="ga-sort" checked> list in order of position</label></div>
-<div class="ga-tablewrap"><table class="ga-table"><thead><tr><th>n</th><th class="ga-thx">x</th><th class="ga-thy">y</th><th></th></tr></thead><tbody class="ga-tbody"></tbody></table></div>
+<div class="ga-tablewrap"><table class="ga-table" aria-label="Recorded positions"><thead><tr><th>n</th><th class="ga-thx">x</th><th class="ga-thy">y</th><th></th></tr></thead><tbody class="ga-tbody"></tbody></table></div>
 </div>
 <div class="ga-panel">
 <h4 style="margin-top:0">3) Spacing (for example, the width of fringes)</h4>
@@ -64,6 +116,15 @@
 <div class="ga-panel">
 <h4 style="margin-top:0">4) Send to the answer boxes</h4>
 <div class="ga-row"><button type="button" class="ga-sendx">Send the x values</button><button type="button" class="ga-sendy">Send the y values</button><button type="button" class="ga-sends">Send the spacing &amp; its uncertainty</button><button type="button" class="ga-sendm">Send the mean difference &amp; its std dev</button></div>
+</div>
+<div class="ga-descwrap">
+<button type="button" class="ga-descbtn" aria-expanded="false">&#9656; SIM DESCRIPTION</button>
+<div class="ga-desc" role="region" aria-label="Simulation description" style="display:none">
+<p>This tool measures positions on an image chosen by the instructor, here a photograph of interference fringes. The instructor may also give the scale, and lock it; otherwise set it by clicking two points of known value (two marks on the ruler in the photograph), then click on the image to record positions: x only, y only, or both. The table, the spacing between successive positions and the buttons that send values to the answer boxes update as you go, and your points are kept when you come back to the page.</p>
+<p>The scale converts pixels to real units. For two reference points at pixels `p_1` and `p_2` with known values `X_1` and `X_2`,</p>
+<p class="ga-eq">`X = X_1 + (p - p_1)(X_2 - X_1)/(p_2 - p_1)`.</p>
+<p>For equally spaced features, such as the bright fringes of a double slit, the spacing is found two ways: as the slope of the straight line of position against fringe number `n`, with the uncertainty of that slope, and as the mean of the successive differences, with their standard deviation. For a double slit, the fringe spacing gives the wavelength: `Delta y = (lambda L)/d`.</p>
+</div>
 </div>
 <script>
 (function() {
@@ -97,7 +158,8 @@
   var img = null, zoom = 1, mode = null, refClicks = [], drag = null, hoverPt = null;
   var st = { x:null, y:null, same:false, pts:[], next:1, rec:'x', axis:'x', cb:false };
   function setStatus(t){ statusEl.textContent = t; }
-  function pal(){ return st.cb ? { x:'#0072b2', y:'#d55e00', both:'#cc79a7', ref:'#009e73', sel:'#e69f00' } : { x:'#e0103a', y:'#1f5fd6', both:'#c0179a', ref:'#14a05a', sel:'#f2b800' }; }
+  function pal(){ var hc = root.classList.contains('ga-hc'); if (st.cb) return hc ? { x:'#56b4e9', y:'#ff8c3a', both:'#f0a0d0', ref:'#2fd6a0', sel:'#ffd700' } : { x:'#0072b2', y:'#d55e00', both:'#cc79a7', ref:'#009e73', sel:'#e69f00' };
+    return hc ? { x:'#ff3355', y:'#33aaff', both:'#ff55ff', ref:'#00ff88', sel:'#ffff00' } : { x:'#e0103a', y:'#1f5fd6', both:'#c0179a', ref:'#14a05a', sel:'#f2b800' }; }
   function f6(v){ return (+v).toPrecision(6); }
   function fmt(v){ var a = Math.abs(v); return a !== 0 && (a < 1e-3 || a >= 1e5) ? v.toExponential(3) : String(parseFloat((+v).toPrecision(5))); }   /* no dollar signs: MOM substitutes them */
   /* ══════════ the scales: a value from a pixel position, for each axis ══════════ */
@@ -219,9 +281,16 @@
   ['ga-xu', 'ga-yu', 'ga-sort'].forEach(function(c){ byClass(c).addEventListener(c === 'ga-sort' ? 'change' : 'input', recalc); });
   byClass('ga-zfit').addEventListener('click', fit); byClass('ga-z1').addEventListener('click', function(){ zoom = 1; size(); });
   byClass('ga-zin').addEventListener('click', function(){ zoom = Math.min(8, zoom*1.5); size(); }); byClass('ga-zout').addEventListener('click', function(){ zoom = Math.max(0.05, zoom/1.5); size(); });
-  byClass('ga-cb').addEventListener('click', function(){ st.cb = !st.cb; this.textContent = 'Colorblind-friendly colors: ' + (st.cb ? 'On' : 'Off'); draw(); });
-  byClass('ga-hcb').addEventListener('click', function(){ var on = root.classList.toggle('ga-hc'); this.textContent = 'High contrast: ' + (on ? 'On' : 'Off'); });
-  byClass('ga-font').addEventListener('click', function(){ var on = root.classList.toggle('ga-big'); this.textContent = 'Font size: ' + (on ? 'Large' : 'Normal'); });
+  /* display options: dark by default; high contrast and light mode switch each other off */
+  var A = { hc:false, lm:false, cb:false, nr:true, fs:false };
+  function a11y(){ root.classList.toggle('ga-hc', A.hc); root.classList.toggle('ga-lm', A.lm); root.classList.toggle('ga-big', A.fs); st.cb = A.cb;
+    [['ga-hcb', 'hc'], ['ga-lmb', 'lm'], ['ga-cb', 'cb'], ['ga-nrb', 'nr'], ['ga-font', 'fs']].forEach(function(e){ var b = byClass(e[0]); b.classList.toggle('ga-a11yon', A[e[1]]); b.setAttribute('aria-pressed', A[e[1]] ? 'true' : 'false'); });
+    byClass('ga-nrb').textContent = 'NARRATION: ' + (A.nr ? 'ON' : 'OFF'); byClass('ga-font').textContent = 'FONT SIZE: ' + (A.fs ? 'LARGE' : 'NORMAL');
+    statusEl.style.display = A.nr ? '' : 'none'; statusEl.setAttribute('aria-live', A.nr ? 'polite' : 'off'); draw(); }
+  [['ga-hcb', 'hc'], ['ga-lmb', 'lm'], ['ga-cb', 'cb'], ['ga-nrb', 'nr'], ['ga-font', 'fs']].forEach(function(e){ byClass(e[0]).addEventListener('click', function(){ var k = e[1]; A[k] = !A[k];
+    if (k === 'hc' && A.hc) A.lm = false; if (k === 'lm' && A.lm) A.hc = false; a11y(); }); });
+  byClass('ga-descbtn').addEventListener('click', function(){ var d = byClass('ga-desc'), open = d.style.display === 'none'; d.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    this.innerHTML = (open ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION'; if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
   window.addEventListener('resize', function(){ if (img && zoom <= 1) fit(); });
   /* the person setting the question can give the scale */
   if (LOCKED || PRESET_X){ if (PRESET_X){ st.x = { p1:PRESET_X.p1[0], p2:PRESET_X.p2[0], py:PRESET_X.p1[1], v1:PRESET_X.v1, v2:PRESET_X.v2 }; byClass('ga-xv1').value = PRESET_X.v1; byClass('ga-xv2').value = PRESET_X.v2; byClass('ga-xu').value = PRESET_X.unit || ''; }
@@ -233,6 +302,7 @@
 </script>
 
 </div>
-<div style="max-width:900px;margin:14px 0;padding:10px 14px;border:1px dashed #889;border-radius:6px;background:#fff"><b>Answer boxes (demonstration).</b> <span style="font-size:13px;color:#445">In the MOM version these are the question&rsquo;s answer boxes; the &ldquo;Send&rdquo; buttons fill them, ready to be submitted. The box numbers are set at the top of the script.</span><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn000" style="width:190px;font-size:13px">box 000: x values</label><textarea id="qn000" rows="3" style="flex:1;font-family:monospace;font-size:12px"></textarea></div><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn001" style="width:190px;font-size:13px">box 001: y values</label><textarea id="qn001" rows="3" style="flex:1;font-family:monospace;font-size:12px"></textarea></div><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn002" style="width:190px;font-size:13px">box 002: spacing</label><textarea id="qn002" rows="1" style="flex:1;font-family:monospace;font-size:12px"></textarea></div><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn003" style="width:190px;font-size:13px">box 003: spacing uncertainty</label><textarea id="qn003" rows="1" style="flex:1;font-family:monospace;font-size:12px"></textarea></div><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn004" style="width:190px;font-size:13px">box 004: mean difference</label><textarea id="qn004" rows="1" style="flex:1;font-family:monospace;font-size:12px"></textarea></div><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn005" style="width:190px;font-size:13px">box 005: its std dev</label><textarea id="qn005" rows="1" style="flex:1;font-family:monospace;font-size:12px"></textarea></div></div>
+<!--GH--><div style="max-width:900px;margin:14px 0;padding:10px 14px;border:1px dashed #889;border-radius:6px;background:#fff"><b>Answer boxes (demonstration).</b> <span style="font-size:13px;color:#445">In the MOM version these are the question&rsquo;s answer boxes; the &ldquo;Send&rdquo; buttons fill them, ready to be submitted. The box numbers are set at the top of the script.</span><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn000" style="width:190px;font-size:13px">box 000: x values</label><textarea id="qn000" rows="3" style="flex:1;font-family:monospace;font-size:12px"></textarea></div><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn001" style="width:190px;font-size:13px">box 001: y values</label><textarea id="qn001" rows="3" style="flex:1;font-family:monospace;font-size:12px"></textarea></div><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn002" style="width:190px;font-size:13px">box 002: spacing</label><textarea id="qn002" rows="1" style="flex:1;font-family:monospace;font-size:12px"></textarea></div><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn003" style="width:190px;font-size:13px">box 003: spacing uncertainty</label><textarea id="qn003" rows="1" style="flex:1;font-family:monospace;font-size:12px"></textarea></div><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn004" style="width:190px;font-size:13px">box 004: mean difference</label><textarea id="qn004" rows="1" style="flex:1;font-family:monospace;font-size:12px"></textarea></div><div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><label for="qn005" style="width:190px;font-size:13px">box 005: its std dev</label><textarea id="qn005" rows="1" style="flex:1;font-family:monospace;font-size:12px"></textarea></div></div><!--/GH-->
+</main>
 </body>
 </html>

@@ -27,9 +27,9 @@ body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-
 <!-- ── Accessibility toolbar ── -->
 <div class="sn_a11y" id="snellA11yBar" role="toolbar" aria-label="Display options">
 <button type="button" class="sn_a11ybtn" id="snBtnHC" onclick="snellA11y.toggle('hc')" aria-pressed="false">HIGH CONTRAST</button>
-<button type="button" class="sn_a11ybtn" id="snBtnDM" onclick="snellA11y.toggle('dm')" aria-pressed="false">DARK MODE</button>
+<button type="button" class="sn_a11ybtn" id="snBtnLM" onclick="snellA11y.toggle('lm')" aria-pressed="false">LIGHT MODE</button>
 <button type="button" class="sn_a11ybtn" id="snBtnCB" onclick="snellA11y.toggle('cb')" aria-pressed="false">COLOR-BLIND SAFE</button>
-<button type="button" class="sn_a11ybtn sn_a11yon" id="snBtnNR" onclick="snellA11y.toggle('nr')" aria-pressed="true" style="background:rgba(0,232,208,.12);border-color:#00e8d0;color:#00e8d0">NARRATION: ON</button>
+<button type="button" class="sn_a11ybtn sn_a11yon" id="snBtnNR" onclick="snellA11y.toggle('nr')" aria-pressed="true">NARRATION: ON</button>
 <button type="button" class="sn_a11ybtn" id="snBtnTH" onclick="snellA11y.toggle('th')" aria-pressed="false">THICK CURVES</button>
 </div>
 <hr><h2>Light Interference</h2><hr>
@@ -102,14 +102,6 @@ oninput="lightinterf3.showd(this.value)" onchange="lightinterf3.showd(this.value
 </p>
 </div>
 </div>
-<hr><p>&nbsp;</p>
-<ol type="a">
-<li>Without changing any of the default parameters, count the number of fringes between the `-5\ "cm"` mark and the `+5\ "cm"` mark.<br />`N\ =\ ` _____ </li>
-<li>Without changing any of the parameters, click on the "2 sources" button. How do the patterns differ?<br /> _____ </li>
-<li>Without changing any of the default parameters, count the number of fringes between the `-5\ "cm"` mark and the `+5\ "cm"` mark.<br />`N\ =\ ` _____ </li>
-<li>Keeping the same settings, going back to 2 slits and changing the frequency of the light to `lambda=0.52\ mum`, count the number of fringes between the `-5\ "cm"` mark and the `+5\ "cm"` mark.<br />`N\ =\ ` _____ </li>
-<li>Keeping the same settings, move the screen to `L=2.0\ "m"` and count the number of fringes between the `-5\ "cm"` mark and the `+5\ "cm"` mark.<br />`N\ =\ ` _____ </li>
-</ol>
 </div><!-- #snellRoot -->
 <style>:where(#mobp2684) * { margin: 0; box-sizing: border-box; }
 :where(#mobp2684) div { width: 823px; margin: 0; }
@@ -162,30 +154,28 @@ display: inline-block; font-size: 14px; text-align: center; height: 20px; width:
 <script>
 var snellA11y = (function(){
 var ROOT = null, WRAP = null;
-var states = { hc:false, dm:false, cb:false, nr:true, th:false };
+var states = { hc:false, lm:false, cb:false, nr:true, th:false };
 /* canvas colours for each mode; the light itself is drawn in its true colour in every mode */
-var PAL = { std:{ bg:'#ffd', graph:'#eff', axis:'#000', blue:'blue' }, dm:{ bg:'#16191e', graph:'#1c2633', axis:'#e6e9ee', blue:'#7fb2ff' }, hc:{ bg:'#000', graph:'#000', axis:'#fff', blue:'#66ccff' } };
-function P(){ return states.hc ? PAL.hc : (states.dm ? PAL.dm : PAL.std); }
+var PAL = { std:{ bg:'#ffd', graph:'#eff', axis:'#000', blue:'blue', slide:'black' }, dm:{ bg:'#16191e', graph:'#1c2633', axis:'#e6e9ee', blue:'#7fb2ff', slide:'#5b6573' }, hc:{ bg:'#000', graph:'#000', axis:'#fff', blue:'#66ccff', slide:'#ffffff' } };
+function P(){ return states.hc ? PAL.hc : (states.lm ? PAL.std : PAL.dm); }
 function styleBtn(id, active) {
 var b = document.getElementById(id); if (!b) return;
-if (active) { b.style.background='rgba(0,232,208,.12)'; b.style.borderColor='#00e8d0'; b.style.color='#00e8d0'; }
-else        { b.style.background='#2a2e3a';             b.style.borderColor='#404a60'; b.style.color='#7a8aaa'; }
-b.setAttribute('aria-pressed', active ? 'true' : 'false');
+b.classList.toggle('sn_a11yon', !!active); b.setAttribute('aria-pressed', active ? 'true' : 'false');
 }
 function apply() {
 if (!ROOT) return;
 WRAP = WRAP || document.getElementById('mobp2684') || ROOT;
-WRAP.classList.toggle('a11y_dm', states.dm); WRAP.classList.toggle('a11y_hc', states.hc); WRAP.classList.toggle('a11y_cb', states.cb);
+WRAP.classList.toggle('a11y_lm', states.lm); WRAP.classList.toggle('a11y_hc', states.hc); WRAP.classList.toggle('a11y_cb', states.cb);
 var nb = document.getElementById('snNarBar'); if (nb) nb.style.display = states.nr ? 'block' : 'none';
 var nr = document.getElementById('snBtnNR'); if (nr) nr.textContent = 'NARRATION: ' + (states.nr ? 'ON' : 'OFF');
-styleBtn('snBtnHC', states.hc); styleBtn('snBtnDM', states.dm); styleBtn('snBtnCB', states.cb); styleBtn('snBtnNR', states.nr); styleBtn('snBtnTH', states.th);
+styleBtn('snBtnHC', states.hc); styleBtn('snBtnLM', states.lm); styleBtn('snBtnCB', states.cb); styleBtn('snBtnNR', states.nr); styleBtn('snBtnTH', states.th);
 }
 return {
 init: function() { ROOT = document.getElementById('snellRoot'); apply(); },
 toggle: function(k) {
 states[k] = !states[k];
-if (k === 'hc' && states.hc) states.dm = false;   /* high contrast and dark mode switch each other off */
-if (k === 'dm' && states.dm) states.hc = false;
+if (k === 'hc' && states.hc) states.lm = false;   /* high contrast and light mode switch each other off */
+if (k === 'lm' && states.lm) states.hc = false;
 apply();
 if (typeof lightinterf3 !== 'undefined') lightinterf3.reset();
 },
@@ -210,17 +200,6 @@ col:        function(k) { return P()[k] || k; }
 };
 })();
 </script>
-<style>
-/* ════════ display options for the page around the canvases. The blocks without a canvas are inverted (dark mode)
-   or inverted and sharpened (high contrast); the blocks that hold a canvas are not filtered at all, so the light on
-   the screen keeps its exact colours, and the canvases draw their own dark or high-contrast background. ════════ */
-#mobp2684.a11y_dm, #mobp2684.a11y_dm :has(canvas) { background-color:#16191e; }
-#mobp2684.a11y_dm :has(canvas) > :not(:has(canvas)):not(canvas):not([role=toolbar]):not(style):not(script) { filter:invert(1) hue-rotate(180deg); }
-#mobp2684.a11y_hc, #mobp2684.a11y_hc :has(canvas) { background-color:#000; }
-#mobp2684.a11y_hc :has(canvas) > :not(:has(canvas)):not(canvas):not([role=toolbar]):not(style):not(script) { filter:invert(1) hue-rotate(180deg) contrast(1.8); }
-#mobp2684.a11y_dm canvas { border-color:#5a6470 !important; }
-#mobp2684.a11y_hc canvas { border-color:#fff !important; }
-</style>
 <!-- ════════════════ SIMULATION ════════════════ -->
 <script>
 var lightinterf3 = function() {
@@ -481,7 +460,7 @@ else if (openingType===3) { slitCentres = [-dPx/2, dPx/2]; }
 else if (openingType===4) { slitCentres = [-dPx, 0, dPx]; }
 else if (openingType===5) { slitCentres = [-1.5*dPx, -0.5*dPx, 0.5*dPx, 1.5*dPx]; }
 /* fill entire slide black, then punch out slit openings */
-ctx.fillStyle = "black";
+ctx.fillStyle = snellA11y.col('slide');
 ctx.fillRect(slitX-8, Y_TOP, 16, Y_BOT-Y_TOP);
 ctx.fillStyle = lc;
 for (var si=0; si<slitCentres.length; si++) {
@@ -739,6 +718,49 @@ if (open && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise(
 #mobp2684 .mob_desc { width:100%; max-width:860px; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid #e8a020; border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.9rem; line-height:1.55; text-align:left; }
 #mobp2684 .mob_desc p { margin:0 0 9px 0; }
 #mobp2684 .mob_eq { text-align:center; font-size:1rem; }
+</style>
+<style>
+/* ════════ display modes: dark is the default, LIGHT MODE gives the original light look, HIGH CONTRAST black with
+   white and yellow; COLOR-BLIND SAFE works with either. The canvases draw their own background for each mode and the
+   light keeps its true colour in every mode; nothing on the page is colour-inverted. ════════ */
+#mobp2684 { --bg:#16191e; --panel:#1e242c; --hi:#262d36; --border:#3a4450; --ctl:#5a6676; --text:#dfe5ec; --muted:#9aa6b2; --acc:#e8a020; --acc2:#4fa3ff; --val:#ffd36a;
+  --nbg:#2a2410; --nbd:#e0b040; --ntx:#f0e2b8; --on:#3ad08f; --onbg:rgba(58,208,143,.14); --onfg:#3ad08f; --tb:#16191e; }
+#mobp2684.a11y_lm { --tb:#f4f6f8; --hi:#ffffff; --ctl:#8a94a3; --text:#1d232a; --muted:#4a5563; --acc:#a35c00; --on:#0f7a52; --onbg:rgba(15,122,82,.12); --onfg:#0f7a52; }
+#mobp2684.a11y_hc { --bg:#000000; --panel:#000000; --hi:#111111; --border:#ffffff; --ctl:#ffffff; --text:#ffffff; --muted:#ffffff; --acc:#ffd700; --acc2:#ffd700; --val:#ffff00;
+  --nbg:#000000; --nbd:#ffd700; --ntx:#ffffff; --on:#ffff00; --onbg:#ffff00; --onfg:#000000; --tb:#000000; }
+/* the display-options toolbar, in every mode */
+#mobp2684 #snellRoot .sn_a11y { background:var(--tb); padding:8px 8px 4px; }
+#mobp2684 #snellRoot .sn_a11ybtn { background:var(--hi); border:1px solid var(--ctl); color:var(--text); font-size:.74rem; }
+#mobp2684 #snellRoot .sn_a11ybtn:hover { border-color:var(--acc); color:var(--acc); }
+#mobp2684 #snellRoot .sn_a11yon, #mobp2684 #snellRoot .sn_a11yon:hover { background:var(--onbg); border-color:var(--on); color:var(--onfg); font-weight:bold; }
+#mobp2684 button:focus-visible, #mobp2684 input:focus-visible, #mobp2684 select:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+/* dark and high contrast: every block of the page follows the mode */
+#mobp2684:not(.a11y_lm) { background:var(--bg); color:var(--text); border-radius:6px; }
+#mobp2684:not(.a11y_lm) #snellRoot { background:var(--bg); color:var(--text); }
+#mobp2684:not(.a11y_lm) hr { border:0; border-top:1px solid var(--border); }
+#mobp2684:not(.a11y_lm) h2 { color:var(--text); }
+#mobp2684:not(.a11y_lm) .tbar { background:var(--bg); height:auto; padding:8px 4px; }
+#mobp2684:not(.a11y_lm) .tbar h3 { color:var(--acc); letter-spacing:.14em; text-transform:uppercase; font-size:1rem; }
+#mobp2684:not(.a11y_lm) .face_lbl { color:var(--muted); }
+#mobp2684:not(.a11y_lm) canvas { border-color:var(--border) !important; }
+#mobp2684:not(.a11y_lm) .mk_bar { background:var(--panel); border-color:var(--border); color:var(--text); }
+#mobp2684:not(.a11y_lm) .mk_val { color:var(--val); }
+#mobp2684:not(.a11y_lm) .sbbar-pink { background:var(--panel); border-left:4px solid var(--acc); color:var(--text); }
+#mobp2684:not(.a11y_lm) .bbar-blue { background:var(--panel); border-left:4px solid var(--acc2); color:var(--text); }
+#mobp2684:not(.a11y_lm) .sbbar, #mobp2684:not(.a11y_lm) .bbar { margin-top:4px; }
+#mobp2684:not(.a11y_lm) .sbbar label, #mobp2684:not(.a11y_lm) .bbar label, #mobp2684:not(.a11y_lm) .bbar p { color:var(--text) !important; }
+#mobp2684:not(.a11y_lm) .bbar p { color:var(--muted) !important; }
+#mobp2684:not(.a11y_lm) .txtDPL { background:var(--hi); color:var(--val); border:1px solid var(--border); border-radius:3px; font-weight:bold; width:auto; min-width:58px; padding:2px 6px 0; }
+#mobp2684:not(.a11y_lm) input[type=button], #mobp2684:not(.a11y_lm) select { background:var(--hi); border:1px solid var(--ctl); color:var(--text); border-radius:3px; padding:2px 8px; }
+#mobp2684:not(.a11y_lm) input[type=button]:hover { border-color:var(--acc); color:var(--acc); }
+#mobp2684:not(.a11y_lm) input[type=range], #mobp2684:not(.a11y_lm) input[type=checkbox], #mobp2684:not(.a11y_lm) input[type=radio] { accent-color:var(--acc); }
+#mobp2684:not(.a11y_lm) .cb-swatch { border-color:var(--ctl) !important; }
+#mobp2684 #snellRoot .sn_narbar { background:var(--nbg); border-left:4px solid var(--nbd); color:var(--ntx); }
+#mobp2684.a11y_lm #snellRoot .sn_narbar { background:#ffefc0; border-left-color:#e0b040; color:#333; }
+#mobp2684:not(.a11y_lm) .mob_descwrap { background:var(--bg); margin:0; padding:12px 0 8px; }
+#mobp2684:not(.a11y_lm) .mob_descbtn { background:var(--hi); border-color:var(--acc); color:var(--acc); }
+#mobp2684:not(.a11y_lm) .mob_desc { background:var(--panel); border-color:var(--border); border-left-color:var(--acc); color:var(--text); }
+#mobp2684.a11y_hc .txtDPL, #mobp2684.a11y_hc .mk_val { color:#ffff00; }
 </style>
 </div><!-- #mobp2684 -->
 </main>
