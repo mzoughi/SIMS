@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+// Configure MathJax to load the AsciiMath input component
+window.MathJax = {
+loader: { load: ['input/asciimath', 'output/chtml'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/startup.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Simulations-Optics: Focal Length from a Photo</title>
+<meta name="author" content="Taha Mzoughi">
+<meta name="keywords" content="physics,Taha, Mzoughi, pupil,learning, teaching, teach, learn, optics, mirror, lens, focal length, radius of curvature, sagitta, concave, convex, measurement, image analysis, lesson, scientific">
+<meta name="description" content="Measure the width and the depth of a curved mirror on a photo, then find its radius of curvature and focal length, with the average and standard deviation of several trials.">
+<style>
+body { margin:0; padding:24px 12px; background:#e9edf2; font-family:Arial, sans-serif; }
+.page { width:920px; max-width:100%; margin:0 auto; }
+@media (max-width:600px) { body { margin:4px !important; padding:6px 0; } }
+</style>
+<link rel="shortcut icon" href=mzy.ico>   </head>
+<body style=margin:25px>
+<main class="page">
+<!-- MOM: answer boxes (set at the top of the script): R_AVG_NUM = 000 (average R), R_SD_NUM = 001 (its standard deviation), F_AVG_NUM = 002 (average f), F_SD_NUM = 003 (its standard deviation); empty string = not used. Students upload their own photo (or try the built-in example). -->
+<div id="fpRoot" class="fp_root" role="region" aria-label="Focal length from a photo: measure the width and the depth of a curved face on an image, then find its radius and focal length">
+<div class="fp_a11y" role="toolbar" aria-label="Display options">
+<button type="button" class="fp_a11ybtn" id="fpBtnHC" aria-pressed="false">HIGH CONTRAST</button>
+<button type="button" class="fp_a11ybtn" id="fpBtnLM" aria-pressed="false">LIGHT MODE</button>
+<button type="button" class="fp_a11ybtn" id="fpBtnCB" aria-pressed="false">COLOR-BLIND SAFE</button>
+<button type="button" class="fp_a11ybtn fp_a11yon" id="fpBtnNR" aria-pressed="true">NARRATION: ON</button>
+<button type="button" class="fp_a11ybtn" id="fpBtnFS" aria-pressed="false">FONT: NORMAL</button>
+</div>
+<div class="fp_header"><p class="fp_h1">Focal Length from a Photo</p><p class="fp_sub">set the scale &middot; click the curved face to get w and d &middot; the sim finds R and f</p></div>
+<div class="fp_panel"><div class="fp_ptitle">The image</div><div class="fp_pbody">
+<div class="fp_bar" id="fpLoad"><b>Image:</b> <input type="file" id="fpFile" accept="image/*" aria-label="Choose an image file"> <button type="button" class="fp_btn" id="fpEx">or use the example image</button> <span id="fpFname" class="fp_note"></span></div>
+<div class="fp_bar"><b>View:</b>
+<button type="button" class="fp_btn" id="fpZfit">Fit</button><button type="button" class="fp_btn" id="fpZ1">1:1</button>
+<button type="button" class="fp_btn" id="fpZin" aria-label="Zoom in">+ Zoom</button><button type="button" class="fp_btn" id="fpZout" aria-label="Zoom out">&minus; Zoom</button>
+<label><input type="checkbox" id="fpLoupeC" checked> magnifier</label><span id="fpPix" class="fp_pix">pixel: &mdash;</span></div>
+</div>
+<div class="fp_view" id="fpView"><div class="fp_drop" id="fpDrop"></div>
+<canvas id="fpCv" width="10" height="10" tabindex="0" style="display:none" role="img" aria-describedby="fpStatus" aria-label="The image with your scale and your measurements of the curved face. Click on it, or focus it and move the cross with the arrow keys (Shift for 10 pixels) and press Enter to click."></canvas>
+<canvas class="fp_loupe" id="fpLoupe" width="150" height="150" aria-hidden="true"></canvas></div></div>
+<div class="fp_status" id="fpStatus" role="status" aria-live="polite"></div>
+<div class="fp_panels">
+<div class="fp_panel"><div class="fp_ptitle">1. The scale</div><div class="fp_pbody">
+<div class="fp_bar"><button type="button" class="fp_btn fp_tool" id="fpMScale" aria-pressed="false">Set the scale</button>
+<label>distance between the two points <input type="number" id="fpSv" value="10" step="any" min="0" class="fp_num"></label><input type="text" id="fpSu" value="mm" class="fp_unit" aria-label="unit"></div>
+<p class="fp_note" id="fpSstat">Not set. Press the button, click two marks on the ruler, and type the distance between them.</p>
+<div class="fp_bar"><button type="button" class="fp_btn fp_tool" id="fpMLen" aria-pressed="false">Measure a length</button><span class="fp_note">(click two points)</span></div>
+</div></div>
+<div class="fp_panel"><div class="fp_ptitle">2. The curved face</div><div class="fp_pbody">
+<div class="fp_bar"><label>The face is <select id="fpKind" aria-label="Kind of curved face">
+<option value="concave">concave (a concave mirror: f = +R/2)</option><option value="convex">convex (a convex mirror: f = &minus;R/2)</option></select></label></div>
+<div class="fp_bar"><button type="button" class="fp_btn fp_tool" id="fpMFace" aria-pressed="false">Measure the curved face</button></div>
+<p class="fp_note">Click the two ends of the curved face (this gives the width w), then its deepest point &mdash; for a convex face, its highest point (this gives the depth d). The circle through the three points is drawn so you can check that it follows the face.</p>
+</div></div>
+</div>
+<div class="fp_panel"><div class="fp_ptitle">3. Your measurements</div><div class="fp_pbody">
+<div class="fp_tblwrap"><table class="fp_tbl" aria-label="Measured widths, depths, radii and focal lengths"><thead><tr><th scope="col">ID</th><th scope="col">w</th><th scope="col">d</th><th scope="col">R</th><th scope="col">f</th><th scope="col">note (optional)</th><th scope="col"><span class="fp_sr">delete</span></th></tr></thead><tbody id="fpTb"></tbody></table></div>
+<div class="fp_stats" id="fpStats" role="status" aria-live="polite"></div>
+<div class="fp_bar">
+<button type="button" class="fp_btn" id="fpUndo">Undo last</button>
+<button type="button" class="fp_btn fp_warn" id="fpClr">Clear everything</button>
+<button type="button" class="fp_btn" id="fpPng">Download the image (PNG)</button>
+<button type="button" class="fp_btn" id="fpCsv">Download the data (CSV)</button>
+<button type="button" class="fp_btn fp_kick" id="fpSend" hidden>Enter R and f in the answer boxes</button>
+</div></div></div>
+<div id="fpNar" class="fp_narbar" aria-hidden="true"></div>
+<div class="fp_descwrap">
+<button type="button" class="fp_descbtn" id="fpDescBtn" aria-expanded="false" aria-controls="fpDesc">&#9656; SIM DESCRIPTION</button>
+<div class="fp_desc" id="fpDesc" role="region" aria-labelledby="fpDescBtn" hidden>
+<p>The curved face of a mirror is part of a circle (in three dimensions, part of a sphere). This tool measures that circle on a photograph of the mirror seen edge-on, with a ruler in the picture, and finds the mirror's radius of curvature and focal length.</p>
+<p><b>1. The scale.</b> Press &ldquo;Set the scale&rdquo;, click two marks on the ruler in the image, and type the distance between them: the tool computes how many millimetres one pixel of the image is.</p>
+<p><b>2. The curved face.</b> Press &ldquo;Measure the curved face&rdquo; and click the two ends of the face: the distance between them is the width `w`. Then click the deepest point of the face (for a convex face, its highest point): its distance from the line joining the two ends is the depth `d`, the sagitta. The circle through the three points is drawn: if it does not follow the face, try again with more careful clicks (zoom and the magnifier help).</p>
+<p>The half-width, the depth and the radius form a right triangle, `(R - d)^2 + (w/2)^2 = R^2`, so</p>
+<p class="fp_eq">`R = ((w/2)^2 + d^2)/(2d)`,&nbsp;&nbsp; `f = R/2`,</p>
+<p>with `f` positive for a concave (converging) mirror and negative for a convex (diverging) one. A small error in `d` makes a large error in `R`, because `d` is small: that is why several measurements are worth making. The table keeps every trial, and gives the average of `R` and `f` with their standard deviation.</p>
+<p><b>Keyboard.</b> Focus the image and use the arrow keys to move the cross (Shift: 10 pixels at a time), Enter to click there. Your work is kept in this browser.</p>
+</div></div>
+</div><!-- #fpRoot -->
+<style>
+#fpRoot { --c-chassis:#1a1c1f; --c-panel:#22262b; --c-hi:#2c3138; --c-lo:#14161a; --c-bd:#3a4048; --c-bd2:#525c66; --c-text:#c8d0d8; --c-dim:#8a94a3; --c-accent:#e8a020; --c-green:#3ad08f; --c-val:#ffdd66; --c-nbg:#2a2410; --c-nbd:#e0b040; --c-ntx:#f0e2b8; --c-bad:#ff8a7a;
+  background:var(--c-chassis); color:var(--c-text); font-family:Arial, sans-serif; font-size:14px; padding:14px 10px 18px; border-radius:6px; box-sizing:border-box; width:100%; max-width:920px; margin:0 auto 10px; display:flex; flex-direction:column; gap:10px; }
+#fpRoot.fp_fsL { font-size:17px; }
+#fpRoot * { box-sizing:border-box; }
+#fpRoot.fp_lm { --c-chassis:#e9edf1; --c-panel:#ffffff; --c-hi:#f1f4f7; --c-lo:#f4f6f9; --c-bd:#c3cad3; --c-bd2:#9aa3ae; --c-text:#1d232a; --c-dim:#556070; --c-accent:#a8620a; --c-green:#12805a; --c-val:#8a4a00; --c-nbg:#ffefc0; --c-ntx:#333; --c-bad:#a02010; }
+#fpRoot.fp_hc { --c-chassis:#000; --c-panel:#000; --c-hi:#111; --c-lo:#000; --c-bd:#fff; --c-bd2:#fff; --c-text:#fff; --c-dim:#e8e8e8; --c-accent:#ffd700; --c-green:#00ff88; --c-val:#ffff00; --c-nbg:#000; --c-nbd:#ffd700; --c-ntx:#fff; --c-bad:#ff5555; }
+#fpRoot .fp_a11y { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+#fpRoot .fp_a11ybtn { padding:4px 10px; font-size:.72em; font-family:monospace; letter-spacing:.06em; border-radius:3px; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-dim); min-height:32px; }
+#fpRoot .fp_a11yon { background:rgba(58,208,143,.14); border-color:var(--c-green); color:var(--c-green); font-weight:bold; }
+#fpRoot .fp_header { text-align:center; }
+#fpRoot .fp_h1 { margin:0; font-size:1.05em; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--c-accent); }
+#fpRoot .fp_sub { margin:3px 0 0; font-size:.75em; color:var(--c-dim); letter-spacing:.04em; text-transform:uppercase; }
+#fpRoot .fp_panels { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+#fpRoot .fp_panel { background:var(--c-panel); border:1px solid var(--c-bd); border-radius:6px; overflow:hidden; min-width:0; }
+#fpRoot .fp_ptitle { background:var(--c-lo); border-bottom:1px solid var(--c-bd); padding:6px 12px; font-family:monospace; font-size:.68em; letter-spacing:.1em; text-transform:uppercase; color:var(--c-dim); }
+#fpRoot .fp_pbody { padding:9px 12px; display:flex; flex-direction:column; gap:7px; }
+#fpRoot .fp_bar { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+#fpRoot .fp_bar label { display:flex; align-items:center; gap:6px; font-size:.9em; cursor:pointer; }
+#fpRoot .fp_note { margin:0; font-size:.82em; color:var(--c-dim); line-height:1.4; }
+#fpRoot .fp_pix { font-family:monospace; font-size:.8em; color:var(--c-dim); }
+#fpRoot .fp_view { position:relative; background:#2b2f36; max-height:72vh; overflow:auto; border-top:1px solid var(--c-bd); }
+#fpRoot #fpCv { display:block; cursor:crosshair; touch-action:none; }
+#fpRoot .fp_drop { padding:40px 10px; text-align:center; color:#bbc; }
+#fpRoot .fp_loupe { position:absolute; border:2px solid #fff; border-radius:50%; box-shadow:0 0 6px rgba(0,0,0,.6); pointer-events:none; display:none; }
+#fpRoot .fp_btn { padding:7px 11px; font-family:monospace; font-size:.8em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-bd2); color:var(--c-text); border-radius:3px; min-height:36px; }
+#fpRoot .fp_btn:hover { border-color:var(--c-accent); }
+#fpRoot .fp_tool[aria-pressed="true"] { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#fpRoot .fp_kick { background:var(--c-accent); color:#1a1f24; border-color:var(--c-accent); font-weight:bold; }
+#fpRoot .fp_warn { border-color:#cc6655; color:var(--c-bad); }
+#fpRoot .fp_num { width:6em; } #fpRoot .fp_unit { width:4em; }
+#fpRoot input[type=number], #fpRoot input[type=text] { background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:5px; font-size:.95em; min-height:34px; }
+#fpRoot input[type=file] { color:var(--c-text); font-size:.9em; max-width:100%; }
+#fpRoot input[type=checkbox] { accent-color:var(--c-accent); width:16px; height:16px; }
+#fpRoot .fp_tblwrap { max-height:260px; overflow:auto; }
+#fpRoot .fp_tbl { border-collapse:collapse; width:100%; font-size:.92em; }
+#fpRoot .fp_tbl th, #fpRoot .fp_tbl td { border-bottom:1px solid var(--c-bd); padding:4px 6px; text-align:left; }
+#fpRoot .fp_tbl th { background:var(--c-hi); position:sticky; top:0; font-size:.85em; }
+#fpRoot .fp_tbl td.fp_v { font-family:monospace; color:var(--c-val); white-space:nowrap; }
+#fpRoot .fp_tbl input { width:100%; min-height:30px; }
+#fpRoot .fp_del { background:transparent; border:1px solid #cc6655; color:var(--c-bad); border-radius:3px; cursor:pointer; min-width:30px; min-height:30px; }
+#fpRoot .fp_sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+#fpRoot .fp_status { padding:8px 12px; border-radius:4px; background:var(--c-nbg); border-left:4px solid var(--c-nbd); color:var(--c-ntx); font-size:.95em; line-height:1.45; min-height:36px; }
+#fpRoot .fp_narbar { display:none; }
+#fpRoot .fp_descwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#fpRoot .fp_descbtn { padding:8px 18px; font-family:monospace; font-size:.8em; letter-spacing:.08em; cursor:pointer; background:var(--c-hi); border:1px solid var(--c-accent); color:var(--c-accent); border-radius:3px; font-weight:bold; min-height:40px; }
+#fpRoot .fp_desc { width:100%; background:#fbfbf7; border:1px solid #c9ccd2; border-left:4px solid var(--c-accent); border-radius:4px; padding:12px 16px; color:#1d232a; font-size:.95em; line-height:1.55; }
+#fpRoot .fp_desc p { margin:0 0 9px; }
+#fpRoot [hidden] { display:none !important; }
+#fpRoot button:focus-visible, #fpRoot input:focus-visible, #fpRoot canvas:focus-visible { outline:2px solid var(--c-accent); outline-offset:2px; }
+@media (max-width:640px) { #fpRoot { padding:10px 6px 14px; } #fpRoot .fp_panels { grid-template-columns:minmax(0,1fr); } #fpRoot .fp_btn { flex:1 1 40%; } }
+@media (pointer:coarse) { #fpRoot .fp_a11ybtn, #fpRoot .fp_btn { min-height:44px; font-size:15px; } #fpRoot input[type=checkbox] { width:22px; height:22px; } }
+#fpRoot .fp_stats { font-family:monospace; font-size:.95em; color:var(--c-val); line-height:1.6; }
+#fpRoot select { background:var(--c-hi); color:var(--c-text); border:1px solid var(--c-bd2); border-radius:3px; padding:5px; min-height:34px; font-size:.95em; }
+#fpRoot .fp_eq { text-align:center; }
+</style>
+<!-- ════════ TOOL ════════
+Clicks are stored in the image's own pixels. Scale: two clicks and a typed distance (units per pixel).
+Curved face: ends A, B and the deepest (highest) point C. w = |AB|, d = distance from C to the line AB,
+R = ((w/2)^2 + d^2)/(2d); the circle's centre lies on the line from C through the foot of that distance, at R from C.
+Work kept in localStorage (key: image + question). No dollar signs or backticks in the code.
+-->
+<script>
+(function(){
+/* ══════════ settings for the person who sets the question ══════════ */
+var SHARED = 0;                 /* 1: the image below is loaded for the students; 0: they upload their own */
+var IMAGE_URL = '';               /* https address of the image (shared version); empty: the built-in example image */
+var R_AVG_NUM = '000', R_SD_NUM = '001', F_AVG_NUM = '002', F_SD_NUM = '003';   /* answer boxes ('' = not used) */
+var DECIMALS = 2;                          /* decimals of the lengths */
+var thisq = '';
+function el(id){ return document.getElementById(id + thisq); }
+var ROOT = el('fpRoot'), view = el('fpView'), cv = el('fpCv'), g = cv.getContext('2d'), loupe = el('fpLoupe'), lg = loupe.getContext('2d');
+var img = null, imgKey = '', zoom = 1, mode = null, clicks = [], hover = null, kcur = null;
+function fresh(){ return { scale:null, faces:[], lens:[], order:[], nM:1, nL:1, kind:'concave' }; }
+var S = fresh();
+var th = { hc:false, lm:false, cb:false, nr:true, fs:false };
+function status(t){ el('fpStatus').textContent = t; if (th.nr) el('fpNar').textContent = t; }
+function f(v, k){ return (+v).toFixed(k); }
+/* ══════════ colours of the marks ══════════ */
+function pal(){ return th.cb ? { w:'#0072B2', d:'#D55E00', circ:'#CC79A7', scale:'#009E73', pt:'#E69F00', len:'#56B4E9' } : { w:'#00b7ff', d:'#ff4040', circ:'#ff3df2', scale:'#20d070', pt:'#ffd400', len:'#ff9a20' }; }
+/* ══════════ loading ══════════ */
+function useImage(im, key, name){ img = im; imgKey = key; el('fpDrop').style.display = 'none'; cv.style.display = 'block'; restore(); fit(); table(); kcur = [im.naturalWidth/2, im.naturalHeight/2];
+  status((name ? name + ' loaded. ' : '') + (S.faces.length ? 'Your earlier work (' + S.faces.length + ' measurement(s)) was restored. ' : '') + (S.scale ? 'The scale is set.' : 'Start by setting the scale: press \u201CSet the scale\u201D.')); }
+function loadFile(file){ if (!file) return; if (!/^image\//.test(file.type)){ status('That is not an image file.'); return; } var rd = new FileReader();
+  rd.onload = function(){ var im = new Image(); im.onload = function(){ el('fpFname').textContent = file.name; useImage(im, 'f:' + file.name + ':' + im.naturalWidth + 'x' + im.naturalHeight, file.name); }; im.onerror = function(){ status('The image could not be read.'); }; im.src = rd.result; }; rd.readAsDataURL(file); }
+el('fpFile').addEventListener('change', function(){ loadFile(this.files[0]); });
+var exB = el('fpEx'); if (exB) exB.addEventListener('click', exampleImage);
+view.addEventListener('dragover', function(e){ e.preventDefault(); }); view.addEventListener('drop', function(e){ e.preventDefault(); if (!SHARED && e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+/* the built-in example: a concave mirror seen edge-on on graph paper, with a ruler; 6 pixels per millimetre,
+   face 70 mm wide with R = 120 mm, so d = 120 - sqrt(120^2 - 35^2) = 5.21 mm and f = 60 mm */
+function exampleImage(){ var W = 1100, H = 700, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), i, PX = 6;
+  x.fillStyle = '#f4f1e8'; x.fillRect(0, 0, W, H); x.strokeStyle = 'rgba(120,150,190,0.25)'; x.lineWidth = 1; for (i=0; i<W; i += 12){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (i=0; i<H; i += 12){ x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
+  var cx = 550, half = 35*PX, Rpx = 120*PX, yRim = 260, thick = 9*PX, sag = Rpx - Math.sqrt(Rpx*Rpx - half*half), yc = yRim - (Rpx - sag), a0 = Math.asin(half/Rpx);
+  x.beginPath(); x.moveTo(cx - half, yRim); x.arc(cx, yc, Rpx, Math.PI/2 + a0, Math.PI/2 - a0, true); x.lineTo(cx + half, yRim + thick + sag); x.lineTo(cx - half, yRim + thick + sag); x.closePath();
+  var gr = x.createLinearGradient(0, yRim, 0, yRim + thick + sag); gr.addColorStop(0, '#d8e2ea'); gr.addColorStop(0.15, '#9fb2c2'); gr.addColorStop(1, '#5b6b78'); x.fillStyle = gr; x.fill(); x.strokeStyle = '#2d3a44'; x.lineWidth = 2; x.stroke();
+  x.strokeStyle = '#f8fbff'; x.lineWidth = 2.5; x.beginPath(); x.arc(cx, yc, Rpx - 1.5, Math.PI/2 + a0*0.95, Math.PI/2 - a0*0.95, true); x.stroke();
+  x.fillStyle = '#334'; x.font = '18px Arial'; x.textAlign = 'center'; x.fillText('concave mirror, seen edge-on', cx, yRim + thick + sag + 34);
+  var rx = 140, ry = 520; x.fillStyle = '#f2d98a'; x.fillRect(rx - 20, ry - 10, 900, 70); x.strokeStyle = '#8a6a10'; x.lineWidth = 1.5; x.strokeRect(rx - 20, ry - 10, 900, 70);
+  x.strokeStyle = '#222'; x.fillStyle = '#222'; x.font = '18px Arial';
+  for (i=0; i<=140; i++){ var tx = rx + i*PX, tl = i % 10 === 0 ? 26 : i % 5 === 0 ? 18 : 10; x.lineWidth = i % 10 === 0 ? 1.6 : 1; x.beginPath(); x.moveTo(tx, ry - 10); x.lineTo(tx, ry - 10 + tl); x.stroke(); if (i % 10 === 0) x.fillText(String(i/10), tx, ry + 38); }
+  x.font = '14px Arial'; x.fillText('cm', rx + 868, ry + 38);
+  var im = new Image(); im.onload = function(){ el('fpFname').textContent = ''; useImage(im, 'example-mirror-v1', 'The example image'); }; im.src = c.toDataURL('image/png'); }
+function loadShared(){ if (!IMAGE_URL || IMAGE_URL.indexOf('http') !== 0){ exampleImage(); return; } var im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = function(){ useImage(im, 'u:' + IMAGE_URL, 'The image for this question'); };
+  im.onerror = function(){ var im2 = new Image(); im2.onload = function(){ useImage(im2, 'u:' + IMAGE_URL, 'The image for this question'); status('Image loaded (its host does not allow it to be saved as PNG with your marks; the measurements still work).'); }; im2.onerror = function(){ el('fpDrop').textContent = 'The image failed to load.'; status('The image failed to load: check IMAGE_URL (https).'); }; im2.src = IMAGE_URL; };
+  im.src = IMAGE_URL; }
+/* ══════════ view ══════════ */
+function fit(){ if (!img) return; zoom = Math.min(1, (view.clientWidth - 4)/img.naturalWidth); size(); }
+function size(){ if (!img) return; cv.width = Math.round(img.naturalWidth*zoom); cv.height = Math.round(img.naturalHeight*zoom); draw(); }
+/* ══════════ the geometry of one face ══════════ */
+function faceGeom(a, b, c){ var ab = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(ab[0], ab[1]), u = [ab[0]/L, ab[1]/L];
+  var t = (c[0] - a[0])*u[0] + (c[1] - a[1])*u[1], foot = [a[0] + u[0]*t, a[1] + u[1]*t], dpx = Math.hypot(c[0] - foot[0], c[1] - foot[1]);
+  var Rpx = ((L/2)*(L/2) + dpx*dpx)/(2*dpx), n = [(foot[0] - c[0])/dpx, (foot[1] - c[1])/dpx], ctr = [c[0] + n[0]*Rpx, c[1] + n[1]*Rpx];
+  return { wpx:L, dpx:dpx, Rpx:Rpx, foot:foot, ctr:ctr }; }
+function k(){ return S.scale ? S.scale.k : 1; }
+function U(){ return S.scale ? S.scale.u : 'px'; }
+/* ══════════ drawing (screen, or the PNG at full size) ══════════ */
+function render(x, z, kk, forPng){ var p = pal(), W = img.naturalWidth, H = img.naturalHeight;
+  x.drawImage(img, 0, 0, W*z, H*z);
+  function P(q){ return [q[0]*z, q[1]*z]; }
+  function line(a, b, col, w, dash){ x.strokeStyle = col; x.lineWidth = w*kk; x.setLineDash((dash || []).map(function(v){ return v*kk; })); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.setLineDash([]); }
+  function dot(a, col, r){ x.fillStyle = col; x.strokeStyle = '#fff'; x.lineWidth = 1.5*kk; x.beginPath(); x.arc(a[0], a[1], (r || 4)*kk, 0, 2*Math.PI); x.fill(); x.stroke(); }
+  function lab(t, a, col){ x.font = 'bold ' + Math.round(14*kk) + 'px Arial'; var w = x.measureText(t).width; x.fillStyle = 'rgba(255,255,255,0.88)'; x.fillRect(a[0] - 3*kk, a[1] - 13*kk, w + 6*kk, 17*kk); x.fillStyle = col; x.fillText(t, a[0], a[1]); }
+  if (S.scale){ var a = P(S.scale.a), b = P(S.scale.b); line(a, b, p.scale, 2.5); dot(a, p.scale, 4); dot(b, p.scale, 4); lab(S.scale.d + ' ' + S.scale.u, [(a[0] + b[0])/2 + 6*kk, (a[1] + b[1])/2 - 8*kk], p.scale); }
+  S.lens.forEach(function(L){ var a = P(L.a), b = P(L.b); line(a, b, p.len, 2.5); dot(a, p.len, 3.5); dot(b, p.len, 3.5); lab(L.id + ' = ' + lenTxt(L), [(a[0] + b[0])/2 + 6*kk, (a[1] + b[1])/2 - 8*kk], p.len); });
+  S.faces.forEach(function(F, idx){ var last = idx === S.faces.length - 1; x.globalAlpha = (last || forPng) ? 1 : 0.45;   /* earlier trials fade, so the latest one reads clearly */
+    var G = faceGeom(F.a, F.b, F.c), a = P(F.a), b = P(F.b), c = P(F.c), ft = P(G.foot), o = P(G.ctr);
+    /* the circle through the three points, along the face and a little beyond */
+    var aa = Math.atan2(a[1] - o[1], a[0] - o[0]), ab = Math.atan2(b[1] - o[1], b[0] - o[0]), ac = Math.atan2(c[1] - o[1], c[0] - o[0]);
+    function norm(t){ while (t < 0) t += 2*Math.PI; while (t >= 2*Math.PI) t -= 2*Math.PI; return t; }
+    var s = norm(ab - aa), cc = norm(ac - aa), ccw = cc > s, span = ccw ? 2*Math.PI - s : s, st = ccw ? ab : aa, ext = 0.25*span;
+    x.strokeStyle = p.circ; x.lineWidth = 1.5*kk; x.setLineDash([6*kk, 4*kk]); x.beginPath(); x.arc(o[0], o[1], G.Rpx*z, st - ext, st + span + ext, false); x.stroke(); x.setLineDash([]);
+    line(a, b, p.w, 2.5); line(c, ft, p.d, 2.5); dot(a, p.w, 4); dot(b, p.w, 4); dot(c, p.d, 4);
+    if (last || forPng){ lab(F.id + ': w = ' + f(F.w, DECIMALS) + ' ' + F.u, [(a[0] + b[0])/2 - 40*kk, (a[1] + b[1])/2 - 12*kk], p.w);
+      lab('d = ' + f(F.d, DECIMALS) + ' ' + F.u, [c[0] + 8*kk, (c[1] + ft[1])/2 + 22*kk], p.d); }
+    x.globalAlpha = 1; });
+  if (forPng) return;
+  var pts = clicks.map(P), hv = hover ? P(hover) : null;
+  if (mode === 'face' && pts.length === 1 && hv) line(pts[0], hv, p.w, 1.5, [4, 4]);
+  if (mode === 'face' && pts.length === 2){ line(pts[0], pts[1], p.w, 2.5); if (hv){ var A = clicks[0], B = clicks[1], ab2 = [B[0] - A[0], B[1] - A[1]], L2 = Math.hypot(ab2[0], ab2[1]), hq = hover, t2 = ((hq[0] - A[0])*ab2[0] + (hq[1] - A[1])*ab2[1])/(L2*L2); line(hv, P([A[0] + ab2[0]*t2, A[1] + ab2[1]*t2]), p.d, 1.5, [4, 4]); } }
+  if ((mode === 'scale' || mode === 'len') && pts.length && hv) line(pts[pts.length - 1], hv, mode === 'scale' ? p.scale : p.len, 1.5, [4, 4]);
+  pts.forEach(function(a){ dot(a, p.pt, 5); });
+  if (kcur && document.activeElement === cv){ var kc = P(kcur); x.strokeStyle = '#ff0'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(kc[0] - 12, kc[1]); x.lineTo(kc[0] + 12, kc[1]); x.moveTo(kc[0], kc[1] - 12); x.lineTo(kc[0], kc[1] + 12); x.stroke(); } }
+function draw(){ if (!img) return; g.clearRect(0, 0, cv.width, cv.height); render(g, zoom, 1, false); }
+function lenTxt(L){ return S.scale ? f(Math.hypot(L.b[0] - L.a[0], L.b[1] - L.a[1])*S.scale.k, 2) + ' ' + S.scale.u : f(Math.hypot(L.b[0] - L.a[0], L.b[1] - L.a[1]), 1) + ' px'; }
+/* ══════════ clicking ══════════ */
+function toImg(e){ var r = cv.getBoundingClientRect(); return [(e.clientX - r.left)*img.naturalWidth/r.width, (e.clientY - r.top)*img.naturalHeight/r.height]; }
+var TOOLS = { scale:'fpMScale', len:'fpMLen', face:'fpMFace' };
+var PROMPT = { scale:['Click the first mark on the ruler.', 'Now click the second mark.'], len:['Click the first end.', 'Click the other end.'],
+  face:['Click one end of the curved face.', 'Click the other end of the curved face.', 'Now click the deepest point of the face (for a convex face, its highest point).'] };
+function setMode(m){ if (!img){ status(SHARED ? 'The image is still loading.' : 'Load an image first.'); return; } mode = (mode === m) ? null : m; clicks = [];
+  Object.keys(TOOLS).forEach(function(q){ el(TOOLS[q]).setAttribute('aria-pressed', mode === q ? 'true' : 'false'); });
+  if ((mode === 'len' || mode === 'face') && !S.scale) status('Set the scale first to get lengths in ' + el('fpSu').value + '; for now they are in pixels. ' + PROMPT[mode][0]); else status(mode ? PROMPT[mode][0] : 'Tool off.'); draw(); }
+Object.keys(TOOLS).forEach(function(q){ el(TOOLS[q]).addEventListener('click', function(){ setMode(q); }); });
+function doClick(q){ if (!img || !mode) { if (img) status('Choose a tool first: set the scale, or measure the curved face.'); return; }
+  clicks.push(q);
+  if (mode === 'scale' && clicks.length === 2){ var dpx = Math.hypot(clicks[1][0] - clicks[0][0], clicks[1][1] - clicks[0][1]), d = +el('fpSv').value;
+    if (dpx < 5){ status('The two points are too close. Try again: click two marks far apart.'); clicks = []; draw(); return; } if (!(d > 0)){ status('Type the distance between the two marks first.'); clicks = []; return; }
+    S.scale = { a:clicks[0], b:clicks[1], d:d, u:el('fpSu').value || '', px:dpx, k:d/dpx }; S.order.push('scale'); recompute(); done('Scale set: ' + f(dpx, 1) + ' pixels = ' + d + ' ' + S.scale.u + ', so ' + (d/dpx).toPrecision(3) + ' ' + S.scale.u + ' per pixel.'); return; }
+  if (mode === 'len' && clicks.length === 2){ var L = { id:'L' + S.nL++, a:clicks[0], b:clicks[1], note:'' }; S.lens.push(L); S.order.push('len'); done(L.id + ' = ' + lenTxt(L) + '.', true); return; }
+  if (mode === 'face' && clicks.length === 2 && Math.hypot(clicks[1][0] - clicks[0][0], clicks[1][1] - clicks[0][1]) < 8){ clicks.pop(); status('The two ends are too close: click the other end of the face.'); return; }
+  if (mode === 'face' && clicks.length === 3){ var G = faceGeom(clicks[0], clicks[1], clicks[2]);
+    if (G.dpx < 1.5){ clicks.pop(); status('That point is on the line joining the two ends, so the depth would be zero. Click the deepest point of the face (zoom in if it helps).'); draw(); return; }
+    var F = { id:'M' + S.nM++, a:clicks[0], b:clicks[1], c:clicks[2], note:'' }; fill(F); S.faces.push(F); S.order.push('face');
+    done(F.id + ': w = ' + f(F.w, DECIMALS) + ' ' + F.u + ', d = ' + f(F.d, DECIMALS) + ' ' + F.u + ', so R = ' + f(F.R, DECIMALS) + ' ' + F.u + ' and f = ' + f(F.f, DECIMALS) + ' ' + F.u + '. Check that the dashed circle follows the face.', true); return; }
+  status(PROMPT[mode][clicks.length]); draw(); }
+/* the values of one measurement, in the units of the scale */
+function fill(F){ var G = faceGeom(F.a, F.b, F.c), kk = k(); F.u = U(); F.w = G.wpx*kk; F.d = G.dpx*kk; F.R = ((F.w/2)*(F.w/2) + F.d*F.d)/(2*F.d); F.kind = S.kind || 'concave'; F.f = (F.kind === 'convex' ? -1 : 1)*F.R/2; }   /* one mirror per photo: the choice applies to every measurement */
+function recompute(){ S.faces.forEach(fill); }
+function done(msg, keep){ clicks = []; if (!keep){ mode = null; Object.keys(TOOLS).forEach(function(q){ el(TOOLS[q]).setAttribute('aria-pressed', 'false'); }); } save(); table(); draw(); status(msg + (keep ? ' ' + PROMPT[mode][0] + ' (Press the tool again to stop.)' : '')); }
+cv.addEventListener('pointerdown', function(e){ if (!img) return; e.preventDefault(); var q = toImg(e); kcur = q.slice(); doClick(q); });
+cv.addEventListener('pointermove', function(e){ if (!img) return; var q = toImg(e); hover = q; el('fpPix').textContent = 'pixel: (' + q[0].toFixed(0) + ', ' + q[1].toFixed(0) + ')'; showLoupe(e.clientX, e.clientY, q); if (mode) draw(); });
+cv.addEventListener('pointerleave', function(){ loupe.style.display = 'none'; hover = null; draw(); });
+cv.addEventListener('keydown', function(e){ if (!img) return; var st = e.shiftKey ? 10 : 1, d = { ArrowLeft:[-st, 0], ArrowRight:[st, 0], ArrowUp:[0, -st], ArrowDown:[0, st] }[e.key];
+  if (d){ kcur = [Math.max(0, Math.min(img.naturalWidth, kcur[0] + d[0])), Math.max(0, Math.min(img.naturalHeight, kcur[1] + d[1]))]; hover = kcur.slice(); el('fpPix').textContent = 'pixel: (' + kcur[0].toFixed(0) + ', ' + kcur[1].toFixed(0) + ')'; draw(); e.preventDefault(); return; }
+  if (e.key === 'Enter' || e.key === ' '){ doClick(kcur.slice()); e.preventDefault(); } if (e.key === 'Escape'){ clicks = []; status(mode ? PROMPT[mode][0] : 'Tool off.'); draw(); } });
+cv.addEventListener('focus', draw); cv.addEventListener('blur', draw);
+function showLoupe(cx, cy, q){ if (!el('fpLoupeC').checked){ loupe.style.display = 'none'; return; }
+  var vr = view.getBoundingClientRect(), visL = view.scrollLeft, visT = view.scrollTop, visW = view.clientWidth, visH = view.clientHeight, L = Math.max(70, Math.min(150, visH - 8, Math.floor(visW/2) - 16)), gap = 18;
+  if (loupe.width !== L){ loupe.width = L; loupe.height = L; } loupe.style.width = L + 'px'; loupe.style.height = L + 'px';
+  var x = cx - vr.left + visL, y = cy - vr.top + visT, lx = (x + gap + L <= visL + visW) ? x + gap : x - gap - L; lx = Math.max(visL + 2, Math.min(visL + visW - L - 2, lx)); var ly = Math.max(visT + 2, Math.min(visT + visH - L - 2, y - L/2));
+  loupe.style.left = lx + 'px'; loupe.style.top = ly + 'px'; loupe.style.display = 'block';
+  var M = 4, sz = L/M, c = L/2, sx = q[0]*zoom - sz/2, sy = q[1]*zoom - sz/2; lg.imageSmoothingEnabled = false; lg.fillStyle = '#000'; lg.fillRect(0, 0, L, L); lg.drawImage(cv, sx, sy, sz, sz, 0, 0, L, L);
+  lg.strokeStyle = '#ff0'; lg.lineWidth = 1; lg.beginPath(); lg.moveTo(c, 0); lg.lineTo(c, L); lg.moveTo(0, c); lg.lineTo(L, c); lg.stroke(); }
+/* ══════════ the table, the averages ══════════ */
+function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+function avgSd(v){ var n = v.length; if (!n) return null; var m = 0, i; for (i=0; i<n; i++) m += v[i]; m /= n; if (n < 2) return { m:m, s:null, n:n };
+  var ss = 0; for (i=0; i<n; i++) ss += (v[i] - m)*(v[i] - m); return { m:m, s:Math.sqrt(ss/(n - 1)), n:n }; }
+function stats(){ return { R:avgSd(S.faces.map(function(F){ return F.R; })), f:avgSd(S.faces.map(function(F){ return F.f; })) }; }
+function table(){ var rows = S.faces.map(function(F, i){ return ['m', i, F.id, [f(F.w, DECIMALS), f(F.d, DECIMALS), f(F.R, DECIMALS), (F.f > 0 ? '+' : '') + f(F.f, DECIMALS)], F.note, F.u]; })
+    .concat(S.lens.map(function(L, i){ return ['l', i, L.id, [lenTxt(L), '', '', ''], L.note, '']; }));
+  el('fpTb').innerHTML = rows.length ? rows.map(function(r){ return '<tr><td>' + esc(r[2]) + '</td>' + r[3].map(function(v){ return '<td class="fp_v' + thisq + '">' + v + '</td>'; }).join('')
+      + '<td><input type="text" data-t="' + r[0] + '" data-i="' + r[1] + '" value="' + esc(r[4]) + '" aria-label="note for ' + esc(r[2]) + '"></td><td><button type="button" class="fp_del' + thisq + '" data-t="' + r[0] + '" data-i="' + r[1] + '" aria-label="delete ' + esc(r[2]) + '">\u00D7</button></td></tr>'; }).join('')
+    : '<tr><td colspan="7" style="text-align:center;color:var(--c-dim)">no measurements yet</td></tr>';
+  [].forEach.call(el('fpTb').querySelectorAll('input[data-t]'), function(inp){ inp.addEventListener('input', function(){ (this.getAttribute('data-t') === 'm' ? S.faces : S.lens)[+this.getAttribute('data-i')].note = this.value; save(); }); });
+  [].forEach.call(el('fpTb').querySelectorAll('button[data-t]'), function(b){ b.addEventListener('click', function(){ var arr = this.getAttribute('data-t') === 'm' ? S.faces : S.lens, it = arr.splice(+this.getAttribute('data-i'), 1)[0]; save(); table(); draw(); status(it.id + ' deleted.'); }); });
+  var st = stats(), u = U(), t = '';
+  if (st.R){ t = 'units: ' + u + ' &nbsp;|&nbsp; n = ' + st.R.n + '<br>average R = ' + f(st.R.m, DECIMALS) + (st.R.s !== null ? ' &plusmn; ' + f(st.R.s, DECIMALS) : '') + ' ' + u
+      + '<br>average f = ' + (st.f.m > 0 ? '+' : '') + f(st.f.m, DECIMALS) + (st.f.s !== null ? ' &plusmn; ' + f(st.f.s, DECIMALS) : '') + ' ' + u + (st.R.n < 2 ? '<br><span style="color:var(--c-dim)">(measure the face again for a standard deviation)</span>' : ' &nbsp;(&plusmn; one sample standard deviation)'); }
+  el('fpStats').innerHTML = t;
+  var sc = el('fpSstat'); sc.textContent = S.scale ? 'Set: ' + f(S.scale.px, 1) + ' pixels = ' + S.scale.d + ' ' + S.scale.u + ' (' + S.scale.k.toPrecision(3) + ' ' + S.scale.u + ' per pixel). Press the button again to redo it.' : 'Not set. Press the button, click two marks on the ruler, and type the distance between them.'; }
+el('fpUndo').addEventListener('click', function(){ if (clicks.length){ clicks.pop(); status(mode ? PROMPT[mode][clicks.length] : ''); draw(); return; } var q = S.order.pop(); if (!q){ status('Nothing to undo.'); return; }
+  var it = q === 'face' ? S.faces.pop() : q === 'len' ? S.lens.pop() : (S.scale = null, recompute(), { id:'the scale' }); save(); table(); draw(); status((it ? it.id : 'Last item') + ' removed.'); });
+el('fpClr').addEventListener('click', function(){ if (!confirm('Remove the scale and all measurements?')) return; S = fresh(); clicks = []; save(); table(); draw(); status('Everything cleared.'); });
+/* ══════════ files and the answer boxes ══════════ */
+function csvText(){ var u = U(); return ['ID,face,w (' + u + '),d (' + u + '),R (' + u + '),f (' + u + '),note'].concat(S.faces.map(function(F){ return [F.id, F.kind, f(F.w, DECIMALS + 1), f(F.d, DECIMALS + 1), f(F.R, DECIMALS + 1), f(F.f, DECIMALS + 1), (F.note || '').replace(/,/g, ';')].join(','); })).join('\n'); }
+function dl(name, url){ var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); }, 500); }
+el('fpPng').addEventListener('click', function(){ if (!img){ status('No image yet.'); return; } var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; var kk = Math.max(1, img.naturalWidth/900);
+  render(c.getContext('2d'), 1, kk, true); try { dl('focal_length_photo.png', c.toDataURL('image/png')); status('The image with your measurements was saved as a PNG.'); } catch (e){ status('This image\u2019s host does not allow it to be saved with your marks. Take a screenshot instead.'); } });
+el('fpCsv').addEventListener('click', function(){ if (!S.faces.length){ status('No measurements yet.'); return; } dl('focal_length_photo.csv', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvText() + '\n')); status('The measurements were saved as a CSV file.'); });
+function getAnswerBox(num){ if (!num) return null; var id = 'qn' + '' + num; return document.getElementById(id); }
+function put(num, v){ var box = getAnswerBox(num); if (!box) return false; box.value = v; try { box.dispatchEvent(new Event('input', { bubbles:true })); box.dispatchEvent(new Event('change', { bubbles:true })); } catch (e){} return true; }
+el('fpSend').addEventListener('click', function(){ var st = stats(); if (!st.R){ status('No measurements yet.'); return; }
+  var ok = [], miss = [];
+  [[R_AVG_NUM, st.R.m], [R_SD_NUM, st.R.s], [F_AVG_NUM, st.f.m], [F_SD_NUM, st.f.s]].forEach(function(q){ if (!q[0] || q[1] === null) return; (put(q[0], (+q[1]).toPrecision(4)) ? ok : miss).push(q[0]); });
+  status((ok.length ? 'Entered in answer box(es) ' + ok.join(', ') + ' (average R' + (st.R.s !== null ? ', its standard deviation' : '') + ', average f' + (st.f.s !== null ? ' and its standard deviation' : '') + ', in ' + U() + '). ' : '') + (miss.length ? 'Could not find answer box(es) ' + miss.join(', ') + ' on this page. ' : '') + 'Your work stays saved in this browser.'); });
+/* ══════════ keeping the work ══════════ */
+var aidM = (location.search || '').match(/aid=(\d+)/);
+function KEY(){ return 'fpFocal1_' + (aidM ? aidM[1] : location.pathname) + '_' + thisq + '_' + imgKey; }
+function save(){ if (!img) return; try { localStorage.setItem(KEY(), JSON.stringify(S)); } catch (e){} }
+function restore(){ try { var d = JSON.parse(localStorage.getItem(KEY()) || 'null'); S = (d && d.faces) ? d : fresh(); } catch (e){ S = fresh(); } if (!S.kind) S.kind = 'concave'; el('fpKind').value = S.kind; recompute(); }
+/* ══════════ zoom and display options ══════════ */
+el('fpZfit').addEventListener('click', fit); el('fpZ1').addEventListener('click', function(){ zoom = 1; size(); });
+el('fpZin').addEventListener('click', function(){ zoom = Math.min(6, zoom*1.5); size(); }); el('fpZout').addEventListener('click', function(){ zoom = Math.max(0.1, zoom/1.5); size(); });
+window.addEventListener('resize', function(){ if (img && zoom <= 1) fit(); });
+el('fpKind').addEventListener('change', function(){ S.kind = this.value; recompute(); save(); table(); draw(); status('The face is ' + this.value + ': f = ' + (this.value === 'convex' ? '\u2212' : '+') + 'R/2 for every measurement.'); });
+el('fpSu').addEventListener('input', function(){ if (S.scale){ S.scale.u = this.value; recompute(); save(); table(); draw(); } });
+el('fpSv').addEventListener('input', function(){ if (S.scale && +this.value > 0){ S.scale.d = +this.value; S.scale.k = S.scale.d/S.scale.px; recompute(); save(); table(); draw(); } });
+function theme(q){ th[q] = !th[q]; if (q === 'hc' && th.hc) th.lm = false; if (q === 'lm' && th.lm) th.hc = false;
+  ROOT.classList.toggle('fp_hc' + thisq, th.hc); ROOT.classList.toggle('fp_lm' + thisq, th.lm); ROOT.classList.toggle('fp_fsL' + thisq, th.fs);
+  [['hc', 'fpBtnHC'], ['lm', 'fpBtnLM'], ['cb', 'fpBtnCB'], ['nr', 'fpBtnNR'], ['fs', 'fpBtnFS']].forEach(function(z){ var b = el(z[1]); b.classList.toggle('fp_a11yon' + thisq, th[z[0]]); b.setAttribute('aria-pressed', th[z[0]] ? 'true' : 'false'); });
+  el('fpBtnNR').textContent = 'NARRATION: ' + (th.nr ? 'ON' : 'OFF'); el('fpBtnFS').textContent = 'FONT: ' + (th.fs ? 'LARGE' : 'NORMAL'); el('fpStatus').setAttribute('aria-live', th.nr ? 'polite' : 'off'); draw();
+  if (q === 'cb' && th.cb) status('Colour-blind safe colours for the marks: the width blue, the depth vermilion, the circle reddish purple, the scale bluish green.'); }
+[['fpBtnHC', 'hc'], ['fpBtnLM', 'lm'], ['fpBtnCB', 'cb'], ['fpBtnNR', 'nr'], ['fpBtnFS', 'fs']].forEach(function(z){ el(z[0]).addEventListener('click', function(){ theme(z[1]); }); });
+el('fpDescBtn').addEventListener('click', function(){ var d = el('fpDesc'), o = d.hidden; d.hidden = !o; this.setAttribute('aria-expanded', o ? 'true' : 'false'); this.innerHTML = (o ? '\u25BE' : '\u25B8') + ' SIM DESCRIPTION';
+  if (o && window.MathJax){ if (MathJax.typesetPromise) MathJax.typesetPromise([d]); else if (MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, d]); } });
+/* start */
+table();
+if (SHARED){ el('fpLoad').hidden = true; el('fpDrop').textContent = 'Loading the image\u2026'; loadShared(); }
+else { el('fpDrop').textContent = 'Choose an image file above (a photo of the mirror seen edge-on, with a ruler in it), or drop it here.'; status('Load a photo of your mirror seen edge-on, with a ruler in the picture, or try the example image.'); }
+window['fpSim' + thisq] = { _S:function(){ return S; }, _click:doClick, _mode:setMode, _csv:csvText, _stats:stats };
+})();
+</script>
+</main>
+</body>
+</html>
